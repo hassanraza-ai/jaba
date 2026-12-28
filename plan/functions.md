@@ -15,7 +15,19 @@
 
 The editor maps the chosen Roman input `Kar_oka` to the Pashto spelling `کار_وکړه`, keeping the underscore. The role names above leave open which words must appear explicitly in a declaration.
 
-## Example for review
+## Five agreed rules
+
+1. **Entry point.** A program may start with top-level statements or define an explicit `شروع()` function.
+2. **Returns.** Use `واپس ورکړه` for an explicit return, including early exits. A final expression can also provide the result implicitly.
+3. **Visibility.** Functions are private by default. Mark a public function with `ښکاره`. The explicit private spelling is `پټ`.
+4. **Types.** The compiler infers parameter and return types wherever possible.
+5. **Parameters.** A parameter can have a default value. Callers may supply arguments by name.
+
+## Two ways to write a program
+
+The rules above are agreed. Punctuation for parameters and named arguments is illustrative.
+
+### Explicit return and entry point
 
 ```text
 کار_وکړه حساب(الف، ب)
@@ -25,11 +37,22 @@ The editor maps the chosen Roman input `Kar_oka` to the Pashto spelling `کار_
     وليکه(حساب(5، 10))
 ```
 
-In this draft, execution begins in `شروع()`. The call to `حساب` returns 15 and the example displays it. A top-level version would omit the second declaration and place the display call at the outer indentation level.
+Execution starts in `شروع()`. The private function `حساب` returns 15 and the program displays it.
 
-## Open decisions
+### Top-level calls and implicit return
 
-- Should an executable accept either form? If so, should mixing top-level statements and an explicit entry point produce a compile-time error?
-- Should a final expression return its value implicitly?
-- When are parameter and return types required? Decide whether `ورکړه` is a term for documentation or part of the declaration grammar.
-- Which visibility applies when the programmer omits both visibility words?
+```text
+کار_وکړه حساب(الف، ب = 10)
+    الف جمع ب
+
+وليکه(حساب(5))
+وليکه(حساب(الف = 5، ب = 2))
+```
+
+The first call uses the default of 10 and displays 15. The second supplies both arguments by name and displays 7. The final expression in the function gives the result in both calls.
+
+## Open details
+
+- What diagnostic should a program receive if it mixes executable top-level statements with an explicit entry point?
+- When does the compiler need type annotations, especially for recursive or public functions?
+- Decide how to mark named arguments, when to evaluate defaults and whether `ورکړه` appears in declarations.

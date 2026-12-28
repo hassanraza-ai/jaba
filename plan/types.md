@@ -33,4 +33,4 @@ An empty name (`""`) is still text. Use the proposed `نشته` when a name is m
 - Does `ليک` or `ليکنه` better describe both a short name and a whole paragraph?
 - Does `ټاکلے` make the idea of a fixed value clear when read alongside `بدلېدونکی`?
 
-Type inference, annotation syntax and the representation of decimal numbers remain separate decisions.
+[Functions](functions.md) use type inference wherever possible. Annotation syntax and decimal representation remain open.

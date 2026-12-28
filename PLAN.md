@@ -26,4 +26,6 @@
 
 **Agreed keyword.** Use `بدلېدونکی` for mutable variables.
 
-**Next discussion.** Decide whether a program may run top-level statements, define `شروع()`, or choose either style.
+**Agreed function rules.** [Functions](plan/functions.md) support both entry styles, explicit and implicit returns, private visibility by default, type inference, default parameter values and named arguments.
+
+**Next discussion.** Choose Pakistani Pashto names for structures and enumerations.

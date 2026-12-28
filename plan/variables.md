@@ -35,4 +35,4 @@ Make unmarked variables immutable by default. Under this proposal, the compiler 
 
 - Confirm how unmarked declarations behave.
 - Consider `ټاکلے` for a constant whose value must be known at compile time. An immutable variable could still receive a value at runtime.
-- Review [type names](types.md), inference and optional annotations separately.
+- Review [type names](types.md) and variable annotation syntax separately from [function type inference](functions.md).
