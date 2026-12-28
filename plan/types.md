@@ -2,18 +2,18 @@
 
 [Plan](../PLAN.md) · [Variables](variables.md) · [Boolean values](keywords.md)
 
-**Draft for speaker review.** Aim for words a teacher in Khyber Pakhtunkhwa could use to explain a line of code aloud. The names below are candidates. The approved mutable keyword remains `بدلېدونکی`.
+**Draft for speaker review.** Aim for words a teacher in Khyber Pakhtunkhwa could use to explain a line of code aloud. Character and array retain their original names. Other type names remain proposals. The approved mutable keyword remains `بدلېدونکی`.
 
-| Concept | Candidate | Example or teaching cue |
+| Concept | Name | Example or teaching cue |
 | --- | --- | --- |
 | Compile-time constant | `ټاکلے` | A fixed value such as seven days in a week |
 | Type | `ډول` | What kind of value is this? |
 | Integer | `پوره شمېره` | A whole number such as −3, 0 or 25 |
 | Decimal | `اعشاري شمېره` | A number such as 2.5 |
 | String | `ليک` | A name, a sentence or any text |
-| Character | `تورے` | One character such as `پ` |
+| Character | `حرف` | One character such as `پ` |
 | Boolean | `هو_نه` | A question with a yes or no answer |
-| Array | `لړ` | An ordered row of names |
+| Array | `لړۍ` | An ordered row of names |
 | Absent value | `نشته` | No value was supplied |
 
 ## Try reading a school register
@@ -32,6 +32,5 @@ An empty name (`""`) is still text. Use the proposed `نشته` when a name is m
 
 - Does `ليک` or `ليکنه` better describe both a short name and a whole paragraph?
 - Does `ټاکلے` make the idea of a fixed value clear when read alongside `بدلېدونکی`?
-- Would a learner recognize `لړ` as an ordered collection?
 
 Type inference, annotation syntax and the representation of decimal numbers remain separate decisions.
