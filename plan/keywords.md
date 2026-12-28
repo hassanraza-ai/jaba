@@ -89,3 +89,7 @@ Use `Jorka` for the structure keyword in Roman input, `خپل` for self, `خاص
 ## Errors and missing values
 
 Use `غلطي` (ghalti) for the error branch of `نتيجه` and for compiler errors. See the [approved vocabulary](errors.md) and [four diagnostic modes](diagnostics.md).
+
+## Ownership and borrowing
+
+See the [seven approved terms](ownership.md) for ownership, borrowing and related operations. Ordinary code relies on compiler inference. Explicit keywords are required only where necessary.

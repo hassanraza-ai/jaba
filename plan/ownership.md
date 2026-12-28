@@ -4,6 +4,34 @@
 
 **Agreed.** The compiler uses ownership analysis to decide when values can be accessed and when cleanup is required. The generated program performs cleanup at runtime. Programmers should not need to free ordinary values manually.
 
+## Agreed inference policy
+
+The compiler infers ordinary ownership transfers and borrows wherever it can determine the intended operation safely. Require explicit keywords only when necessary. If the intent is ambiguous, the [diagnostic](diagnostics.md) should identify the expression and explain what the programmer needs to specify.
+
+## Approved vocabulary
+
+| Concept | Pashto | Roman input |
+| --- | --- | --- |
+| Owner | `مالک` | `malik` |
+| Borrow | `قرض` | `qarz` |
+| Move | `انتقال` | `intiqal` |
+| Copy | `نقل` | `naqal` |
+| Reference | `حواله` | `hawala` |
+| Shared | `شريک` | `shareek` |
+| Unsafe | `خطرناک` | `khatarnak` |
+
+The vocabulary is agreed. The grammar for explicit annotations and the operations allowed in unsafe code remain open.
+
+## Example for review
+
+```text
+نوم = "حسن"
+وليکه(نوم)
+وليکه(نوم)
+```
+
+If the display function only reads its input, each call can borrow the text temporarily. The programmer can display the name twice without writing `قرض` or requesting a copy. If a function instead takes ownership, a later use must point the learner back to the transfer.
+
 ## Proposed rules
 
 - A resource has one owner. Moving it transfers responsibility for cleanup.

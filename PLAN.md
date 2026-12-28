@@ -34,3 +34,5 @@
 **Agreed vocabulary.** Use `قسم` for type, `انتخاب` for enum and `وګوره` for pattern matching. See [custom types](plan/custom-types.md).
 
 **Agreed error handling.** Use compiler-checked Result and Option types. Give detailed, actionable compiler errors in Pakistani Pashto by default.
+
+**Agreed ownership policy.** Infer ownership and borrowing wherever possible. See [ownership](plan/ownership.md) for the approved vocabulary and an example of two consecutive reads.
