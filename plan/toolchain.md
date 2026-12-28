@@ -4,6 +4,10 @@
 
 **Agreed.** One tool should provide the development workflow in Pakistani Pashto. Commands, help, diagnostics and suggested fixes should all use familiar wording.
 
+## Approved package commands
+
+The [package manager](packages.md) supports Pashto commands and Roman aliases for adding, removing, updating and publishing packages. Each underscore stays inside a single command word.
+
 ## Draft command vocabulary
 
 Keep the executable name `jaba` easy to type. Offer a Roman Pashto spelling for each command so a fresh terminal needs no special keyboard. Each pair would invoke the same operation.
@@ -24,4 +28,4 @@ Ask a new user to find help, create a project, build it and run it with only a L
 
 ## Open decisions
 
-Review the verbs and Roman spellings with speakers. Choose names for checking, formatting, documentation and package management. Decide how to show both scripts in help while keeping examples easy to copy.
+Review the verbs and Roman spellings with speakers. Choose names for checking, formatting and documentation. Decide how to show both scripts in help while keeping examples easy to copy.

@@ -97,3 +97,7 @@ See the [seven approved terms](ownership.md) for ownership, borrowing and relate
 ## Concurrency
 
 Use `تالا` (Tala) for lock and `بې_انتظاره` (Be_intizara) for async. See [concurrency](concurrency.md) for the remaining proposals.
+
+## Modules and imports
+
+Use `برخه` for module, `راوړه` for import, `نه` for from and `په_نوم` for as. See [module vocabulary](modules.md) and [package commands](packages.md).
