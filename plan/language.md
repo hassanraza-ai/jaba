@@ -32,12 +32,16 @@ A gives every function the same call shape. B puts the verb where a speaker migh
 
 Allow [word-based comparisons](comparisons.md) wherever their symbolic equivalents are valid, including conditions and loops. The same principle applies to [arithmetic and assignment](arithmetic.md). Each Pashto form follows the same type, precedence and evaluation rules as its symbolic equivalent.
 
+## Mutable declarations · agreed
+
+Prefix a declaration with `بدلېدونکی` to allow reassignment.
+
 ## Vocabulary
 
 Review [reserved words](keywords.md) separately from library names. For screen output, compare `وليکه` and `وښيه` with speakers. Both are candidates for an ordinary function.
 
 ## Open decisions
 
-- Try inferred static types with whole numbers, text and booleans. Decide how reassignment works and how a programmer requests a mutable value.
+- Try inferred static types with whole numbers, text and booleans. Review the proposed default for unmarked [variables](variables.md).
 - Decide indentation width, tab handling and how the editor explains mismatched indentation in right-to-left text.
 - Choose spellings with Pakistani Pashto speakers. Record accepted keyboard variants in the input guide separately from the grammar.

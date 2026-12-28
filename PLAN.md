@@ -8,6 +8,7 @@
 | [Reserved words](plan/keywords.md) | Which words should the compiler reserve, and which should stay available as names? |
 | [Comparisons](plan/comparisons.md) | How can programmers write comparisons entirely in Pashto words? |
 | [Arithmetic and assignment](plan/arithmetic.md) | Which Pashto words can replace mathematical symbols? |
+| [Variables](plan/variables.md) | How do I declare a variable that can be reassigned? |
 | [Keyboard and script](plan/input.md) | How can someone write Pashto code on a Latin keyboard? |
 | [Ownership](plan/ownership.md) | When does a value move, and when is it safe to borrow? |
 | [Toolchain](plan/toolchain.md) | How do we build, test and get help in Pakistani Pashto? |
@@ -21,4 +22,6 @@
 
 **Agreed operators.** The six comparisons, six arithmetic operations and assignment each have equivalent Pashto and symbolic forms.
 
-**Next discussion.** Decide how to declare names and mark values that may be reassigned.
+**Agreed keyword.** Use `بدلېدونکی` for mutable variables.
+
+**Next discussion.** Confirm the default for unmarked variables and the keyword for compile-time constants.

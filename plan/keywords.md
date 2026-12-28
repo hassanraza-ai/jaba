@@ -68,6 +68,10 @@ The phrase shapes below illustrate the vocabulary. Range endpoint inclusion and 
 
 Distinguish the range marker `نه` from logical negation by its position in the phrase.
 
+## Mutable variables · agreed
+
+Use `بدلېدونکی` to declare a [mutable variable](variables.md). The default behavior of unmarked variables is still under discussion.
+
 ## Keep the list small
 
 - Treat display and input as ordinary functions. The output call above uses a provisional name, `وليکه`.
