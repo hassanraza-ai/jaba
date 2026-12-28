@@ -2,11 +2,11 @@
 
 [Plan](../PLAN.md) · [Reserved words](keywords.md) · [Keyboard input](input.md)
 
-**Decision.** A programmer can express all six comparisons in Pashto words, including comparisons that use two symbols. Keep symbolic forms available too. Both forms return the same Boolean result and follow the same type rules. Assignment is a separate operation.
+**Decision.** A programmer can express all six comparisons in Pashto words, including comparisons that use two symbols. Keep symbolic forms available too. Both forms return the same Boolean result and follow the same type rules. See [assignment](arithmetic.md) for how to set a value.
 
-## Proposed phrases
+## Approved phrases
 
-The examples ask about a person's age. Read each row as a complete condition. The Pashto wording is open for review.
+The examples ask about a person's age. Read each row as a complete condition.
 
 | Meaning | Symbol | Pashto condition |
 | --- | --- | --- |
@@ -19,7 +19,7 @@ The examples ask about a person's age. Read each row as a complete condition. Th
 
 ## Combining conditions
 
-These drafts accept ages from 18 through 59 in whole years.
+Both conditions accept ages from 18 through 59 in whole years.
 
 ```text
 که عمر 18 يا زيات دے او عمر د 60 نه کم دے نو
@@ -38,10 +38,10 @@ Treat each complete comparison as one operation. In the phrase `18 يا زيات
     وليکه("هو")
 ```
 
-## Review before fixing the grammar
+## Grammar checks
 
 - Test both spellings of every comparison at 17, 18 and 19. At 18, only equality and the two inclusive comparisons should be true.
 - Test the combined conditions at 17, 18, 59 and 60. Exactly one condition should match each age.
 - Propose reserving common words only within complete comparison phrases where possible. Check how `نه` interacts with negation and range syntax.
-- Compare a single-keyword style with these sentence forms. Try a variable or a function call as the threshold. An inclusive comparison must evaluate each operand only once.
+- Try a variable or a function call as the threshold. An inclusive comparison must evaluate each operand only once.
 - Check mixed-direction display when a Latin keyboard enters digits, and teach both forms together in the [documentation](documentation.md).

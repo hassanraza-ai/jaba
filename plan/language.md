@@ -28,9 +28,9 @@ Both drafts display Hassan's name. Read them aloud and compare how they would lo
 
 A gives every function the same call shape. B puts the verb where a speaker might expect it. Before choosing B, try two arguments, a nested call and a long expression. Decide whether this order applies to every function or only to statements.
 
-## Comparisons · agreed
+## Operator spellings · agreed
 
-Allow [word-based comparisons](comparisons.md) wherever their symbolic equivalents are valid, including conditions and loops. The exact Pashto phrases are under review.
+Allow [word-based comparisons](comparisons.md) wherever their symbolic equivalents are valid, including conditions and loops. The same principle applies to [arithmetic and assignment](arithmetic.md). Each Pashto form follows the same type, precedence and evaluation rules as its symbolic equivalent.
 
 ## Vocabulary
 

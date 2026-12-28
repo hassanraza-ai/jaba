@@ -7,6 +7,7 @@
 | [Language](plan/language.md) | What should a short program sound like when read aloud? |
 | [Reserved words](plan/keywords.md) | Which words should the compiler reserve, and which should stay available as names? |
 | [Comparisons](plan/comparisons.md) | How can programmers write comparisons entirely in Pashto words? |
+| [Arithmetic and assignment](plan/arithmetic.md) | Which Pashto words can replace mathematical symbols? |
 | [Keyboard and script](plan/input.md) | How can someone write Pashto code on a Latin keyboard? |
 | [Ownership](plan/ownership.md) | When does a value move, and when is it safe to borrow? |
 | [Toolchain](plan/toolchain.md) | How do we build, test and get help in Pakistani Pashto? |
@@ -18,4 +19,6 @@
 
 **Agreed syntax.** Indentation defines blocks. Use `ګنې` for the fallback branch. All three [Boolean pairs](plan/keywords.md) denote the same two values.
 
-**Next discussion.** Review the six proposed Pashto comparison phrases. Word-based comparisons and their symbolic equivalents are both supported by the design.
+**Agreed operators.** The six comparisons, six arithmetic operations and assignment each have equivalent Pashto and symbolic forms.
+
+**Next discussion.** Decide how to declare names and mark values that may be reassigned.

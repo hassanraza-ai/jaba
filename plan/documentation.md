@@ -21,8 +21,12 @@
 1. Start with the [age example](keywords.md). Ask the reader to predict the result for 18.
 2. Show how typing `gani` offers `ګنې`. Explain why it aligns with the condition.
 3. Change 18 to 17 as the input age while keeping the threshold fixed. Show how the output changes from `هو` to `نه`.
-4. Show the equivalent [Pashto comparison](comparisons.md) once its wording is settled. Ask which forms include someone who is exactly 18.
+4. Show the equivalent [Pashto comparison](comparisons.md). Ask which forms include someone who is exactly 18.
 5. Have the reader move a statement outside the block and predict when it runs. Link to the indentation rule.
+
+## Sample lesson · Setting a value and checking it
+
+Walk through the [arithmetic examples](arithmetic.md). First assign the result of adding 10 and 5. Next compare the result with 15. Ask the learner which line changes the stored value and which produces a Boolean. Show both ways to write each line.
 
 ## Proposed quality checks
 

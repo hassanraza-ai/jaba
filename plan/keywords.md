@@ -39,7 +39,11 @@ All six spellings are reserved literals of one Boolean type. Each column denotes
 | `يا` | `ya` | Logical OR |
 | `نه` | `na` | Logical NOT |
 
-Use `او` to require both comparisons and `يا` to accept either. See [word-based comparisons](comparisons.md) for the six comparison operators. The spelling of each comparison is still under review.
+Use `او` to require both comparisons and `يا` to accept either. See [word-based comparisons](comparisons.md) for the six comparison operators. The phrases in that table are approved.
+
+## Arithmetic and assignment · agreed
+
+Use `جمع`, `منفي`, `ضرب`, `تقسيم`, `باقي` and `طاقت` for arithmetic. Use `برابر کړه` for assignment. The [operator table](arithmetic.md) gives typing hints and examples. Whether individual words are reserved outside operator positions remains open.
 
 ## Loop vocabulary · agreed
 
