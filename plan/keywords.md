@@ -15,7 +15,7 @@ Use `ګنې` for **else**. Typing `gani` should suggest `ګنې`. Indentation de
     وليکه("نه")
 ```
 
-For an age of 18 the example displays `هو`. For 17 it displays `نه`. The example uses the proposed words for if, then and display.
+For an age of 18 the example displays `هو`. For 17 it displays `نه`. The display function name remains provisional.
 
 ## Boolean literals · agreed
 
@@ -29,7 +29,7 @@ All six spellings are reserved literals of one Boolean type. Each column denotes
 
 **Open question.** Which pair should the toolchain display when printing a Boolean result?
 
-## Conditions and logic · proposed
+## Conditions and logic · agreed
 
 | Pashto | Roman hint | Role |
 | --- | --- | --- |
@@ -37,12 +37,35 @@ All six spellings are reserved literals of one Boolean type. Each column denotes
 | `نو` | `no` | Then |
 | `او` | `aw` | Logical AND |
 | `يا` | `ya` | Logical OR |
-| `نه` | `na` | Logical NOT, with `!` as an alternative under discussion |
+| `نه` | `na` | Logical NOT |
 
-Try `ګنې که` for else if as two words. Test `که عمر >= 18 او عمر < 60 نو` and read it aloud before settling the operators.
+Use `او` to require both comparisons and `يا` to accept either. See [word-based comparisons](comparisons.md) for the six comparison operators. The spelling of each comparison is still under review.
+
+## Loop vocabulary · agreed
+
+| Pashto | Roman hint | Role |
+| --- | --- | --- |
+| `د هر` | `da har` | For each |
+| `کښې` | `ke` | In |
+| `تر څو` | `tar so` | While |
+| `ودرېږه` | `wadrega` | Break out of the loop |
+| `دوام ورکړه` | `dawam warka` | Continue with the next iteration |
+| `د` … `نه` … `تر` … `پورې` | `da … na … tar … pore` | From a starting value to an ending value |
+
+The phrase shapes below illustrate the vocabulary. Range endpoint inclusion and the exact loop grammar remain open.
+
+```text
+د هر نوم په نومونو کښې
+    وليکه(نوم)
+
+د 1 نه تر 10 پورې
+    وليکه("سلام")
+```
+
+Distinguish the range marker `نه` from logical negation by its position in the phrase.
 
 ## Keep the list small
 
 - Treat display and input as ordinary functions. The output call above uses a provisional name, `وليکه`.
 - Leave project commands and keyboard aliases out of the source grammar.
-- Review loops, functions, returns, declarations and ownership syntax in later groups.
+- Review functions, returns, declarations and ownership syntax in later groups.

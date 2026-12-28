@@ -28,6 +28,10 @@ Both drafts display Hassan's name. Read them aloud and compare how they would lo
 
 A gives every function the same call shape. B puts the verb where a speaker might expect it. Before choosing B, try two arguments, a nested call and a long expression. Decide whether this order applies to every function or only to statements.
 
+## Comparisons · agreed
+
+Allow [word-based comparisons](comparisons.md) wherever their symbolic equivalents are valid, including conditions and loops. The exact Pashto phrases are under review.
+
 ## Vocabulary
 
 Review [reserved words](keywords.md) separately from library names. For screen output, compare `وليکه` and `وښيه` with speakers. Both are candidates for an ordinary function.

@@ -21,7 +21,8 @@
 1. Start with the [age example](keywords.md). Ask the reader to predict the result for 18.
 2. Show how typing `gani` offers `ګنې`. Explain why it aligns with the condition.
 3. Change 18 to 17 as the input age while keeping the threshold fixed. Show how the output changes from `هو` to `نه`.
-4. Have the reader move a statement outside the block and predict when it runs. Link to the indentation rule.
+4. Show the equivalent [Pashto comparison](comparisons.md) once its wording is settled. Ask which forms include someone who is exactly 18.
+5. Have the reader move a statement outside the block and predict when it runs. Link to the indentation rule.
 
 ## Proposed quality checks
 
