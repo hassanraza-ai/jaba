@@ -4,6 +4,8 @@
 
 **Agreed.** One tool should provide the development workflow in Pakistani Pashto. Commands, help, diagnostics and suggested fixes should all use familiar wording.
 
+The command line must support the full [development workflow](developer-tools.md) without a graphical session, IDE settings, extension or language server. Project settings live in `jaba.toml`.
+
 ## Approved package commands
 
 The [package manager](packages.md) supports Pashto commands and Roman aliases for adding, removing, updating and publishing packages. Each underscore stays inside a single command word.

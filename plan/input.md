@@ -6,9 +6,9 @@
 
 ## Proposed interaction
 
-Use a small vocabulary of known words and project names. The editor offers Pashto text while the programmer types Latin letters. The saved file contains the characters the programmer accepted. A build needs no keyboard extension.
+Use a small vocabulary of known words and project names. The standalone input tool or an optional editor integration offers Pashto text while the programmer types Latin letters. The saved file contains the characters the programmer accepted. A build needs no keyboard extension.
 
-| What the programmer types | What the editor offers | How to accept |
+| What the programmer types | Suggested text | How to accept |
 | --- | --- | --- |
 | `Kar_oka` at a function declaration | `کار_وکړه` | Tab |
 | `gani` at a fallback branch | `ګنې` | Tab |
@@ -20,7 +20,9 @@ Press Escape to keep the original text. Offer a word picker for new names and a 
 
 ## Plain editors
 
-Offer the same suggestions through a standalone input tool with a preview and explicit save. A plain editor can always edit the resulting UTF-8 file directly. Whether Latin letters are allowed in user-defined names remains open.
+Provide a standalone terminal input tool with suggestions, a preview and explicit save. It must work without an editor plugin or a running language server. A plain editor can always edit the resulting UTF-8 file directly. Whether Latin letters are allowed in user-defined names remains open.
+
+Right-to-left rendering varies across terminals. Preserve logical Unicode source order and provide an optional plain-text view of token names, locations and Roman hints for troubleshooting. See [developer tools](developer-tools.md).
 
 ## Review cases
 

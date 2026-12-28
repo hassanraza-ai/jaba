@@ -19,6 +19,7 @@
 | [Interoperability](plan/interop.md) | How could Jaba use Python, Rust and C libraries and expose its own functions? |
 | [Modules and imports](plan/modules.md) | How does a program use code from another module? |
 | [Packages](plan/packages.md) | How do projects declare, resolve and share dependencies? |
+| [Developer tools](plan/developer-tools.md) | How can a programmer work with a plain text editor and terminal? |
 | [Toolchain](plan/toolchain.md) | How do we build, test and get help in Pakistani Pashto? |
 | [Error handling](plan/errors.md) | How do programs handle failures and missing values safely? |
 | [Compiler diagnostics](plan/diagnostics.md) | How does a programmer locate, understand and fix an error? |
@@ -26,6 +27,8 @@
 | [Compiler](plan/compiler.md) | How will the compiler check a program and produce native code? |
 | [Documentation](plan/documentation.md) | How will GitHub Pages teach Jaba and provide a complete reference? |
 | [Roadmap](plan/roadmap.md) | Which design questions should we answer first? |
+
+**IDE independence.** All essential development workflows must work from a terminal with ordinary UTF-8 files. Editor extensions and the online playground are optional.
 
 **Agreed input model.** Write directly in Pashto or accept suggestions typed in Roman Pashto. Both paths save the same Pashto keywords.
 

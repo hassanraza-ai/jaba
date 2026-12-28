@@ -9,7 +9,7 @@ The input model is agreed. Next, review [reserved words](keywords.md) while test
 | 1 | [Script and input](input.md) | A keyboard walkthrough covers a new identifier, ambiguous spelling, a string and a plain-editor fallback. |
 | 2 | [Language](language.md) | Speakers have reviewed a greeting, a condition and a two-argument function. Each has one agreed reading and expected output. |
 | 3 | [Ownership](ownership.md) | Examples distinguish moves, copies and borrows. Each invalid example has a proposed Pashto explanation. |
-| 4 | [Toolchain](toolchain.md) | The same create-to-run walkthrough works on paper with both Pashto and Latin keyboards. |
+| 4 | [Toolchain](toolchain.md) | The [IDE-independent walkthrough](developer-tools.md) covers both Pashto and Latin keyboards, terminal debugging and automated checks. |
 | 5 | [Compiler](compiler.md) | We have chosen an initial platform, backend evaluation criteria and the smallest program that will exercise ownership and native output. |
 | 6 | [Documentation](documentation.md) | A learner can follow a draft lesson and find the corresponding reference entry in the proposed GitHub Pages navigation. |
 | 7 | [Interoperability](interop.md) | We can trace one call in each direction, including data ownership, runtime requirements and failure handling. |
