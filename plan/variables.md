@@ -34,5 +34,5 @@ Make unmarked variables immutable by default. Under this proposal, the compiler 
 ## Open decisions
 
 - Confirm how unmarked declarations behave.
-- Consider `ثابت` for a constant whose value must be known at compile time. An immutable variable could still receive a value at runtime.
-- Review type names, inference and optional annotations separately.
+- Consider `ټاکلے` for a constant whose value must be known at compile time. An immutable variable could still receive a value at runtime.
+- Review [type names](types.md), inference and optional annotations separately.
