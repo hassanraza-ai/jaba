@@ -56,7 +56,7 @@ Use `جمع`, `منفي`, `ضرب`, `تقسيم`, `باقي` and `طاقت` for 
 | `دوام ورکړه` | `dawam warka` | Continue with the next iteration |
 | `د` … `نه` … `تر` … `پورې` | `da … na … tar … pore` | From a starting value to an ending value |
 
-The phrase shapes below illustrate the vocabulary. Range endpoint inclusion and the exact loop grammar remain open.
+The phrase shapes below illustrate the vocabulary. Both range endpoints are included. The exact loop grammar remains open.
 
 ```text
 د هر نوم په نومونو کښې
@@ -70,7 +70,7 @@ Distinguish the range marker `نه` from logical negation by its position in the
 
 ## Mutable variables · agreed
 
-Use `بدلېدونکی` to declare a [mutable variable](variables.md). The default behavior of unmarked variables is still under discussion.
+Use `بدلېدونکی` to declare a [mutable variable](variables.md). Unmarked variables are immutable.
 
 ## Functions · vocabulary
 

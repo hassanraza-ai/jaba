@@ -8,25 +8,14 @@
 
 Indentation groups statements. Indent the body and return to the enclosing indentation level to close it. A fallback branch starts with `ګنې` at the same level as its condition. There is no closing keyword or brace. See the [conditional example and Boolean literals](keywords.md).
 
-## Two ways to say the same thing
+## Function calls · agreed
 
-Both drafts display Hassan's name. Read them aloud and compare how they would look inside a larger program.
-
-### A · Function call
+Place the argument list after the function name. Separate arguments with either comma spelling.
 
 ```text
 نوم = "حسن"
 وليکه(نوم)
 ```
-
-### B · Verb at the end
-
-```text
-نوم = "حسن"
-نوم وليکه
-```
-
-A gives every function the same call shape. B puts the verb where a speaker might expect it. Before choosing B, try two arguments, a nested call and a long expression. Decide whether this order applies to every function or only to statements.
 
 ## Operator spellings · agreed
 
@@ -34,7 +23,7 @@ Allow [word-based comparisons](comparisons.md) wherever their symbolic equivalen
 
 ## Mutable declarations · agreed
 
-Prefix a declaration with `بدلېدونکی` to allow reassignment.
+Plain bindings are immutable. Prefix a declaration with `بدلېدونکی` to allow reassignment.
 
 ## Vocabulary
 
@@ -42,6 +31,6 @@ Keep [reserved words](keywords.md) separate from [standard library functions](st
 
 ## Open decisions
 
-- Try inferred static types with whole numbers, text and booleans. Review the proposed default for unmarked [variables](variables.md).
-- Decide indentation width, tab handling and how the editor explains mismatched indentation in right-to-left text.
+- Try inferred static types with whole numbers, text and booleans.
+- Use four spaces per level. Decide tab handling and how the editor explains mismatched indentation in right-to-left text.
 - Choose spellings with Pakistani Pashto speakers. Record accepted keyboard variants in the input guide separately from the grammar.

@@ -32,4 +32,4 @@ To check the stored value, write `نتيجه د 15 سره برابر دے` or `�
 
 - Set precedence and associativity for all spellings together. Test mixed expressions such as `2 جمع 3 * 4` against their symbolic equivalents.
 - Specify integer division, division by zero, negative remainders, overflow and unary minus.
-- Confirm the default for unmarked [variables](variables.md). Decide whether `جمع` can also be a function name outside operator positions.
+- Decide whether `جمع` can also be a function name outside operator positions.

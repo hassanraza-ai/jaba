@@ -2,7 +2,7 @@
 
 [Plan](../PLAN.md) · [Vision](vision.md)
 
-Review the [core specification](spec.md) alongside the [reserved words](keywords.md) and keyboard walkthrough. These milestones produce design decisions and examples. Implementation is a later phase.
+Review the [core specification](spec.md) alongside the [reserved words](keywords.md) and keyboard walkthrough. These milestones produce design decisions and examples. The [v0.1.0 roadmap](v0.1.md) proposes the implementation sequence and [release checks](v0.1-tests.md). Implementation is a later phase.
 
 | Order | Discussion | Ready to move on when… |
 | --- | --- | --- |

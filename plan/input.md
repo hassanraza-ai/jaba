@@ -20,7 +20,7 @@ Press Escape to keep the original text. Offer a word picker for new names and a 
 
 ## Plain editors
 
-Provide a standalone terminal input tool with suggestions, a preview and explicit save. It must work without an editor plugin or a running language server. A plain editor can always edit the resulting UTF-8 file directly. Whether Latin letters are allowed in user-defined names remains open.
+Provide a standalone terminal input tool with suggestions, a preview and explicit save. It must work without an editor plugin or a running language server. A plain editor can always edit the resulting UTF-8 file directly. User-defined names may use Pashto or Latin letters.
 
 Right-to-left rendering varies across terminals. Preserve logical Unicode source order and provide an optional plain-text view of token names, locations and Roman hints for troubleshooting. See [developer tools](developer-tools.md).
 

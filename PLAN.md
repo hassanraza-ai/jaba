@@ -4,6 +4,7 @@
 
 | Module | Design question |
 | --- | --- |
+| [Proposed v0.1.0 roadmap](plan/v0.1.md) | What should the first native compiler release demonstrate and how will it be tested? |
 | [Language specification draft](plan/spec.md) | How do source files, grammar and type rules fit together? |
 | [Language](plan/language.md) | What should a short program sound like when read aloud? |
 | [Reserved words](plan/keywords.md) | Which words should the compiler reserve, and which should stay available as names? |
@@ -30,6 +31,8 @@
 | [Roadmap](plan/roadmap.md) | Which design questions should we answer first? |
 
 **IDE independence.** All essential development workflows must work from a terminal with ordinary UTF-8 files. Editor extensions and the online playground are optional.
+
+**Approved conventions.** The [fourteen core conventions](plan/spec.md) are agreed. The remaining draft grammar and proposed release scope are open for review.
 
 **Agreed input model.** Write directly in Pashto or accept suggestions typed in Roman Pashto. Both paths save the same Pashto keywords.
 

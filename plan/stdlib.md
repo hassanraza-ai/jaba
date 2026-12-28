@@ -59,7 +59,7 @@ The stages group use cases. Basic testing and diagnostics belong in the first st
 - Existing examples use `شمېر` as a variable. Prefer ordinary functions with a qualified fallback when a local name hides a built-in. Decide the qualification syntax before reserving names.
 - Resolve the module name `ليک` and the proposed text type of the same name by context or an import alias.
 - Use [Result and Option](errors.md) consistently for failures and absence. Explain [borrowing and mutation](ownership.md) in every public signature.
-- Decide indexing, overflow and string slicing once for the whole library. Specify how error positions map to the original source or input.
+- Arrays use zero-based indexing. Decide overflow and string slicing consistently across the library. Specify how error positions map to the original source or input.
 
 ## Beyond the core library
 

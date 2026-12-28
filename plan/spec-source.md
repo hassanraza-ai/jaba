@@ -2,7 +2,7 @@
 
 [Specification](spec.md) · [Grammar](spec-grammar.md) · [Keyboard input](input.md)
 
-**Agreed.** Use canonical Pashto keywords, UTF-8 files, indentation-based blocks and an IDE-independent toolchain. Projects use `jaba.toml`. The precise conventions below are proposed.
+**Agreed.** Use canonical Pashto keywords, UTF-8 files, indentation-based blocks and an IDE-independent toolchain. Projects use `jaba.toml`. Apply the [approved conventions](spec.md) below. Additional lexical details and directory layouts are proposals.
 
 ## Files
 

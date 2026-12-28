@@ -22,9 +22,9 @@ Both examples start at 25 and finish at 26. The second line updates the existing
 عمر برابر کړه عمر جمع 1
 ```
 
-## Default behavior · proposed
+## Default behavior · agreed
 
-Make unmarked variables immutable by default. Under this proposal, the compiler would reject the second line below and point to the declaration where the programmer could add `بدلېدونکی`.
+Unmarked variables are immutable by default. The compiler must reject the second line below and point to the declaration where the programmer could add `بدلېدونکی`.
 
 ```text
 عمر = 25
@@ -33,6 +33,5 @@ Make unmarked variables immutable by default. Under this proposal, the compiler 
 
 ## Open decisions
 
-- Confirm how unmarked declarations behave.
 - Consider `ټاکلے` for a constant whose value must be known at compile time. An immutable variable could still receive a value at runtime.
 - Review [type names](types.md) and variable annotation syntax separately from [function type inference](functions.md).
