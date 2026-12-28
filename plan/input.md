@@ -10,6 +10,7 @@ Use a small vocabulary of known words and project names. The editor offers Pasht
 
 | What the programmer types | What the editor offers | How to accept |
 | --- | --- | --- |
+| `Kar_oka` at a function declaration | `کار_وکړه` | Tab |
 | `gani` at a fallback branch | `ګنې` | Tab |
 | `ka` in a condition | `که` | Tab |
 | `walika` or `wlika` | `وليکه` | Tab |

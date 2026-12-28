@@ -9,6 +9,7 @@
 | [Comparisons](plan/comparisons.md) | How can programmers write comparisons entirely in Pashto words? |
 | [Arithmetic and assignment](plan/arithmetic.md) | Which Pashto words can replace mathematical symbols? |
 | [Type names](plan/types.md) | Which everyday Pakistani Pashto words fit the examples? |
+| [Functions](plan/functions.md) | How do we name functions, return values and start a program? |
 | [Variables](plan/variables.md) | How do I declare a variable that can be reassigned? |
 | [Keyboard and script](plan/input.md) | How can someone write Pashto code on a Latin keyboard? |
 | [Ownership](plan/ownership.md) | When does a value move, and when is it safe to borrow? |
@@ -25,4 +26,4 @@
 
 **Agreed keyword.** Use `بدلېدونکی` for mutable variables.
 
-**Next discussion.** Read the draft type names aloud, then settle the default for unmarked variables and the constant keyword.
+**Next discussion.** Decide whether a program may run top-level statements, define `شروع()`, or choose either style.

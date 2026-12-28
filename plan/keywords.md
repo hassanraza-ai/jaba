@@ -72,8 +72,12 @@ Distinguish the range marker `نه` from logical negation by its position in the
 
 Use `بدلېدونکی` to declare a [mutable variable](variables.md). The default behavior of unmarked variables is still under discussion.
 
+## Functions · vocabulary
+
+Use `کار_وکړه` (Roman input `Kar_oka`) for function declarations and `واپس ورکړه` for returns. See [functions](functions.md) for the full vocabulary and open syntax choices.
+
 ## Keep the list small
 
 - Treat display and input as ordinary functions. The output call above uses a provisional name, `وليکه`.
 - Leave project commands and keyboard aliases out of the source grammar.
-- Review functions, returns, declarations and ownership syntax in later groups.
+- Review declaration and ownership syntax in later groups.
