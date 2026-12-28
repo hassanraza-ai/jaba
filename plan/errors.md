@@ -4,7 +4,7 @@
 
 ## Agreed design
 
-Use Rust-inspired Result and Option types with compiler-enforced handling. The names below describe their roles while we choose the Pakistani Pashto spellings.
+Use Rust-inspired Result and Option types with compiler-enforced handling. The English type labels below map to the agreed Pakistani Pashto vocabulary.
 
 | Type | Outcomes | Example |
 | --- | --- | --- |
@@ -24,6 +24,34 @@ An empty register can be a successful read. A missing pupil and a failed read re
 
 Open the register. If the read fails, report the reason and stop. Otherwise search for the pupil. Display the pupil's name if found, or explain that no record matched. Test the three outcomes independently.
 
-## Open vocabulary and syntax
+## Agreed vocabulary
 
-Review the names for both types and their variants. Decide how to propagate failures, whether to allow deliberate discards, and how to spell a fallback. Keep `نشته` as a candidate for absence until the [type vocabulary](types.md) is settled.
+| Role | Pashto | Roman input |
+| --- | --- | --- |
+| Result | `نتيجه` | `natija` |
+| Success / Ok | `کامياب` | `kamyab` |
+| Error / Err | `غلطي` | `ghalti` |
+| Option | `امکان` | `imkan` |
+| Some | `شته` | `shta` |
+| None | `نشته` | `nishta` |
+| Try | `کوشش_وکړه` | `koshish_oka` |
+| Fail | `ناکام` | `nakam` |
+| Panic | `بند_کړه` | `band_ka` |
+| Warning | `خبردارے` | `khabardaray` |
+
+## Example for review
+
+```text
+ځواب = فايل_ولوله("data.txt")
+وګوره ځواب
+    کامياب(معلومات)
+        وليکه(معلومات)
+    غلطي(مسئله)
+        وليکه(مسئله)
+```
+
+The second branch displays the reason the read failed. The file and display function names are illustrative.
+
+## Open syntax decisions
+
+Decide how to propagate failures, whether to allow deliberate discards and how to write a fallback. Specify which vocabulary items require reserved words.

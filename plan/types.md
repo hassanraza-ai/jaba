@@ -2,7 +2,7 @@
 
 [Plan](../PLAN.md) · [Variables](variables.md) · [Boolean values](keywords.md)
 
-**Draft for speaker review.** Aim for words a teacher in Khyber Pakhtunkhwa could use to explain a line of code aloud. The general term for type is `قسم`. Character and array retain their original names. Other type names remain proposals. The approved mutable keyword remains `بدلېدونکی`.
+**Draft for speaker review.** Aim for words a teacher in Khyber Pakhtunkhwa could use to explain a line of code aloud. The general term for type is `قسم`. Character and array retain their original names. The [absence marker](errors.md) is agreed. Remaining names in the table are proposals. The approved mutable keyword remains `بدلېدونکی`.
 
 | Concept | Name | Example or teaching cue |
 | --- | --- | --- |
@@ -26,7 +26,7 @@
 
 Here `هو_نه` names the type. The value `سم` is one of the six approved Boolean spellings. The underscore keeps the name together and avoids interpreting `نه` as negation.
 
-An empty name (`""`) is still text. Use the proposed `نشته` when a name is missing entirely. The representation of optional values remains open.
+An empty name (`""`) is still text. Use `نشته` when a name is missing entirely. The representation of optional values remains open.
 
 ## Review questions
 

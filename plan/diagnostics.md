@@ -4,6 +4,19 @@
 
 **Decision.** Give detailed errors by default in everyday Pakistani Pashto. A learner should be able to locate the problem, understand the cause and make a correction without turning on a special flag.
 
+## Agreed modes
+
+Label errors `غلطي` (ghalti) and warnings `خبردارے` (khabardaray).
+
+| Mode | Output |
+| --- | --- |
+| Beginner | Step-by-step explanations, examples and learning resources |
+| Normal (default) | Detailed cause, source location and suggested correction |
+| Expert | Concise technical message with the code and location |
+| Machine | Structured JSON for editors and development tools |
+
+The mode changes how findings are presented. All four modes report the same underlying problems.
+
 ## Proposed message layout
 
 1. Lead with the problem, a searchable code and the filename, line and column. Use one-based locations in the terminal.
@@ -18,7 +31,7 @@ Proposed output for a two-line program in which the author declared `نوم` and
 
 ```text
 J1001   salam.jaba:2:7
-تېروتنه — «نام» دلته نه پېژندل کېږي.
+غلطي — «نام» دلته نه پېژندل کېږي.
 
 1 | نوم = "حسن"
 2 | وليکه(نام)

@@ -85,3 +85,7 @@ Use `کار_وکړه` (Roman input `Kar_oka`) for function declarations and `و�
 ## Custom types
 
 Use `Jorka` for the structure keyword in Roman input, `خپل` for self, `خاصيت` for trait and `عملي_کړه` for implementation. Use `قسم` (Qism) for type, `انتخاب` (Intikhab) for enum and `وګوره` (Wagora) for match. See the [traffic light example](custom-types.md).
+
+## Errors and missing values
+
+Use `غلطي` (ghalti) for the error branch of `نتيجه` and for compiler errors. See the [approved vocabulary](errors.md) and [four diagnostic modes](diagnostics.md).
