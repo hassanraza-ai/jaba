@@ -93,3 +93,7 @@ Use `غلطي` (ghalti) for the error branch of `نتيجه` and for compiler er
 ## Ownership and borrowing
 
 See the [seven approved terms](ownership.md) for ownership, borrowing and related operations. Ordinary code relies on compiler inference. Explicit keywords are required only where necessary.
+
+## Concurrency
+
+Use `تالا` (Tala) for lock and `بې_انتظاره` (Be_intizara) for async. See [concurrency](concurrency.md) for the remaining proposals.

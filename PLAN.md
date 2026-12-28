@@ -17,6 +17,7 @@
 | [Toolchain](plan/toolchain.md) | How do we build, test and get help in Pakistani Pashto? |
 | [Error handling](plan/errors.md) | How do programs handle failures and missing values safely? |
 | [Compiler diagnostics](plan/diagnostics.md) | How does a programmer locate, understand and fix an error? |
+| [Concurrency](plan/concurrency.md) | Which words describe locks and asynchronous functions? |
 | [Compiler](plan/compiler.md) | How will the compiler check a program and produce native code? |
 | [Documentation](plan/documentation.md) | How will GitHub Pages teach Jaba and provide a complete reference? |
 | [Roadmap](plan/roadmap.md) | Which design questions should we answer first? |
