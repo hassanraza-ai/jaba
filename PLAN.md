@@ -17,7 +17,7 @@
 | [Toolchain](plan/toolchain.md) | How do we build, test and get help in Pakistani Pashto? |
 | [Error handling](plan/errors.md) | How do programs handle failures and missing values safely? |
 | [Compiler diagnostics](plan/diagnostics.md) | How does a programmer locate, understand and fix an error? |
-| [Concurrency](plan/concurrency.md) | Which words describe locks and asynchronous functions? |
+| [Concurrency](plan/concurrency.md) | How do tasks communicate and release locks safely? |
 | [Compiler](plan/compiler.md) | How will the compiler check a program and produce native code? |
 | [Documentation](plan/documentation.md) | How will GitHub Pages teach Jaba and provide a complete reference? |
 | [Roadmap](plan/roadmap.md) | Which design questions should we answer first? |
@@ -37,3 +37,5 @@
 **Agreed error handling.** Use compiler-checked Result and Option types. Give detailed, actionable compiler errors in Pakistani Pashto by default.
 
 **Agreed ownership policy.** Infer ownership and borrowing wherever possible. See [ownership](plan/ownership.md) for the approved vocabulary and an example of two consecutive reads.
+
+**Agreed concurrency model.** Use lightweight tasks, structured concurrency, channels, automatic scheduling across cores, async/await and compile-time data race checks in safe code. Locks release automatically on scope exit, including early returns.

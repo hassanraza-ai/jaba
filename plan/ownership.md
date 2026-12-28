@@ -32,6 +32,10 @@ The vocabulary is agreed. The grammar for explicit annotations and the operation
 
 If the display function only reads its input, each call can borrow the text temporarily. The programmer can display the name twice without writing `قرض` or requesting a copy. If a function instead takes ownership, a later use must point the learner back to the transfer.
 
+## Agreed cleanup rule for locks
+
+Release an acquired lock when its protected scope ends, including an early return. See the [concurrency plan](concurrency.md) for the expected behavior.
+
 ## Proposed rules
 
 - A resource has one owner. Moving it transfers responsibility for cleanup.

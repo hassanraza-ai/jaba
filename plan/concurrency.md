@@ -9,8 +9,24 @@
 | Lock | `تالا` | `Tala` |
 | Async | `بې_انتظاره` | `Be_intizara` |
 
-## Still under discussion
+## Approved architecture
 
-The proposed design combines lightweight tasks, channels, structured concurrency, automatic scheduling across cores, async/await and compile-time checks against data races in safe code.
+- Use lightweight tasks and schedule runnable work automatically across CPU cores.
+- Organize child tasks under a parent scope so their lifetimes are explicit.
+- Use channels to pass messages between tasks.
+- Support async/await so a waiting task can yield to other work.
+- Extend [ownership and borrowing](ownership.md) checks to reject data races in safe code at compile time.
 
-The words for acquiring and releasing a lock remain open. The candidates are `تالا_کړه` and `خلاص_کړه`. Decide whether leaving the protected scope should release the lock automatically, including on early return.
+## Automatic lock release · agreed
+
+A lock acquired for a protected scope is released automatically when control leaves that scope, including an early return. The programmer can return from inside the block without writing a separate unlock command. Suspending at an await point does not itself exit the scope.
+
+### Planned checks
+
+1. A task updates a shared counter and leaves the block normally. A second task can acquire the same lock.
+2. A task finds an invalid input and returns early from inside the block. A second task can still acquire the lock.
+3. Two tasks attempt unsynchronized writes to the same memory in safe code. The compiler should identify the conflicting accesses.
+
+## Open decisions
+
+Decide how cancellation interacts with child tasks and whether a task may hold a lock across an await point. The proposed verbs for acquiring and releasing a lock are `تالا_کړه` and `خلاص_کړه`.
