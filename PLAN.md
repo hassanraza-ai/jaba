@@ -15,6 +15,8 @@
 | [Keyboard and script](plan/input.md) | How can someone write Pashto code on a Latin keyboard? |
 | [Ownership](plan/ownership.md) | When does a value move, and when is it safe to borrow? |
 | [Toolchain](plan/toolchain.md) | How do we build, test and get help in Pakistani Pashto? |
+| [Error handling](plan/errors.md) | How do programs handle failures and missing values safely? |
+| [Compiler diagnostics](plan/diagnostics.md) | How does a programmer locate, understand and fix an error? |
 | [Compiler](plan/compiler.md) | How will the compiler check a program and produce native code? |
 | [Documentation](plan/documentation.md) | How will GitHub Pages teach Jaba and provide a complete reference? |
 | [Roadmap](plan/roadmap.md) | Which design questions should we answer first? |
@@ -30,3 +32,5 @@
 **Agreed function rules.** [Functions](plan/functions.md) support both entry styles, explicit and implicit returns, private visibility by default, type inference, default parameter values and named arguments.
 
 **Agreed vocabulary.** Use `قسم` for type, `انتخاب` for enum and `وګوره` for pattern matching. See [custom types](plan/custom-types.md).
+
+**Agreed error handling.** Use compiler-checked Result and Option types. Give detailed, actionable compiler errors in Pakistani Pashto by default.

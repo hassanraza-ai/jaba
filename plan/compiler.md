@@ -2,12 +2,12 @@
 
 [Plan](../PLAN.md) · [Ownership](ownership.md) · [Language](language.md)
 
-**Agreed.** Produce native executables and check ownership during compilation.
+**Agreed.** Produce native executables and check ownership during compilation. Enforce [error handling](errors.md) and provide [detailed Pashto diagnostics](diagnostics.md) by default.
 
 ## Proposed pipeline
 
 1. Read UTF-8 source. Track original source spans so diagnostics can highlight the exact spelling the author sees.
-2. Parse expressions and statements. Resolve names and check types.
+2. Parse expressions and statements. Resolve names, check types and identify unhandled outcomes.
 3. Represent control flow explicitly. Track moves and live borrows across branches, loops and returns.
 4. Reject invalid accesses. Insert cleanup where owned values leave scope, including early exits.
 5. Generate machine code and link a native executable.
