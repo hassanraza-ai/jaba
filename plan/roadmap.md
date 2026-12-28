@@ -2,11 +2,11 @@
 
 [Plan](../PLAN.md) · [Vision](vision.md)
 
-These milestones produce design decisions and examples. Implementation is a later phase.
+The input model is agreed. Next, review [reserved words](keywords.md) while testing the keyboard walkthrough. These milestones produce design decisions and examples. Implementation is a later phase.
 
 | Order | Discussion | Ready to move on when… |
 | --- | --- | --- |
-| 1 | [Script and input](input.md) | A keyboard walkthrough covers a new identifier, ambiguous spelling, a string and a plain-editor fallback. We know what is saved. |
+| 1 | [Script and input](input.md) | A keyboard walkthrough covers a new identifier, ambiguous spelling, a string and a plain-editor fallback. |
 | 2 | [Language](language.md) | Speakers have reviewed a greeting, a condition and a two-argument function. Each has one agreed reading and expected output. |
 | 3 | [Ownership](ownership.md) | Examples distinguish moves, copies and borrows. Each invalid example has a proposed Pashto explanation. |
 | 4 | [Toolchain](toolchain.md) | The same create-to-run walkthrough works on paper with both Pashto and Latin keyboards. |

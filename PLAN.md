@@ -5,10 +5,13 @@
 | Module | Design question |
 | --- | --- |
 | [Language](plan/language.md) | What should a short program sound like when read aloud? |
+| [Reserved words](plan/keywords.md) | Which words should the compiler reserve, and which should stay available as names? |
 | [Keyboard and script](plan/input.md) | How can someone write Pashto code on a Latin keyboard? |
 | [Ownership](plan/ownership.md) | When does a value move, and when is it safe to borrow? |
 | [Toolchain](plan/toolchain.md) | How do we build, test and get help in Pakistani Pashto? |
 | [Compiler](plan/compiler.md) | How will the compiler check a program and produce native code? |
 | [Roadmap](plan/roadmap.md) | Which design questions should we answer first? |
 
-**Next discussion.** Try writing the same two-line program using direct Pashto input and Roman Pashto suggestions. Decide what should be saved in the source file and what should happen in a plain editor.
+**Agreed input model.** Write directly in Pashto or accept suggestions typed in Roman Pashto. Both paths save the same Pashto keywords.
+
+**Next discussion.** Review the conditional example in [reserved words](plan/keywords.md), then the logic words. Record each approved group there as we go.

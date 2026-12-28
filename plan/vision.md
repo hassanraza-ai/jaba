@@ -7,7 +7,7 @@ Jaba is a planned native programming language for people who speak Pakistani Pas
 - Compile programs to native executables.
 - Use Pakistani Pashto vocabulary throughout the language and unified toolchain.
 - Use ownership and compile-time analysis to manage memory automatically.
-- Prioritize Pashto script while keeping the language accessible to people who cannot type it directly. The input method is open.
+- Save source keywords in Pashto script. Support Roman Pashto typing through [interactive completion](input.md).
 
 ## How to judge the design
 

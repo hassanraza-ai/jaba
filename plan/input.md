@@ -2,9 +2,9 @@
 
 [Plan](../PLAN.md) · [Language](language.md) · [Toolchain](toolchain.md)
 
-**Agreed goal.** Make Pashto script practical for people who have never used a Pashto keyboard.
+**Decision.** Pashto script is the canonical source form. Support direct typing and Roman Pashto input with interactive completion. The compiler recognizes the saved Pashto keywords. Roman hints belong to the input tool and do not reserve names in source. Terminal command aliases are a separate toolchain choice.
 
-## Proposal · Roman input with Pashto completion
+## Proposed interaction
 
 Use a small vocabulary of known words and project names. The editor offers Pashto text while the programmer types Latin letters. The saved file contains the characters the programmer accepted. A build needs no keyboard extension.
 
@@ -18,7 +18,7 @@ Press Escape to keep the original text. Offer a word picker for new names and a 
 
 ## Plain editors
 
-Offer the same suggestions through a standalone input tool with a preview and explicit save. A second option is to let the compiler accept a fixed list of Roman keyword aliases directly. That would work in any editor, but would introduce multiple source spellings and possible collisions with variable names. Decide after testing both approaches.
+Offer the same suggestions through a standalone input tool with a preview and explicit save. A plain editor can always edit the resulting UTF-8 file directly. Whether Latin letters are allowed in user-defined names remains open.
 
 ## Review cases
 

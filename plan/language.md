@@ -24,14 +24,9 @@ Both drafts display Hassan's name. Read them aloud and compare how they would lo
 
 A gives every function the same call shape. B puts the verb where a speaker might expect it. Before choosing B, try two arguments, a nested call and a long expression. Decide whether this order applies to every function or only to statements.
 
-## Candidate vocabulary
+## Vocabulary
 
-| Meaning | Draft | Question for speakers |
-| --- | --- | --- |
-| Display text | وليکه / وښيه | Which best distinguishes screen output from writing a file? |
-| If … then | که … نو | Does the condition read naturally with a comparison? |
-| Otherwise | ګنې | Which spelling is most familiar? |
-| End a block | بس | Would indentation alone be clearer? |
+Review [reserved words](keywords.md) separately from library names. For screen output, compare `وليکه` and `وښيه` with speakers. Both are candidates for an ordinary function.
 
 ## Open decisions
 
