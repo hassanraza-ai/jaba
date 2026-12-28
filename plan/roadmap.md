@@ -2,7 +2,7 @@
 
 [Plan](../PLAN.md) · [Vision](vision.md)
 
-The input model is agreed. Next, review [reserved words](keywords.md) while testing the keyboard walkthrough. These milestones produce design decisions and examples. Implementation is a later phase.
+Review the [core specification](spec.md) alongside the [reserved words](keywords.md) and keyboard walkthrough. These milestones produce design decisions and examples. Implementation is a later phase.
 
 | Order | Discussion | Ready to move on when… |
 | --- | --- | --- |

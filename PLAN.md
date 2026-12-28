@@ -4,6 +4,7 @@
 
 | Module | Design question |
 | --- | --- |
+| [Language specification draft](plan/spec.md) | How do source files, grammar and type rules fit together? |
 | [Language](plan/language.md) | What should a short program sound like when read aloud? |
 | [Reserved words](plan/keywords.md) | Which words should the compiler reserve, and which should stay available as names? |
 | [Comparisons](plan/comparisons.md) | How can programmers write comparisons entirely in Pashto words? |

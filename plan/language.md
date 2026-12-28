@@ -1,6 +1,6 @@
 # Language and vocabulary
 
-[Plan](../PLAN.md) · [Input](input.md) · [Ownership](ownership.md)
+[Plan](../PLAN.md) · [Specification draft](spec.md) · [Input](input.md) · [Ownership](ownership.md)
 
 **Agreed.** Use Pakistani Pashto words. Aim for code that reads naturally and makes the order of operations clear.
 
