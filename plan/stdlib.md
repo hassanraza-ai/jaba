@@ -60,3 +60,7 @@ The stages group use cases. Basic testing and diagnostics belong in the first st
 - Resolve the module name `ليک` and the proposed text type of the same name by context or an import alias.
 - Use [Result and Option](errors.md) consistently for failures and absence. Explain [borrowing and mutation](ownership.md) in every public signature.
 - Decide indexing, overflow and string slicing once for the whole library. Specify how error positions map to the original source or input.
+
+## Beyond the core library
+
+See [optional libraries](extensions.md) for specialist applications and [interoperability](interop.md) for reusing Python, Rust and C code.

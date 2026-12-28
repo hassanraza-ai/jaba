@@ -15,6 +15,8 @@
 | [Keyboard and script](plan/input.md) | How can someone write Pashto code on a Latin keyboard? |
 | [Ownership](plan/ownership.md) | When does a value move, and when is it safe to borrow? |
 | [Standard library](plan/stdlib.md) | What can learners and application developers build with Jaba's built-in tools? |
+| [Optional libraries](plan/extensions.md) | Which specialist capabilities should ship as official packages? |
+| [Interoperability](plan/interop.md) | How could Jaba use Python, Rust and C libraries and expose its own functions? |
 | [Modules and imports](plan/modules.md) | How does a program use code from another module? |
 | [Packages](plan/packages.md) | How do projects declare, resolve and share dependencies? |
 | [Toolchain](plan/toolchain.md) | How do we build, test and get help in Pakistani Pashto? |
@@ -42,3 +44,5 @@
 **Agreed ownership policy.** Infer ownership and borrowing wherever possible. See [ownership](plan/ownership.md) for the approved vocabulary and an example of two consecutive reads.
 
 **Agreed concurrency model.** Use lightweight tasks, structured concurrency, channels, automatic scheduling across cores, async/await and compile-time data race checks in safe code. Locks release automatically on scope exit, including early returns.
+
+**Approved for exploration.** Evaluate the [compiler architecture](plan/compiler.md), optional libraries and interoperability with Python, Rust and C. Implementation choices and release timing remain open.

@@ -12,6 +12,8 @@ The input model is agreed. Next, review [reserved words](keywords.md) while test
 | 4 | [Toolchain](toolchain.md) | The same create-to-run walkthrough works on paper with both Pashto and Latin keyboards. |
 | 5 | [Compiler](compiler.md) | We have chosen an initial platform, backend evaluation criteria and the smallest program that will exercise ownership and native output. |
 | 6 | [Documentation](documentation.md) | A learner can follow a draft lesson and find the corresponding reference entry in the proposed GitHub Pages navigation. |
+| 7 | [Interoperability](interop.md) | We can trace one call in each direction, including data ownership, runtime requirements and failure handling. |
+| 8 | [Optional libraries](extensions.md) | Each candidate has an example, package boundary and evaluation criteria. |
 
 ## First walkthrough
 
