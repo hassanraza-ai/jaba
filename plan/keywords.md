@@ -2,42 +2,47 @@
 
 [Plan](../PLAN.md) · [Language](language.md) · [Keyboard input](input.md)
 
-**Status.** No individual words have been approved yet. Each table is a proposal. When a group is approved, record the accepted spelling and meaning here. Keep typing hints editable independently.
+A reserved word has a fixed role in the grammar and cannot be used as a variable or function name. Roman hints help type Pashto words. They do not reserve Latin names.
 
-A reserved word has a fixed role in the grammar and cannot be used as a variable or function name. Only the Pashto spelling would be reserved. The Roman column shows what someone could type to bring up a suggestion.
+## Fallback branch and blocks · agreed
 
-## 1. Conditions · proposed
-
-| Pashto | Roman hint | Role |
-| --- | --- | --- |
-| `که` | `ka` | Start a condition (if) |
-| `نو` | `no` | Start the matching branch (then) |
-| `ګنې` | `gane` | Start the fallback branch (else) |
-| `بس` | `bas` | Close a block (end) |
+Use `ګنې` for **else**. Typing `gani` should suggest `ګنې`. Indentation defines each branch. Returning to the enclosing level closes the block, so `بس` is unnecessary and remains available as a name.
 
 ```text
 که عمر >= 18 نو
     وليکه("هو")
 ګنې
     وليکه("نه")
-بس
 ```
 
-Read the example aloud. Compare `ګنې` with `کنه` for the fallback. Try removing `بس` and using indentation alone, especially with nested conditions. If indentation closes blocks, leave `بس` available as a name. For another condition, try `ګنې که` as two existing words.
+For an age of 18 the example displays `هو`. For 17 it displays `نه`. The example uses the proposed words for if, then and display.
 
-## 2. Logic and values · proposed
+## Boolean literals · agreed
+
+| True | False |
+| --- | --- |
+| `رښتيا` | `دروغ` |
+| `سم` | `ناسم` |
+| `صحيح` | `غلط` |
+
+All six spellings are reserved literals of one Boolean type. Each column denotes a single value. A programmer may mix spellings across pairs. For example, `سم` and `صحيح` compare equal, while `سم` and `غلط` compare unequal.
+
+**Open question.** Which pair should the toolchain display when printing a Boolean result?
+
+## Conditions and logic · proposed
 
 | Pashto | Roman hint | Role |
 | --- | --- | --- |
+| `که` | `ka` | If |
+| `نو` | `no` | Then |
 | `او` | `aw` | Logical AND |
 | `يا` | `ya` | Logical OR |
-| `رښتيا` | `rishtya` | True |
-| `دروغ` | `darogh` | False |
+| `نه` | `na` | Logical NOT, with `!` as an alternative under discussion |
 
-Try `که عمر >= 18 او عمر < 60 نو`. Review whether a pair meaning correct and incorrect would sound more natural for boolean values. Decide negation separately after trying it in a sentence.
+Try `ګنې که` for else if as two words. Test `که عمر >= 18 او عمر < 60 نو` and read it aloud before settling the operators.
 
 ## Keep the list small
 
-- Treat display and input as ordinary functions. For example, the output call above uses a provisional function name, `وليکه`.
+- Treat display and input as ordinary functions. The output call above uses a provisional name, `وليکه`.
 - Leave project commands and keyboard aliases out of the source grammar.
-- Review loops, functions, returns, declarations and ownership syntax in later groups. Try complete examples before reserving common words.
+- Review loops, functions, returns, declarations and ownership syntax in later groups.

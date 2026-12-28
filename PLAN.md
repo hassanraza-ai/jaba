@@ -1,6 +1,6 @@
 # Jaba · ژبه — design plan
 
-**Phase: planning.** Start with the [vision and agreed decisions](plan/vision.md). Each module can be reviewed independently. Command names, grammar and backend choices are drafts.
+**Phase: planning.** Start with the [vision and agreed decisions](plan/vision.md). Each module can be reviewed independently. Each module distinguishes decisions from proposals.
 
 | Module | Design question |
 | --- | --- |
@@ -10,8 +10,11 @@
 | [Ownership](plan/ownership.md) | When does a value move, and when is it safe to borrow? |
 | [Toolchain](plan/toolchain.md) | How do we build, test and get help in Pakistani Pashto? |
 | [Compiler](plan/compiler.md) | How will the compiler check a program and produce native code? |
+| [Documentation](plan/documentation.md) | How will GitHub Pages teach Jaba and provide a complete reference? |
 | [Roadmap](plan/roadmap.md) | Which design questions should we answer first? |
 
 **Agreed input model.** Write directly in Pashto or accept suggestions typed in Roman Pashto. Both paths save the same Pashto keywords.
 
-**Next discussion.** Review the conditional example in [reserved words](plan/keywords.md), then the logic words. Record each approved group there as we go.
+**Agreed syntax.** Indentation defines blocks. Use `ګنې` for the fallback branch. All three [Boolean pairs](plan/keywords.md) denote the same two values.
+
+**Next discussion.** Review the remaining conditional and logical operators.

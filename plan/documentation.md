@@ -1,0 +1,36 @@
+# Jaba documentation on GitHub Pages
+
+[Plan](../PLAN.md) · [Language](language.md) · [Toolchain](toolchain.md)
+
+**Decision.** Host comprehensive, easy-to-understand Jaba documentation on GitHub Pages. A beginner should be able to write a first program without prior programming experience. An experienced developer should be able to look up a precise rule quickly.
+
+## Proposed site navigation
+
+| Section | What readers should find |
+| --- | --- |
+| Start here | Installation, keyboard setup, a first program, the exact build command and expected output |
+| Learn Jaba | Short lessons on names, values, indentation, conditions, loops, functions, types, ownership and errors |
+| Language reference | Grammar, every reserved word and alias, operator precedence, scope, borrowing rules and edge cases |
+| Standard library | Each public API's signature, inputs, return value, ownership behavior, possible errors and examples |
+| Tools | Pashto commands, Roman input hints, editor setup, formatting, testing and project management |
+| Troubleshooting | Searchable diagnostics with the smallest failing example, cause and corrected code |
+| Cookbook | Complete small projects that combine topics, with links back to individual rules |
+
+## Sample lesson · Choosing between two branches
+
+1. Start with the [age example](keywords.md). Ask the reader to predict the result for 18.
+2. Show how typing `gani` offers `ګنې`. Explain why it aligns with the condition.
+3. Change 18 to 17 as the input age while keeping the threshold fixed. Show how the output changes from `هو` to `نه`.
+4. Have the reader move a statement outside the block and predict when it runs. Link to the indentation rule.
+
+## Proposed quality checks
+
+- Use everyday Pakistani Pashto, introduce one concept at a time and define new terms. Decide which translations to offer before publication.
+- Offer search by Pashto spelling and Roman typing hint. Test right-to-left paragraphs, mixed-direction code, keyboard navigation and narrow screens.
+- Preserve indentation and source character order when copying code. Separate commands from output.
+- Once a compiler exists, run examples against the documented release and check output and internal links before publishing. Mark draft features clearly.
+- Ask a first-time reader to finish a lesson unaided and an experienced reader to find all six Boolean spellings.
+
+## Publication
+
+During planning, keep the site outline in this module. In the implementation phase, select the documentation generator, source directory and release workflow, then publish the site through GitHub Pages.

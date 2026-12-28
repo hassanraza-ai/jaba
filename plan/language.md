@@ -4,6 +4,10 @@
 
 **Agreed.** Use Pakistani Pashto words. Aim for code that reads naturally and makes the order of operations clear.
 
+## Blocks · agreed
+
+Indentation groups statements. Indent the body and return to the enclosing indentation level to close it. A fallback branch starts with `ګنې` at the same level as its condition. There is no closing keyword or brace. See the [conditional example and Boolean literals](keywords.md).
+
 ## Two ways to say the same thing
 
 Both drafts display Hassan's name. Read them aloud and compare how they would look inside a larger program.
@@ -31,5 +35,5 @@ Review [reserved words](keywords.md) separately from library names. For screen o
 ## Open decisions
 
 - Try inferred static types with whole numbers, text and booleans. Decide how reassignment works and how a programmer requests a mutable value.
-- Compare indentation and explicit block endings using nested conditions.
+- Decide indentation width, tab handling and how the editor explains mismatched indentation in right-to-left text.
 - Choose spellings with Pakistani Pashto speakers. Record accepted keyboard variants in the input guide separately from the grammar.
