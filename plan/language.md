@@ -38,7 +38,7 @@ Prefix a declaration with `بدلېدونکی` to allow reassignment.
 
 ## Vocabulary
 
-Review [reserved words](keywords.md) separately from library names. For screen output, compare `وليکه` and `وښيه` with speakers. Both are candidates for an ordinary function.
+Keep [reserved words](keywords.md) separate from [standard library functions](stdlib.md). Use `وليکه` for output and `ولوله` for input.
 
 ## Open decisions
 

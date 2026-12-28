@@ -15,7 +15,7 @@ Use `ګنې` for **else**. Typing `gani` should suggest `ګنې`. Indentation de
     وليکه("نه")
 ```
 
-For an age of 18 the example displays `هو`. For 17 it displays `نه`. The display function name remains provisional.
+For an age of 18 the example displays `هو`. For 17 it displays `نه`. The output function is `وليکه`.
 
 ## Boolean literals · agreed
 
@@ -78,7 +78,7 @@ Use `کار_وکړه` (Roman input `Kar_oka`) for function declarations and `و�
 
 ## Keep the list small
 
-- Treat display and input as ordinary functions. The output call above uses a provisional name, `وليکه`.
+- Treat `وليکه` and `ولوله` as ordinary [built-in functions](stdlib.md).
 - Leave project commands and keyboard aliases out of the source grammar.
 - Review declaration and ownership syntax in later groups.
 

@@ -14,6 +14,7 @@
 | [Variables](plan/variables.md) | How do I declare a variable that can be reassigned? |
 | [Keyboard and script](plan/input.md) | How can someone write Pashto code on a Latin keyboard? |
 | [Ownership](plan/ownership.md) | When does a value move, and when is it safe to borrow? |
+| [Standard library](plan/stdlib.md) | What can learners and application developers build with Jaba's built-in tools? |
 | [Modules and imports](plan/modules.md) | How does a program use code from another module? |
 | [Packages](plan/packages.md) | How do projects declare, resolve and share dependencies? |
 | [Toolchain](plan/toolchain.md) | How do we build, test and get help in Pakistani Pashto? |

@@ -23,7 +23,7 @@ Modules are private by default. An import brings accessible names into scope. It
 راوړه فايل
 ```
 
-These examples illustrate imports of math, time and file modules. The standard library catalog is still open. A project uses the [package manager](packages.md) to declare external dependencies and imports modules in Pashto source.
+These examples illustrate imports of math, time and file modules. All three names are in the [approved standard library vocabulary](stdlib.md). A project uses the [package manager](packages.md) to declare external dependencies and imports modules in Pashto source.
 
 ## Open grammar questions
 

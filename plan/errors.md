@@ -50,7 +50,7 @@ Open the register. If the read fails, report the reason and stop. Otherwise sear
         وليکه(مسئله)
 ```
 
-The second branch displays the reason the read failed. The file and display function names are illustrative.
+The second branch displays the reason the read failed. The file function name is illustrative. The display function is `وليکه`.
 
 ## Open syntax decisions
 

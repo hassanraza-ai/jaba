@@ -11,7 +11,7 @@
 | Start here | Installation, keyboard setup, a first program, the exact build command and expected output |
 | Learn Jaba | Short lessons on names, values, indentation, conditions, loops, functions, types, ownership and errors |
 | Language reference | Grammar, every reserved word and alias, operator precedence, scope, borrowing rules and edge cases |
-| Standard library | Each public API's signature, inputs, return value, ownership behavior, possible errors and examples |
+| [Standard library](stdlib.md) | Each public API's signature, inputs, return value, ownership behavior, possible errors and examples |
 | Tools | Pashto commands, Roman input hints, editor setup, formatting, testing and project management |
 | Troubleshooting | A [diagnostic guide](diagnostics.md) searchable by error code and Pashto wording, with a failing example, cause and corrected code |
 | Cookbook | Complete small projects that combine topics, with links back to individual rules |
