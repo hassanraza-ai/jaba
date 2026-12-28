@@ -81,3 +81,7 @@ Use `کار_وکړه` (Roman input `Kar_oka`) for function declarations and `و�
 - Treat display and input as ordinary functions. The output call above uses a provisional name, `وليکه`.
 - Leave project commands and keyboard aliases out of the source grammar.
 - Review declaration and ownership syntax in later groups.
+
+## Custom types
+
+Use `Jorka` for the structure keyword in Roman input, `خپل` for self, `خاصيت` for trait and `عملي_کړه` for implementation. See [custom types](custom-types.md) for the proposed source spelling, the role of `قسم` and the pattern matching example.

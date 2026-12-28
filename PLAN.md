@@ -9,6 +9,7 @@
 | [Comparisons](plan/comparisons.md) | How can programmers write comparisons entirely in Pashto words? |
 | [Arithmetic and assignment](plan/arithmetic.md) | Which Pashto words can replace mathematical symbols? |
 | [Type names](plan/types.md) | Which everyday Pakistani Pashto words fit the examples? |
+| [Custom types](plan/custom-types.md) | How do structures, enumerations and traits work together? |
 | [Functions](plan/functions.md) | How do we name functions, return values and start a program? |
 | [Variables](plan/variables.md) | How do I declare a variable that can be reassigned? |
 | [Keyboard and script](plan/input.md) | How can someone write Pashto code on a Latin keyboard? |
@@ -28,4 +29,4 @@
 
 **Agreed function rules.** [Functions](plan/functions.md) support both entry styles, explicit and implicit returns, private visibility by default, type inference, default parameter values and named arguments.
 
-**Next discussion.** Choose Pakistani Pashto names for structures and enumerations.
+**Next discussion.** Confirm the role of `قسم` and choose a word for pattern matching.
