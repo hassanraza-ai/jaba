@@ -17,16 +17,16 @@
 | Self | `خپل` | `khpal` | Agreed |
 | Trait | `خاصيت` | `khasiyat` | Agreed |
 | Implement | `عملي_کړه` | `amali_kra` | Agreed |
-| Enumeration | `قسم` | `qism` | Proposed role for the chosen word |
-| General type | `ډول` | `dol` | Retained in this draft pending confirmation of the role of `قسم` |
-| Match | `وګوره` | `wagora` | Proposed |
+| Enumeration | `انتخاب` | `Intikhab` | Agreed |
+| General type | `قسم` | `Qism` | Agreed |
+| Match | `وګوره` | `Wagora` | Agreed |
 
 ## Example for review
 
 A traffic light has three possible colors. The structure holds the current color. Its method checks that color and displays the corresponding instruction.
 
 ```text
-قسم رنګ
+انتخاب رنګ
     سور
     زېړ
     شين
@@ -44,4 +44,4 @@ A traffic light has three possible colors. The structure holds the current color
                 وليکه("ځه")
 ```
 
-The draft uses indentation for each branch. Review whether `وګوره` (check) or `وټاکه` (choose) better describes selecting a branch by inspecting the value. A separate design decision is whether the compiler must reject a match that leaves out a possible color.
+The `انتخاب` declaration lists the possible colors. The `وګوره` expression selects a branch based on the current color. It remains open whether the compiler must reject a match that leaves out a possible color.

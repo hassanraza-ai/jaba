@@ -29,4 +29,4 @@
 
 **Agreed function rules.** [Functions](plan/functions.md) support both entry styles, explicit and implicit returns, private visibility by default, type inference, default parameter values and named arguments.
 
-**Next discussion.** Confirm the role of `قسم` and choose a word for pattern matching.
+**Agreed vocabulary.** Use `قسم` for type, `انتخاب` for enum and `وګوره` for pattern matching. See [custom types](plan/custom-types.md).

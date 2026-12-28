@@ -2,12 +2,12 @@
 
 [Plan](../PLAN.md) · [Variables](variables.md) · [Boolean values](keywords.md)
 
-**Draft for speaker review.** Aim for words a teacher in Khyber Pakhtunkhwa could use to explain a line of code aloud. Character and array retain their original names. Other type names remain proposals. The approved mutable keyword remains `بدلېدونکی`.
+**Draft for speaker review.** Aim for words a teacher in Khyber Pakhtunkhwa could use to explain a line of code aloud. The general term for type is `قسم`. Character and array retain their original names. Other type names remain proposals. The approved mutable keyword remains `بدلېدونکی`.
 
 | Concept | Name | Example or teaching cue |
 | --- | --- | --- |
 | Compile-time constant | `ټاکلے` | A fixed value such as seven days in a week |
-| Type | `ډول` | What kind of value is this? |
+| Type | `قسم` | What kind of value is this? |
 | Integer | `پوره شمېره` | A whole number such as −3, 0 or 25 |
 | Decimal | `اعشاري شمېره` | A number such as 2.5 |
 | String | `ليک` | A name, a sentence or any text |
