@@ -191,6 +191,7 @@ impl Parser {
                 self.need("شمېره")?;
                 Ok("decimal".into())
             }
+            "قاموس" => Ok("dictionary".into()),
             "ليک" => Ok("text".into()),
             "حرف" => Ok("char".into()),
             "هو_نه" => Ok("bool".into()),

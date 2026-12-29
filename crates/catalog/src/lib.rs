@@ -8,6 +8,11 @@ pub enum Shape {
     Ints,
     Texts,
     Decimals,
+    Dictionary,
+    Unary,
+    Predicate,
+    Binary,
+    CompareFn,
     Maybe(&'static Shape),
     Checked(&'static Shape),
 }
@@ -64,6 +69,39 @@ catalog! {
     Elapsed "وخت" "تېر_وخت" "ter_wakht" [] Int;
     Now "وخت" "اوس" "os" [] Int;
     Duration "وخت" "موده" "muda" [Int,Int] Checked(&Int);
+    DecodeParts "UTF8" "دوه_برخې" "dwa_barkhe" [Ints,Ints] Checked(&Text);
+    Buffer "UTF8" "زېرمه" "zerma" [Ints,Int,Int] Checked(&Ints);
+    DictNew "قاموس" "نوے" "naway" [] Dictionary;
+    DictGet "قاموس" "راواخله" "rawakhla" [Dictionary,Text] Maybe(&Int);
+    DictPut "قاموس" "وساته" "wasata" [Dictionary,Text,Int] Dictionary;
+    DictRemove "قاموس" "لرې_کړه" "lare_ka" [Dictionary,Text] Dictionary;
+    DictKeys "قاموس" "کيلۍ" "kilai" [Dictionary] Texts;
+    Member "ټولګه" "شته" "shta" [Ints,Int] Bool;
+    Union "ټولګه" "ګډ" "gad" [Ints,Ints] Ints;
+    Intersect "ټولګه" "شريک" "shareek" [Ints,Ints] Ints;
+    Difference "ټولګه" "فرق" "farq" [Ints,Ints] Ints;
+    Enqueue "کتار" "ورزيات_کړه" "warzyaat_ka" [Ints,Int,Int] Checked(&Ints);
+    First "کتار" "اول" "awal" [Ints] Maybe(&Int);
+    Last "کتار" "اخر" "akhar" [Ints] Maybe(&Int);
+    Dequeue "کتار" "اول_لرې_کړه" "awal_lare_ka" [Ints] Maybe(&Ints);
+    Pop "کتار" "اخر_لرې_کړه" "akhar_lare_ka" [Ints] Maybe(&Ints);
+    Priority "کتار" "لومړيتوب" "lumritob" [Ints] Maybe(&Ints);
+    ArraySlice "لړۍ" "برخه_واخله" "barkha_wakhla" [Ints,Int,Int] Checked(&Ints);
+    Reserve "لړۍ" "ځاے" "zay" [Ints,Int] Checked(&Ints);
+    Insert "لړۍ" "کېږده" "kegda" [Ints,Int,Int] Checked(&Ints);
+    Remove "لړۍ" "لرې_کړه" "lare_ka" [Ints,Int] Checked(&Ints);
+    BinarySearch "لړۍ" "نيم_لټون" "nim_latun" [Ints,Int] Checked(&Maybe(&Int));
+    Enumerate "لړۍ" "شمېرې" "shmere" [Ints] Ints;
+    Zip "لړۍ" "جوړې" "jore" [Ints,Ints] Ints;
+    Flatten "لړۍ" "نښلوه" "nakhlawa" [Ints,Ints] Ints;
+    Group "لړۍ" "ډلې" "dale" [Ints] Ints;
+    Take "لړۍ" "واخله" "wakhla" [Ints,Int] Checked(&Ints);
+    Map "لړۍ" "واړوه" "warawa" [Ints,Unary] Ints;
+    TakeMap "لړۍ" "لږ_واړوه" "lag_warawa" [Ints,Int,Unary] Checked(&Ints);
+    Filter "لړۍ" "چاڼ" "chaan" [Ints,Predicate] Ints;
+    Partition "لړۍ" "ووېشه" "wawesha" [Ints,Predicate] Ints;
+    Fold "لړۍ" "راټول_کړه" "ratol_ka" [Ints,Int,Binary] Int;
+    SortBy "لړۍ" "په_ترتيب" "pa_tarteeb" [Ints,CompareFn] Ints;
 }
 pub fn spelling(t: Shape) -> String {
     match t {
@@ -74,6 +112,11 @@ pub fn spelling(t: Shape) -> String {
         Text => "ليک".into(),
         Bool => "هو_نه".into(),
         Ints => "لړۍ[پوره شمېره]".into(),
+        Dictionary => "قاموس".into(),
+        Unary => "کار (پوره شمېره) -> پوره شمېره".into(),
+        Predicate => "کار (پوره شمېره) -> هو_نه".into(),
+        Binary => "کار (پوره شمېره، پوره شمېره) -> پوره شمېره".into(),
+        CompareFn => "کار (پوره شمېره، پوره شمېره) -> هو_نه".into(),
         Texts => "لړۍ[ليک]".into(),
         Decimals => "لړۍ[اعشاري شمېره]".into(),
     }

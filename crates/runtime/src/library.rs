@@ -44,16 +44,17 @@ pub extern "C" fn jb_minimum(v: V) -> V {
 }
 #[unsafe(no_mangle)]
 pub extern "C" fn jb_append(v: V, w: V) -> V {
-    let (Some(Data::Array(items)), Some(elem)) = (read(v), read(w)) else {
-        return fault(9);
-    };
-    let mut result = Vec::new();
-    if result.try_reserve_exact(items.len() + 1).is_err() {
-        return fault(7);
-    }
-    result.extend_from_slice(&items);
-    result.push(elem);
-    put(Data::Array(result.into()))
+    let Some(elem) = read(w) else { return fault(9) };
+    let status = HEAP.with_borrow_mut(|h| {
+        let Some(Some(Data::Array(xs))) = h.values.get_mut(v.n as usize) else {
+            return Err(fault(9));
+        };
+        let items = Rc::make_mut(xs);
+        items.try_reserve(1).map_err(|_| fault(7))?;
+        items.push(elem);
+        Ok(())
+    });
+    status.map_or_else(|e| e, |()| jb_copy(v))
 }
 #[unsafe(no_mangle)]
 pub extern "C" fn jb_replace_text(x: V, y: V, z: V) -> V {

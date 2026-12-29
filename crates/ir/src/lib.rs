@@ -16,10 +16,11 @@ pub const ARRAY: Ty = SCALAR << ELEMENT_SHIFT;
 // Keep the low bits for scalar and array constraints. Remaining bits
 // identify nominal types within one compilation, never in the ABI.
 pub const NOMINAL: Ty = Ty::MAX << 16;
-pub const VALUE: Ty = SCALAR | ARRAY | NOMINAL;
+pub const DICT: Ty = 1 << 11;
+pub const VALUE: Ty = SCALAR | ARRAY | NOMINAL | DICT;
 pub const UNIT: Ty = 1024;
 pub const ANY: Ty = VALUE | UNIT;
-pub const OWNED: Ty = TEXT | ARRAY | NOMINAL;
+pub const OWNED: Ty = TEXT | ARRAY | NOMINAL | DICT;
 #[derive(Debug, Clone, PartialEq)]
 pub enum Lit {
     Int(i64),
@@ -53,6 +54,7 @@ pub enum Op {
     Format(Vec<Id>),
     Builtin(&'static str, Vec<Id>),
     Call(usize, Vec<Option<Id>>),
+    Apply(usize, Vec<Id>),
 }
 #[derive(Debug)]
 pub enum Inst {
@@ -139,6 +141,16 @@ impl Program {
                                     v.len() == f.params.len()
                                         && v.iter().flatten().all(|r| regs.contains(r))
                                 }),
+                                Op::Apply(k, v) => {
+                                    self.bodies.get(*k).is_some_and(|body| {
+                                        matches!(body.params.len(), 1 | 2)
+                                            && body
+                                                .params
+                                                .iter()
+                                                .all(|id| self.types.get(*id) == Some(&INT))
+                                    }) && v.len() == 3
+                                        && v.iter().all(|id| regs.contains(id))
+                                }
                                 Op::Record(_, v) => {
                                     self.types[*a] & NOMINAL != 0
                                         && v.iter().all(|r| regs.contains(r))

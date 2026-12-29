@@ -320,7 +320,7 @@ impl Graph<'_> {
             let prev = i.checked_sub(1).map(|j| tokens[j].s.as_str());
             if prev != Some(".") {
                 if let Some(m) = aliases.get(&t.s).filter(|_| {
-                    !matches!(t.s.as_str(), "ليک" | "لړۍ")
+                    !matches!(t.s.as_str(), "ليک" | "لړۍ" | "قاموس")
                         || tokens.get(i + 1).is_some_and(|t| t.s == ".")
                 }) {
                     if tokens.get(i + 1).is_none_or(|d| d.s != ".") {

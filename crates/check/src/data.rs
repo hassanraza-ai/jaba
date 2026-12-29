@@ -311,6 +311,7 @@ impl Lower<'_, '_> {
 impl Registry {
     fn key(&self, p: usize, t: Ty) -> Res<String> {
         Ok(match t {
+            DICT => "dictionary".into(),
             INT => "int".into(),
             DECIMAL => "decimal".into(),
             TEXT => "text".into(),

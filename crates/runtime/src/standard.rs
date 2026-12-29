@@ -10,16 +10,16 @@ use std::collections::BTreeMap;
 use std::sync::OnceLock;
 use std::time::{SystemTime, UNIX_EPOCH};
 use unicode_normalization::UnicodeNormalization;
-type Answer = Result<Data, String>;
-const BAD: &str = "د قيمت قسم سم نه دے";
-const RANGE: &str = "قيمت د حد نه بهر دے";
+pub(super) type Answer = Result<Data, String>;
+pub(super) const BAD: &str = "د قيمت قسم سم نه دے";
+pub(super) const RANGE: &str = "قيمت د حد نه بهر دے";
 fn string(s: impl Into<Rc<str>>) -> Data {
     Text(s.into())
 }
-fn list(items: impl IntoIterator<Item = Data>) -> Data {
+pub(super) fn list(items: impl IntoIterator<Item = Data>) -> Data {
     Array(items.into_iter().collect::<Vec<_>>().into())
 }
-fn ints(v: &[Data]) -> Result<Vec<i64>, String> {
+pub(super) fn ints(v: &[Data]) -> Result<Vec<i64>, String> {
     v.iter()
         .map(|i| {
             if let Int(n) = i {
@@ -30,10 +30,10 @@ fn ints(v: &[Data]) -> Result<Vec<i64>, String> {
         })
         .collect()
 }
-fn maybe(x: Option<Data>) -> Data {
+pub(super) fn maybe(x: Option<Data>) -> Data {
     variant(i64::from(x.is_none()), x)
 }
-fn decode(values: &[Data]) -> Answer {
+pub(super) fn decode(values: &[Data]) -> Answer {
     let mut bytes = Vec::with_capacity(values.len());
     for (i, x) in values.iter().enumerate() {
         let Int(n) = x else { return Err(BAD.into()) };
@@ -289,7 +289,7 @@ fn execute(op: Operation, args: &[Data]) -> Answer {
                 .as_micros() as i64))
         }
         (Duration, [Int(a), Int(b)]) => b.checked_sub(*a).map(Int).ok_or_else(|| RANGE.into()),
-        _ => Err(BAD.into()),
+        _ => super::collections::execute(op, args),
     }
 }
 fn digits_date(s: &str) -> Result<String, String> {

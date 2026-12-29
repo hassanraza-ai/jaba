@@ -72,6 +72,12 @@ fn op(
                 matches!(x, Op::Format(_)) as i32
             )
         }
+        Op::Apply(k, args) => format!(
+            "jb_apply(f{k},{},{},{})",
+            r(args[0]),
+            r(args[1]),
+            r(args[2])
+        ),
         Op::Call(i, args) => {
             for (j, arg) in args.iter().enumerate() {
                 writeln!(

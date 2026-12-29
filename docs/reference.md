@@ -125,7 +125,7 @@ Use `کار_وکړه f[T: Trait, U](x: T, y: U)` to require a trait on T and lea
 | `ترتيب_کړه(xs)` · tarteeb_ka | Sort a mutable array stably in ascending order. O(n log n) comparisons and O(n) storage |
 | `سرچپه_کړه(xs)` · sarchapa_ka | Reverse a mutable array. O(n) time and storage |
 | `د_ترتيب_شمېرې(xs)` · da_tarteeb_shmere | Return the original zero-based indices in stable sorted order. Use these to read related arrays |
-| `ورزيات_کړه(xs, item)` · warzyaat_ka | Append to a mutable array, consuming an owned element. Copies the array storage in O(n) time |
+| `ورزيات_کړه(xs, item)` · warzyaat_ka | Append to a mutable array, consuming an owned element. Reuses unique array storage when possible. Growth or a shared snapshot may require O(n) copying |
 | `بدل_کړه(s, old, new)` · badal_ka | Return text with non-overlapping literal matches replaced. Empty search keeps the original |
 | `صفا_کړه(s)` · safa_ka | Trim Unicode whitespace at both ends |
 | `جلا_کړه(s, sep)` · jala_ka | Split on a literal separator, retaining empty fields. An empty separator selects grapheme clusters |
@@ -148,3 +148,17 @@ From a project, write `راوړه وخت` and call `وخت.اوس()`. A project 
 | وخت | `اوس` is Unix time in seconds. `سيمه` converts seconds to an RFC 3339 timestamp in a named time zone. `ثانيې` parses a timestamp. `تېر_وخت` is elapsed microseconds from the first call. `نېټه` checks a Gregorian date and writes it with Pakistani Pashto digits |
 
 Standard functions borrow all inputs. Text and array results own their values. Treat each `نتيجه` and `امکان` separately. The catalog's extra Pashto spellings are provisional.
+
+### Collections and algorithm arguments
+
+Use `jaba kitabtoon` with the module name to see the exact signature of each operation. The following modules accept integer arrays unless indicated. They return new values and keep the source valid. Optional values distinguish absence from an empty result.
+
+| Import | Operations |
+| --- | --- |
+| `راوړه قاموس` | Create a text-to-integer dictionary with `قاموس.نوے()`. Set or replace an entry with `وساته`, look up with `راواخله`, remove with `لرې_کړه` and iterate the sorted key list from `کيلۍ`. A stored zero is present. Updates copy the map |
+| `راوړه ټولګه` | Check membership with `شته`. Union, intersection and difference return sorted unique items |
+| `راوړه کتار` | A bounded append reports a full queue. Inspect the first or last value before removing it. Removing from the front implements FIFO, removing from the back implements a stack. Priority removal deletes a maximum. Removal returns the remaining array or absence on empty input |
+| `راوړه لړۍ` | Copy a half-open slice, reserve additional storage, insert or remove an element, or search a sorted array. Binary search checks ordering in linear time first and returns the first equal index. Enumerate, zip and group produce alternating pairs of indices and values, paired values or values and run lengths. Zip stops at the shorter input |
+| `راوړه UTF8` | `دوه_برخې` decodes two chunks together, even when a letter crosses the boundary. `زېرمه` copies a bounded byte range and permits a short final read |
+
+Pass a named integer function as the final argument to `واړوه` (map), `چاڼ` (filter), `ووېشه` (stable partition), `راټول_کړه` (fold) or `په_ترتيب` (stable sort). Predicates and strict less-than comparators return Boolean values. A fold starts with the supplied accumulator. Use `لږ_واړوه(xs, 3, f)` to evaluate at most the first three elements. It returns a checked result. Callbacks run synchronously and cannot be retained. A callback fault stops the operation.

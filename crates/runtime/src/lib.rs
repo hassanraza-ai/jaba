@@ -1,5 +1,7 @@
 //! Single-threaded preview runtime. No Rust pointer is exposed as a Jaba
 //! integer. A frame releases its opaque slots on every exit edge.
+mod algorithms;
+mod collections;
 mod input;
 mod library;
 mod numeric;
@@ -13,7 +15,8 @@ enum Data {
     Bool(bool),
     Char(char),
     Text(Rc<str>),
-    Array(Rc<[Data]>),
+    Array(Rc<Vec<Data>>),
+    Dictionary(Rc<std::collections::BTreeMap<Rc<str>, i64>>),
     Record(i64, Rc<[Data]>),
 }
 impl Data {
@@ -24,7 +27,7 @@ impl Data {
             Self::Bool(b) => if *b { "سم" } else { "ناسم" }.to_string(),
             Self::Char(c) => c.to_string(),
             Self::Text(s) => s.to_string(),
-            Self::Array(_) | Self::Record(..) => String::new(),
+            Self::Array(_) | Self::Dictionary(_) | Self::Record(..) => String::new(),
         }
     }
 }
@@ -252,7 +255,8 @@ impl Data {
     fn duplicate(&self) -> Self {
         match self {
             Self::Text(s) => Self::Text(Rc::from(s.as_ref())),
-            Self::Array(xs) => Self::Array(xs.iter().map(Self::duplicate).collect()),
+            Self::Array(xs) => Self::Array(Rc::new(xs.iter().map(Self::duplicate).collect())),
+            Self::Dictionary(d) => Self::Dictionary(Rc::new((**d).clone())),
             Self::Record(tag, xs) => Self::Record(*tag, xs.iter().map(Self::duplicate).collect()),
             _ => self.clone(),
         }

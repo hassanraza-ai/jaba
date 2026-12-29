@@ -11,13 +11,14 @@ pub struct Types {
 }
 pub fn named(t: &str) -> Ty {
     match t {
+        "dictionary" => DICT,
         "int" => INT,
         "decimal" => DECIMAL,
         "char" => CHAR,
         "text" => TEXT,
         "bool" => BOOL,
         "unit" => UNIT,
-        s if s.starts_with('[') => named(&s[1..s.len() - 1]) << ELEMENT_SHIFT,
+        s if s.starts_with('[') => (named(&s[1..s.len() - 1]) & SCALAR) << ELEMENT_SHIFT,
         _ => 0,
     }
 }

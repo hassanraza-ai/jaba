@@ -41,6 +41,10 @@ impl Lower<'_, '_> {
         let fun = if append {
             let v = self.expr(&args[1].1, true)?;
             self.w.types.element(a, v, p)?;
+            // The ownership check above holds the root through evaluation.
+            // End the temporary read before the runtime checks uniqueness.
+            self.emit(p, Drop(a));
+            inputs[0] = root;
             inputs.push(v);
             "append"
         } else if n == "ترتيب_کړه" {
@@ -62,6 +66,8 @@ impl Lower<'_, '_> {
     fn shape(&mut self, p: usize, t: jaba_catalog::Shape) -> Res<Ty> {
         use jaba_catalog::Shape::*;
         Ok(match t {
+            Dictionary => DICT,
+            Predicate | Unary | Binary | CompareFn => return Err(err(p, 2036, "د کار نوم وليکه")),
             Int => INT,
             Decimal => DECIMAL,
             Bool => BOOL,
@@ -90,7 +96,43 @@ impl Lower<'_, '_> {
             return Err(err(p, 2008, "د کتابتون د کار قيمتونه وګوره").hint(spec.signature()));
         }
         let mut inputs = vec![self.lit(p, Lit::Int(index as i64))];
+        use jaba_catalog::Shape::*;
         for ((_, e), ty) in args.iter().zip(spec.args) {
+            if matches!(ty, Predicate | Unary | Binary | CompareFn) {
+                let invalid =
+                    || err(e.0, 2036, "د کار قيمتونه او نتيجه وګوره").hint(spec.signature());
+                let X::Name(n) = &e.1 else {
+                    return Err(invalid());
+                };
+                let k = *self.w.names.get(n).ok_or_else(invalid)?;
+                let expected = if matches!(ty, Binary | CompareFn) {
+                    2
+                } else {
+                    1
+                };
+                if self.w.sigs[k].args.len() != expected {
+                    return Err(invalid());
+                }
+                for id in self.w.sigs[k].args.clone() {
+                    self.req(id, INT, e.0).map_err(|_| invalid())?
+                }
+                self.req(
+                    self.w.sigs[k].result,
+                    if matches!(ty, Predicate | CompareFn) {
+                        BOOL
+                    } else {
+                        INT
+                    },
+                    e.0,
+                )
+                .map_err(|_| invalid())?;
+                self.w.calls[self.fn_id].push(k);
+                if inputs.len() == 2 {
+                    inputs.push(self.lit(p, Lit::Unit))
+                }
+                let t = self.shape(p, spec.result)?;
+                return Ok(self.set(p, t, Op::Apply(k, inputs)));
+            }
             let needed = self.shape(p, *ty)?;
             let v = self.expr_as(e, false, needed)?;
             self.req(v, needed, e.0)

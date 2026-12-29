@@ -35,3 +35,11 @@ Allow a Pashto alias for an imported function while keeping the original externa
 2. Test a small C interface and Rust wrapper on one desktop target. Verify cleanup on success and failure.
 3. Compare Python adapters using the same examples. Test missing packages and incompatible runtime versions.
 4. Repeat on the other desktop targets. Use the results to decide which bindings belong in the toolchain and which ship as optional packages.
+
+## Version 1 native boundary
+
+An adapter accepts a pointer to an array of borrowed values, a count and a writable output slot. It returns a signed 32-bit status. Use C-compatible layout with a signed 64-bit tag and number, a data pointer and a native unsigned size. Integers use tag 1, Booleans 2, UTF-8 text 4, signed 64-bit arrays 5, fixed decimals 8 and bytes 9. Lengths count bytes for text and byte buffers and elements for integer arrays. Decimals count millionths. Text may contain embedded zero bytes. A zero length permits a null pointer. A nonzero length requires aligned, initialized, live storage. Limit each buffer to 16 MiB. Opaque runtime slots are private.
+
+A call returns status zero for success. Codes 1–3 denote bad arguments, incompatible types and invalid UTF-8. A checked failure uses 10, absence uses 11 and runtime faults use their 5000-series code. An adapter may supply a UTF-8 error value. Every output must be returned exactly once to the producer's `jaba_v1_release`, including errors. Never release an input. Consumers copy before release and cannot retain pointers. A library must export that release function even if every output is scalar. It must contain its own exceptions or panics. Calls are synchronous, with no retained callbacks or cross-thread use.
+
+The first examples call a mean function for 12, 15 and 12 and require 13.0. Empty input must yield a checked error. Round-trip پښتو and embedded zeros, reject invalid encodings and exercise repeated calls with independent allocation and cleanup. Loading native code requires trusting its implementation. Only explicitly running a compiled program or loading a shared library may invoke foreign code.

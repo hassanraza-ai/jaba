@@ -38,3 +38,7 @@ Keep the stored spelling intact. Offer explicit normalization for searching. Pre
 ## Classroom walkthrough
 
 Read names and scores one line at a time. Parse local or Western digits, report an invalid score with its line number and keep valid rows. Calculate the class total and median, then sort equal scores in input order. Test an empty class, repeated names, a missing score and a final line without a newline. Display the original spellings in the report.
+
+## Development evidence
+
+The [standard catalog](../crates/catalog/src/lib.rs) supplies module names, Roman hints, types and result shapes. The [standard tests](../tests/standard.py) and [container tests](../tests/containers.py) check the native implementations. The [classroom report](../examples/report.jaba) combines the built-ins. The [reference](../docs/reference.md) documents copying, bounds, iteration and the current type restrictions. These first operations use integer arrays and text keys. Persistent container operations return new values. Slices copy their result. General lazy streams, arbitrary container element types and zero-copy views are further extensions.
