@@ -1,0 +1,61 @@
+# د ژبې اصول · Reference
+
+## Files and names
+
+Use one UTF-8 `.jaba` file up to 4 MiB. Indent each block by four spaces. Inside brackets or parentheses you can continue on the next line. End statements with a newline. `#` starts a comment outside quotes. `##` above a declaration documents it. Accept LF or CRLF.
+
+Names use Unicode 16 identifier letters or underscore, with digits allowed after the start. Lookup uses NFC and distinguishes case. Latin and Pashto names both work. Invisible direction controls in code produce an error. Positions count from one in logical order.
+
+## Values
+
+| Type | Example | Rule |
+| --- | --- | --- |
+| `پوره شمېره` | `-18` | signed 64-bit integer |
+| `ليک` | `"سلام"` | immutable UTF-8 text |
+| `حرف` | `'پ'` | one Unicode scalar |
+| `هو_نه` | `سم` | true words `سم`, `صحيح`, `رښتيا` and false words `ناسم`, `غلط`, `دروغ` |
+| `لړۍ[پوره شمېره]` | `[1، 2]` | one-dimensional array of matching scalars, first index zero |
+| `تش` | bare return | unit result |
+
+Use `x: پوره شمېره = 5` to specify a type. Give an empty array an element type if context leaves it unclear. A text template can include `{name}`. Use `{{` or `}}` to display one brace. Escape a quote or backslash with a backslash. Use `\n` and `\t` for newline and tab.
+
+## Statements and reserved words
+
+- `که ... نو` begins a condition. Add `ګنې که ... نو` or `ګنې` at the same indentation. Each condition needs a Boolean.
+- `تر څو condition` repeats while true. `د هر x په items کښې` visits items in order. `د 1 نه تر 10 پورې` repeats ten times. The range includes both ends and skips descending bounds. Use `ودرېږه` to break or `دوام ورکړه` to continue.
+- `کار_وکړه` introduces a function. `ښکاره` and `پټ` mark visibility. Functions are private by default. Use `واپس ورکړه` for early return or use a direct final expression. Pass arguments in order followed by any named arguments. Omitted defaults are evaluated in parameter order. A recursive function needs parameter and return annotations.
+- Write statements at the top level or define a parameterless `شروع()`. A file containing only constants and functions without an entry point can be checked.
+- `=` and `برابر کړه` assign. Bindings are immutable by default. Mark a changing name `بدلېدونکی`. Use `ټاکلے` for a compile-time scalar constant. Inside a block a marked or annotated name can shadow an outer one.
+- Reading text or an array as a function argument borrows it. Assigning an owned value to a new name transfers ownership. An old owner cannot be used again unless reinitialized. Borrowed text and array parameters cannot escape. Integers, Booleans and characters copy.
+
+The six Boolean words and `که نو ګنې او يا نه بدلېدونکی ټاکلے کار_وکړه ښکاره پټ واپس ودرېږه دوام د تر منفي` are reserved. Other words in phrases depend on context. Built-ins can be shadowed.
+
+## Operators
+
+From highest to lowest precedence, use calls and indexing, power (`**` or `طاقت`), unary minus (`-` or `منفي`), product (`* / %` or `ضرب تقسيم باقي`), sum (`+ -` or `جمع منفي`), comparison, negation (`نه`), AND (`او`), OR (`يا`). Power groups to the right. AND and OR skip unnecessary work. Use parentheses to group expressions. Arithmetic checks overflow. Division truncates toward zero, remainder follows the dividend and power requires a nonnegative exponent.
+
+| Symbol | Condition | Meaning |
+| --- | --- | --- |
+| `>` | `عمر د 18 نه زيات دے` | over 18 |
+| `<` | `عمر د 18 نه کم دے` | under 18 |
+| `>=` | `عمر 18 يا زيات دے` | at least 18 |
+| `<=` | `عمر 18 يا کم دے` | at most 18 |
+| `==` | `عمر د 18 سره برابر دے` | equal |
+| `!=` | `عمر د 18 سره برابر نه دے` | different |
+
+Use two comparisons with `او` for a range. Inclusive word forms take a single name or numeral as the threshold.
+
+## Built-in library
+
+All four functions borrow their inputs. Supply positional arguments. Use either `,` or `،` as a separator.
+
+| Call | Result | Failure |
+| --- | --- | --- |
+| `وليکه(سم)` | Print one scalar and newline, return unit. Booleans print `سم` or `ناسم` | J5005 on output failure |
+| `اوږدوالے("بَ")` | Integer 1. Counts graphemes for text or elements for an array | Type error for other inputs |
+| `شمېر([1,2,1], 1)` | Integer 2. Counts exact matches | Element type must match |
+| `مجموعه([1,2])` | Integer 3. Empty integer arrays sum to zero | J5001 on overflow |
+
+## Preview limits
+
+The compiler targets Ubuntu 24.04 x86-64. Complex expressions and nesting have a depth limit of 256. Generated programs limit nested calls to 512 including the entry frame. Decimal arithmetic, user-defined types, imports, packages, concurrent tasks and foreign calls are planned separately.

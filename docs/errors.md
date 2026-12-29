@@ -1,0 +1,49 @@
+# غلطي · Fix a mistake
+
+<p dir="rtl" lang="ps">که کمپيوټر يو نوم نه پېژني، د نوم توري د لومړۍ کرښې سره پرتله کړئ. د غلطۍ شمېره او د کرښې ځاے وګورئ.</p>
+
+## J1001 — unknown name
+
+Save the following **deliberately incorrect** text in `name.jaba`.
+
+```text
+نوم = "حسن"
+وليکه(نام)
+```
+
+Run `jaba wagora name.jaba`. Find `J1001` and `2:7`. Line two uses an alif where the declaration uses a waw. Compare the suggested spelling with the declaration. Correct it and run `jaba wachalawa name.jaba`.
+
+```jaba
+نوم = "حسن"
+وليکه(نوم)
+```
+
+You should see `حسن`. Suggestions never change the file.
+
+## Common codes
+
+| Code | What to check |
+| --- | --- |
+| J0001 | Save as UTF-8 with LF or CRLF |
+| J0002, J0003 | Replace indentation tabs with four spaces per level |
+| J0004, J0010 | Check the named Unicode code point. Remove hidden direction controls from code |
+| J0005, J0011 | Close the quote or parenthesis that begins at the indicated position |
+| J0006 | Write the entire number in one digit family |
+| J0008, J0103 | Split a large expression into named steps |
+| J0105 | Replace a chained comparison with two comparisons joined by `او` |
+| J1001, J1003 | Compare spelling with the earlier declaration or pick a new name |
+| J2002, J2003 | Use a value within the signed 64-bit range and matching types. `"2"` is text |
+| J2006, J2008 | Specify an ambiguous type or check the names and number of arguments |
+| J2009 | Add `بدلېدونکی` to the first declaration if the value should change |
+| J2010, J2012, J2013 | Check constant arithmetic, keep one entry point and annotate recursive functions |
+| J3001, J3002 | Use the new owner after transfer. Keep borrowed values inside the call |
+| J4001, J4002 | Use a one-dimensional array and whole numbers in this preview |
+| J5001, J5002, J5003 | Check for overflow, a zero divisor or a negative exponent |
+| J5004 | Use an index from zero through length minus one |
+| J5005, J5007, J5008 | Check the output destination, reduce allocation or bound recursion |
+
+## More detail
+
+Append `--diagnostics=beginner` for examples, `normal` for the default explanation, `expert` for one line or `machine` for JSON lines on stderr. Machine schema 1 uses a half-open UTF-8 byte range, one-based line and scalar column, severity, related location and suggestions. A terminal may visually reorder text. Compare logical positions using `:tokens`.
+
+Exit status 0 means success, 1 rejected source, 2 a command or system tool problem, 3 a program fault and 4 an internal failure. Missing `clang-18` prevents building. A missing `libjaba_runtime.a` means the compiler installation is incomplete. Keep compiler and runtime versions together.

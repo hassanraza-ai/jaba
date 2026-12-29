@@ -34,7 +34,11 @@ fn main() -> ExitCode {
     }
 }
 fn cli() -> io::Result<i32> {
-    let mut args = env::args().skip(1);
+    let mut args = env::args_os()
+        .skip(1)
+        .map(|s| s.into_string().map_err(|_| io::Error::other("UTF-8")))
+        .collect::<io::Result<Vec<_>>>()?
+        .into_iter();
     let cmd = args.next().unwrap_or_default();
     let action = match cmd.as_str() {
         "" | "mrasta" | "مرسته" | "--help" => {
@@ -98,7 +102,7 @@ fn cli() -> io::Result<i32> {
     };
     let report = |mut ds: Vec<Error>| {
         ds.sort_by_key(|e| e.p);
-        if ds.len() > 20 {
+        if ds.len() > 20 && !ds[0].warning {
             ds.truncate(20);
             ds.push(err(src.len(), 12, "نورې غلطۍ هم شته"))
         }
@@ -123,10 +127,10 @@ fn cli() -> io::Result<i32> {
             return Ok(1);
         }
     };
-    let program = match jaba_check::check(&ast) {
+    let program = match jaba_check::check_all(&ast) {
         Ok(ir) => ir,
         Err(e) => {
-            report(vec![e]);
+            report(e);
             return Ok(1);
         }
     };

@@ -1,6 +1,6 @@
 # Jaba · ژبه — design plan
 
-**v0.1.0 development · M5.** In progress — native builds pass 48 executions. Testing terminal input and CLI workflows. See the [live checklist](plan/v0.1.md), [design review](plan/decisions.md), [engineering contract](plan/engineering.md) and [release matrix](plan/v0.1-tests.md).
+**v0.1.0 development · M6.** In progress — terminal walkthrough passed offline. Reviewing the packaged compiler and guide. See the [live checklist](plan/v0.1.md), [design review](plan/decisions.md), [engineering contract](plan/engineering.md) and [release matrix](plan/v0.1-tests.md).
 
 The [later release plan](plan/roadmap.md) keeps the broader language goals visible. A feature's presence in a vocabulary list or example does not make it a v0.1.0 promise.
 

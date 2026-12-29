@@ -3,7 +3,7 @@ mod constant;
 mod flow;
 mod types;
 use jaba_ir::{Inst::*, *};
-use jaba_source::{Res, err};
+use jaba_source::{Error, Res, err};
 use jaba_syntax::{Program as Ast, *};
 use std::collections::BTreeMap;
 use types::{Types, named};
@@ -19,6 +19,7 @@ struct Sig<'a> {
     result: Id,
 }
 struct World<'a> {
+    errors: Vec<Error>,
     types: Types,
     sigs: Vec<Sig<'a>>,
     names: BTreeMap<String, usize>,
@@ -42,13 +43,28 @@ struct Lower<'w, 'a> {
     temps: Vec<Id>,
 }
 pub fn check(ast: &Ast) -> Res<jaba_ir::Program> {
+    check_all(ast).map_err(|v| v.into_iter().next().unwrap())
+}
+pub fn check_all(ast: &Ast) -> Result<jaba_ir::Program, Vec<Error>> {
     let mut w = World {
+        errors: vec![],
         types: Types::default(),
         sigs: vec![],
         names: BTreeMap::new(),
         calls: vec![vec![]; ast.funcs.len() + 1],
         borrow_checks: vec![],
     };
+    let result = lower(ast, &mut w);
+    if w.errors.is_empty() {
+        result.map_err(|e| vec![e])
+    } else {
+        if let Err(e) = result {
+            w.errors.push(e)
+        }
+        Err(w.errors)
+    }
+}
+fn lower<'a>(ast: &'a Ast, w: &mut World<'a>) -> Res<jaba_ir::Program> {
     for (i, f) in ast.funcs.iter().enumerate() {
         if w.names.insert(f.name.clone(), i).is_some() {
             return Err(err(f.p, 1002, "د کار نوم تکرار شوے دے"));
@@ -111,7 +127,7 @@ pub fn check(ast: &Ast) -> Res<jaba_ir::Program> {
     for (i, f) in ast.funcs.iter().enumerate() {
         let args = w.sigs[i].args.clone();
         let result = w.sigs[i].result;
-        let mut l = Lower::new(&mut w, i, result);
+        let mut l = Lower::new(w, i, result);
         l.scopes[0].constants = globals
             .iter()
             .filter(|(_, v)| v.0 < f.p)
@@ -139,9 +155,12 @@ pub fn check(ast: &Ast) -> Res<jaba_ir::Program> {
         entry = Some(main)
     }
     let u = w.types.new_var(0, UNIT);
-    let mut l = Lower::new(&mut w, main, u);
+    let mut l = Lower::new(w, main, u);
     l.finish(&ast.top, false)?;
     bodies.push(l.body);
+    if !w.errors.is_empty() {
+        return Err(w.errors.pop().unwrap());
+    }
     for (i, sig) in w.sigs.iter().enumerate() {
         if sig.f.result.is_none() || sig.f.params.iter().any(|a| a.ty.is_none()) {
             let mut stack = w.calls[i].clone();
@@ -162,13 +181,13 @@ pub fn check(ast: &Ast) -> Res<jaba_ir::Program> {
                 .hint("قسم وليکه، لکه عمر: پوره شمېره = 18"));
         }
     }
-    for (id, p, from) in w.borrow_checks {
+    for (id, p, from) in std::mem::take(&mut w.borrow_checks) {
         if w.types.domain[id] & OWNED != 0 {
             return Err(err(p, 3002, "قرض شوے قيمت انتقال کېدے نه شي").related(from));
         }
     }
     let prog = jaba_ir::Program {
-        types: w.types.domain,
+        types: std::mem::take(&mut w.types.domain),
         bodies,
         entry,
     };
@@ -287,20 +306,35 @@ impl<'w, 'a> Lower<'w, 'a> {
                         return Ok(r);
                     }
                 }
-                let near = self
+                let length = n.chars().count();
+                let near: Vec<_> = self
                     .scopes
                     .iter()
                     .rev()
-                    .flat_map(|s| s.locals.keys())
-                    .find(|k| {
-                        k.chars().count() == n.chars().count()
+                    .flat_map(|s| &s.locals)
+                    .filter(|(k, _)| {
+                        k.chars().count() == length
                             && k.chars().zip(n.chars()).filter(|(a, b)| a != b).count() == 1
-                    });
-                return Err(err(p, 1001, format!("«{n}» دلته نه پېژندل کېږي.")).hint(
-                    near.map_or("لومړی نوم وليکه".to_owned(), |k| {
-                        format!("ستا مطلب «{k}» دے؟")
-                    }),
-                ));
+                    })
+                    .take(4)
+                    .collect();
+                let mut d = err(p, 1001, format!("«{n}» دلته نه پېژندل کېږي."));
+                if let [(k, v)] = near.as_slice() {
+                    d = d
+                        .related(self.w.types.at[v.id])
+                        .hint(format!("ستا مطلب «{k}» دے؟"));
+                } else if near.is_empty() {
+                    d = d.hint("لومړی نوم وليکه")
+                } else {
+                    d = d.hint(format!(
+                        "دا نومونه وګوره — {}",
+                        near.iter()
+                            .map(|(k, _)| k.as_str())
+                            .collect::<Vec<_>>()
+                            .join("، ")
+                    ))
+                }
+                return Err(d);
             }
             X::Unary(op, x) => {
                 let a = self.expr(x, false)?;
@@ -463,7 +497,14 @@ impl<'w, 'a> Lower<'w, 'a> {
             let h = self.held.len();
             match s {
                 St::Expr(e) if !tail || idx + 1 != body.len() => {
-                    self.expr(e, false)?;
+                    if let Err(error) = self.expr(e, false) {
+                        // A discarded expression cannot introduce bindings. Never
+                        // verify or emit partial IR after recovering here.
+                        if self.w.errors.len() >= 20 {
+                            return Err(error);
+                        }
+                        self.w.errors.push(error);
+                    }
                 }
                 St::Expr(e) | St::Ret(Some(e)) => {
                     if self.fn_id == self.w.sigs.len() {

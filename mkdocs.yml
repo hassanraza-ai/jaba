@@ -1,0 +1,16 @@
+site_name: Jaba · ژبه
+site_dir: dist/site
+use_directory_urls: false
+theme:
+  name: null
+  custom_dir: guide-theme
+plugins: []
+hooks: [scripts/guide.py]
+markdown_extensions: [tables, fenced_code]
+nav:
+  - Start: index.md
+  - Keyboard: input.md
+  - Lessons: learn.md
+  - Reference: reference.md
+  - Errors: errors.md
+  - Build: development.md

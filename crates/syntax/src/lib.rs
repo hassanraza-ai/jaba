@@ -71,7 +71,7 @@ pub fn parse(tokens: Vec<Token>) -> Result<Program, Vec<Error>> {
         faults: vec![],
     };
     let mut prog = Program::default();
-    while a.s() != "<end>" && a.faults.len() < 20 {
+    while a.s() != "<end>" && a.faults.len() < 21 {
         let start = a.i;
         let item = if matches!(a.s(), "کار_وکړه" | "ښکاره" | "پټ") {
             a.function().map(|v| prog.funcs.push(v))
@@ -434,6 +434,9 @@ impl Parser {
         Ok(a)
     }
     fn atom(&mut self) -> Res<E> {
+        if matches!(self.s(), "<nl>" | "<end>") {
+            return Err(err(self.p(), 110, "قيمت وليکه"));
+        }
         let p = self.p();
         let s = self.take();
         let mut a = match s.as_str() {

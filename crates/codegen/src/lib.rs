@@ -77,10 +77,17 @@ pub fn emit(pr: &Program, src: &str, path: &str) -> io::Result<String> {
         .ok_or_else(|| io::Error::other("شروع يا يوه چلېدونکې کرښه وليکه"))?;
     pr.verify().map_err(|e| io::Error::other(e.msg))?;
     let mut s = include_str!("runtime.h").to_string();
-    let mut positions = HashMap::new();
+    let mut positions: HashMap<_, _> = pr
+        .bodies
+        .iter()
+        .flat_map(|b| &b.code)
+        .filter_map(|(p, inst)| matches!(inst, Set(..)).then_some((*p, (1, 1))))
+        .collect();
     let (mut line, mut col) = (1, 1);
     for (p, c) in src.char_indices().chain([(src.len(), '\0')]) {
-        positions.insert(p, (line, col));
+        if let Some(v) = positions.get_mut(&p) {
+            *v = (line, col)
+        }
         if c == '\n' {
             line += 1;
             col = 1

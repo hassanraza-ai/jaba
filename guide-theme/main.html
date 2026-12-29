@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ page.title|e }} · Jaba</title>
+<link rel="stylesheet" href="guide.css">
+<header><a href="index.html" class="brand">ژبه &nbsp; Jaba</a><small>0.1.0 &nbsp; / &nbsp; Preview</small></header>
+<nav aria-label="Guide">{% for item in nav %}<a href="{{ item.url|url }}"{% if item.active %} aria-current="page"{% endif %}>{{ item.title|e }}</a>{% endfor %}</nav>
+<label for="q">Search · لټون</label>
+<input id="q" type="search" placeholder="J1001, وليکه, walika">
+<ul id="results" aria-live="polite"></ul>
+<main>{{ page.content }}</main>
+<footer>ژبه · Offline guide &nbsp; / &nbsp; Ubuntu 24.04 x86-64</footer>
+<script src="index-data.js"></script>
+<script src="guide.js"></script>
+</html>

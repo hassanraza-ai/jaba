@@ -89,6 +89,7 @@ impl Error {
         if mode == "machine" {
             return json!({"schema":1,"code":code,"severity":if self.warning{"warning"}else{"error"},"message":self.msg,"path":path,"start":self.p,"end":self.p+len,"line":l,"column":c,"related":related,"suggestions":if self.hint.is_empty(){vec![]}else{vec![&self.hint]}}).to_string();
         }
+        let path = visible(path);
         let mut s = format!("{path}:{l}:{c} {code} {label} — {}", self.msg);
         if mode != "expert" {
             for line in [related.map(|x| x.0), Some(l)].into_iter().flatten() {
@@ -108,6 +109,19 @@ impl Error {
             }
             if !self.hint.is_empty() {
                 s += &format!("\nمرسته — {}", self.hint)
+            }
+            if self.code == 1001 && related.is_some() {
+                if let Some((_, after)) = self.hint.split_once('«') {
+                    if let Some((name, _)) = after.split_once('»') {
+                        let start = src[..p].rfind('\n').map_or(0, |n| n + 1);
+                        let end = src[p..].find('\n').map_or(src.len(), |n| n + p);
+                        s += &format!(
+                            "\n {l:>4} | {}{name}{}",
+                            visible(&src[start..p]),
+                            visible(&src[p + len..end])
+                        );
+                    }
+                }
             }
             if mode == "beginner" {
                 s += &format!(
@@ -150,6 +164,8 @@ pub struct Token {
 pub fn scan(src: &str) -> Result<(Vec<Token>, Vec<Error>), Vec<Error>> {
     let mut out = vec![];
     let mut ds = vec![];
+    let mut warnings = vec![];
+    let mut doc_indent = 0;
     let mut stack = vec![];
     let mut depth = 0;
     let mut doc = String::new();
@@ -184,6 +200,10 @@ pub fn scan(src: &str) -> Result<(Vec<Token>, Vec<Error>), Vec<Error>> {
             doc.clear();
             continue;
         }
+        if doc_indent != i - first {
+            doc.clear()
+        }
+        doc_indent = i - first;
         let mut count = out.len();
         let mut push = |p: usize, s: &str, d: String| {
             out.push(Token {
@@ -228,7 +248,11 @@ pub fn scan(src: &str) -> Result<(Vec<Token>, Vec<Error>), Vec<Error>> {
                     .filter(|(_, y)| bidi(*y))
                     .take(20)
                 {
-                    ds.push(err(at + start + j, 4, format!("پټ نښان U+{:04X}", y as u32)).warn())
+                    if warnings.len() < 21 {
+                        warnings.push(
+                            err(at + start + j, 4, format!("پټ نښان U+{:04X}", y as u32)).warn(),
+                        )
+                    }
                 }
                 break;
             }
@@ -237,8 +261,8 @@ pub fn scan(src: &str) -> Result<(Vec<Token>, Vec<Error>), Vec<Error>> {
                 let mut closed = false;
                 let mut escape = false;
                 for y in line[i..].chars() {
-                    if bidi(y) && ds.len() < 20 {
-                        ds.push(err(at + i, 4, format!("پټ نښان U+{:04X}", y as u32)).warn())
+                    if bidi(y) && warnings.len() < 21 {
+                        warnings.push(err(at + i, 4, format!("پټ نښان U+{:04X}", y as u32)).warn())
                     }
                     i += y.len_utf8();
                     if escape {
@@ -282,8 +306,9 @@ pub fn scan(src: &str) -> Result<(Vec<Token>, Vec<Error>), Vec<Error>> {
                 let name = &line[start..i];
                 if name.contains(|y: char| y.is_ascii_alphabetic())
                     && name.contains(|y: char| matches!(y, '\u{0600}'..='\u{06ff}'))
+                    && warnings.len() < 21
                 {
-                    ds.push(err(at + start, 7, "په نوم کښې دوه رسم الخطونه دي").warn())
+                    warnings.push(err(at + start, 7, "په نوم کښې دوه رسم الخطونه دي").warn())
                 }
                 canonical(name)
             } else {
@@ -344,13 +369,16 @@ pub fn scan(src: &str) -> Result<(Vec<Token>, Vec<Error>), Vec<Error>> {
         s: "<end>".into(),
         doc: String::new(),
     });
-    if ds.iter().any(|e| !e.warning) || ds.len() >= 20 {
+    if !ds.is_empty() {
         if ds.len() >= 20 {
             ds.push(err(src.len(), 12, "ډېرې غلطۍ"))
         }
         Err(ds)
     } else {
-        Ok((out, ds))
+        if warnings.len() > 20 {
+            warnings[20] = err(src.len(), 12, "نور خبرداري هم شته").warn()
+        }
+        Ok((out, warnings))
     }
 }
 fn digit(c: char) -> Option<(u32, char)> {

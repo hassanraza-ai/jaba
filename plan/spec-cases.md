@@ -2,7 +2,7 @@
 
 [Specification](spec.md) · [Grammar](spec-grammar.md) · [Rules](spec-semantics.md)
 
-These are required outcomes for a future implementation. A syntax check alone cannot verify output, types, ownership or error messages.
+These cases define the preview acceptance criteria. A syntax check alone cannot verify output, types, ownership or error messages.
 
 ## Expressions
 

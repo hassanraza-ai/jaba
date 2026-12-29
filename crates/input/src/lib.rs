@@ -60,6 +60,44 @@ fn choices(word: &str, source: &str) -> Vec<String> {
     }
     out
 }
+fn tokens(source: &str) {
+    match jaba_source::scan(source) {
+        Ok((items, _)) => {
+            let (mut at, mut line, mut col) = (0, 1, 1);
+            for t in items {
+                for ch in source[at..t.p].chars() {
+                    if ch == '\n' {
+                        line += 1;
+                        col = 1
+                    } else if ch != '\u{feff}' {
+                        col += 1
+                    }
+                }
+                at = t.p;
+                let hint = VOCAB
+                    .lines()
+                    .filter_map(|s| s.split_once(' '))
+                    .find(|(_, value)| *value == t.s)
+                    .map_or("", |(roman, _)| roman);
+                let kind = if t.s.starts_with(['"', '\'']) {
+                    "literal"
+                } else if jaba_source::ident(&t.s) {
+                    "word"
+                } else if t.s.starts_with(|c: char| c.is_ascii_digit()) {
+                    "number"
+                } else {
+                    "symbol"
+                };
+                println!("{line}:{col} {kind} {} {hint}", t.s.escape_default());
+            }
+        }
+        Err(errors) => {
+            for e in errors {
+                println!("{}", e.render("-", source, "expert"))
+            }
+        }
+    }
+}
 fn previous_word(s: &str) -> usize {
     s.trim_end_matches(|c: char| c.is_alphanumeric() || c == '_')
         .len()
@@ -91,31 +129,37 @@ pub fn session(path: &Path) -> io::Result<()> {
     } else {
         Terminal(None)
     };
-    println!("Tab → پښتو | Esc → لغوه | Ctrl-Z → واپس\n:letters  :undo  :preview  :save  :quit");
+    println!(
+        "Tab → پښتو | Esc → لغوه | Ctrl-Z → واپس\n:letters  :tokens  :undo  :preview  :save  :quit"
+    );
     if original.is_some() {
         println!("{}", visible(&source))
     }
     let mut line = String::new();
+    let mut right = String::new();
     let mut before = None;
+    let mut pasted = false;
     let mut menu: Vec<String> = Vec::new();
     let mut bytes = io::stdin().lock().bytes();
     let mut save = false;
     let mut paste = false;
     loop {
         if live {
-            print!("\r\x1b[2K> {}", visible(&line));
+            print!(
+                "\r\x1b[2K> {}\x1b[s{}\x1b[u",
+                visible(&line),
+                visible(&right)
+            );
             io::stdout().flush()?
         }
         let Some(b) = bytes.next() else { return Ok(()) };
         let b = b?;
         if b == 27 {
-            if let Some(old) = before.take() {
-                line = old
-            }
+            let mut buf = String::new();
             menu.clear();
             if live {
                 stty(&["min", "0", "time", "1"])?;
-                let mut buf = String::new();
+
                 for _ in 0..6 {
                     let Some(Ok(c)) = bytes.next() else { break };
                     buf.push(c as char);
@@ -128,13 +172,27 @@ pub fn session(path: &Path) -> io::Result<()> {
                     }
                 }
                 stty(&["min", "1", "time", "0"])?;
-                if buf == "[200~" {
-                    paste = true
-                }
-                if buf == "[201~" {
-                    paste = false
-                }
             }
+            match buf.as_str() {
+                "[200~" => {
+                    paste = true;
+                    pasted = true
+                }
+                "[201~" => paste = false,
+                "[D" if !paste => {
+                    if let Some(c) = line.pop() {
+                        right.insert(0, c)
+                    }
+                }
+                "[C" if !paste && !right.is_empty() => line.push(right.remove(0)),
+                "" if !paste => {
+                    if let Some(old) = before.take() {
+                        line = old
+                    }
+                }
+                _ => {}
+            }
+            before = None;
             continue;
         }
         if paste {
@@ -163,6 +221,8 @@ pub fn session(path: &Path) -> io::Result<()> {
                 }
                 21 => {
                     line.clear();
+                    right.clear();
+                    pasted = false;
                     menu.clear();
                     before = None
                 }
@@ -182,11 +242,13 @@ pub fn session(path: &Path) -> io::Result<()> {
                     }
                 }
                 10 | 13 => {
+                    line.push_str(&right);
+                    right.clear();
                     if live {
                         println!()
                     }
                     if save {
-                        if line == "yes" || line == "هو" {
+                        if !pasted && (line == "yes" || line == "هو") {
                             let dir = path
                                 .parent()
                                 .filter(|d| !d.as_os_str().is_empty())
@@ -207,7 +269,8 @@ pub fn session(path: &Path) -> io::Result<()> {
                         }
                         save = false;
                     } else {
-                        match line.as_str() {
+                        match if pasted { "" } else { line.as_str() } {
+                            ":tokens" => tokens(&source),
                             ":quit" => return Ok(()),
                             ":letters" => {
                                 for (i, c) in LETTERS.chars().enumerate() {
@@ -238,6 +301,7 @@ pub fn session(path: &Path) -> io::Result<()> {
                         }
                     }
                     before = None;
+                    pasted = false;
                     line.clear();
                     menu.clear()
                 }
@@ -249,7 +313,7 @@ pub fn session(path: &Path) -> io::Result<()> {
                 _ => {}
             }
         }
-        if line.len() + source.len() > 4194304 {
+        if line.len() + right.len() + source.len() > 4194304 {
             return Err(io::Error::other("4 MiB"));
         }
     }

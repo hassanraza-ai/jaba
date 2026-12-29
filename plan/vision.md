@@ -20,7 +20,7 @@ Jaba is a planned native programming language for people who speak Pakistani Pas
 | C-like speed | How do equivalent native programs compare on execution time and peak memory? |
 | Go-like productivity | How quickly can a beginner create, build, test and correct a program with one tool? |
 
-These are targets. No compiler or benchmark results exist yet. When goals conflict, preserve safety and make costs visible. For example, a compiler should explain a move error before suggesting an expensive copy.
+These are targets. See the [verification matrix](v0.1-tests.md) for preview evidence. When goals conflict, preserve safety and make costs visible. For example, a compiler should explain a move error before suggesting an expensive copy.
 
 ## Planning conventions
 

@@ -74,7 +74,13 @@ impl Types {
             ),
         )
         .related(self.at[a])
-        .hint("د دواړو قيمتونو قسمونه وګوره")
+        .hint(
+            if matches!((t, self.domain[a]), (INT, TEXT) | (TEXT, INT)) {
+                "شمېره بې له نښو وليکه. د ليک نه شمېره جوړول به په بله نسخه کښې راشي"
+            } else {
+                "د دواړو قيمتونو قسمونه وګوره"
+            },
+        )
     }
     fn propagate(&mut self, mut q: VecDeque<Id>, p: usize) -> Res<()> {
         while let Some(i) = q.pop_front() {

@@ -1,14 +1,31 @@
 # Jaba · ژبه
 
-A compiled language in Pakistani Pashto. The first preview targets Linux x86-64 with a terminal-first workflow. [Milestone status](plan/v0.1.md) · [Specification](plan/spec.md) · [Design](PLAN.md)
+**په پښتو کښې پروګرام وليکئ.** Jaba compiles Pakistani Pashto source into a native Linux executable. Write ordinary UTF-8 or use a Latin keyboard with the offline input tool. The first preview targets Ubuntu 24.04 x86-64.
 
 ```text
 نوم = "حسن"
 وليکه("سلام {نوم}")
 ```
 
-## Development
+## Try it from source
 
-On Ubuntu 24.04 install Clang 18, build-essential, Python 3 and Rust through rustup. The repository pins the Rust toolchain. Run `scripts/smoke.sh` to check the linker and workspace. Use `cargo build --workspace --locked` to build all components.
+Install Rust through rustup, Clang 18, build-essential and Python 3. The workspace pins Rust 1.88.0. Fetch dependencies once, then build the compiler and its runtime together.
 
-Reference smoke build: Ubuntu 24.04 x86-64, rustc 1.88.0, Cargo 1.88.0, Clang 18.1.3, GNU ld 2.42.
+```sh
+cargo fetch --locked
+cargo build --workspace --release --locked --offline
+export PATH="$PWD/target/release:$PATH"
+jaba wagora examples/score.jaba
+jaba jor kra examples/score.jaba --release -o ./score.out
+./score.out
+```
+
+Expect `حسن — 18`. Change `۱۶` to `۱۵` and rebuild to try the other branch. The executable runs independently of Jaba. Run only programs you trust.
+
+[First lesson](docs/index.md) · [Roman input](docs/input.md) · [Cookbook](docs/learn.md) · [Language and library](docs/reference.md) · [Errors](docs/errors.md)
+
+## Contributing
+
+Run `scripts/smoke.sh` for the toolchain check. [Verification](docs/development.md) covers the complete test suite, local site and packaging. The compiler uses Rust for the front end and runtime, lowers checked operations to C17 and calls Clang. The language checks ownership statically. Immutable backing storage for text and arrays uses reference counts and compiler-inserted cleanup. There is no tracing collector.
+
+[Live milestones](plan/v0.1.md) · [Specification](plan/spec.md) · [Design index](PLAN.md) · [Future releases](plan/roadmap.md). The wider standard library, interoperability, projects and concurrency are future work.
