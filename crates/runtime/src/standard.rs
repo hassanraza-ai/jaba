@@ -13,7 +13,7 @@ use unicode_normalization::UnicodeNormalization;
 pub(super) type Answer = Result<Data, String>;
 pub(super) const BAD: &str = "د قيمت قسم سم نه دے";
 pub(super) const RANGE: &str = "قيمت د حد نه بهر دے";
-fn string(s: impl Into<Rc<str>>) -> Data {
+pub(super) fn string(s: impl Into<Rc<str>>) -> Data {
     Text(s.into())
 }
 pub(super) fn list(items: impl IntoIterator<Item = Data>) -> Data {
@@ -315,6 +315,12 @@ pub extern "C" fn jb_standard(id: V, a: V, b: V, c: V, d: V) -> V {
     else {
         return fault(9);
     };
+    // Propagate an orderly process exit through the normal cleanup path.
+    if entry.op == Operation::Exit
+        && let [Int(status @ 0..=255)] = args.as_slice()
+    {
+        return fault(1000 + status);
+    }
     let r = execute(entry.op, &args);
     if matches!(entry.result, Shape::Checked(_)) {
         outcome(r)

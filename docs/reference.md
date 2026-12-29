@@ -162,3 +162,19 @@ Use `jaba kitabtoon` with the module name to see the exact signature of each ope
 | `راوړه UTF8` | `دوه_برخې` decodes two chunks together, even when a letter crosses the boundary. `زېرمه` copies a bounded byte range and permits a short final read |
 
 Pass a named integer function as the final argument to `واړوه` (map), `چاڼ` (filter), `ووېشه` (stable partition), `راټول_کړه` (fold) or `په_ترتيب` (stable sort). Predicates and strict less-than comparators return Boolean values. A fold starts with the supplied accumulator. Use `لږ_واړوه(xs, 3, f)` to evaluate at most the first three elements. It returns a checked result. Callbacks run synchronously and cannot be retained. A callback fault stops the operation.
+
+## Files, paths and processes
+
+Run `jaba kitabtoon فايل` for typed signatures. Most operations return `نتيجه`. Match both branches with `وګوره` or propagate the error with `کوشش_وکړه`. Use the same Pashto spelling for the module in a project import.
+
+| Module | Calls and behavior |
+| --- | --- |
+| فايل | `ولوله` reads UTF-8. `وليکه` replaces file content and `ورزيات_کړه` appends. Both return the byte count. Each transfer is limited to 16 MiB. `اندازه` reports bytes. |
+| فايل | `پوښۍ` creates directories. `فهرست` lists at most 65536 immediate names in sorted order. `لنډمهاله` creates a private file in the chosen directory. Remove it with `لرې_کړه` when finished. `بدلون` polls size and modification time until a change, deletion or deadline. It may miss short-lived changes. |
+| لار | `يوځاے_کړه` joins path components. `برخې` returns parent and filename. `وروستاړی` returns the final extension. `سمه_کړه` simplifies dot components lexically without following links. `پروژه` locates the nearest enclosing project manifest's directory. |
+| نظام | `نوم` returns platform and architecture. `چاپېريال` distinguishes a missing variable from empty text. `پوښتنه` writes and flushes a prompt before reading a line. An empty line gives `شته("")`, EOF gives `نشته`. `خبرتيا` writes a line to standard error. `وتل` cleans up and exits with a status from 0 through 255. |
+| نظام | `چلوه` takes an executable name, a list of arguments, text for standard input and a deadline of 1 to 60000 milliseconds. It runs the direct child without a shell. Success returns three strings containing the exit code or signal description, stdout and stderr. Captured streams use temporary files with a 16 MiB read limit each. Timeout stops and reaps the direct child. |
+| TOML | `قيمت` takes the document and a dotted field name. Missing fields and parse errors are checked failures. |
+| اختيارونه | `ولوله` accepts an argument list and allowed switches, for example `["--debug","--file="]`. The trailing equals sign requires a value. The result preserves order, normalizes values to `--file=value` and keeps subcommands and positional arguments. A standalone `--` stops flag parsing. `مرسته` builds a usage line. |
+
+For example, run `jaba wachalawa -- --file "زما ټولګی/ټول.txt"` from a project. The checked result of `نظام.ارزښتونه()` contains two items. The first is `--file` and the second is the complete filename.

@@ -39,6 +39,7 @@ python3 tests/standard.py "$cli"
 python3 tests/containers.py "$cli"
 python3 tests/interop.py "$cli"
 python3 tests/python_bridge.py "$cli"
+python3 tests/systems.py "$cli"
 python3 tests/precision.py "$cli"
 python3 tests/guide.py "$cli" "$root/guide"
 python3 tests/native.py "$cli" --memory

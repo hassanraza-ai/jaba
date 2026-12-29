@@ -124,3 +124,8 @@ da_tarteeb_shmere د_ترتيب_شمېرې
 ahsaia احصايه
 tasadufi تصادفي
 wakht وخت
+faail فايل
+laar لار
+nizaam نظام
+ikhtiyarona اختيارونه
+toml TOML

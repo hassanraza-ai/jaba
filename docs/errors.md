@@ -69,3 +69,7 @@ J2040 marks duplicate type parameters or a naming conflict. J2041 points to an u
 ## Projects and modules
 
 J6010 means an import or module name is malformed. Separate names with a single dot. J6011 finds a cycle. Move shared definitions into a third module that both files can import. J6015 asks for an exported module whose full name matches its path. J6016 reports a name collision. Use `په_نوم` to choose a different name. For J6017 check the exact path and file extension. J6018 reports a missing or private member. J6019 keeps executable statements in the entry file.
+
+## External code
+
+J6300 indicates an invalid foreign table. Check the symbol, interpreter, timeout and manifest types. For J6301, compare the arguments with the declaration. The message includes the Pashto alias and external symbol. J6302 requires a public function in the entry file. J6303 protects an existing output folder. Choose an unused directory after `-o`. J6304 identifies an unsupported exported type. See the [adapter guide](interop.md) for the supported values.

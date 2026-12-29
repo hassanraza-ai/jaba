@@ -1,5 +1,5 @@
 use super::*;
-use crate::standard::{Answer, BAD, RANGE, decode, ints, list, maybe};
+use crate::standard::{Answer, RANGE, decode, ints, list, maybe};
 use Data::{Array, Bool, Dictionary, Int, Text};
 use jaba_catalog::Operation::{self, *};
 use std::collections::BTreeSet;
@@ -125,6 +125,6 @@ pub(super) fn execute(op: Operation, args: &[Data]) -> Answer {
                 [Int(group[0]), Int(group.len() as i64)]
             })))
         }
-        _ => Err(BAD.into()),
+        _ => super::systems::execute(op, args),
     }
 }

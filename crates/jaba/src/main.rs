@@ -25,7 +25,7 @@ const HELP: &str = "Jaba · ژبه
 وليکه       jaba walika salam.jaba
 وګوره       jaba wagora salam.jaba
 جوړ کړه     jaba jor kra salam.jaba [-o app] [--release] [--library]
-وچلوه      jaba wachalawa salam.jaba [--release]
+وچلوه      jaba wachalawa salam.jaba [--release] [-- ...]
 --diagnostics=normal|beginner|expert|machine
 --version";
 fn main() -> ExitCode {
@@ -114,12 +114,17 @@ fn cli() -> io::Result<i32> {
     let mut check = false;
     let mut locked = false;
     let mut library = false;
+    let mut forwarded = vec![];
     while let Some(arg) = args.next() {
         match arg.as_str() {
             "-o" if action == "build" && out.is_none() => {
                 out = Some(PathBuf::from(
                     args.next().ok_or_else(|| io::Error::other(HELP))?,
                 ))
+            }
+            "--" if action == "run" => {
+                forwarded.extend(args);
+                break;
             }
             "--check" if action == "fmt" => check = true,
             "--library" if action == "build" => library = true,
@@ -239,7 +244,7 @@ fn cli() -> io::Result<i32> {
     }
     let c = jaba_codegen::emit_files(&program, &files)?;
     if action == "run" {
-        return jaba_codegen::run(&c, opt);
+        return jaba_codegen::run(&c, opt, &forwarded);
     }
     let dst = out
         .or_else(|| project.as_ref().map(|p| p.output()))

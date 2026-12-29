@@ -20,7 +20,7 @@ fn decode(bytes: Vec<u8>) -> Result<Data, String> {
         .map(|s| Data::Text(s.into()))
         .map_err(|e| format!("ناسم UTF-8، بايټ {}", e.utf8_error().valid_up_to()))
 }
-fn line(input: impl BufRead) -> Result<Data, String> {
+pub(super) fn line(input: impl BufRead) -> Result<Data, String> {
     let mut buf = Vec::new();
     input
         .take(LIMIT + 3)

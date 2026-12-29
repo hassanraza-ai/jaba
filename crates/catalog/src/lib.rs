@@ -33,6 +33,30 @@ macro_rules! catalog{
  }
 }
 catalog! {
+    FileRead "فايل" "ولوله" "walola" [Text] Checked(&Text);
+    FileWrite "فايل" "وليکه" "walika" [Text,Text] Checked(&Int);
+    FileAppend "فايل" "ورزيات_کړه" "warzyaat_ka" [Text,Text] Checked(&Int);
+    FileSize "فايل" "اندازه" "andaza" [Text] Checked(&Int);
+    FileList "فايل" "فهرست" "fehrist" [Text] Checked(&Texts);
+    FileTemp "فايل" "لنډمهاله" "landmahala" [Text] Checked(&Text);
+    FileWatch "فايل" "بدلون" "badloon" [Text,Int] Checked(&Bool);
+    Directory "فايل" "پوښۍ" "poshai" [Text] Checked(&Bool);
+    FileRemove "فايل" "لرې_کړه" "lare_ka" [Text] Checked(&Bool);
+    PathJoin "لار" "يوځاے_کړه" "yawzay_ka" [Text,Text] Text;
+    PathParts "لار" "برخې" "barkhe" [Text] Texts;
+    PathNormal "لار" "سمه_کړه" "sama_ka" [Text] Text;
+    PathExt "لار" "وروستاړی" "wrostaray" [Text] Text;
+    PathRoot "لار" "پروژه" "proja" [Text] Checked(&Text);
+    Platform "نظام" "نوم" "nom" [] Text;
+    Env "نظام" "چاپېريال" "chaperyal" [Text] Checked(&Maybe(&Text));
+    Args "نظام" "ارزښتونه" "arzakhtona" [] Checked(&Texts);
+    Process "نظام" "چلوه" "chalawa" [Text,Texts,Text,Int] Checked(&Texts);
+    Exit "نظام" "وتل" "watal" [Int] Checked(&Bool);
+    Prompt "نظام" "پوښتنه" "pokhtana" [Text] Checked(&Maybe(&Text));
+    Stderr "نظام" "خبرتيا" "khabartya" [Text] Checked(&Bool);
+    Setting "TOML" "قيمت" "qeemat" [Text,Text] Checked(&Text);
+    Flags "اختيارونه" "ولوله" "walola" [Texts,Texts] Checked(&Texts);
+    Help "اختيارونه" "مرسته" "mrasta" [Text,Texts] Text;
     Bytes "UTF8" "بايټونه" "byteona" [Text] Ints;
     Decode "UTF8" "وليکه" "walika" [Ints] Checked(&Text);
     Valid "UTF8" "سم_دے" "sam_day" [Ints] Bool;

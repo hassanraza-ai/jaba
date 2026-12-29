@@ -118,7 +118,7 @@ pub fn emit_files(pr: &Program, files: &[(usize, &str, &str)]) -> io::Result<Str
         .entry
         .ok_or_else(|| io::Error::other("شروع يا يوه چلېدونکې کرښه وليکه"))?;
     let mut s = translation_unit(pr, files)?;
-    writeln!(s,"int main(void){{V result=f{entry}(NULL);if(result.tag==6){{fprintf(stderr,\"%s:%d:%d J500%d غلطي — %s\\n\",fault_file ? fault_file : file0,fault_line,fault_col,(int)result.n,message(result.n));return 3;}}jb_drop(result);return jb_live()?4:0;}}").unwrap();
+    writeln!(s,"int main(void){{V result=f{entry}(NULL);if(result.tag==6 && result.n>=1000 && result.n<=1255)return (int)result.n-1000;if(result.tag==6){{fprintf(stderr,\"%s:%d:%d J500%d غلطي — %s\\n\",fault_file ? fault_file : file0,fault_line,fault_col,(int)result.n,message(result.n));return 3;}}jb_drop(result);return jb_live()?4:0;}}").unwrap();
     Ok(s)
 }
 fn translation_unit(pr: &Program, files: &[(usize, &str, &str)]) -> io::Result<String> {
@@ -315,9 +315,9 @@ pub fn build(source: &str, out: &Path, opt: bool) -> io::Result<()> {
     }
     Ok(())
 }
-pub fn run(source: &str, opt: bool) -> io::Result<i32> {
+pub fn run(source: &str, opt: bool, args: &[String]) -> io::Result<i32> {
     let dir = tempfile::tempdir()?;
     let out = dir.path().join("prog");
     build(source, &out, opt)?;
-    Ok(Command::new(out).status()?.code().unwrap_or(3))
+    Ok(Command::new(out).args(args).status()?.code().unwrap_or(3))
 }
