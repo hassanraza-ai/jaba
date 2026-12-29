@@ -1,0 +1,26 @@
+name: Compiler evaluations
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['evaluation/**', 'scripts/evaluate.sh', '.github/workflows/evaluations.yml']
+permissions:
+  contents: read
+jobs:
+  experiments:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Prepare optional emulator
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-18 python3-venv
+          python3 -m venv "$RUNNER_TEMP/emulator"
+          "$RUNNER_TEMP/emulator/bin/pip" install unicorn==2.1.4 pyelftools==0.33
+      - name: Compare checked implementations and exercise emulated targets
+        run: |
+          export PATH="$RUNNER_TEMP/emulator/bin:$PATH"
+          scripts/evaluate.sh

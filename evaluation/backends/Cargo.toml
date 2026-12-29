@@ -1,0 +1,17 @@
+[workspace]
+[package]
+name = "jaba-backend-study"
+version = "0.6.0-dev"
+edition = "2024"
+publish = false
+
+[dependencies]
+jaba-source = {path="../../crates/source"}
+jaba-syntax = {path="../../crates/syntax"}
+jaba-check = {path="../../crates/check"}
+jaba-ir = {path="../../crates/ir"}
+cranelift-codegen = {version="=0.119.1",default-features=false,features=["std","host-arch"]}
+cranelift-frontend = "=0.119.1"
+cranelift-module = "=0.119.1"
+cranelift-object = "=0.119.1"
+cranelift-native = "=0.119.1"
