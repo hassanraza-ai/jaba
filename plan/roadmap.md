@@ -9,7 +9,7 @@
 | v0.1.0 · **Published** | Single-file native compiler, standalone input, detailed diagnostics and four built-ins | Pass the [release matrix](v0.1-tests.md) on Linux x86-64. |
 | Language expansion · **Developed** | Structs, enums, exhaustive matching, Result and Option, fallible I/O, decimals, explicit transfers, references, traits and generic functions | Type, failure and ownership fixtures pass for every new form. |
 | [Projects and tools](v0.3.md) · **Developed** | Modules, packages, lockfiles, CLI tests, formatter, documentation generator, linter and language server | Rebuild a locked project offline. Demonstrate equivalent editor and terminal behavior. |
-| [Interoperability and libraries](v0.4.md) · **In progress** | C ABI, Rust and Python adapters, collections, files, data formats, SQL and networking | Verify cross-language ownership, failure translation and the [library walkthroughs](stdlib.md). |
+| [Interoperability and libraries](v0.4.md) · **Developed** | C ABI, Rust and Python adapters, collections, files, data formats, SQL and networking | Verify cross-language ownership, failure translation and the [library walkthroughs](stdlib.md). |
 | [Concurrency and portability](v0.5.md) · **In progress** | Tasks, channels, locks, cancellation, Windows and macOS | Reject conflicting writes and run platform suites independently. |
 | Ecosystem | REPL, debugger, playground, VS Code integration, migration tools, media and optional libraries | Verify the [full IDE-independent workflow](developer-tools.md) and explicit package prerequisites. |
 
