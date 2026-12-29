@@ -2,7 +2,7 @@
 
 [Plan](../PLAN.md) · [First release](v0.1.md) · [Release checks](v0.1-tests.md)
 
-**Now.** The first [native preview candidate](v0.1-review.md) has passed review. Publication requires a separate decision. Later milestones remain planned.
+**Now.** The [first native preview](https://github.com/hassanraza-ai/jaba/releases/tag/v0.1.0) and [documentation](https://hassanraza-ai.github.io/jaba/) are public. Later milestones remain planned.
 
 | Order | Outcome | Evidence to advance |
 | --- | --- | --- |

@@ -7,7 +7,21 @@
 وليکه("سلام {نوم}")
 ```
 
-[Candidate verification and known limits](plan/v0.1-review.md) · [Development checklist](plan/v0.1.md)
+[Read the guide](https://hassanraza-ai.github.io/jaba/) · [v0.1.0 release notes](https://github.com/hassanraza-ai/jaba/releases/tag/v0.1.0) · [Verification and known limits](plan/v0.1-review.md)
+
+## Install the preview
+
+On Ubuntu 24.04 x86-64, install `clang-18` and `build-essential` to build programs. Download the [Linux archive](https://github.com/hassanraza-ai/jaba/releases/download/v0.1.0/jaba-0.1.0-linux-x86_64.tar.gz) and [SHA-256 checksum](https://github.com/hassanraza-ai/jaba/releases/download/v0.1.0/jaba-0.1.0-linux-x86_64.tar.gz.sha256) into the same directory. Run the following commands there.
+
+```sh
+sha256sum -c jaba-0.1.0-linux-x86_64.tar.gz.sha256 &&
+  tar -xzf jaba-0.1.0-linux-x86_64.tar.gz
+cd jaba-0.1.0-linux-x86_64
+export PATH="$PWD/bin:$PATH"
+jaba wachalawa examples/score.jaba
+```
+
+Expect `حسن — 18`. Open `guide/index.html` for offline lessons or use the [Latin keyboard walkthrough](https://hassanraza-ai.github.io/jaba/input.html) to write your own program.
 
 ## Try it from source
 

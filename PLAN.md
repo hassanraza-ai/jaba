@@ -1,6 +1,6 @@
 # Jaba · ژبه — design plan
 
-**v0.1.0 · M0–M6 developed.** The [reviewed candidate](plan/v0.1-review.md) is ready for a release decision. See the [milestone checklist](plan/v0.1.md), [design review](plan/decisions.md), [engineering contract](plan/engineering.md) and [verification matrix](plan/v0.1-tests.md).
+**v0.1.0 · M0–M6 complete.** The [Ubuntu preview](https://github.com/hassanraza-ai/jaba/releases/tag/v0.1.0) and [GitHub Pages guide](https://hassanraza-ai.github.io/jaba/) are live. See the [milestone checklist](plan/v0.1.md), [design review](plan/decisions.md), [engineering contract](plan/engineering.md) and [verification matrix](plan/v0.1-tests.md).
 
 The [later release plan](plan/roadmap.md) keeps the broader language goals visible. A feature's presence in a vocabulary list or example does not make it a v0.1.0 promise.
 
