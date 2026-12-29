@@ -57,3 +57,50 @@ impl Lower<'_, '_> {
         Ok(self.lit(p, Lit::Unit))
     }
 }
+
+impl Lower<'_, '_> {
+    fn shape(&mut self, p: usize, t: jaba_catalog::Shape) -> Res<Ty> {
+        use jaba_catalog::Shape::*;
+        Ok(match t {
+            Int => INT,
+            Decimal => DECIMAL,
+            Bool => BOOL,
+            Text => TEXT,
+            Ints => INT << ELEMENT_SHIFT,
+            Texts => TEXT << ELEMENT_SHIFT,
+            Decimals => DECIMAL << ELEMENT_SHIFT,
+            Maybe(inner) | Checked(inner) => {
+                let value = self.shape(p, *inner)?;
+                self.w
+                    .registry
+                    .wrapper(p, value, matches!(t, Checked(_)).then_some(TEXT))?
+            }
+        })
+    }
+    pub(super) fn standard(
+        &mut self,
+        p: usize,
+        index: usize,
+        args: &[(Option<String>, E)],
+    ) -> Res<Id> {
+        let spec = jaba_catalog::ENTRIES
+            .get(index)
+            .ok_or_else(|| err(p, 1001, "کار نشته"))?;
+        if args.len() != spec.args.len() || args.iter().any(|(k, _)| k.is_some()) {
+            return Err(err(p, 2008, "د کتابتون د کار قيمتونه وګوره").hint(spec.signature()));
+        }
+        let mut inputs = vec![self.lit(p, Lit::Int(index as i64))];
+        for ((_, e), ty) in args.iter().zip(spec.args) {
+            let needed = self.shape(p, *ty)?;
+            let v = self.expr_as(e, false, needed)?;
+            self.req(v, needed, e.0)
+                .map_err(|e| e.hint(spec.signature()))?;
+            inputs.push(v)
+        }
+        while inputs.len() < 5 {
+            inputs.push(self.lit(p, Lit::Unit))
+        }
+        let ty = self.shape(p, spec.result)?;
+        Ok(self.set(p, ty, Op::Builtin("standard", inputs)))
+    }
+}

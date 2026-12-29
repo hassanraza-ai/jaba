@@ -133,3 +133,18 @@ Use `کار_وکړه f[T: Trait, U](x: T, y: U)` to require a trait on T and lea
 | `شمېره_ولوله(s)` · shmera_walola | Return a checked signed integer or a text error with a zero-based byte offset. One digit family per value. Trim before parsing if needed |
 
 Text order compares the original UTF-8 spelling. Operations preserve distinct Pashto letters. Replacements and joins limit output to 16 MiB and splitting permits one million parts. Array changes require a mutable owner or exclusive reference. A live shared borrow prevents modification.
+
+## Standard modules
+
+From a project, write `راوړه وخت` and call `وخت.اوس()`. A project file with the same module name takes precedence over the standard module. Use `jaba کتابتون` or `jaba kitabtoon` to list signatures offline. A search such as `jaba kitabtoon awsat` finds the Pashto name and the required arguments. See `examples/stats` for selective imports, aliases and failure handling.
+
+| Module | Examples and rules |
+| --- | --- |
+| UTF8 | `بايټونه` encodes text as integers. `وليکه` decodes the array and returns a checked result with a zero-based byte offset on failure. `حرفونه` counts Unicode scalar values |
+| ليک | `برخه_واخله(s, start, end)` selects graphemes in a half-open range. `يو_شان` returns NFC. `پرتله` compares original spelling. `لوری` adds display isolation around a label. `بڼه` returns an error for a bad pattern, absence for no match, or the match followed by its captures. An unmatched capture is empty |
+| حساب | `لويه_جمع` and `لوے_ضرب` accept signed integer text up to 32,768 bytes. `جذر` and `لوګ` check domain errors. Trigonometric arguments use radians. Transcendental functions use floating-point intermediates then round to six decimal places |
+| احصايه | `اوسط`, `منځ`, `سلنه` and `توپير` take integer samples. An empty sample is an error. Percentiles interpolate linearly from 0 to 100. Population variance is zero for one observation. `تکرار` returns alternating value and count, sorted by value |
+| تصادفي | Version 1 uses SplitMix64 with rejection sampling. `شمېره(seed, limit)` selects an integer from zero up to but excluding limit. Shuffle and sampling without replacement use the same seed rules. Only use this for repeatable simulations |
+| وخت | `اوس` is Unix time in seconds. `سيمه` converts seconds to an RFC 3339 timestamp in a named time zone. `ثانيې` parses a timestamp. `تېر_وخت` is elapsed microseconds from the first call. `نېټه` checks a Gregorian date and writes it with Pakistani Pashto digits |
+
+Standard functions borrow all inputs. Text and array results own their values. Treat each `نتيجه` and `امکان` separately. The catalog's extra Pashto spellings are provisional.

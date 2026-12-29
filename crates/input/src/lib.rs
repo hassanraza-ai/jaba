@@ -8,7 +8,10 @@ use std::{
 const VOCAB: &str = include_str!("words.txt");
 const LETTERS: &str = "ابتټثجځچڅحخدډذرړزژږسشښصضطظعغفقکګلمنوهۀيېیۍئآے";
 pub fn vocabulary() -> impl Iterator<Item = (&'static str, &'static str)> {
-    VOCAB.lines().filter_map(|line| line.split_once(' '))
+    VOCAB
+        .lines()
+        .filter_map(|line| line.split_once(' '))
+        .chain(jaba_catalog::ENTRIES.iter().map(|e| (e.roman, e.name)))
 }
 struct Terminal(Option<String>);
 fn stty(flags: &[&str]) -> io::Result<String> {
@@ -32,10 +35,7 @@ impl Drop for Terminal {
 }
 fn choices(word: &str, source: &str, indent: usize) -> Vec<String> {
     let mut out = vec![];
-    for row in VOCAB.lines() {
-        let Some((roman, pashto)) = row.split_once(' ') else {
-            continue;
-        };
+    for (roman, pashto) in vocabulary() {
         if word.eq_ignore_ascii_case(roman) && !out.iter().any(|s| s == pashto) {
             out.push(pashto.to_string())
         }

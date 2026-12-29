@@ -248,16 +248,26 @@ impl Graph<'_> {
                 let rel = PathBuf::from("src")
                     .join(i.path.replace('.', "/"))
                     .with_extension("jaba");
-                let file = source_path(root, &rel).map_err(|_| {
-                    vec![
-                        err(i.p, 6017, format!("برخه ونه موندل شوه «{}»", i.path))
-                            .hint(rel.display().to_string()),
-                    ]
-                })?;
-                if file != root.join(&rel) {
-                    return Err(vec![err(i.p, 6017, "د برخې اصلي فايل وکاروه")]);
+                let builtins: Symbols = jaba_catalog::ENTRIES
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, e)| e.module == i.path)
+                    .map(|(n, e)| (e.name.into(), format!("__jaba_std_{n}")))
+                    .collect();
+                if !builtins.is_empty() && !root.join(&rel).try_exists().unwrap_or(true) {
+                    builtins
+                } else {
+                    let file = source_path(root, &rel).map_err(|_| {
+                        vec![
+                            err(i.p, 6017, format!("برخه ونه موندل شوه «{}»", i.path))
+                                .hint(rel.display().to_string()),
+                        ]
+                    })?;
+                    if file != root.join(&rel) {
+                        return Err(vec![err(i.p, 6017, "د برخې اصلي فايل وکاروه")]);
+                    }
+                    self.visit(root, &file, Some(&i.path), i.p)?
                 }
-                self.visit(root, &file, Some(&i.path), i.p)?
             };
             if let Some(member) = i.member {
                 let name = symbols
@@ -309,7 +319,10 @@ impl Graph<'_> {
             let mut t = tokens[i].clone();
             let prev = i.checked_sub(1).map(|j| tokens[j].s.as_str());
             if prev != Some(".") {
-                if let Some(m) = aliases.get(&t.s) {
+                if let Some(m) = aliases.get(&t.s).filter(|_| {
+                    !matches!(t.s.as_str(), "ليک" | "لړۍ")
+                        || tokens.get(i + 1).is_some_and(|t| t.s == ".")
+                }) {
                     if tokens.get(i + 1).is_none_or(|d| d.s != ".") {
                         return Err(vec![err(t.p, 6016, "د برخې سره د کار نوم وليکه")]);
                     }

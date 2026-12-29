@@ -556,6 +556,12 @@ impl<'w, 'a> Lower<'w, 'a> {
             self.same(self.w.sigs[k].result, r, p)?;
             return Ok(r);
         }
+        if let Some(index) = n
+            .strip_prefix("__jaba_std_")
+            .and_then(|v| v.parse::<usize>().ok())
+        {
+            return self.standard(p, index, args);
+        }
         if matches!(n, "نقل" | "انتقال") {
             let [(None, x)] = args else { return Err(bad()) };
             if n == "انتقال" {

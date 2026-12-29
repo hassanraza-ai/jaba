@@ -3,6 +3,7 @@
 mod input;
 mod library;
 mod numeric;
+mod standard;
 use std::{cell::RefCell, io::Write, rc::Rc};
 use unicode_segmentation::UnicodeSegmentation;
 #[derive(Clone, Debug, Eq, PartialEq, PartialOrd, Ord)]

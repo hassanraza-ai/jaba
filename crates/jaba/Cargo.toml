@@ -5,6 +5,7 @@ edition.workspace=true
 publish.workspace=true
 
 [dependencies]
+jaba-catalog = { path = "../catalog" }
 jaba-source = { path = "../source" }
 jaba-syntax = { path = "../syntax" }
 jaba-check = { path = "../check" }

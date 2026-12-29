@@ -1,0 +1,5 @@
+[package]
+name = "stats"
+version = "0.1.0"
+compiler = "0.4.0-dev"
+entry = "src/main.jaba"

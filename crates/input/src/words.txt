@@ -121,3 +121,6 @@ jala_ka جلا_کړه
 yozay_ka يوځاے_کړه
 shmera_walola شمېره_ولوله
 da_tarteeb_shmere د_ترتيب_شمېرې
+ahsaia احصايه
+tasadufi تصادفي
+wakht وخت

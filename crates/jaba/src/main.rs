@@ -16,6 +16,7 @@ const HELP: &str = "Jaba · ژبه
 کره_کړه     jaba kara_ka [file.jaba]
 سندونه      jaba sanaduna [file.jaba]
 خدمتګار    jaba khidmatgar
+کتابتون     jaba kitabtoon [NAME]
 شامل_کړه    jaba shamil_ka NAME [--path DIR | --github OWNER/REPO] [--version REQ]
 لرې_کړه      jaba lare_ka NAME
 تازه_کړه    jaba taza_ka [--offline]
@@ -73,6 +74,21 @@ fn cli() -> io::Result<i32> {
             return Ok(0);
         }
         "خدمتګار" | "khidmatgar" if args.len() == 0 => return server::run(),
+        "کتابتون" | "kitabtoon" => {
+            let query = args.next().unwrap_or_default().to_lowercase();
+            if args.next().is_some() {
+                return Err(io::Error::other(HELP));
+            }
+            let mut found = false;
+            for e in jaba_catalog::ENTRIES {
+                let row = e.signature();
+                if row.to_lowercase().contains(&query) {
+                    println!("{row}");
+                    found = true
+                }
+            }
+            return Ok(i32::from(!found));
+        }
         "--version" => {
             println!("Jaba {}", env!("CARGO_PKG_VERSION"));
             return Ok(0);
