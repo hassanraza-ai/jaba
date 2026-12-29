@@ -39,3 +39,7 @@ Walk through the [arithmetic examples](arithmetic.md). First assign the result o
 ## Publication
 
 Keep Markdown under `docs/` during development. Use a pinned MkDocs build with local styles for right-to-left paragraphs, logical code order and copy buttons. Test the generated static site offline before GitHub Pages publication. Build previews on pull requests with read-only permissions. Publish only via a separate authorized release action. The preview guide covers installation, input, first build, common failures and the supported API. Label future chapters by milestone.
+
+## Development guide checks
+
+The [read-only preview workflow](../.github/workflows/guide.yml) builds the seven-page guide and runs [browser tests](../tests/guide_browser.py). Chromium passed the packaged content at 360 and 1280 pixels. The harness disables network access and serves only files from the built site through Playwright. It checks page widths, right-to-left text, active navigation, searches for `WALIKA`, `وليکه` and `J1001`, keyboard navigation and the exact indentation and character order in a copied program. Both a simulated clipboard and manual selection are covered. The [compiler checks](../tests/guide.py) run all 14 lessons and inspect local links. These automated checks leave independent reader and speaker feedback open.
