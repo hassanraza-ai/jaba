@@ -266,3 +266,13 @@ The [development build](development.md) supports a named call inside `بې_ان�
 - `تم_شه(ms)` yields for up to 60000 milliseconds. Use zero to give another task a turn. `کارکوونکے()` returns a worker number starting at one, or zero outside a worker.
 
 The scheduler uses 1 through 16 workers based on available parallelism or the optional `JABA_WORKERS` override. A function with children starts a pool if it runs outside an existing worker. Nested tasks reuse the pool. There can be up to 1024 active tasks per pool. Waiting and loop back edges cooperate with cancellation. Blocking foreign functions must return before cleanup can finish.
+
+### Channels
+
+`چينل(1)` creates a FIFO queue with space for one signed integer. Capacity must be 1 through 65536, otherwise the program reports J5012. Pass a channel to a child using a parameter of type `چينل`. The workers share the queue and copy messages.
+
+- `ولېږه(q,42,1000)` waits up to one second for space. It returns a checked Boolean.
+- `واخله(q,1000)` waits for an integer. Use zero milliseconds for an immediate attempt. Both operations accept 0 through 60000 milliseconds.
+- `بند_کړه(q)` closes the queue and returns true only the first time. Receivers drain pending values before getting the closed-channel error.
+
+Run `jaba wachalawa examples/channels.jaba` to see two senders use a one-slot queue. The total is 27 in either arrival order. Waiting tasks yield to other work. Task cancellation also interrupts waits for TCP and UDP data. Name resolution and connection setup can still occupy the worker.

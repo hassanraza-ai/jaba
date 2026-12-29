@@ -17,11 +17,12 @@ pub const ARRAY: Ty = SCALAR << ELEMENT_SHIFT;
 // identify nominal types within one compilation, never in the ABI.
 pub const NOMINAL: Ty = Ty::MAX << 16;
 pub const DICT: Ty = 1 << 11;
+pub const CHANNEL: Ty = 1 << 13;
 pub const TASK: Ty = 1 << 12;
-pub const VALUE: Ty = SCALAR | ARRAY | NOMINAL | DICT | TASK;
+pub const VALUE: Ty = SCALAR | ARRAY | NOMINAL | DICT | TASK | CHANNEL;
 pub const UNIT: Ty = 1024;
 pub const ANY: Ty = VALUE | UNIT;
-pub const OWNED: Ty = TEXT | ARRAY | NOMINAL | DICT | TASK;
+pub const OWNED: Ty = TEXT | ARRAY | NOMINAL | DICT | TASK | CHANNEL;
 #[derive(Debug, Clone, PartialEq)]
 pub enum Lit {
     Int(i64),

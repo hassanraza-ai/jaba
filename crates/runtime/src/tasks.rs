@@ -1,6 +1,10 @@
 //! Structured tasks. Jobs cross threads as owned values. Once started, each
 //! coroutine stays on one worker and borrows only that worker's heap slots.
 use super::*;
+mod channel;
+pub(super) fn running() -> bool {
+    CURRENT.with_borrow(Option::is_some)
+}
 use crate::input::outcome;
 use corosensei::{Coroutine, CoroutineResult, Yielder, stack::DefaultStack};
 use std::{
@@ -45,6 +49,7 @@ impl Ord for Handle {
 }
 
 enum Resource {
+    Channel(Arc<channel::Channel>),
     Job(Arc<State>),
     Group(Group),
 }
@@ -59,6 +64,7 @@ fn handle(v: V) -> Option<Rc<Resource>> {
     }
 }
 enum Wire {
+    Channel(Arc<channel::Channel>),
     Scalar(V),
     Text(String),
     Array(Vec<Wire>),
@@ -66,6 +72,10 @@ enum Wire {
 impl Wire {
     fn copy(v: &Data) -> Option<Self> {
         Some(match v {
+            Data::Resource(r) => match r.0.as_ref() {
+                Resource::Channel(ch) => Self::Channel(ch.clone()),
+                _ => return None,
+            },
             Data::Text(s) => Self::Text(s.to_string()),
             Data::Array(xs) => Self::Array(xs.iter().map(Self::copy).collect::<Option<_>>()?),
             Data::Int(_) | Data::Bool(_) | Data::Decimal(_) | Data::Char(_) => {
@@ -76,6 +86,7 @@ impl Wire {
     }
     fn into_data(self) -> Option<Data> {
         Some(match self {
+            Self::Channel(ch) => Data::Resource(Handle(Rc::new(Resource::Channel(ch)))),
             Self::Text(s) => Data::Text(s.into()),
             Self::Array(xs) => Data::Array(Rc::new(
                 xs.into_iter().map(Self::into_data).collect::<Option<_>>()?,
@@ -177,7 +188,7 @@ thread_local! {
 pub(super) fn cancelled() -> bool {
     CURRENT.with_borrow(|v| v.as_ref().is_some_and(|r| r.state.cancelled.load(Relaxed)))
 }
-fn yield_task(blocked: bool) {
+pub(super) fn yield_task(blocked: bool) {
     let Some(task) = CURRENT.take() else {
         if blocked {
             thread::sleep(Duration::from_micros(300))

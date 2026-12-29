@@ -336,6 +336,9 @@ pub(super) fn dispatch(id: V, inputs: [V; 4], run: impl FnOnce(Operation, &[Data
         return fault(1000 + status);
     }
     let r = run(entry.op, &args);
+    if super::tasks::cancelled() {
+        return fault(11);
+    }
     if matches!(entry.result, Shape::Checked(_)) {
         outcome(r)
     } else {

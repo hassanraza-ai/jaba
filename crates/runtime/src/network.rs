@@ -24,21 +24,53 @@ pub(super) fn err(e: impl std::fmt::Display) -> String {
     format!("شبکه — {e}")
 }
 pub(super) fn remaining(end: Instant) -> io::Result<Duration> {
+    if crate::tasks::cancelled() {
+        return Err(io::Error::other("کار لغوه شو"));
+    }
     end.checked_duration_since(Instant::now())
         .filter(|d| !d.is_zero())
         .ok_or_else(|| io::Error::new(io::ErrorKind::TimedOut, "مهلت ختم شو"))
 }
+// Do not keep a worker pinned on a slow socket while other tasks wait.
+fn socket_wait(
+    end: Instant,
+    mut operation: impl FnMut(Duration) -> io::Result<usize>,
+) -> io::Result<usize> {
+    loop {
+        let remaining = remaining(end)?;
+        let slice = if crate::tasks::running() {
+            remaining.min(Duration::from_millis(5))
+        } else {
+            remaining
+        };
+        match operation(slice) {
+            Err(e)
+                if matches!(
+                    e.kind(),
+                    io::ErrorKind::TimedOut | io::ErrorKind::WouldBlock
+                ) && crate::tasks::running() =>
+            {
+                crate::tasks::yield_task(true)
+            }
+            other => return other,
+        }
+    }
+}
 pub(super) struct Timed(pub TcpStream, pub Instant);
 impl Read for Timed {
     fn read(&mut self, b: &mut [u8]) -> io::Result<usize> {
-        self.0.set_read_timeout(Some(remaining(self.1)?))?;
-        self.0.read(b)
+        socket_wait(self.1, |part| {
+            self.0.set_read_timeout(Some(part))?;
+            self.0.read(b)
+        })
     }
 }
 impl Write for Timed {
     fn write(&mut self, b: &[u8]) -> io::Result<usize> {
-        self.0.set_write_timeout(Some(remaining(self.1)?))?;
-        self.0.write(b)
+        socket_wait(self.1, |part| {
+            self.0.set_write_timeout(Some(part))?;
+            self.0.write(b)
+        })
     }
     fn flush(&mut self) -> io::Result<()> {
         self.0.flush()
@@ -67,9 +99,12 @@ fn exchange(op: Operation, addr: SocketAddr, s: &str, ms: i64, max: usize) -> io
         client.connect(addr)?;
         client.set_write_timeout(Some(remaining(end)?))?;
         client.send(s.as_bytes())?;
-        client.set_read_timeout(Some(remaining(end)?))?;
+
         let mut buf = vec![0; (max + 1).min(65536)];
-        let n = client.recv(&mut buf)?;
+        let n = socket_wait(end, |part| {
+            client.set_read_timeout(Some(part))?;
+            client.recv(&mut buf)
+        })?;
         if n > max {
             return Err(io::Error::other(RANGE));
         }

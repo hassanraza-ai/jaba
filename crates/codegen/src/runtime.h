@@ -51,6 +51,7 @@ static V task_run(TaskFn f,V *args){
 extern V jb_spawn(V*,TaskFn,V(*)(TaskFn,V*),void *(*)(void*),V*,size_t);
 extern void jb_group_end(V);
 extern int32_t jb_point(void);
+extern V jb_channel(V),jb_send(V,V,V),jb_recv(V,V),jb_close(V);
 extern V jb_await(V,V),jb_cancel(V),jb_pause(V),jb_worker(void);
 static void note_fault(const unsigned char *file,int line,int col){
     if(!fault_line){fault_file=file;fault_line=line;fault_col=col;}
@@ -99,6 +100,7 @@ static const char *message(int n){
  case 7:return "حافظه کمه ده";
  case 8:return "کار ډېر ځله تکرار شو";
  case 10:return "کار پيل نه شو";
+ case 12:return "د چينل حد له 1 نه تر 65536 دے";
  case 11:return "کار لغوه شو";
  default:return "دننه غلطي";
  }

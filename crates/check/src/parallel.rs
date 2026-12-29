@@ -1,6 +1,17 @@
 use super::*;
 
 impl Lower<'_, '_> {
+    fn channel_args(&mut self, p: usize, q: &E, x: Option<&E>, ms: &E) -> Res<Vec<Id>> {
+        let q = self.expr(q, false)?;
+        self.req(q, CHANNEL, p)?;
+        let mut args = vec![q];
+        for e in x.into_iter().chain([ms]) {
+            let v = self.expr(e, false)?;
+            self.req(v, INT, e.0)?;
+            args.push(v)
+        }
+        Ok(args)
+    }
     pub(super) fn parallel(
         &mut self,
         p: usize,
@@ -9,7 +20,15 @@ impl Lower<'_, '_> {
     ) -> Option<Res<Id>> {
         if !matches!(
             n,
-            "بې_انتظاره" | "انتظار" | "لغوه_کړه" | "تم_شه" | "کارکوونکے"
+            "بې_انتظاره"
+                | "انتظار"
+                | "لغوه_کړه"
+                | "تم_شه"
+                | "کارکوونکے"
+                | "چينل"
+                | "ولېږه"
+                | "واخله"
+                | "بند_کړه"
         ) {
             return None;
         }
@@ -32,7 +51,7 @@ impl Lower<'_, '_> {
                     };
                     self.temps.pop();
                     for &arg in inputs.iter().flatten() {
-                        self.req(arg, SCALAR | ARRAY, p)
+                        self.req(arg, SCALAR | ARRAY | CHANNEL, p)
                             .map_err(|_| err(p, 3102, "د کار دپاره خپل قيمت وليکه"))?
                     }
                     Ok(self.set(p, TASK, Op::Spawn(k, inputs)))
@@ -59,6 +78,26 @@ impl Lower<'_, '_> {
                     let ms = self.expr(ms, false)?;
                     self.req(ms, INT, p)?;
                     Ok(self.set(p, UNIT, Op::Builtin("pause", vec![ms])))
+                }
+                ("چينل", [(_, cap)]) => {
+                    let size = self.expr(cap, false)?;
+                    self.req(size, INT, p)?;
+                    Ok(self.set(p, CHANNEL, Op::Builtin("channel", vec![size])))
+                }
+                ("ولېږه", [(_, q), (_, x), (_, ms)]) => {
+                    let inputs = self.channel_args(p, q, Some(x), ms)?;
+                    let result = self.w.registry.wrapper(p, BOOL, Some(TEXT))?;
+                    Ok(self.set(p, result, Op::Builtin("send", inputs)))
+                }
+                ("واخله", [(_, q), (_, ms)]) => {
+                    let inputs = self.channel_args(p, q, None, ms)?;
+                    let result = self.w.registry.wrapper(p, INT, Some(TEXT))?;
+                    Ok(self.set(p, result, Op::Builtin("recv", inputs)))
+                }
+                ("بند_کړه", [(_, q)]) => {
+                    let id = self.expr(q, false)?;
+                    self.req(id, CHANNEL, p)?;
+                    Ok(self.set(p, BOOL, Op::Builtin("close", vec![id])))
                 }
                 ("کارکوونکے", []) => Ok(self.set(p, INT, Op::Builtin("worker", vec![]))),
                 _ => Err(invalid()),

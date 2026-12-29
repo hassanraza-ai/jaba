@@ -149,3 +149,7 @@ intizar انتظار
 laghwa_ka لغوه_کړه
 tam_sha تم_شه
 karkawonkay کارکوونکے
+channel چينل
+walega ولېږه
+wakhla واخله
+band_ka بند_کړه
