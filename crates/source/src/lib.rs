@@ -118,7 +118,7 @@ impl Error {
                         s += &format!(
                             "\n {l:>4} | {}{name}{}",
                             visible(&src[start..p]),
-                            visible(&src[p + len..end])
+                            visible(src[p + len..end].trim_end_matches('\r'))
                         );
                     }
                 }

@@ -75,6 +75,8 @@ cases = [
 functions = (examples.parent / "plan/functions.md").read_text().split("```text\n")
 for source, answer in zip(functions[1:], ["15", "15\n7"], strict=True):
     cases.append((source.split("```")[0],answer))
+cases.extend([(score.rstrip().replace("\n", "\r\n")+"\r\n", "حسن — 18"),
+              (score.rstrip(), "حسن — 18")])
 memory_checks = 0
 with tempfile.TemporaryDirectory() as folder:
     path = Path(folder)/"د ژبې مثال.jaba"

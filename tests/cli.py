@@ -97,7 +97,7 @@ yes
     exe.write_text("mine")
     run("jor", "kra", f, status=2)
     assert exe.read_text() == "mine" and f.read_bytes() == before
-    f.write_text('نوم = "حسن"\r\nوليکه(نام)\nوليکه("{بل}")')
+    f.write_text('نوم = "حسن"\r\nوليکه(نام)\r\nوليکه("{بل}")')
     for mode in ["normal", "expert", "beginner", "machine"]:
         err = run("wagora", f, "--diagnostics="+mode, status=1).stderr
         assert err.count("J1001") == 2
@@ -110,7 +110,7 @@ yes
         else:
             assert "غلطي" in err and ":2:7" in err
             if mode != "expert":
-                assert "وليکه(نوم)" in err
+                assert "وليکه(نوم)" in err and r"\r" not in err
     for src, marker in [
         ("که سم نو\n    که سم نو\n      وليکه(1)", "8"),
         ("که سم نو\n\tوليکه(1)", "J0002"),
