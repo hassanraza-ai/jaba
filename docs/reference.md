@@ -243,3 +243,15 @@ Import `ازموينه` in a project. The checked assertions `شمېره` and `�
 - `ریکارډ.تفصيل("CSV",reason)` adds the source location and operation to an existing error. Native runtime faults include up to 32 caller locations.
 
 To compare the two builds from a source checkout, run `python3 scripts/compare.py target/release/jaba` on Linux with GNU time and Clang 18. Redirect stdout to a JSON file. The harness validates the output of the score program, warms each build three times and records eleven elapsed times including process startup. It measures peak resident memory in a separate run.
+
+## Headless classroom chart
+
+Run `jaba wachalawa` from `examples/chart` in a writable copy. It prints three names and scores and a total of 39. The same program writes `scores.png` with Pashto labels, a numeric scale and an average of 13.00. It can run without a display. On Ubuntu install `fonts-dejavu-core` and `fonts-noto-core` for the graphic. Set `JABA_FONTS` to a colon-separated list of font files to choose a replacement family and fallbacks. If no usable font is found the summary remains readable and the image operation reports a checked error.
+
+| Module | Calls and limits |
+| --- | --- |
+| انځور | `راپور(names,scores)` returns a text table. `ستنې(path,names,scores,title)` writes a bar chart. `کرښه` draws a line through each row's score. Give each of 1 to 48 names a mark from 0 to 100. The scale ends at 20 if all marks fit, otherwise 100. |
+| انځور | `اوږدوالے(text,size,width)` returns shaped width and wrapped height in pixels. `اندازه(path)` returns PNG width and height. `رنګ(path,x,y)` returns red, green, blue and alpha at a zero-based pixel. |
+| انځور | `پرې_کړه(src,dst,[x,y,width,height])` crops inside the image. `بدل_کړه(src,dst,width,height)` resizes with bilinear interpolation. Use dimensions up to 4096 pixels and PNG files up to 16 MiB. Output files are replaced. |
+| هندسه | `واټن([x,y],[u,v])` measures straight-line distance to six decimal places. `ګډ` compares two rectangles given as origin, width and height. Touching edges count as no overlap. |
+| غږ | `چوپ(count)` produces zero samples. `ګډ_کړه` adds two equally sized lists with saturation to the signed 16-bit range. `وليکه(path,samples,rate)` writes mono PCM WAV at 8000 through 192000 Hz. `ولوله(path)` reads mono 16-bit PCM. The limit is one million samples. `وسيله()` lists Linux PCM devices and reports absence explicitly. |

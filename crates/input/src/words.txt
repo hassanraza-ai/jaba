@@ -141,3 +141,6 @@ http HTTP
 websocket WebSocket
 azmoyna ازموينه
 record ریکارډ
+anzor انځور
+hindasa هندسه
+ghag غږ

@@ -1,6 +1,6 @@
 # Build and test
 
-Use Ubuntu 24.04 x86-64, rustup, Clang 18, build-essential, Python 3 with venv, GNU time and Valgrind. Run the following from the repository root. The first commands download pinned dependencies.
+Use Ubuntu 24.04 x86-64, rustup, Clang 18, build-essential, Python 3 with venv, GNU time, Valgrind, OpenSSL and the fonts-dejavu-core and fonts-noto-core packages. Run the following from the repository root. The first commands download pinned dependencies.
 
 ```sh
 cargo fetch --locked
@@ -22,7 +22,7 @@ Build the guide first. Run `scripts/package.sh` on a clean checkout with a popul
 
 ## Scope
 
-The Rust scanner, parser and type checker produce typed control flow. The backend emits private C17 source and links a Rust static runtime. Text and array handles share immutable backing storage using reference counts. Compiler checks control moves and arrange cleanup. The preview has no general-purpose garbage collector or stable foreign ABI. Runtime limits and diagnostics remain under review.
+The Rust scanner, parser and type checker produce typed control flow. The backend emits private C17 source and links a Rust static runtime. Text and array handles share immutable backing storage using reference counts. Compiler checks control moves and arrange cleanup. The development build supports a versioned foreign interface. Its first Linux implementation remains experimental. Runtime limits and diagnostics remain under review.
 
 ## Add a library to your project
 
@@ -32,7 +32,7 @@ Inside a new project, create `vendor/math/src`. Save the following as `vendor/ma
 [package]
 name = "math"
 version = "1.0.0"
-compiler = "0.3.0-dev"
+compiler = "0.4.0-dev"
 entry = "src/lib.jaba"
 ```
 

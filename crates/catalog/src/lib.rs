@@ -33,6 +33,21 @@ macro_rules! catalog{
  }
 }
 catalog! {
+    Bars "انځور" "ستنې" "stane" [Text,Texts,Ints,Text] Checked(&Bool);
+    Lines "انځور" "کرښه" "karkha" [Text,Texts,Ints,Text] Checked(&Bool);
+    Report "انځور" "راپور" "rapor" [Texts,Ints] Checked(&Text);
+    ImageSize "انځور" "اندازه" "andaza" [Text] Checked(&Ints);
+    Pixel "انځور" "رنګ" "rang" [Text,Int,Int] Checked(&Ints);
+    Crop "انځور" "پرې_کړه" "pre_ka" [Text,Text,Ints] Checked(&Bool);
+    Resize "انځور" "بدل_کړه" "badal_ka" [Text,Text,Int,Int] Checked(&Bool);
+    Measure "انځور" "اوږدوالے" "ogdwalay" [Text,Int,Int] Checked(&Ints);
+    Distance "هندسه" "واټن" "watan" [Ints,Ints] Checked(&Decimal);
+    Intersection "هندسه" "ګډ" "gad" [Ints,Ints] Checked(&Bool);
+    Silence "غږ" "چوپ" "choop" [Int] Checked(&Ints);
+    WavWrite "غږ" "وليکه" "walika" [Text,Ints,Int] Checked(&Int);
+    WavRead "غږ" "ولوله" "walola" [Text] Checked(&Ints);
+    Mix "غږ" "ګډ_کړه" "gad_ka" [Ints,Ints] Checked(&Ints);
+    Device "غږ" "وسيله" "waseela" [] Checked(&Texts);
     AssertNum "ازموينه" "شمېره" "shmera" [Int,Int] Checked(&Bool);
     AssertText "ازموينه" "ليک" "leek" [Text,Text] Checked(&Bool);
     AssertRows "ازموينه" "قطارونه" "qatarona" [Ints,Ints] Checked(&Bool);

@@ -25,9 +25,9 @@ jaba wachalawa examples/score.jaba
 
 Expect `حسن — 18`. Open `guide/index.html` for offline lessons or use the [Latin keyboard walkthrough](https://hassanraza-ai.github.io/jaba/input.html) to write your own program.
 
-## Try the v0.2 development build from source
+## Try the v0.4 development build from source
 
-The main branch adds [named types, exhaustive matching, checked outcomes, decimals, borrowing and generic functions](plan/v0.2.md). The downloadable v0.1.0 preview remains available above.
+The main branch adds [named types, exhaustive matching, checked outcomes, decimals, borrowing and generic functions](plan/v0.2.md). It also includes [projects and tools](plan/v0.3.md), [C, Rust and Python adapters](docs/interop.md), [SQLite and HTTP](examples/classroom) and [headless reports](examples/chart). The download above is the original preview.
 
 Install Rust through rustup, Clang 18, build-essential and Python 3. The workspace pins Rust 1.88.0. Fetch dependencies once, then build the compiler and its runtime together.
 
@@ -48,4 +48,4 @@ Expect `حسن — 18`. Change `۱۶` to `۱۵` and rebuild to try the other bra
 
 Run `scripts/smoke.sh` for the toolchain check. [Verification](docs/development.md) covers the complete test suite, local site and packaging. The compiler uses Rust for the front end and runtime, lowers checked operations to C17 and calls Clang. The language checks ownership statically. Immutable backing storage for text and arrays uses reference counts and compiler-inserted cleanup. There is no tracing collector.
 
-[Live milestones](plan/v0.4.md) · [Specification](plan/spec.md) · [Design index](PLAN.md) · [Future releases](plan/roadmap.md). The wider standard library, interoperability and concurrency are future work.
+[Live milestones](plan/v0.4.md) · [Specification](plan/spec.md) · [Design index](PLAN.md) · [Future releases](plan/roadmap.md). Concurrency and desktop portability follow the current library review.

@@ -308,6 +308,8 @@ macro_rules! group {
     };
 }
 group!(jb_standard, execute);
+group!(jb_graphics, super::graphics::execute);
+group!(jb_sound, super::sound::execute);
 group!(jb_network, super::network::execute);
 group!(jb_web, super::web::execute);
 group!(jb_socket, super::network::socket);

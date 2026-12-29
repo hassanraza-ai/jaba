@@ -154,6 +154,8 @@ impl Lower<'_, '_> {
             "HTTP" => "web",
             "WebSocket" => "socket",
             "ازموينه" | "ریکارډ" => "quality",
+            "انځور" | "هندسه" => "graphics",
+            "غږ" => "sound",
             _ => "standard",
         };
         Ok(self.set(p, ty, Op::Builtin(group, inputs)))

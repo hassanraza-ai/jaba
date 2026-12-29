@@ -9,6 +9,10 @@ tar -C "$work" -xzf "dist/$name.tar.gz"
 root="$work/$name"
 cli="$root/bin/jaba"
 cat "$root/BUILD.txt"
+"$cli" kitabtoon > "$work/catalog.txt"
+cmp "$work/catalog.txt" "$root/share/jaba/catalog.txt"
+cp -R "$root/examples/chart" "$work/chart"
+(cd "$work/chart" && "$cli" jor kra --release -o report && env -i JABA_FONTS=/missing ./report > summary.txt && grep -q "ټول — 39" summary.txt && grep -q JABA_FONTS summary.txt)
 # Test only the packaged project and compiler in a fresh user environment.
 mkdir "$work/home"
 (
@@ -44,6 +48,7 @@ python3 tests/storage.py "$cli"
 python3 tests/network.py "$cli"
 python3 tests/classroom.py "$cli"
 python3 tests/quality.py "$cli"
+python3 tests/media.py "$cli"
 python3 tests/precision.py "$cli"
 python3 tests/guide.py "$cli" "$root/guide"
 python3 tests/native.py "$cli" --memory
