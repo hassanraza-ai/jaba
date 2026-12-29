@@ -3,3 +3,6 @@
 *.jaba-build
 *.out
 __pycache__/
+node_modules/
+.vscode-test/
+*.vsix

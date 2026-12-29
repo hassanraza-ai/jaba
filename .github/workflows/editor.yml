@@ -1,0 +1,30 @@
+name: Optional VS Code extension
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['editors/vscode/**', 'crates/jaba/src/server.rs', 'scripts/editor-test.sh', 'tests/editor.js', '.github/workflows/editor.yml']
+permissions:
+  contents: read
+jobs:
+  editor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build the CLI and a private VSIX
+        run: |
+          cargo build -p jaba --locked
+          mkdir dist
+          cd editors/vscode
+          npm ci --ignore-scripts
+          npx --yes @vscode/vsce@3.6.2 package --skip-license -o ../../dist/jaba.vsix
+      - name: Check actual editor diagnostics and completions
+        run: |
+          curl -fsSL 'https://update.code.visualstudio.com/1.102.3/linux-x64/stable' -o "$RUNNER_TEMP/code.tar.gz"
+          tar -xz -C "$RUNNER_TEMP" -f "$RUNNER_TEMP/code.tar.gz"
+          export CODE_BIN="$RUNNER_TEMP/VSCode-linux-x64/code"
+          export PATH="$PWD/target/debug:$PATH"
+          timeout 90 xvfb-run -a scripts/editor-test.sh
