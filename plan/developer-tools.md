@@ -37,3 +37,7 @@ Network access may still be needed to fetch uncached dependencies or publish pac
 ## v0.3 terminal tools
 
 The [school project](../examples/school/jaba.toml) includes a [test](../examples/school/tests/score.jaba) and [expected output](../examples/school/tests/score.stdout). The [walkthrough](../docs/development.md) covers checking formatting, fixing lint findings and viewing local generated API documentation. The [tool tests](../tests/tools.py) exercise both scripts, failed tests, read-only formatting, UTF-8 and CRLF preservation, HTML escaping and refusal to overwrite unrelated documentation.
+
+## Language server
+
+The [server](../crates/jaba/src/server.rs) supports full-document synchronization, diagnostics, completion, definitions and formatting over standard I/O. It shares the compiler, Roman vocabulary and formatter with the terminal. Project definitions follow imported names and aliases. Local definitions and completion use token-based scope approximations. Cross-file navigation uses the actual import graph. The [protocol checks](../tests/lsp.py) compare coordinates and codes against the CLI, follow a renamed function and verify unsaved edits leave source unchanged.

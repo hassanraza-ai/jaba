@@ -128,7 +128,9 @@ dependencies = [
  "jaba-project",
  "jaba-source",
  "jaba-syntax",
+ "serde_json",
  "tempfile",
+ "unicode-ident",
 ]
 
 [[package]]

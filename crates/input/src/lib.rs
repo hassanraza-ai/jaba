@@ -7,6 +7,9 @@ use std::{
 };
 const VOCAB: &str = include_str!("words.txt");
 const LETTERS: &str = "ابتټثجځچڅحخدډذرړزژږسشښصضطظعغفقکګلمنوهۀيېیۍئآے";
+pub fn vocabulary() -> impl Iterator<Item = (&'static str, &'static str)> {
+    VOCAB.lines().filter_map(|line| line.split_once(' '))
+}
 struct Terminal(Option<String>);
 fn stty(flags: &[&str]) -> io::Result<String> {
     let r = Command::new("stty")

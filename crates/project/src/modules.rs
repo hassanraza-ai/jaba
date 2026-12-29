@@ -8,10 +8,22 @@ type Parse<T> = Result<T, Vec<Error>>;
 type Symbols = BTreeMap<String, String>;
 #[derive(Default)]
 pub struct Sources {
+    targets: BTreeMap<String, usize>,
+    uses: BTreeMap<usize, usize>,
+    pub overlays: BTreeMap<PathBuf, String>,
     pub files: Vec<(usize, String, String)>,
     pub warnings: Vec<Error>,
 }
 impl Sources {
+    pub fn definition(&self, path: &Path, offset: usize) -> Option<(&str, &str, usize)> {
+        let (base, _, _) = self
+            .files
+            .iter()
+            .find(|(_, name, _)| Path::new(name) == path)?;
+        let target = *self.uses.get(&(base + offset))?;
+        let (start, file, src) = self.locate(target);
+        Some((file, src, target - start))
+    }
     fn locate(&self, p: usize) -> &(usize, String, String) {
         &self.files[self
             .files
@@ -171,9 +183,13 @@ impl Graph<'_> {
             .files
             .push((base, path.display().to_string(), String::new()));
         let src = &mut self.sources.files[id].2;
-        fs::File::open(path)
-            .and_then(|f| f.take(4194305).read_to_string(src))
-            .map_err(|e| vec![err(base, 6013, format!("فايل ونه لوستل شو — {e}"))])?;
+        if let Some(overlay) = self.sources.overlays.get(path) {
+            src.clone_from(overlay);
+        } else {
+            fs::File::open(path)
+                .and_then(|f| f.take(4194305).read_to_string(src))
+                .map_err(|e| vec![err(base, 6013, format!("فايل ونه لوستل شو — {e}"))])?;
+        }
         if src.len() > 4194304 {
             return Err(vec![err(base, 6012, "فايل د 4 MiB نه لوے دے")]);
         }
@@ -277,6 +293,7 @@ impl Graph<'_> {
                     } else {
                         format!("__jaba_{id}_{}", n.s)
                     };
+                    self.sources.targets.insert(name.clone(), n.p);
                     declared.insert(name.clone());
                     scope.insert(n.s.clone(), name.clone());
                     if i > 0 && tokens[i - 1].s == "ښکاره" {
@@ -309,6 +326,9 @@ impl Graph<'_> {
                     }
                     t.s = n.clone();
                 }
+            }
+            if let Some(&target) = self.sources.targets.get(&t.s) {
+                self.sources.uses.insert(t.p, target);
             }
             linked.push(t);
             i += 1

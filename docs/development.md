@@ -86,3 +86,11 @@ jaba sanaduna
 The formatter adjusts spacing around common operators, trims trailing spaces and adds a final newline. It compares the tokens before writing. It leaves indentation, quoted text and the original digit family intact. Pass a single file to format, lint or document only that file. The linter looks at spellings and later assignments, so it cannot always distinguish variables with the same name in different scopes. Use `jaba wagora` for full type and ownership checks.
 
 To test a new case, create `tests/bonus.jaba` with an import and a call. Put the expected output in `tests/bonus.stdout`. An unexpected result, compile failure or runtime error fails the suite. The test command executes native code with your permissions. Only run projects you trust.
+
+## Use an optional language server
+
+Configure a compatible editor to start `jaba khidmatgar` or `jaba خدمتګار` over standard input and output. Associate it with UTF-8 files ending in `.jaba`. Choose the folder containing `jaba.toml` as the workspace root for project checking. The server reads the existing package lock without fetching dependencies.
+
+The server checks complete buffers on open and change, including unsaved edits. It reports compiler codes with UTF-16 positions, suggests Roman spellings and Pashto keywords, follows imported declarations and returns formatter edits. The client chooses when to apply edits. Local navigation uses declaration spellings and can choose the wrong declaration when multiple scopes reuse a name. A module outside the entry's import graph receives single-file checking.
+
+To compare a saved file against the terminal, use `jaba wagora file.jaba --diagnostics=machine`. For a project, omit the path. An editor line starts at zero. The terminal displays one-based lines and columns and includes the UTF-8 byte range. A character such as 👋 occupies two UTF-16 code units. Compare the highlighted text and diagnostic code.

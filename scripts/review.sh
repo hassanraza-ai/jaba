@@ -9,11 +9,30 @@ tar -C "$work" -xzf "dist/$name.tar.gz"
 root="$work/$name"
 cli="$root/bin/jaba"
 cat "$root/BUILD.txt"
+# Test only the packaged project and compiler in a fresh user environment.
+mkdir "$work/home"
+(
+    cd "$root/examples/school"
+    export HOME="$work/home" PATH=/usr/bin:/bin
+    unset JABA_CACHE JABA_REGISTRY JABA_TOKEN DISPLAY
+    "$cli" taza_ka --offline
+    "$cli" wagora --offline --locked
+    "$cli" singar_ka --check
+    "$cli" kara_ka
+    "$cli" wazmoya --locked --offline
+    "$cli" sanaduna
+    grep -q 'جمع(' jaba-api/index.html
+    "$cli" jor kra --locked --offline --release -o "$work/app"
+    env -i "$work/app" > "$work/result"
+    cmp tests/score.stdout "$work/result"
+)
+echo "Packaged project walkthrough passed"
 python3 tests/cli.py "$cli"
 python3 tests/projects.py "$cli"
 python3 tests/modules.py "$cli"
 python3 tests/packages.py "$cli"
 python3 tests/tools.py "$cli"
+timeout 40 python3 tests/lsp.py "$cli"
 python3 tests/outcomes.py "$cli"
 python3 tests/precision.py "$cli"
 python3 tests/guide.py "$cli" "$root/guide"

@@ -1,3 +1,4 @@
+mod server;
 mod tooling;
 use jaba_source::{Error, err};
 use std::{
@@ -14,6 +15,7 @@ const HELP: &str = "Jaba · ژبه
 سينګار_کړه  jaba singar_ka [--check] [file.jaba]
 کره_کړه     jaba kara_ka [file.jaba]
 سندونه      jaba sanaduna [file.jaba]
+خدمتګار    jaba khidmatgar
 شامل_کړه    jaba shamil_ka NAME [--path DIR | --github OWNER/REPO] [--version REQ]
 لرې_کړه      jaba lare_ka NAME
 تازه_کړه    jaba taza_ka [--offline]
@@ -70,6 +72,7 @@ fn cli() -> io::Result<i32> {
             jaba_project::package_command(&cmd, &args.collect::<Vec<_>>())?;
             return Ok(0);
         }
+        "خدمتګار" | "khidmatgar" if args.len() == 0 => return server::run(),
         "--version" => {
             println!("Jaba {}", env!("CARGO_PKG_VERSION"));
             return Ok(0);

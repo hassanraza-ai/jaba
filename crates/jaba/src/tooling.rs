@@ -43,7 +43,7 @@ fn replace(path: &Path, src: &str) -> Result<()> {
     output.persist(path).map_err(|e| e.error)?;
     Ok(())
 }
-fn formatted(src: &str, tokens: &[Token]) -> Result<String> {
+pub(super) fn formatted(src: &str, tokens: &[Token]) -> Result<String> {
     let mut out = String::new();
     let mut cursor = 0;
     for t in tokens {
