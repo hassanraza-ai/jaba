@@ -148,3 +148,32 @@ impl Parser {
         Ok(St::Match(value, arms))
     }
 }
+
+impl Definition {
+    /// Canonical shape used by the parser and by inferred library results.
+    pub fn outcome(p: usize, ok: String, error: Option<String>) -> Self {
+        let (name, a, b) = if let Some(e) = &error {
+            (format!("نتيجه[{ok},{e}]"), "کامياب", "غلطي")
+        } else {
+            (format!("امکان[{ok}]"), "شته", "نشته")
+        };
+        Self {
+            p,
+            name,
+            public: true,
+            doc: String::new(),
+            kind: Kind::Enum(vec![
+                Variant {
+                    p,
+                    name: a.into(),
+                    payload: vec![ok],
+                },
+                Variant {
+                    p,
+                    name: b.into(),
+                    payload: error.into_iter().collect(),
+                },
+            ]),
+        }
+    }
+}

@@ -1,5 +1,6 @@
 //! Single-threaded preview runtime. No Rust pointer is exposed as a Jaba
 //! integer. A frame releases its opaque slots on every exit edge.
+mod input;
 use std::{cell::RefCell, io::Write, rc::Rc};
 use unicode_segmentation::UnicodeSegmentation;
 #[derive(Clone, Debug, PartialEq)]

@@ -6,6 +6,7 @@
 typedef struct {int64_t tag,n;} V;
 _Static_assert(sizeof(V)==16, "runtime ABI");
 extern V jb_copy(V),jb_text(const unsigned char*,size_t),jb_list(const V*,size_t,int32_t);
+extern V jb_input(void),jb_read_file(V),jb_lines(V),jb_find(V,V);
 extern V jb_record(const V*,size_t,int64_t),jb_tag(V),jb_field(V,V);
 extern V jb_index(V,V),jb_len(V),jb_sum(V),jb_count(V,V),jb_print(V);
 extern int32_t jb_equal(V,V);

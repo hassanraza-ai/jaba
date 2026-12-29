@@ -53,3 +53,67 @@ pub fn moves(b: &Body, types: &[Ty]) -> Res<()> {
     }
     Ok(())
 }
+
+pub(super) fn unhandled(p: usize) -> jaba_source::Error {
+    err(p, 2034, "نتيجه يا امکان بې ځوابه پاتې شوے دے")
+        .hint("په «وګوره» کښې ټولې برخې وليکه يا قيمت واپس ورکړه")
+}
+
+/// A new outcome in a local slot must reach a read on every path before
+/// replacement, scope exit or return. Discarded expression statements are
+/// checked independently after type inference, including direct calls.
+pub(super) fn outcomes(b: &Body, w: &super::World<'_>) -> Res<()> {
+    use Inst::*;
+    let needs =
+        |id: &Id| w.bindings.contains(id) && w.registry.outcome(w.types.domain[*id]).is_some();
+    let mut starts = vec![];
+    let mut labels = HashMap::new();
+    for (i, (_, op)) in b.code.iter().enumerate() {
+        match op {
+            Set(r, _) if needs(r) => starts.push((i + 1, *r)),
+            Label(n) => {
+                labels.insert(*n, i);
+            }
+            _ => {}
+        }
+    }
+    for (i, r) in b.params.iter().enumerate() {
+        if needs(r) {
+            let begin = b
+                .code
+                .iter()
+                .find_map(|(_, s)| match s {
+                    Supplied(k, l) if *k == i => Some(labels[l] + 1),
+                    _ => None,
+                })
+                .unwrap_or(0);
+            starts.push((begin, *r));
+        }
+    }
+    for (start, id) in starts {
+        let mut seen = HashSet::new();
+        let mut todo = vec![start];
+        while let Some(pc) = todo.pop() {
+            if !seen.insert(pc) {
+                continue;
+            }
+            let Some((p, op)) = b.code.get(pc) else {
+                return Err(unhandled(w.types.at[id]));
+            };
+            let missed = || unhandled(w.types.at[id]).related(*p);
+            match op {
+                Set(_, Op::Read(r, _)) if *r == id => continue,
+                Set(r, _) | Drop(r) if *r == id => return Err(missed()),
+                Return(_) => return Err(missed()),
+                Jump(l) => {
+                    todo.push(labels[l]);
+                    continue;
+                }
+                False(_, l) | Supplied(_, l) => todo.push(labels[l]),
+                _ => {}
+            }
+            todo.push(pc + 1);
+        }
+    }
+    Ok(())
+}

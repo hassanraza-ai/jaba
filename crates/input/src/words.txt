@@ -83,3 +83,13 @@ rang رنګ
 sor سور
 zyar زېړ
 sheen شين
+natija نتيجه
+kamyab کامياب
+ghalti غلطي
+imkan امکان
+koshish_oka کوشش_وکړه
+nakam ناکام
+band_ka بند_کړه
+file_walola فايل_ولوله
+karkhe کرښې
+walatawa ولټوه

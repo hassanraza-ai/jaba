@@ -307,3 +307,37 @@ impl Lower<'_, '_> {
         Ok(returns)
     }
 }
+
+impl Registry {
+    fn key(&self, p: usize, t: Ty) -> Res<String> {
+        Ok(match t {
+            INT => "int".into(),
+            TEXT => "text".into(),
+            BOOL => "bool".into(),
+            CHAR => "char".into(),
+            t if t.is_power_of_two() && t & ARRAY != 0 => format!("[{}]", self.key(p, t >> 4)?),
+            _ => format!("@{}", self.definition(p, t)?.name),
+        })
+    }
+    pub fn wrapper(&mut self, p: usize, ok: Ty, error: Option<Ty>) -> Res<Ty> {
+        let d = Definition::outcome(
+            p,
+            self.key(p, ok)?,
+            error.map(|ty| self.key(p, ty)).transpose()?,
+        );
+        if let Some(t) = self.lookup(&d.name) {
+            Ok(t)
+        } else {
+            self.register(d)
+        }
+    }
+    pub fn outcome(&self, t: Ty) -> Option<(Ty, Option<Ty>)> {
+        let d = self.defs.get(&t)?;
+        if !d.name.starts_with("نتيجه[") && !d.name.starts_with("امکان[") {
+            return None;
+        }
+        let Kind::Enum(v) = &d.kind else { return None };
+        let get = |n: &String| self.resolve(d.p, n).ok();
+        Some((get(&v[0].payload[0])?, v[1].payload.first().and_then(get)))
+    }
+}

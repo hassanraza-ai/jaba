@@ -2,6 +2,7 @@
 mod constant;
 mod data;
 mod flow;
+mod outcome;
 mod types;
 use jaba_ir::{Inst::*, *};
 use jaba_source::{Error, Res, err};
@@ -21,6 +22,8 @@ struct Sig<'a> {
 }
 struct World<'a> {
     registry: data::Registry,
+    discarded: Vec<(Id, usize)>,
+    bindings: std::collections::HashSet<Id>,
     errors: Vec<Error>,
     types: Types,
     sigs: Vec<Sig<'a>>,
@@ -50,6 +53,8 @@ pub fn check(ast: &Ast) -> Res<jaba_ir::Program> {
 pub fn check_all(ast: &Ast) -> Result<jaba_ir::Program, Vec<Error>> {
     let mut w = World {
         registry: data::Registry::default(),
+        discarded: vec![],
+        bindings: Default::default(),
         errors: vec![],
         types: Types::default(),
         sigs: vec![],
@@ -148,7 +153,7 @@ fn lower<'a>(ast: &'a Ast, w: &mut World<'a>) -> Res<jaba_ir::Program> {
             if let Some(e) = &a.default {
                 let label = l.label();
                 l.emit(a.p, Supplied(idx, label));
-                let v = l.expr(e, false)?;
+                let v = l.expr_as(e, false, l.w.types.domain[r])?;
                 l.assign(a.p, r, v)?;
                 l.flush(0);
                 l.emit(a.p, Label(label));
@@ -194,6 +199,14 @@ fn lower<'a>(ast: &'a Ast, w: &mut World<'a>) -> Res<jaba_ir::Program> {
         if w.types.domain[id] & OWNED != 0 {
             return Err(err(p, 3002, "قرض شوے قيمت انتقال کېدے نه شي").related(from));
         }
+    }
+    for &(id, p) in &w.discarded {
+        if w.registry.outcome(w.types.domain[id]).is_some() {
+            return Err(flow::unhandled(p));
+        }
+    }
+    for body in &bodies {
+        flow::outcomes(body, w)?;
     }
     let prog = jaba_ir::Program {
         types: std::mem::take(&mut w.types.domain),
@@ -248,6 +261,7 @@ impl<'w, 'a> Lower<'w, 'a> {
         self.w.types.same(a, b, p)
     }
     fn bind(&mut self, p: usize, n: &str, id: Id, mutable: bool, borrowed: bool) -> Res<()> {
+        self.w.bindings.insert(id);
         let scope = self.scopes.last_mut().unwrap();
         if scope.constants.contains_key(n)
             || scope
@@ -292,6 +306,9 @@ impl<'w, 'a> Lower<'w, 'a> {
         self.w.borrow_checks.push((r, p, self.w.types.at[r]))
     }
     fn expr(&mut self, e: &E, take: bool) -> Res<Id> {
+        self.expr_as(e, take, ANY)
+    }
+    fn ordinary(&mut self, e: &E, take: bool) -> Res<Id> {
         let p = e.0;
         let r = match &e.1 {
             X::Num(x) => self.lit(p, Lit::Int(*x)),
@@ -468,7 +485,7 @@ impl<'w, 'a> Lower<'w, 'a> {
                 if j >= ordered.len() || ordered[j].is_some() {
                     return Err(bad());
                 }
-                let a = self.expr(e, false)?;
+                let a = self.expr_as(e, false, self.w.types.domain[self.w.sigs[k].args[j]])?;
                 self.same(self.w.sigs[k].args[j], a, e.0)?;
                 ordered[j] = Some(a)
             }
@@ -483,20 +500,42 @@ impl<'w, 'a> Lower<'w, 'a> {
             self.same(self.w.sigs[k].result, r, p)?;
             return Ok(r);
         }
+        if n == "ولوله" {
+            if !args.is_empty() {
+                return Err(bad());
+            }
+            let maybe = self.w.registry.wrapper(p, TEXT, None)?;
+            let ty = self.w.registry.wrapper(p, maybe, Some(TEXT))?;
+            return Ok(self.set(p, ty, Op::Builtin("input", vec![])));
+        }
         let (fun, ty, want) = match n {
+            "فايل_ولوله" => (
+                "read_file",
+                self.w.registry.wrapper(p, TEXT, Some(TEXT))?,
+                TEXT,
+            ),
+            "کرښې" => ("lines", TEXT << 4, TEXT),
+            "ولټوه" => ("find", self.w.registry.wrapper(p, INT, None)?, ARRAY),
             "وليکه" => ("print", UNIT, SCALAR),
             "اوږدوالے" => ("len", INT, TEXT | ARRAY),
             "شمېر" => ("count", INT, ARRAY),
             "مجموعه" => ("sum", INT, INT << 4),
             _ => return Err(err(p, 1001, format!("«{n}» کار نشته"))),
         };
-        if args.len() != if fun == "count" { 2 } else { 1 } || args.iter().any(|a| a.0.is_some()) {
+        if args.len()
+            != if matches!(fun, "count" | "find") {
+                2
+            } else {
+                1
+            }
+            || args.iter().any(|a| a.0.is_some())
+        {
             return Err(bad());
         }
         let a = self.expr(&args[0].1, false)?;
         self.req(a, want, p)?;
         let mut ids = vec![a];
-        if fun == "count" {
+        if matches!(fun, "count" | "find") {
             let b = self.expr(&args[1].1, false)?;
             self.w.types.element(a, b, p)?;
             ids.push(b)
@@ -521,20 +560,23 @@ impl<'w, 'a> Lower<'w, 'a> {
             let h = self.held.len();
             match s {
                 St::Expr(e) if !tail || idx + 1 != body.len() => {
-                    if let Err(error) = self.expr(e, false) {
-                        // A discarded expression cannot introduce bindings. Never
-                        // verify or emit partial IR after recovering here.
-                        if self.w.errors.len() >= 20 {
-                            return Err(error);
+                    match self.expr(e, false) {
+                        Ok(id) => self.w.discarded.push((id, p)),
+                        Err(error) => {
+                            // A discarded expression cannot introduce bindings. Never
+                            // verify or emit partial IR after recovering here.
+                            if self.w.errors.len() >= 20 {
+                                return Err(error);
+                            }
+                            self.w.errors.push(error);
                         }
-                        self.w.errors.push(error);
                     }
                 }
                 St::Expr(e) | St::Ret(Some(e)) => {
                     if self.fn_id == self.w.sigs.len() {
                         return Err(err(p, 2014, "واپس ورکړه د کار دننه وليکه"));
                     }
-                    let v = self.expr(e, true)?;
+                    let v = self.expr_as(e, true, self.w.types.domain[self.result])?;
                     self.same(self.result, v, p)?;
                     self.emit(p, Return(v));
                     ends = true
@@ -595,7 +637,12 @@ impl<'w, 'a> Lower<'w, 'a> {
                                 }
                             }
                         }
-                        let v = self.expr(e, true)?;
+                        let want = self.w.registry.annotation(
+                            p,
+                            t.as_deref(),
+                            target.map_or(VALUE, |id| self.w.types.domain[id]),
+                        )?;
+                        let v = self.expr_as(e, true, want)?;
                         self.req(v, VALUE, p)?;
                         let r = if let Some(r) = target {
                             r

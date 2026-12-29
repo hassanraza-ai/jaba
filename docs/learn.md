@@ -120,3 +120,26 @@ The three instructions mean stop, take care and go. Remove the green arm and che
 ```
 
 The present case carries a name and score. The absent case carries neither. The public number is readable from outside the structure. The method reads the private attendance field through `خپل`. Expect 7, then Hassan's score, then the absence message.
+
+## Check for a missing name
+
+An index of zero means the name came first. A missing value has its own branch.
+
+```jaba
+نومونه = ["حسن"، "عمر"]
+وګوره ولټوه(نومونه، "حسن")
+    شته(ځای)
+        وليکه(ځای)
+    نشته
+        وليکه("نوم نشته")
+```
+
+Expect `0`. Try a name outside the list to print `نوم نشته`. Remove the absence branch to see J2030.
+
+## Read a school register
+
+In the directory where you run the program, create a UTF-8 file called `register.txt`. Enter a name on each line and include `حسن` on the second line. Run `jaba wachalawa examples/register.jaba` from the toolchain root. Expect `حسن — 1`. Change that name and try again. An empty file gives the same absence message. Rename the file and try once more. Now the read itself fails, and the program explains why.
+
+The example uses `کوشش_وکړه` inside a function to return a failed read immediately. On success, it splits the text into lines and searches for a matching name. The outer match handles the read and the inner one handles the search.
+
+For terminal input, run `jaba wachalawa examples/read.jaba`. Try typing a name, submitting an empty line or pressing Ctrl-D at an empty prompt in separate runs.

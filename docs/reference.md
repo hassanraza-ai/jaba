@@ -66,3 +66,19 @@ The compiler targets Ubuntu 24.04 x86-64. Complex expressions and nesting have a
 - A nested `کار_وکړه` declares a method. Its first parameter `خپل` (khpal) borrows the receiver. Call it with a dot and parentheses.
 - `انتخاب` (Intikhab) declares alternatives. An arm can carry multiple typed fields. A constructor consumes text and other owned data. Use `وګوره` (Wagora) to borrow and unpack exactly one alternative. Each case must occur once. An arm may return explicitly.
 - Use an annotation when the compiler cannot yet identify the type of a receiver. The current implementation has space for 112 distinct named types per compilation. Arrays of structures are outside this step.
+
+## Outcomes and input in v0.2
+
+Use `نتيجه[T، E]` for successful data or an error. `نتيجه[T]` defaults to text errors. Use `امکان[T]` for values that may be missing. Supply the complete type on a declaration or return signature when constructing a failure or absence. For example, `x: امکان[ليک] = نشته`. Handle it in the same scope or pass it on.
+
+| Form | Meaning |
+| --- | --- |
+| `کامياب(x)`, `غلطي(e)` | Construct a successful or failed result. `ناکام(e)` is another spelling for a failed result |
+| `شته(x)`, `نشته` | Construct a present or absent option |
+| `کوشش_وکړه(x)` | Consume an outcome. On success yield its value. On failure or absence return early from a function with a compatible annotated result |
+| `ولوله()` | Return `نتيجه[امکان[ليک]]`. A blank line is present, EOF is absent and read errors are failures |
+| `فايل_ولوله(path)` | Borrow a text path, read UTF-8 and return `نتيجه[ليک]`. Relative paths use the program's current directory |
+| `کرښې(text)` | Return an array of lines with LF or CRLF removed. A final terminator adds no extra line |
+| `ولټوه(items، x)` | Borrow an array and matching element. Return the first zero-based position as `امکان[پوره شمېره]` |
+
+The file and terminal readers limit each input to 16 MiB. Invalid UTF-8 reports the first bad byte. Terminal input strips one line ending. Reading a file preserves the original line endings.

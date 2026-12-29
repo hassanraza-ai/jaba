@@ -51,3 +51,7 @@ Exit status 0 means success, 1 rejected source, 2 a command or system tool probl
 ## Development build · matching and fields
 
 J2021 reports the wrong set of constructor arguments. J2025 points to a private field and its declaration. J2028 marks a duplicate arm, J2029 reports the expected number of payload names, and J2030 lists every missing alternative. Match all cases, even if one seems unlikely.
+
+## Development build · results and options
+
+J2031 asks for the missing type of a failure or an absence. J2032 reports that an option was used where a result was expected, or the reverse. J2033 means an early return cannot pass the failure to the enclosing function. Check the error type in its return annotation or use a complete match. J2034 means an outcome may be dropped without handling. Check every branch that reaches the end of its scope.

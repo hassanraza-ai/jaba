@@ -94,6 +94,34 @@ cases.extend([
             واپس ورکړه n
 وليکه(value())""","1\n4"),
 ])
+cases.extend([
+    ("""کار_وکړه pick(flag: هو_نه) -> امکان[پوره شمېره]
+    که flag نو
+        واپس ورکړه شته(5)
+    نشته
+کار_وکړه plus(flag: هو_نه) -> امکان[پوره شمېره]
+    v = کوشش_وکړه(pick(flag))
+    شته(v + 1)
+د هر f په [سم، غلط] کښې
+    وګوره plus(f)
+        شته(v)
+            وليکه(v)
+        نشته
+            وليکه(0)""","6\n0"),
+    ("""کار_وکړه read(flag: هو_نه) -> نتيجه[ليک، پوره شمېره]
+    که flag نو
+        واپس ورکړه کامياب("حسن")
+    غلطي(7)
+کار_وکړه size(flag: هو_نه) -> نتيجه[پوره شمېره، پوره شمېره]
+    x = کوشش_وکړه(read(flag))
+    کامياب(اوږدوالے(x))
+د هر f په [سم، غلط] کښې
+    وګوره size(f)
+        کامياب(v)
+            وليکه(v)
+        غلطي(e)
+            وليکه(e)""","3\n7"),
+])
 memory_checks = 0
 with tempfile.TemporaryDirectory() as folder:
     path = Path(folder)/"د ژبې مثال.jaba"
@@ -108,7 +136,7 @@ with tempfile.TemporaryDirectory() as folder:
                 assert run.returncode==3 and f"J500{want}" in run.stderr,(i,run)
             else:
                 assert (run.returncode,run.stdout,run.stderr)==(0,want+"\n",""),(i,src,run)
-            if "--memory" in sys.argv and i in (0,1,2,4,6,8,34,35,36,37,42,43,44):
+            if "--memory" in sys.argv and i in (0,1,2,4,6,8,34,35,36,37,42,43,44,45,46):
                 vg = sp.run(["valgrind", "--quiet", "--leak-check=full",
                              "--errors-for-leak-kinds=definite,indirect,possible",
                              "--error-exitcode=99", exe], capture_output=True, timeout=40)

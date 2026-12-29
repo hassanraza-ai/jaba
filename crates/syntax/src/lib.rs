@@ -68,6 +68,7 @@ struct Parser {
     i: usize,
     depth: usize,
     faults: Vec<Error>,
+    wrappers: std::collections::BTreeMap<String, Definition>,
 }
 pub fn parse(tokens: Vec<Token>) -> Result<Program, Vec<Error>> {
     let mut a = Parser {
@@ -75,6 +76,7 @@ pub fn parse(tokens: Vec<Token>) -> Result<Program, Vec<Error>> {
         i: 0,
         depth: 0,
         faults: vec![],
+        wrappers: Default::default(),
     };
     let mut prog = Program::default();
     while a.s() != "<end>" && a.faults.len() < 21 {
@@ -102,6 +104,7 @@ pub fn parse(tokens: Vec<Token>) -> Result<Program, Vec<Error>> {
         }
     }
     if a.faults.is_empty() {
+        prog.defs.extend(a.wrappers.into_values());
         Ok(prog)
     } else {
         Err(a.faults)
@@ -176,6 +179,25 @@ impl Parser {
             "حرف" => Ok("char".into()),
             "هو_نه" => Ok("bool".into()),
             "تش" => Ok("unit".into()),
+            "نتيجه" | "امکان" if self.eat("[") => {
+                self.guard()?;
+                let ok = self.ty()?;
+                let error = if s == "نتيجه" {
+                    Some(if self.eat(",") {
+                        self.ty()?
+                    } else {
+                        "text".into()
+                    })
+                } else {
+                    None
+                };
+                self.need("]")?;
+                self.depth -= 1;
+                let d = Definition::outcome(p, ok, error);
+                let code = format!("@{}", d.name);
+                self.wrappers.entry(d.name.clone()).or_insert(d);
+                Ok(code)
+            }
             "لړۍ" => {
                 self.need("[")?;
                 if self.s() == "لړۍ" {

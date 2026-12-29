@@ -39,7 +39,7 @@ Open the register. If the read fails, report the reason and stop. Otherwise sear
 | Panic | `بند_کړه` | `band_ka` |
 | Warning | `خبردارے` | `khabardaray` |
 
-## Example for the enum milestone
+## Development build · file input
 
 ```text
 ځواب = فايل_ولوله("data.txt")
@@ -50,8 +50,8 @@ Open the register. If the read fails, report the reason and stop. Otherwise sear
         وليکه(مسئله)
 ```
 
-The second branch displays the reason the read failed. The file function name is illustrative. The display function is `وليکه`.
+The second branch displays the reason the read failed. The [register program](../examples/register.jaba) combines a read with a lookup. The display function is `وليکه`.
 
 ## Release boundary
 
-In v0.1.0 the four built-ins provide no user-visible fallible return. A runtime fault is reported with its original location and a failing exit status. Result and Option arrive with enum support. Require exhaustive `وګوره` or return the value to a compatible caller. Reject silent discard. Express fallbacks with an explicit absence branch. Add propagation shorthand only after the full form works.
+In v0.1.0 the four built-ins provide no user-visible fallible return. A runtime fault is reported with its original location and a failing exit status. The v0.2 development build implements the [outcome contract](v0.2.md). Require exhaustive `وګوره` or return the value to a compatible caller. Reject silent discard. Express fallbacks with an explicit absence branch. Add propagation shorthand only after the full form works.
