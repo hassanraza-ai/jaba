@@ -4,7 +4,7 @@ use super::*;
 use jaba_source::{Token, scan};
 use std::{io::Write, path::Path, process::Command};
 type Result<T> = io::Result<T>;
-fn files(dir: &Path) -> Result<Vec<PathBuf>> {
+pub(super) fn files(dir: &Path) -> Result<Vec<PathBuf>> {
     let mut todo = vec![dir.to_path_buf()];
     let mut out = vec![];
     let mut count = 0;
@@ -28,7 +28,7 @@ fn files(dir: &Path) -> Result<Vec<PathBuf>> {
     out.sort();
     Ok(out)
 }
-fn replace(path: &Path, src: &str) -> Result<()> {
+pub(super) fn replace(path: &Path, src: &str) -> Result<()> {
     let parent = path
         .parent()
         .filter(|p| !p.as_os_str().is_empty())

@@ -133,3 +133,43 @@ pub unsafe extern "C" fn jb_debug(
     };
     DEBUGGER.with_borrow_mut(|d| d.command(&file, line, lookup).unwrap_or(1))
 }
+
+#[unsafe(no_mangle)]
+pub extern "C" fn jb_inspect(value: V) -> V {
+    if let Some(data) = read(value)
+        && writeln!(io::stdout().lock(), "{}", show(data)).is_err()
+    {
+        return fault(5);
+    }
+    EMPTY
+}
+
+fn capture(data: &Data) -> Option<serde_json::Value> {
+    use serde_json::{Value, json};
+    Some(match data {
+        Data::Int(x) | Data::Decimal(x) => json!(x),
+        Data::Text(x) => json!(x.as_ref()),
+        Data::Char(x) => json!(x),
+        Data::Bool(x) => json!(x),
+        Data::Array(xs) => Value::Array(xs.iter().map(capture).collect::<Option<_>>()?),
+        _ => return None,
+    })
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn jb_snapshot(path: V, value: V) -> V {
+    let Some(Data::Text(path)) = read(path) else {
+        return fault(9);
+    };
+    let result = if value.tag == 0 {
+        serde_json::Value::Null
+    } else if let Some(v) = read(value).as_ref().and_then(capture) {
+        v
+    } else {
+        return fault(9);
+    };
+    let file = std::fs::OpenOptions::new().append(true).open(path.as_ref());
+    if file.and_then(|mut f| writeln!(f, "{result}")).is_err() {
+        return fault(5);
+    }
+    EMPTY
+}

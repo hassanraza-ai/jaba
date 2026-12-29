@@ -588,3 +588,36 @@ pub fn package_command(cmd: &str, args: &[String]) -> Result<()> {
     println!("jaba.lock جوړ شو");
     Ok(())
 }
+
+impl Project {
+    /// Preserve formatting and pins. Only the required compiler version
+    /// changes, so an existing verified lock needs a new manifest digest.
+    pub fn compiler_upgrade(&self) -> Result<Vec<(PathBuf, String, String)>> {
+        if self.manifest.package.compiler == VERSION {
+            return Ok(vec![]);
+        }
+        let manifest = self.root.join("jaba.toml");
+        let old = fs::read_to_string(&manifest)?;
+        let doc = toml_edit::ImDocument::parse(&old).map_err(io::Error::other)?;
+        let span = doc["package"]["compiler"]
+            .span()
+            .ok_or_else(|| issue("J6002 compiler"))?;
+        let mut new = old.clone();
+        new.replace_range(span, &format!("\"{VERSION}\""));
+        let mut changes = vec![];
+        let lock = self.root.join("jaba.lock");
+        if lock.try_exists()? {
+            self.packages(true)?;
+            let original = fs::read_to_string(&lock)?;
+            let mut entries: Lock = toml::from_str(&original).map_err(io::Error::other)?;
+            entries.manifest = hash(new.as_bytes());
+            changes.push((
+                lock,
+                original,
+                toml::to_string_pretty(&entries).map_err(io::Error::other)?,
+            ));
+        }
+        changes.push((manifest, old, new));
+        Ok(changes)
+    }
+}

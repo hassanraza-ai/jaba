@@ -6,6 +6,7 @@
 typedef struct {int64_t tag,n;} V;
 _Static_assert(sizeof(V)==16, "runtime ABI");
 extern V jb_foreign(const char *,uint32_t,const char *,const char *,const char *,const V *,size_t,int64_t);
+extern V jb_inspect(V),jb_snapshot(V,V);
 extern V jb_apply(V (*)(V *),V,V,V);
 extern V jb_standard(V,V,V,V,V),jb_systems(V,V,V,V,V),jb_formats(V,V,V,V,V);
 extern V jb_quality(const char*,V,V,V,V,V);

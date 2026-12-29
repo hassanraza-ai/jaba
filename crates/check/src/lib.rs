@@ -24,7 +24,14 @@ struct Sig<'a> {
     args: Vec<Id>,
     result: Id,
 }
+#[derive(Default)]
+pub struct Session {
+    pub locals: Vec<(String, bool, String)>,
+    path: String,
+    saved: BTreeMap<String, Binding>,
+}
 struct World<'a> {
+    session: Option<Session>,
     foreign: &'a [jaba_catalog::Foreign],
     starts: &'a [usize],
     registry: data::Registry,
@@ -57,6 +64,21 @@ pub fn check(ast: &Ast) -> Res<jaba_ir::Program> {
     check_all(ast).map_err(|v| v.into_iter().next().unwrap())
 }
 pub fn check_all(ast: &Ast) -> Result<jaba_ir::Program, Vec<Error>> {
+    check_internal(ast, None).map(|(ir, _)| ir)
+}
+pub fn check_session(ast: &Ast, path: String) -> Result<(jaba_ir::Program, Session), Vec<Error>> {
+    check_internal(
+        ast,
+        Some(Session {
+            path,
+            ..Default::default()
+        }),
+    )
+}
+fn check_internal(
+    ast: &Ast,
+    session: Option<Session>,
+) -> Result<(jaba_ir::Program, Session), Vec<Error>> {
     let expanded;
     let ast = if ast.traits.is_empty()
         && ast.implementations.is_empty()
@@ -68,6 +90,7 @@ pub fn check_all(ast: &Ast) -> Result<jaba_ir::Program, Vec<Error>> {
         &expanded
     };
     let mut w = World {
+        session,
         starts: &ast.source_starts,
         foreign: &ast.foreign,
         registry: data::Registry::default(),
@@ -82,7 +105,13 @@ pub fn check_all(ast: &Ast) -> Result<jaba_ir::Program, Vec<Error>> {
     };
     let result = lower(ast, &mut w);
     if w.errors.is_empty() {
-        result.map_err(|e| vec![e])
+        let mut ir = result.map_err(|e| vec![e])?;
+        if let Some(mut session) = w.session {
+            session.prepare(&mut ir).map_err(|e| vec![e])?;
+            Ok((ir, session))
+        } else {
+            Ok((ir, Session::default()))
+        }
     } else {
         if let Err(e) = result {
             w.errors.push(e)
@@ -193,6 +222,9 @@ fn lower<'a>(ast: &'a Ast, w: &mut World<'a>) -> Res<jaba_ir::Program> {
     let u = w.types.new_var(0, UNIT);
     let mut l = Lower::new(w, main, u);
     l.finish(&ast.top, false)?;
+    if let Some(session) = &mut l.w.session {
+        session.saved = std::mem::take(&mut l.scopes[0].locals);
+    }
     bodies.push(l.body);
     if !w.errors.is_empty() {
         return Err(w.errors.pop().unwrap());
@@ -760,7 +792,15 @@ impl<'w, 'a> Lower<'w, 'a> {
             match s {
                 St::Expr(e) if !tail || idx + 1 != body.len() => {
                     match self.expr(e, false) {
-                        Ok(id) => self.w.discarded.push((id, p)),
+                        Ok(id) => {
+                            self.w.discarded.push((id, p));
+                            if self.w.session.is_some()
+                                && self.fn_id == self.w.sigs.len()
+                                && self.scopes.len() == 1
+                            {
+                                self.set(p, UNIT, Op::Builtin("inspect", vec![id]));
+                            }
+                        }
                         Err(error) => {
                             // A discarded expression cannot introduce bindings. Never
                             // verify or emit partial IR after recovering here.
@@ -1052,6 +1092,69 @@ impl Lower<'_, '_> {
                 exclusive,
             },
         );
+        Ok(())
+    }
+}
+
+// Add read-only probes after the ordinary ownership and outcome checks.
+// An empty register after a move produces a tombstone, never an extra read.
+impl Session {
+    fn prepare(&mut self, ir: &mut jaba_ir::Program) -> Res<()> {
+        let Some(index) = ir.entry else { return Ok(()) };
+        if index + 1 != ir.bodies.len() {
+            return Err(err(0, 6401, "شروع په بېل فايل کښې وچلوه"));
+        }
+        let body = &mut ir.bodies[index];
+        let Some(ret) = body.code.pop() else {
+            return Err(err(0, 6401, "پيل نشته"));
+        };
+        let mut temp = |t| {
+            let id = ir.types.len();
+            ir.types.push(t);
+            body.regs.push(id);
+            id
+        };
+        let path = temp(TEXT);
+        let done = temp(UNIT);
+        body.code.push((
+            0,
+            Set(path, Op::Literal(Lit::Text(self.path.as_str().into()))),
+        ));
+        for (name, b) in &self.saved {
+            let ty = ir.types[b.id];
+            let array = ty & ARRAY != 0;
+            let element = if array { ty >> ELEMENT_SHIFT } else { ty };
+            let bad = || {
+                err(
+                    0,
+                    6402,
+                    format!("«{name}» دلته يوازې ساده قيمت يا لړۍ ساتلے شې"),
+                )
+            };
+            if b.root.is_some() {
+                return Err(bad());
+            }
+            let kind = match element {
+                INT => "int",
+                BOOL => "bool",
+                CHAR => "char",
+                DECIMAL => "decimal",
+                TEXT => "text",
+                _ => return Err(bad()),
+            };
+            self.locals.push((
+                name.clone(),
+                b.mutable,
+                if array {
+                    format!("[{kind}]")
+                } else {
+                    kind.into()
+                },
+            ));
+            body.code
+                .push((0, Set(done, Op::Builtin("snapshot", vec![path, b.id]))));
+        }
+        body.code.push(ret);
         Ok(())
     }
 }

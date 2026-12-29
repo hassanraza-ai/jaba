@@ -218,7 +218,7 @@ with tempfile.TemporaryDirectory() as folder:
     path = Path(folder)/"د ژبې مثال.jaba"
     exe = path.with_suffix(".exe" if os.name=="nt" else "")
     for i,(src,want) in enumerate(cases):
-        path.write_text(src)
+        path.write_bytes(src.encode("utf-8"))
         for flags in ([],["--release"]):
             p = sp.run([cli,"jor","kra",path,*flags],capture_output=True,text=True,timeout=30)
             assert p.returncode==0, (i,src,p.stderr)

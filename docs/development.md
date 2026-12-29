@@ -111,3 +111,35 @@ Run `jaba palatana examples/score.jaba` or `jaba پلټنه examples/score.jaba`
 | `دوام` | Continue until the program prints حسن — 18 and exits. |
 
 Use `clear` or `لرې` to remove breakpoints, `q` or `بس` to quit and `?` for help. The debugger accepts `ودرېږه` for `b`. Breakpoints stop at executable statements on the main thread. Inspect live local values and parameters in the current function. Lists show up to 20 items. Inspection is read-only. Debugger prompts use stderr. Commands and program input share stdin, so enter commands only at the debugger prompt. Debugging executes your code with the same privileges as running it.
+
+## Try expressions
+
+Start `jaba tamreen` or `jaba تمرين`. Enter each line separately. The second line prints 39 and the last line prints 13.
+
+```text
+نمرې = [12، 15، 12]
+مجموعه(نمرې)
+مجموعه(نمرې) / اوږدوالے(نمرې)
+```
+
+Use `:begin` and `:end` for an indented block. Enter a function definition separately from calls. For example, enter these lines in the same session to print 17.
+
+```text
+:begin
+کار_وکړه زياتول(n: پوره شمېره) -> پوره شمېره
+    n + 2
+:end
+زياتول(15)
+```
+
+Use `:reset` to clear the session and `:quit` to exit. The Pashto forms are `:پيل`, `:ختم`, `:بيا` and `:بس`. Each executable submission compiles to a new native program. Earlier calls run only once. Whole numbers, decimals, text, characters, Booleans and flat lists survive successful submissions up to 16 MiB of encoded state. Moving a value removes the old binding. Errors keep the previous values. Effects outside the session, such as file writes, still happen. Program stdin is closed. Use a source file for interactive input, references across statements in separate submissions, user-defined record state and task handles.
+
+## Upgrade an older project
+
+Run `jaba badlawal` or `jaba بدلول` in its root to see proposed edits without writing. A project with dependencies needs its offline cache and a valid lock. Review the preview and select a rule.
+
+- `jaba badlawal --apply compiler` updates the required compiler version in the manifest and refreshes the existing lock's manifest digest. Package versions stay pinned.
+- `jaba badlawal --apply bool` optionally standardizes Boolean literals under `src` to `سم` and `ناسم`. All approved spellings remain valid. Strings and comments are preserved.
+- `jaba badlawal --apply all` selects both rules.
+
+The tool checks the candidate entry and its imports in memory before writing. Keep changes under version control and rerun `jaba wazmoya` to check project-specific behavior.

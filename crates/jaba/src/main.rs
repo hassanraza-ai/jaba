@@ -1,3 +1,5 @@
+mod migrate;
+mod repl;
 mod server;
 mod tooling;
 use jaba_source::{Error, err};
@@ -16,6 +18,8 @@ const HELP: &str = "Jaba · ژبه
 کره_کړه     jaba kara_ka [file.jaba]
 سندونه      jaba sanaduna [file.jaba]
 خدمتګار    jaba khidmatgar
+تمرين       jaba tamreen
+بدلول        jaba badlawal [--apply compiler|bool|all]
 پلټنه        jaba palatana [file.jaba]
 کتابتون     jaba kitabtoon [NAME]
 شامل_کړه    jaba shamil_ka NAME [--path DIR | --github OWNER/REPO] [--version REQ]
@@ -74,6 +78,8 @@ fn cli() -> io::Result<i32> {
             jaba_project::package_command(&cmd, &args.collect::<Vec<_>>())?;
             return Ok(0);
         }
+        "بدلول" | "badlawal" => return migrate::run(&args.collect::<Vec<_>>()),
+        "تمرین" | "تمرين" | "tamreen" if args.len() == 0 => return repl::run(),
         "خدمتګار" | "khidmatgar" if args.len() == 0 => return server::run(),
         "کتابتون" | "kitabtoon" => {
             let query = args.next().unwrap_or_default().to_lowercase();
