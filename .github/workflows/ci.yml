@@ -1,0 +1,36 @@
+name: Preview conformance
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 5 * * 1'
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Prepare Ubuntu and pinned dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-18 build-essential valgrind time python3-venv
+          rustup toolchain install 1.88.0 --profile minimal --component rustfmt,clippy
+          cargo fetch --locked
+          python3 -m venv "$RUNNER_TEMP/guide"
+          "$RUNNER_TEMP/guide/bin/pip" install -r docs-requirements.txt
+      - name: Build the offline guide
+        run: '"$RUNNER_TEMP/guide/bin/mkdocs" build --strict'
+      - name: Run compiler and native tests
+        run: scripts/check.sh
+      - name: Inspect a local candidate
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: |
+          scripts/package.sh
+          scripts/review.sh
+          scripts/benchmark.sh target/release/jaba
