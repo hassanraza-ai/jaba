@@ -2,11 +2,11 @@
 
 [Plan](../PLAN.md) · [Modules](modules.md) · [Documentation](documentation.md)
 
-**Design status.** The eleven built-in names, twelve module names and four technical spellings below are approved. This is a plan for a compiled library. Signatures, additional vocabulary, packaging and release order are proposals.
+**Design status.** The eleven built-in names, twelve module names and four technical spellings below are approved. This is a plan for a compiled library. The [preview contract](spec-semantics.md) defines the four functions to ship (`وليکه`, `اوږدوالے`, `شمېر`, `مجموعه`). Remaining entries are a staged expansion.
 
 ## Built-ins available without an import
 
-| Task | Pashto | Roman input | Proposed behavior |
+| Task | Pashto | Roman input | Design target |
 | --- | --- | --- | --- |
 | Print | `وليکه` | walika | Borrow a value and display it with a newline. |
 | Input | `ولوله` | walola | Read a line. Distinguish an empty line, end of input and read failure. |
@@ -29,7 +29,7 @@
 وليکه(مجموعه(نمرې))
 ```
 
-Expected output under the proposed behavior is 3, 2 and 39 on separate lines. This illustrates the difference between the size of a collection and the frequency of one value. Array literal syntax remains illustrative.
+Expected output under the preview rules is 3, 2 and 39 on separate lines. This illustrates the difference between the size of a collection and the frequency of one value. Both comma forms are accepted.
 
 ## Approved modules
 
@@ -44,7 +44,7 @@ Expected output under the proposed behavior is 3, 2 and 39 on separate lines. Th
 
 Keep `JSON`, `HTTP`, `SQL` and `UTF8` recognizable in source and documentation. Roman hints support [typing](input.md). They are separate from the saved Pashto function names.
 
-## Proposed coverage and release order
+## Long-term coverage and release order
 
 | Stage | Design guide | Milestone |
 | --- | --- | --- |
@@ -54,13 +54,6 @@ Keep `JSON`, `HTTP`, `SQL` and `UTF8` recognizable in source and documentation. 
 
 The stages group use cases. Basic testing and diagnostics belong in the first stage. Aim to ship the core with the toolchain. Evaluate optional, separately installable components for large platform dependencies such as media backends and database drivers. Keep one searchable library reference across both.
 
-## Cross-library design questions
+## Library conventions
 
-- Existing examples use `شمېر` as a variable. Prefer ordinary functions with a qualified fallback when a local name hides a built-in. Decide the qualification syntax before reserving names.
-- Resolve the module name `ليک` and the proposed text type of the same name by context or an import alias.
-- Use [Result and Option](errors.md) consistently for failures and absence. Explain [borrowing and mutation](ownership.md) in every public signature.
-- Arrays use zero-based indexing. Decide overflow and string slicing consistently across the library. Specify how error positions map to the original source or input.
-
-## Beyond the core library
-
-See [optional libraries](extensions.md) for specialist applications and [interoperability](interop.md) for reusing Python, Rust and C code.
+Ordinary names can shadow built-ins. The preview suggests a rename for a collision. Module support will allow import aliases. Resolve the text type and the module `ليک` by context. Arrays start at zero. Count grapheme clusters for user-visible length, preserve original byte spans for diagnostics and specify units on future slicing operations. Follow the [numeric rules](spec-semantics.md). See [optional libraries](extensions.md) and [interoperability](interop.md).

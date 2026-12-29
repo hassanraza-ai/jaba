@@ -25,6 +25,6 @@ Modules are private by default. An import brings accessible names into scope. It
 
 These examples illustrate imports of math, time and file modules. All three names are in the [approved standard library vocabulary](stdlib.md). A project uses the [package manager](packages.md) to declare external dependencies and imports modules in Pashto source.
 
-## Open grammar questions
+## Project milestone
 
-Decide how modules map to files, how to expose a module, and where to place the alias in a selective import. Check that the parser can distinguish `نه` in an import from negation and a range marker. Test a private import and a name collision with detailed [diagnostics](diagnostics.md).
+Map a dotted name to an exact source path under `src/` with extension `.jaba`. Use `ښکاره برخه` for an exported module. Selective imports follow the shape `د حساب نه راوړه جمع په_نوم زياتول`. Bind aliases in the importing file. Reject cycles, duplicate bindings and access to private members. Keep file resolution within the declared package root. Single-file v0.1.0 rejects imports.

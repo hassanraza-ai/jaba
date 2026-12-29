@@ -4,7 +4,7 @@
 
 **Decision.** Host comprehensive, easy-to-understand Jaba documentation on GitHub Pages. A beginner should be able to write a first program without prior programming experience. An experienced developer should be able to look up a precise rule quickly.
 
-## Proposed site navigation
+## site navigation
 
 | Section | What readers should find |
 | --- | --- |
@@ -28,9 +28,9 @@
 
 Walk through the [arithmetic examples](arithmetic.md). First assign the result of adding 10 and 5. Next compare the result with 15. Ask the learner which line changes the stored value and which produces a Boolean. Show both ways to write each line.
 
-## Proposed quality checks
+## quality checks
 
-- Use everyday Pakistani Pashto, introduce one concept at a time and define new terms. Decide which translations to offer before publication.
+- Use everyday Pakistani Pashto, introduce one concept at a time and define new terms. Provide Roman input hints and a searchable English glossary.
 - Offer search by Pashto spelling and Roman typing hint. Test right-to-left paragraphs, mixed-direction code, keyboard navigation and narrow screens.
 - Preserve indentation and source character order when copying code. Separate commands from output.
 - Once a compiler exists, run examples against the documented release and check output and internal links before publishing. Mark draft features clearly.
@@ -38,4 +38,4 @@ Walk through the [arithmetic examples](arithmetic.md). First assign the result o
 
 ## Publication
 
-During planning, keep the site outline in this module. In the implementation phase, select the documentation generator, source directory and release workflow, then publish the site through GitHub Pages.
+Keep Markdown under `docs/` during development. Use a pinned MkDocs build with local styles for right-to-left paragraphs, logical code order and copy buttons. Test the generated static site offline before GitHub Pages publication. Build previews on pull requests with read-only permissions. Publish only via a separate authorized release action. The preview guide covers installation, input, first build, common failures and the supported API. Label future chapters by milestone.

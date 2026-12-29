@@ -19,13 +19,13 @@ Use semantic versioning and resolve dependencies automatically. A lockfile recor
 
 These are planned commands. The example uses `http` as a placeholder package name.
 
-## Proposed checks
+## Required checks for the package milestone
 
 - Add the same package using each spelling in separate projects. Compare the resulting manifest and dependency resolution.
 - Resolve a GitHub dependency to an exact revision. Check that a second build reuses it even if the upstream branch moves.
 - Repeat a build offline with a complete cache. Remove a cached dependency in a test copy and check that the diagnostic identifies what is missing.
 - When two requirements conflict, show both dependency paths and their version requirements in Pashto.
 
-## Open decisions
+## Project milestone policy
 
-Choose the manifest fields, lockfile name and format, policy for local paths, registry authentication and package publication checks.
+Use `jaba.toml` with package name, version, minimum compiler version, entry path and dependencies. Write the exact resolved graph, source URLs, versions, full Git revisions and registry artifact checksums to `jaba.lock`. A locked build rejects manifest drift. Resolve relative paths within the workspace and reject publishing unresolved local dependencies. Require explicit registry authentication for publication, keep credentials outside project files and preview the file list before upload. The preview compiler performs no dependency downloads.

@@ -4,7 +4,7 @@
 
 **Decision.** Pashto script is the canonical source form. Support direct typing and Roman Pashto input with interactive completion. The compiler recognizes the saved Pashto keywords. Roman hints belong to the input tool and do not reserve names in source. Terminal command aliases are a separate toolchain choice.
 
-## Proposed interaction
+## Standalone interaction
 
 Use a small vocabulary of known words and project names. The standalone input tool or an optional editor integration offers Pashto text while the programmer types Latin letters. The saved file contains the characters the programmer accepted. A build needs no keyboard extension.
 

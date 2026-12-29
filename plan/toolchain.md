@@ -1,33 +1,31 @@
-# One Pashto toolchain
+# IDE-independent Pashto toolchain
 
-[Plan](../PLAN.md) · [Input](input.md) · [Language](language.md)
+[Plan](../PLAN.md) · [Input](input.md) · [Developer tools](developer-tools.md) · [Diagnostics](diagnostics.md)
 
-**Agreed.** One tool should provide the development workflow in Pakistani Pashto. Commands, help, diagnostics and suggested fixes should all use familiar wording.
+## v0.1.0 commands
 
-The command line must support the full [development workflow](developer-tools.md) without a graphical session, IDE settings, extension or language server. Project settings live in `jaba.toml`.
-
-## Approved package commands
-
-The [package manager](packages.md) supports Pashto commands and Roman aliases for adding, removing, updating and publishing packages. Each underscore stays inside a single command word.
-
-## Draft command vocabulary
-
-Keep the executable name `jaba` easy to type. Offer a Roman Pashto spelling for each command so a fresh terminal needs no special keyboard. Each pair would invoke the same operation.
-
-| Task | Pashto | Roman keyboard |
+| Operation | Pashto | Roman input |
 | --- | --- | --- |
-| Create a project | `jaba نوی salam` | `jaba naway salam` |
-| Build | `jaba جوړ کړه` | `jaba jor kra` |
-| Run | `jaba وچلوه` | `jaba wachalawa` |
-| Test | `jaba وازمويه` | `jaba wazmoya` |
 | Help | `jaba مرسته` | `jaba mrasta` |
+| Interactive input | `jaba وليکه salam.jaba` | `jaba walika salam.jaba` |
+| Check | `jaba وګوره salam.jaba` | `jaba wagora salam.jaba` |
+| Build | `jaba جوړ کړه salam.jaba` | `jaba jor kra salam.jaba` |
+| Run | `jaba وچلوه salam.jaba` | `jaba wachalawa salam.jaba` |
 
-Treat each word of a multiword command as a separate shell argument. Complete the phrase before interpreting the project path. Keep file paths literal. Terminal aliases can work independently of any decision about Roman keywords in source code.
+Print help in both scripts. Match a whole command before interpreting the literal path. Preserve spaces in quoted paths. Show the compiler version with `--version`. For check, build and run, `--diagnostics=normal|beginner|expert|machine` selects [diagnostic detail](diagnostics.md). Default to normal. These flags also support scripts.
 
-## Usability checks
+The input session works offline. Offer the dictionary, scope suggestions, a Pashto character picker and explicit editing inside quoted text. Preview changes, ask before replacing a file and leave the file untouched on cancellation. A plain editor can bypass the input session. Checking requires no linker.
 
-Ask a new user to find help, create a project, build it and run it with only a Latin keyboard. Introduce one ownership error. Can the user locate the original transfer, explain the failure and correct it using the Pashto message?
+Building `salam.jaba` in the current directory creates `./salam` by default beside the source. Support `-o PATH`. Protect existing unrelated files and the source from overwriting. Replace a previous Jaba build only on success. Run builds in a private temporary directory and executes only the new artifact. Never execute on check or build. Send diagnostics to stderr and program output to stdout.
 
-## Open decisions
+| Exit | Meaning |
+| --- | --- |
+| 0 | Success |
+| 1 | Source rejected |
+| 2 | Usage, input, installation or system tool failure |
+| 3 | Program runtime fault |
+| 4 | Internal compiler fault |
 
-Review the verbs and Roman spellings with speakers. Choose names for checking, formatting and documentation. Decide how to show both scripts in help while keeping examples easy to copy.
+## Later project tools
+
+The [project milestone](packages.md) adds `jaba نوی salam` / `jaba naway salam`, `jaba وازمويه` / `jaba wazmoya` and the four approved package operations. Project configuration lives in `jaba.toml`. Formatting, linting, debugging and documentation generation remain independent of an editor.

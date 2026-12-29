@@ -17,7 +17,7 @@ Label errors `غلطي` (ghalti) and warnings `خبردارے` (khabardaray).
 
 The mode changes how findings are presented. All four modes report the same underlying problems.
 
-## Proposed message layout
+## Message layout
 
 1. Lead with the problem, a searchable code and the filename, line and column. Use one-based locations in the terminal.
 2. Show the relevant source lines. Highlight the exact token or insertion point. Quote it in the message too, so the location is clear without color.
@@ -27,7 +27,7 @@ The mode changes how findings are presented. All four modes report the same unde
 
 ## Example · a misspelled name
 
-Proposed output for a two-line program in which the author declared `نوم` and typed `نام` in the call. The location points to the first character of the argument.
+Expected output for a two-line program in which the author declared `نوم` and typed `نام` in the call. The location points to the first character of the argument.
 
 ```text
 J1001   salam.jaba:2:7
@@ -58,3 +58,9 @@ Report independent problems in source order. Group repeated symptoms under the o
 | Missing Option branch | The missing outcome and an example branch under `وګوره` |
 
 Check the same messages in a plain terminal, an editor and a narrow window. Test Pashto letters, combining marks, tabs, digits and Latin file paths together. Keep source offsets distinct from display columns and verify highlights after right-to-left rendering. Ask a new reader to fix the sample using only the diagnostic.
+
+## Preview diagnostic contract
+
+Use stable codes by phase. Reserve J0xxx for source and parsing, J1xxx for names, J2xxx for types, J3xxx for ownership, J4xxx for unsupported features and J5xxx for runtime faults. Retain J1001 for unknown names. Sort independent errors by source position, limit cascades to 20 primary diagnostics per file and show when the list was truncated.
+
+Machine mode writes one UTF-8 JSON object per line to stderr with schema version, code, severity, message, path, zero-based half-open byte range, one-based line and scalar column, related locations and suggested edits. Use null for unavailable locations. Preserve the original source spans after normalization. Never require color or a network connection to understand a fix.

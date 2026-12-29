@@ -1,6 +1,6 @@
 # Language and vocabulary
 
-[Plan](../PLAN.md) · [Specification draft](spec.md) · [Input](input.md) · [Ownership](ownership.md)
+[Plan](../PLAN.md) · [Specification](spec.md) · [Input](input.md) · [Ownership](ownership.md)
 
 **Agreed.** Use Pakistani Pashto words. Aim for code that reads naturally and makes the order of operations clear.
 
@@ -29,8 +29,6 @@ Plain bindings are immutable. Prefix a declaration with `بدلېدونکی` to 
 
 Keep [reserved words](keywords.md) separate from [standard library functions](stdlib.md). Use `وليکه` for output and `ولوله` for input.
 
-## Open decisions
+## Preview conventions
 
-- Try inferred static types with whole numbers, text and booleans.
-- Use four spaces per level. Decide tab handling and how the editor explains mismatched indentation in right-to-left text.
-- Choose spellings with Pakistani Pashto speakers. Record accepted keyboard variants in the input guide separately from the grammar.
+Use static inference, four spaces per level and no indentation tabs. Preserve the user's original token spelling in diagnostics. See [source rules](spec-source.md) and [type rules](spec-semantics.md).

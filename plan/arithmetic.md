@@ -28,8 +28,6 @@ Each of these alternatives stores 15 in the same target. Read each line as a sep
 
 To check the stored value, write `نتيجه د 15 سره برابر دے` or `نتيجه == 15`. Both comparisons produce true and leave the stored value unchanged.
 
-## Open decisions
+## Arithmetic rules
 
-- Set precedence and associativity for all spellings together. Test mixed expressions such as `2 جمع 3 * 4` against their symbolic equivalents.
-- Specify integer division, division by zero, negative remainders, overflow and unary minus.
-- Decide whether `جمع` can also be a function name outside operator positions.
+See [checked integer operations](spec-semantics.md) for precedence and failures. Operator words such as `جمع` may name a function in a name position. Infix positions prefer the operator. Prefix `منفي` is reserved for negation in expressions.

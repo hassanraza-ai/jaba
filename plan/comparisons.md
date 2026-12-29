@@ -42,6 +42,6 @@ Treat each complete comparison as one operation. In the phrase `18 يا زيات
 
 - Test both spellings of every comparison at 17, 18 and 19. At 18, only equality and the two inclusive comparisons should be true.
 - Test the combined conditions at 17, 18, 59 and 60. Exactly one condition should match each age.
-- Propose reserving common words only within complete comparison phrases where possible. Check how `نه` interacts with negation and range syntax.
+- Reserve common words only within complete comparison phrases where possible. Check how `نه` interacts with negation and range syntax.
 - Try a variable or a function call as the threshold. An inclusive comparison must evaluate each operand only once.
 - Check mixed-direction display when a Latin keyboard enters digits, and teach both forms together in the [documentation](documentation.md).

@@ -13,7 +13,7 @@ Use Rust-inspired Result and Option types with compiler-enforced handling. The E
 
 An empty register can be a successful read. A missing pupil and a failed read require different responses. The compiler checks how a program handles the possibilities. The actual outcome can depend on runtime data.
 
-## Proposed checks
+## Required checks when Result and Option ship
 
 - Reject a silently discarded Result. Show where it was produced and suggest handling the error or returning the Result to the caller.
 - Allow a function to pass a Result or Option on to a caller with a compatible return type.
@@ -39,7 +39,7 @@ Open the register. If the read fails, report the reason and stop. Otherwise sear
 | Panic | `بند_کړه` | `band_ka` |
 | Warning | `خبردارے` | `khabardaray` |
 
-## Example for review
+## Example for the enum milestone
 
 ```text
 ځواب = فايل_ولوله("data.txt")
@@ -52,6 +52,6 @@ Open the register. If the read fails, report the reason and stop. Otherwise sear
 
 The second branch displays the reason the read failed. The file function name is illustrative. The display function is `وليکه`.
 
-## Open syntax decisions
+## Release boundary
 
-Decide how to propagate failures, whether to allow deliberate discards and how to write a fallback. Specify which vocabulary items require reserved words.
+In v0.1.0 the four built-ins provide no user-visible fallible return. A runtime fault is reported with its original location and a failing exit status. Result and Option arrive with enum support. Require exhaustive `وګوره` or return the value to a compatible caller. Reject silent discard. Express fallbacks with an explicit absence branch. Add propagation shorthand only after the full form works.

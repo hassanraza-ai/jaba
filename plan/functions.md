@@ -13,7 +13,7 @@
 | Public | `ښکاره` | `khkara` |
 | Private | `پټ` | `pat` |
 
-The editor maps the chosen Roman input `Kar_oka` to the Pashto spelling `کار_وکړه`, keeping the underscore. The role names above leave open which words must appear explicitly in a declaration.
+The editor maps the chosen Roman input `Kar_oka` to the Pashto spelling `کار_وکړه`, keeping the underscore. Use `ورکړه` as the parameter label in documentation. Parameters in source need no introducer.
 
 ## Five agreed rules
 
@@ -25,7 +25,7 @@ The editor maps the chosen Roman input `Kar_oka` to the Pashto spelling `کار_
 
 ## Two ways to write a program
 
-The rules above are agreed. Punctuation for parameters and named arguments is illustrative.
+Both programs follow the preview grammar.
 
 ### Explicit return and entry point
 
@@ -51,8 +51,6 @@ Execution starts in `شروع()`. The private function `حساب` returns 15 and
 
 The first call uses the default of 10 and displays 15. The second supplies both arguments by name and displays 7. The final expression in the function gives the result in both calls.
 
-## Open details
+## Call contract
 
-- What diagnostic should a program receive if it mixes executable top-level statements with an explicit entry point?
-- When does the compiler need type annotations, especially for recursive or public functions?
-- Decide how to mark named arguments, when to evaluate defaults and whether `ورکړه` appears in declarations.
+Define each name once per parameter list. Required parameters precede optional ones. A default is evaluated at call time only if omitted. Named arguments use either assignment spelling and follow positional arguments. A mixed entry point is a compile error with both source locations highlighted. Require fully annotated recursive signatures. For other functions infer types from body constraints, defaults and calls, requiring annotations where they do not determine a unique type. See [execution rules](spec-semantics.md).

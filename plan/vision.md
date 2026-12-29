@@ -24,4 +24,4 @@ These are targets. No compiler or benchmark results exist yet. When goals confli
 
 ## Planning conventions
 
-Each topic records confirmed decisions, proposed designs and open questions separately. Examples illustrate choices under discussion. Review vocabulary with Pakistani Pashto speakers before treating it as language syntax.
+The [v0.1.0 specification](spec.md) governs the first preview. Future milestones have their own coverage goals. Check the vocabulary with Pakistani Pashto speakers in the terminal walkthrough.

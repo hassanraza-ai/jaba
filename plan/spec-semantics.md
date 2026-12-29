@@ -2,13 +2,13 @@
 
 [Specification](spec.md) · [Grammar](spec-grammar.md) · [Ownership](ownership.md)
 
-**Agreed.** Equivalent Pashto and symbolic operators behave alike. Functions allow inference, explicit and implicit returns, named arguments and default parameters. The language supports top-level execution and an explicit entry point. The [fourteen approved conventions](spec.md) also apply here. Remaining details are proposed.
+**Agreed.** Equivalent Pashto and symbolic operators behave alike. Functions allow inference, explicit and implicit returns, named arguments and default parameters. The language supports top-level execution and an explicit entry point. The [fourteen approved conventions](spec.md) also apply here. The following rules complete the preview baseline.
 
 ## Precedence from tightest to loosest
 
 | Level | Operators | Grouping |
 | --- | --- | --- |
-| 1 | Calls, indexing, field access | Left to right |
+| 1 | Calls and indexing | Left to right |
 | 2 | `**`, `طاقت` | Right to left |
 | 3 | Prefix minus `-`, `منفي` | Prefix |
 | 4 | `*`, `/`, `%`, `ضرب`, `تقسيم`, `باقي` | Left to right |
@@ -23,22 +23,37 @@ Explicit parentheses take priority. Evaluate operands once, left to right within
 ## Values and conversions
 
 - Infer a static type from the initializer and its required context. An annotation constrains the value. Report both locations when constraints conflict. Ask for an annotation if inference leaves more than one possible type.
-- Default unconstrained whole literals to signed 64-bit integers. The draft proposes exact base-ten decimal values for fractional literals. Diagnose out-of-range constants. Decimal precision, rounding, runtime overflow and division behavior still need a numeric specification.
-- Require an explicit conversion between already typed integers and decimals. Treat numeric text as text until a checked parser returns a [Result](errors.md). Never convert arbitrary text or numbers to a Boolean in a condition.
+- All preview integers are signed 64-bit. Use checked operations in every build. Accept the magnitude 9223372036854775808 only as the immediate operand of unary minus producing the minimum value. Integer division truncates toward zero. The remainder follows the dividend. Zero divisors and the minimum value divided by −1 (including remainder) fail. Negative exponents fail. Zero to the power zero is one. Exponentiation is checked integer exponentiation by squaring.
+- Diagnose invalid literals and invalid required constant expressions at compile time. Other failing operations give a located runtime error only when evaluated, even under optimization. Check every subscript before access. Negative indexes and indexes at or above length fail. Stop ascending ranges at equality before incrementing the maximum integer.
+- Use exact type equality. No implicit conversion between text, integers, characters and Booleans. Conditions require a Boolean. Arithmetic, indexes and ordering require integers. Equality supports same-type scalars including exact Unicode text. Decimal tokens, implicit truthiness, array equality and text indexing are unsupported.
 - All approved true spellings share one value, as do all false spellings. Infer one element type for an array. An empty array needs a known element type from its context. Array indexing starts at zero.
-- Interpolation borrows its operands for display. For the draft examples, print integers with ASCII digits and no grouping. Keep the original contents of text values.
+- Interpolation borrows its operands for display. Print integers with ASCII digits and no grouping. Keep the original contents of text values.
 
 ## Bindings and lifetimes
 
 1. Resolve names in the nearest enclosing lexical scope. An initializer is checked before its new name enters scope. The first unmarked assignment to an unresolved local name declares it. When a visible local already exists, a plain assignment updates it and requires mutability.
 2. A marked declaration or type annotation explicitly introduces a name. Reject duplicate declarations in one scope. Allow an explicit inner declaration to shadow an outer name. Treat ordinary built-ins as fallback names so a local `شمېر` can hide the counting function.
-3. Plain bindings are immutable. `بدلېدونکی` permits reassignment with the same type. The candidate constant marker `ټاکلے` requires a compile-time initializer.
-4. Borrow a read-only argument for the required use. A move transfers ownership and prevents further use through the old binding. Reject overlapping exclusive access and references that outlive their owner. An end of scope releases owned resources, including locks, on normal and early exits. Moving a value out transfers its cleanup responsibility.
-5. Each branch and loop body introduces a scope. A pattern payload exists only in its arm. Break and continue target the nearest enclosing loop in the current function. A range evaluates its integer bounds once, visits both endpoints in ascending order and is empty if the start exceeds the end. The range header shown here repeats a block without binding a counter.
+3. Plain bindings are immutable. `بدلېدونکی` permits reassignment with the same type. `ټاکلے` requires a scalar initializer computed from literals, earlier constants and pure operators. User function calls and interpolation are excluded from constant evaluation.
+4. Borrow a read-only argument for the required use. A move transfers ownership and prevents further use through the old binding. Reject overlapping exclusive access and references that outlive their owner. An end of scope releases owned resources on normal and early exits. Moving a value out transfers its cleanup responsibility.
+5. Each branch and loop body introduces a scope. Break and continue target the nearest enclosing loop in the current function. A range evaluates its integer bounds once, visits both endpoints in ascending order and is empty if the start exceeds the end. The range header shown here repeats a block without binding a counter.
 
 ## Functions and execution
 
 - Resolve function declarations before checking calls. Evaluate supplied arguments in source order, then missing defaults in parameter order at call time. A default can refer to earlier parameters. Reject an unknown or duplicate argument, a positional argument after a named one, or a missing required parameter.
 - Check explicit returns and a final expression against a single result type. Reject reachable paths missing a required value. An explicit return outside a function is invalid.
-- For executables, run top-level statements in order or invoke one parameterless `شروع()`. Reject both together. Imports, type declarations, constant declarations and function definitions alone do not count as executable statements. Library roots contain declarations and imports only.
-- Require each `وګوره` on an enum to handle every variant. A missing branch diagnostic names the omitted variant. This exhaustiveness policy is proposed for review.
+- For executables, run top-level statements in order or invoke one parameterless `شروع()`. Reject both together. Constant declarations and function definitions alone do not count as executable statements. Imports and library roots follow the project milestone.
+- A file containing only functions and constants without an entry point can be checked but cannot be built. `شروع()` returns unit. A unit function ends with a bare return, a unit expression or fall-through. The only implicit value return is a direct final expression in the function body. Use explicit returns inside branches. A standalone expression statement discards its value.
+- Use monomorphic inference across the file. Function bodies can see functions and earlier file constants, never top-level runtime locals. Recursive groups require explicit parameter and result types. A missing result annotation on a nonrecursive function is inferred. Public visibility is accepted within the single file. See [functions](functions.md) for argument details.
+
+## Preview data and built-ins
+
+Text is immutable UTF-8. Characters hold one Unicode scalar. Arrays are homogeneous one-dimensional sequences of scalars. Require `لړۍ[پوره شمېره]` or another array annotation when the element type cannot be inferred. Indexing yields a scalar. Array element assignment is outside the preview. A foreach loop borrows its array and binds each element read-only.
+
+| Name | Input and result |
+| --- | --- |
+| `وليکه` | One scalar, displayed once followed by LF. Returns unit. |
+| `اوږدوالے` | Array element count or text extended grapheme count using Unicode 16.0, returned as an integer. |
+| `شمېر` | An array and a matching scalar, returning the count of equal elements. |
+| `مجموعه` | Integer array, returning a checked left-to-right sum starting from zero. |
+
+Print Booleans as `سم` and `ناسم`. Interpolation uses the same scalar rendering without a newline. Local names shadow built-ins. Calling a shadowing non-function gives a diagnostic suggesting a rename. The built-ins take positional arguments. A unit result cannot be bound, passed as a value or printed. Other approved names follow the [library plan](stdlib.md).

@@ -27,7 +27,7 @@ For an age of 18 the example displays `هو`. For 17 it displays `نه`. The out
 
 All six spellings are reserved literals of one Boolean type. Each column denotes a single value. A programmer may mix spellings across pairs. For example, `سم` and `صحيح` compare equal, while `سم` and `غلط` compare unequal.
 
-**Open question.** Which pair should the toolchain display when printing a Boolean result?
+Print `سم` and `ناسم` by default.
 
 ## Conditions and logic · agreed
 
@@ -43,7 +43,7 @@ Use `او` to require both comparisons and `يا` to accept either. See [word-ba
 
 ## Arithmetic and assignment · agreed
 
-Use `جمع`, `منفي`, `ضرب`, `تقسيم`, `باقي` and `طاقت` for arithmetic. Use `برابر کړه` for assignment. The [operator table](arithmetic.md) gives typing hints and examples. Whether individual words are reserved outside operator positions remains open.
+Use `جمع`, `منفي`, `ضرب`, `تقسيم`, `باقي` and `طاقت` for arithmetic. Use `برابر کړه` for assignment. The [operator table](arithmetic.md) gives typing hints and examples. [Source rules](spec-source.md) define contextual use.
 
 ## Loop vocabulary · agreed
 
@@ -56,7 +56,7 @@ Use `جمع`, `منفي`, `ضرب`, `تقسيم`, `باقي` and `طاقت` for 
 | `دوام ورکړه` | `dawam warka` | Continue with the next iteration |
 | `د` … `نه` … `تر` … `پورې` | `da … na … tar … pore` | From a starting value to an ending value |
 
-The phrase shapes below illustrate the vocabulary. Both range endpoints are included. The exact loop grammar remains open.
+The phrase shapes below illustrate the vocabulary. Both range endpoints are included. See the [loop grammar](spec-grammar.md).
 
 ```text
 د هر نوم په نومونو کښې
@@ -74,13 +74,13 @@ Use `بدلېدونکی` to declare a [mutable variable](variables.md). Unmarked
 
 ## Functions · vocabulary
 
-Use `کار_وکړه` (Roman input `Kar_oka`) for function declarations and `واپس ورکړه` for returns. See [functions](functions.md) for the full vocabulary and open syntax choices.
+Use `کار_وکړه` (Roman input `Kar_oka`) for function declarations and `واپس ورکړه` for returns. See [functions](functions.md) for the full vocabulary and call contract.
 
 ## Keep the list small
 
 - Treat `وليکه` and `ولوله` as ordinary [built-in functions](stdlib.md).
 - Leave project commands and keyboard aliases out of the source grammar.
-- Review declaration and ownership syntax in later groups.
+- See the [preview grammar](spec-grammar.md) for declarations and the [ownership rules](ownership.md) for inference.
 
 ## Custom types
 
@@ -96,7 +96,7 @@ See the [seven approved terms](ownership.md) for ownership, borrowing and relate
 
 ## Concurrency
 
-Use `تالا` (Tala) for lock and `بې_انتظاره` (Be_intizara) for async. See [concurrency](concurrency.md) for the remaining proposals.
+Use `تالا` (Tala) for lock and `بې_انتظاره` (Be_intizara) for async. See [concurrency](concurrency.md) for the later concurrency rules.
 
 ## Modules and imports
 

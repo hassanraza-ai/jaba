@@ -2,7 +2,7 @@
 
 [Specification](spec.md) · [Grammar](spec-grammar.md) · [Rules](spec-semantics.md)
 
-These are expected outcomes for a future implementation. A syntax check alone cannot verify output, types, ownership or error messages.
+These are required outcomes for a future implementation. A syntax check alone cannot verify output, types, ownership or error messages.
 
 ## Expressions
 
@@ -39,7 +39,7 @@ Assume `عمر` is an integer with value 18. Evaluate the following expressions 
 | Parser | `که عمر >= 18` followed by a body | Point after the condition and suggest `نو`. |
 | Parser | `1 < عمر < 60` | Highlight the second comparison and suggest two conditions joined by `او`. |
 | Names | Interpolate an unknown name | Highlight just that name inside the string. |
-| Types | Add numeric text to an integer | Report both types and suggest checked parsing. |
+| Types | Add numeric text to an integer | Report both types and explain that parsing text as a number requires a later library feature. |
 | Binding | Assign twice to an unmarked local | Link the second assignment to its declaration. |
 | Ownership | Use the old owner after a move | Show both the move and the invalid use. |
 | Entry point | Add a top-level call alongside `شروع()` | Point to both starting locations. |

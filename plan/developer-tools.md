@@ -2,7 +2,7 @@
 
 [Plan](../PLAN.md) · [Toolchain](toolchain.md) · [Pashto input](input.md) · [Diagnostics](diagnostics.md)
 
-**Agreed.** Jaba must work with any plain text editor that can save UTF-8 and the command-line toolchain. A developer can create, build, run, test, debug and maintain a project without opening an IDE, installing an extension or using a hosted service. All eleven tools below are in scope. Delivery order, commands and implementation details remain open.
+**Agreed.** Jaba must work with any plain text editor that can save UTF-8 and the command-line toolchain. A developer can create, build, run, test, debug and maintain a project without opening an IDE, installing an extension or using a hosted service. All eleven tools below are in scope. The [terminal contract](toolchain.md) defines the preview subset. The remaining tools follow the [roadmap](roadmap.md).
 
 ## Tool responsibilities
 
@@ -20,11 +20,11 @@
 | VS Code extension | Expose the shared tools through an optional interface. Keep project settings portable. |
 | Online playground | Offer a browser sandbox with downloadable UTF-8 source that works locally. |
 
-## Proposed architecture
+## Architecture
 
 Share compiler analysis, source positions and diagnostic codes across the CLI, REPL and language server. Let the CLI invoke the compiler directly. Use the same [manifest and lockfile](packages.md) locally and in automated builds. Provide stable exit codes, noninteractive checks and machine-readable diagnostics. An optional Debug Adapter Protocol interface can reuse the terminal debugger's capabilities.
 
-## Acceptance walkthrough
+## Full toolchain acceptance walkthrough after the preview
 
 1. Start with the toolchain on a machine without an IDE, graphical display or language server running. Create a project from the terminal.
 2. Use a Latin keyboard to enter `walika("Jaba")`. Accept the keyword suggestion and save `وليکه("Jaba")`. Reopen the file in a plain editor. The quoted text must be unchanged.

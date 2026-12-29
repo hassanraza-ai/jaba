@@ -2,7 +2,7 @@
 
 [Plan](../PLAN.md) · [Compiler](compiler.md) · [Ownership](ownership.md) · [Packages](packages.md)
 
-**Approved direction.** Explore using existing libraries from Jaba and making Jaba functions callable from other languages. Prioritize Python and Rust. The mechanisms below are proposals for evaluation.
+**Approved direction.** Explore using existing libraries from Jaba and making Jaba functions callable from other languages. Prioritize Python and Rust. The mechanisms below are the evaluation plan for the interoperability milestone.
 
 ## First use cases
 

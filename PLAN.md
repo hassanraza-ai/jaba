@@ -1,11 +1,14 @@
 # Jaba · ژبه — design plan
 
-**Phase: planning.** Start with the [vision and agreed decisions](plan/vision.md). Each module can be reviewed independently. Each module distinguishes decisions from proposals.
+**v0.1.0 planning baseline · ready for development approval.** No implementation or release has started. Start with the [scope and milestone checklist](plan/v0.1.md), then read the [design review](plan/decisions.md). The [specification](plan/spec.md) governs the language subset. The [engineering plan](plan/engineering.md) governs construction, security, compatibility and distribution. The [release matrix](plan/v0.1-tests.md) defines the evidence required to ship.
+
+The [later release plan](plan/roadmap.md) keeps the broader language goals visible. A feature's presence in a vocabulary list or example does not make it a v0.1.0 promise.
 
 | Module | Design question |
 | --- | --- |
-| [Proposed v0.1.0 roadmap](plan/v0.1.md) | What should the first native compiler release demonstrate and how will it be tested? |
-| [Language specification draft](plan/spec.md) | How do source files, grammar and type rules fit together? |
+| [Vision](plan/vision.md) | Which language goals guide tradeoffs? |
+| [v0.1.0 roadmap](plan/v0.1.md) | What should the first native compiler release demonstrate and how will it be tested? |
+| [Language specification](plan/spec.md) | How do source files, grammar and type rules fit together? |
 | [Language](plan/language.md) | What should a short program sound like when read aloud? |
 | [Reserved words](plan/keywords.md) | Which words should the compiler reserve, and which should stay available as names? |
 | [Comparisons](plan/comparisons.md) | How can programmers write comparisons entirely in Pashto words? |
@@ -32,7 +35,7 @@
 
 **IDE independence.** All essential development workflows must work from a terminal with ordinary UTF-8 files. Editor extensions and the online playground are optional.
 
-**Approved conventions.** The [fourteen core conventions](plan/spec.md) are agreed. The remaining draft grammar and proposed release scope are open for review.
+**Approved conventions.** The [fourteen core conventions](plan/spec.md) are agreed. The implementation baseline resolves the engineering details for this preview.
 
 **Agreed input model.** Write directly in Pashto or accept suggestions typed in Roman Pashto. Both paths save the same Pashto keywords.
 
@@ -52,4 +55,4 @@
 
 **Agreed concurrency model.** Use lightweight tasks, structured concurrency, channels, automatic scheduling across cores, async/await and compile-time data race checks in safe code. Locks release automatically on scope exit, including early returns.
 
-**Approved for exploration.** Evaluate the [compiler architecture](plan/compiler.md), optional libraries and interoperability with Python, Rust and C. Implementation choices and release timing remain open.
+**Approved for exploration.** Evaluate the [compiler architecture](plan/compiler.md), optional libraries and interoperability with Python, Rust and C. The first target is Linux x86-64. Additional targets follow conformance testing.

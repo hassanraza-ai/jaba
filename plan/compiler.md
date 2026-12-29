@@ -4,7 +4,7 @@
 
 **Agreed.** Produce native executables and check ownership during compilation. Enforce [error handling](errors.md) and provide [detailed Pashto diagnostics](diagnostics.md) by default.
 
-## Proposed pipeline
+## v0.1.0 pipeline
 
 1. Read UTF-8 source. Track original source spans so diagnostics can highlight the exact spelling the author sees.
 2. Parse expressions and statements. Resolve names, check types and identify unhandled outcomes.
@@ -14,25 +14,19 @@
 
 Keep keyboard suggestions outside the compiler. The same saved file should have the same meaning in every editor.
 
-## Architecture approved for exploration
+## One native path for the preview
 
-| Component | Candidate design | How to evaluate it |
-| --- | --- | --- |
-| Compiler implementation | Rust initially | Trace a Pashto name through parsing, type checking and a diagnostic. |
-| Intermediate representation | Jaba's own typed IR with control flow, moves, borrows, cleanup and source locations | Inspect an early return from a protected scope. Ensure the lock releases once. |
-| Release builds | LLVM for optimized ahead-of-time native code | Measure build time, binary size, peak memory and runtime. |
-| Development builds | Evaluate Cranelift for fast compilation | Compare edit-to-run time and output against the release backend using the same checked IR. |
-| Incremental compilation | Cache reusable results by input, target, options and dependencies | Compare a clean build, a private edit and a public signature change. Verify that a clean rebuild gives equivalent behavior. |
-| External libraries | Explicit [foreign call interface](interop.md) | Check that the same imported function behaves consistently across backends. |
+Implement the compiler in stable Rust, edition 2024. Start with a single-file, ahead-of-time pipeline for Linux x86-64. Parse statements with recursive descent and expressions with precedence-aware parsing. Resolve names to stable local IDs. Lower to typed basic blocks with explicit control flow, source spans, moves and cleanup. Verify the blocks before generation.
 
-Apply ownership inference, error checking and cleanup before code generation. Keep the same language semantics across build modes. Evaluate the maintenance cost of two backends before committing to both. Retain C emission as a possible comparison baseline.
+Emit a private C17 translation unit and link with Clang and the bundled runtime. This uses one external compiler driver and makes the generated control flow inspectable. The installation must document that building requires Clang. A compiled program requires the documented system libraries alone. No C knowledge, interpreter, Jaba installation or editor integration is needed to run it.
 
-## Targets and longer-term goals
+- Use generated identifiers and byte arrays for source strings. Emit operands into ordered temporaries. Use explicit branches for short-circuit logic and checked helpers for arithmetic, indexing, allocation and lengths.
+- At each merge, verify matching types and definite initialization. Emit cleanup on every normal edge leaving a scope. Runtime faults unwind through explicit status returns, preserving the original source location. Do not allow a failing build to launch stale output.
+- Keep the UTF-8 runtime small. Implement it in Rust as a static library with a narrow internal C interface. Define fixed-width scalars and opaque owned handles. The runtime that creates a handle also frees it. Validate C/Rust layouts and prevent unwinding across the boundary.
+- Test debug and optimized builds against identical output, error and cleanup fixtures. Record compile time, executable size, peak memory and runtime. No benchmark claims precede measurement.
 
-Evaluate Linux, Windows and macOS as initial desktop targets. Select one first for the prototype, then verify file handling, linking, mixed-script diagnostics and foreign calls independently on each platform. Investigate WebAssembly, Android and embedded targets later, including which runtime and library features each can support.
+## Later evaluation
 
-Self-hosting is a long-term goal. Once Jaba can express its own compiler, try compiling a Jaba-written compiler with the bootstrap toolchain, then use the resulting compiler to rebuild itself and run the same conformance suite.
+Compare direct LLVM, Cranelift and incremental builds against this baseline only after the conformance suite passes. Adopt a second backend only with demonstrated benefit and equal semantics. Extend desktop testing to Windows and macOS before WebAssembly, Android and embedded targets. Evaluate self-hosting once the compiler's own dependencies and syntax are expressible in Jaba.
 
-## First comparison
-
-Use one program that reads Pashto text, calls a helper and returns early on a missing value. Pair it with an invalid use after an ownership transfer. Compare output, resource cleanup, diagnostic source locations and build timings. Record hardware, compiler versions, target and optimization settings. No benchmark results or backend selections exist yet.
+See [engineering](engineering.md) for repository boundaries and [milestones](v0.1.md) for completion criteria.

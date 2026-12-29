@@ -2,6 +2,8 @@
 
 [Plan](../PLAN.md) · [Type names](types.md) · [Functions](functions.md) · [Ownership](ownership.md)
 
+**Release placement.** After the single-file preview. Examples are future syntax.
+
 ## Agreed design
 
 - Structures group fields and methods. Fields are private by default. Ownership and borrowing rules apply to every structure.
@@ -44,4 +46,4 @@ A traffic light has three possible colors. The structure holds the current color
                 وليکه("ځه")
 ```
 
-The `انتخاب` declaration lists the possible colors. The `وګوره` expression selects a branch based on the current color. It remains open whether the compiler must reject a match that leaves out a possible color.
+The `انتخاب` declaration lists the possible colors. The `وګوره` expression selects a branch based on the current color. Reject a match that leaves out a possible color and list the missing cases.

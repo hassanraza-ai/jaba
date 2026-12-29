@@ -31,7 +31,6 @@ Unmarked variables are immutable by default. The compiler must reject the second
 عمر = 26
 ```
 
-## Open decisions
+## Constant bindings
 
-- Consider `ټاکلے` for a constant whose value must be known at compile time. An immutable variable could still receive a value at runtime.
-- Review [type names](types.md) and variable annotation syntax separately from [function type inference](functions.md).
+Use `ټاکلے` for a [compile-time scalar constant](spec-semantics.md). An ordinary immutable binding may receive a value at runtime. A local type annotation uses `:` followed by a [type name](types.md).

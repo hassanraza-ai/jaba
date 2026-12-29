@@ -20,7 +20,7 @@ The compiler infers ordinary ownership transfers and borrows wherever it can det
 | Shared | `شريک` | `shareek` |
 | Unsafe | `خطرناک` | `khatarnak` |
 
-The vocabulary is agreed. The grammar for explicit annotations and the operations allowed in unsafe code remain open.
+The preview exposes no raw pointers, explicit reference types, unsafe blocks or shared ownership. These words guide diagnostics and later syntax.
 
 ## Example for review
 
@@ -30,22 +30,22 @@ The vocabulary is agreed. The grammar for explicit annotations and the operation
 وليکه(نوم)
 ```
 
-If the display function only reads its input, each call can borrow the text temporarily. The programmer can display the name twice without writing `قرض` or requesting a copy. If a function instead takes ownership, a later use must point the learner back to the transfer.
+The display function reads its input. Each call borrows the text temporarily. The programmer can display the name twice without writing `قرض` or requesting a copy.
 
 ## Agreed cleanup rule for locks
 
 Release an acquired lock when its protected scope ends, including an early return. See the [concurrency plan](concurrency.md) for the expected behavior.
 
-## Proposed rules
+## Ownership rules
 
 - A resource has one owner. Moving it transfers responsibility for cleanup.
 - Permit multiple shared readers or one exclusive writer at a time. Infer when a borrow ends from its last use where possible.
 - Use temporary shared borrows for display operations so printing a name twice is ordinary code.
 - Make expensive duplication explicit. Keep ordinary ownership independent of a tracing garbage collector.
 
-## Cases to settle before syntax
+## Safety checks
 
-| Example | Expected behavior under the proposal |
+| Example | Required behavior when supported |
 | --- | --- |
 | Display the same owned text twice | Both reads succeed. |
 | Transfer a buffer, then read it from the old owner | Reject the read and point to the transfer. |
@@ -53,6 +53,20 @@ Release an acquired lock when its protected scope ends, including an early retur
 | Return a borrow of a local buffer | Reject the escaping borrow. |
 | Return early after acquiring a resource | Release each still-owned resource exactly once. |
 
-## Open decisions
+## v0.1.0 transfer contract
 
-Which small values copy by default? How are consuming parameters marked? What lifetime information must appear in public APIs? How should shared ownership and cycles work? Draft the Pashto diagnostic for a moved value before settling the notation.
+- Integers, Booleans and characters copy. Text and arrays own resources. Initializing or replacing an owning binding from another owner moves it. Reject self-moves. A successful replacement drops the previous value once, after the right-hand side succeeds.
+- All aggregate and text function arguments are read-only borrows for the duration of the call. Printing, comparison, counting, iteration and interpolation also borrow. A temporary argument lives through its final use. Reject any move while the value is borrowed, including a move into a later argument's array literal. A loop holds the iterable borrow until it exits.
+- A function may return a fresh allocation or move out a local owner. Returning a borrowed parameter, moving a borrowed element into an owner or retaining a borrow beyond its source is rejected. A text index result from an array is a borrow. Array literals take ownership of text elements and copy other scalars. A named text constant materializes an owned value on each use. No implicit deep copy.
+- Track each binding as available, moved or potentially moved across all branches and loop back-edges. A read requires availability on every incoming edge. A mutable binding can regain availability via reassignment. Drop only initialized owners in reverse declaration order. Transfer the return value before dropping remaining locals.
+- Explicit consuming parameters and shared handles enter a later release with interface annotations. Avoid reference cycles in the preview by limiting arrays to scalars.
+
+### Diagnostic fixture
+
+```text
+نوم = "حسن"
+بل = نوم
+وليکه(نوم)
+```
+
+Reject line 3. Show the transfer on line 2 and suggest using `بل`. The sample message is `غلطي — نوم اوس د بل سره دے. په درېمه کرښه کښې بل وکاروه.` A second call to display the same name without the transfer remains valid.

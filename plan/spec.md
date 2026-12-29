@@ -1,8 +1,8 @@
-# Jaba · ژبه — core language specification draft
+# Jaba · ژبه — core language specification v0.1.0
 
 [Plan](../PLAN.md) · [Vocabulary](keywords.md) · [Compiler](compiler.md)
 
-**Planning status.** The fourteen core conventions below are approved. The linked feature plans record approved choices. New rules here are proposals for review. Examples describe expected behavior before implementation.
+**Frozen planning baseline.** The fourteen conventions below were explicitly approved. The remaining engineering decisions apply to this preview under the delegated planning mandate. [Release scope](v0.1.md) limits the examples on broader feature pages. Changes require a recorded decision, specification update and revised tests.
 
 | Section | Topics |
 | --- | --- |
@@ -29,7 +29,7 @@
 1. The input tool saves Pashto source. The compiler reads the digits in `۱۶` as sixteen.
 2. The call uses the default bonus of two. The final expression returns eighteen.
 3. The entire phrase `18 يا زيات دے` is the inclusive comparison. The equality case takes the first branch.
-4. With interpolation and the proposed ASCII output format, the program prints `حسن — 18`.
+4. With interpolation and the ASCII output format, the program prints `حسن — 18`.
 
 ## Approved conventions
 
@@ -50,10 +50,6 @@
 | 13 | Function calls | Use parentheses after the function name, as in `وليکه(نوم)`. |
 | 14 | Statements | A semicolon is unnecessary. |
 
-## Still under review
+## Scope and precedence
 
-Decide how to handle a program with both executable top-level statements and an explicit `شروع()`. The current draft proposes a diagnostic. Details such as mixed digit families within one numeral, tab handling, numeric overflow and the scope of interpolation beyond names remain open.
-
-## Scope of this draft
-
-This is the first grammar slice. It covers the worked program and the cases linked above. Detailed grammar for traits, generics, explicit ownership annotations, error propagation, task creation, foreign declarations and selective imports remains open. Their approved design goals continue to apply. No compiler, runtime or editor changes are included.
+The scanner, core EBNF, semantics and [ownership rules](ownership.md) define the single-file preview. For an unsupported feature, issue a located diagnostic before generation. The [design review](decisions.md) records the boundary with the longer-term language. Earlier drafts are preserved in Git history.

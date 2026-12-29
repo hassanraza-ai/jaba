@@ -27,6 +27,6 @@ A lock acquired for a protected scope is released automatically when control lea
 2. A task finds an invalid input and returns early from inside the block. A second task can still acquire the lock.
 3. Two tasks attempt unsynchronized writes to the same memory in safe code. The compiler should identify the conflicting accesses.
 
-## Open decisions
+## Later release contract
 
-Decide how cancellation interacts with child tasks and whether a task may hold a lock across an await point. The proposed verbs for acquiring and releasing a lock are `تالا_کړه` and `خلاص_کړه`.
+Cancel child tasks cooperatively, wait for them before leaving the parent scope and run cleanup on cancellation. Reject suspension while holding a synchronous lock. Use `تالا_کړه` to acquire a scoped guard. Reserve `خلاص_کړه` for explicit early release, consuming the guard. Concurrency follows the single-threaded ownership tests.
