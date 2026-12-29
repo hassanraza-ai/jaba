@@ -29,3 +29,7 @@ Building `salam.jaba` in the current directory creates `./salam` by default besi
 ## Later project tools
 
 The [project milestone](packages.md) adds `jaba نوی salam` / `jaba naway salam`, `jaba وازمويه` / `jaba wazmoya` and the four approved package operations. Project configuration lives in `jaba.toml`. Formatting, linting, debugging and documentation generation remain independent of an editor.
+
+## v0.3 project commands
+
+Use `jaba نوی salam` or `jaba naway salam` to create a directory with a [manifest and starter file](v0.3.md). Inside it, omit the file from the existing check, build and run commands to select the project. A source path still chooses single-file mode. See the [walkthrough](../docs/index.md).

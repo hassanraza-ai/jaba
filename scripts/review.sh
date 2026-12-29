@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
-name=jaba-0.2.0-dev-linux-x86_64
+name=jaba-0.3.0-dev-linux-x86_64
 (cd dist && sha256sum -c "$name.tar.gz.sha256")
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -10,6 +10,7 @@ root="$work/$name"
 cli="$root/bin/jaba"
 cat "$root/BUILD.txt"
 python3 tests/cli.py "$cli"
+python3 tests/projects.py "$cli"
 python3 tests/outcomes.py "$cli"
 python3 tests/precision.py "$cli"
 python3 tests/guide.py "$cli" "$root/guide"

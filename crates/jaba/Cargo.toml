@@ -12,3 +12,4 @@ jaba-ir = { path = "../ir" }
 jaba-codegen = { path = "../codegen" }
 jaba-input = { path = "../input" }
 
+jaba-project = { path = "../project" }

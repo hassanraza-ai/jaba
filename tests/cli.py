@@ -49,7 +49,7 @@ with tempfile.TemporaryDirectory() as tmp:
     f = Path("سبق 1.jaba")
     exe = f.with_suffix("")
     assert run("mrasta").stdout == run("مرسته").stdout
-    assert "0.2.0-dev" in run("--version").stdout
+    assert "0.3.0-dev" in run("--version").stdout
     run("jor", status=2)
     terminal(Path("term.jaba"))
     data = 'walika\t("salam\t dunya\t")\n:tokens\n:preview\n:save\nyes\n'

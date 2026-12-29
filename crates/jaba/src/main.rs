@@ -8,6 +8,8 @@ use std::{
 
 const HELP: &str = "Jaba · ژبه
 مرسته       jaba mrasta
+نوی          jaba naway salam
+بنډل        jaba wagora | jaba jor kra | jaba wachalawa
 وليکه       jaba walika salam.jaba
 وګوره       jaba wagora salam.jaba
 جوړ کړه     jaba jor kra salam.jaba [-o app] [--release]
@@ -43,6 +45,15 @@ fn cli() -> io::Result<i32> {
     let action = match cmd.as_str() {
         "" | "mrasta" | "مرسته" | "--help" => {
             println!("{HELP}");
+            return Ok(0);
+        }
+        "نوی" | "naway" => {
+            let name = args.next().ok_or_else(|| io::Error::other(HELP))?;
+            if args.next().is_some() {
+                return Err(io::Error::other(HELP));
+            }
+            jaba_project::create(&name)?;
+            println!("«{name}» جوړ شو");
             return Ok(0);
         }
         "--version" => {
@@ -81,7 +92,23 @@ fn cli() -> io::Result<i32> {
             _ => return Err(io::Error::other(HELP)),
         }
     }
-    let path = file.ok_or_else(|| io::Error::other(HELP))?;
+    let project = if action != "input" && file.is_none() {
+        Some(jaba_project::Project::open(std::path::Path::new("."))?)
+    } else {
+        None
+    };
+    let path = if let Some(project) = &project {
+        if !project.manifest.dependencies.is_empty() {
+            return Err(io::Error::other("J6006 بنډلونه لا نه دي راوړل شوي"));
+        }
+        project
+            .entry
+            .to_str()
+            .ok_or_else(|| io::Error::other("UTF-8"))?
+            .to_owned()
+    } else {
+        file.ok_or_else(|| io::Error::other(HELP))?
+    };
     if action == "input" {
         return jaba_input::session(path.as_ref()).map(|_| 0);
     }
@@ -145,7 +172,9 @@ fn cli() -> io::Result<i32> {
     if action == "run" {
         return jaba_codegen::run(&c, opt);
     }
-    let dst = out.unwrap_or_else(|| PathBuf::from(&path).with_extension(""));
+    let dst = out
+        .or_else(|| project.as_ref().map(|p| p.output()))
+        .unwrap_or_else(|| PathBuf::from(&path).with_extension(""));
     if dst.extension().is_some_and(|x| x == "jaba") {
         return Err(io::Error::other("بل نوم ورکړه"));
     }

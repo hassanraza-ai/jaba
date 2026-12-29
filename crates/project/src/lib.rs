@@ -1,0 +1,123 @@
+//! Project discovery is explicit. Only the selected directory supplies
+//! configuration. Checking a source file never consults a parent manifest.
+use semver::Version;
+use serde::{Deserialize, Serialize};
+use std::{
+    collections::BTreeMap,
+    fs,
+    io::{self, Read},
+    path::{Component, Path, PathBuf},
+};
+const VERSION: &str = env!("CARGO_PKG_VERSION");
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Manifest {
+    pub package: Package,
+    #[serde(default)]
+    pub dependencies: BTreeMap<String, toml::Value>,
+}
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Package {
+    pub name: String,
+    pub version: String,
+    pub compiler: String,
+    pub entry: String,
+}
+pub struct Project {
+    pub root: PathBuf,
+    pub manifest: Manifest,
+    pub entry: PathBuf,
+}
+fn validate_name(name: &str) -> io::Result<()> {
+    if !jaba_source::ident(name)
+        || jaba_source::canonical(name) != name
+        || name.len() > 200
+        || matches!(name, "src" | "tests" | "target")
+    {
+        return Err(io::Error::other("J6001 د بنډل دپاره يو سم نوم وليکه"));
+    }
+    Ok(())
+}
+fn version(s: &str) -> io::Result<Version> {
+    Version::parse(s).map_err(|_| io::Error::other(format!("J6002 ناسمه نسخه «{s}»")))
+}
+pub fn create(name: &str) -> io::Result<()> {
+    validate_name(name)?;
+    let path = Path::new(name);
+    let manifest = Manifest {
+        package: Package {
+            name: name.to_string(),
+            version: "0.1.0".into(),
+            compiler: VERSION.into(),
+            entry: "src/main.jaba".into(),
+        },
+        dependencies: Default::default(),
+    };
+    let data = toml::to_string(&manifest).map_err(io::Error::other)?;
+    fs::create_dir(path)
+        .map_err(|e| io::Error::other(format!("J6003 «{name}» جوړ نه شو — {e}")))?;
+    fs::create_dir(path.join("src"))?;
+    use std::io::Write;
+    fs::File::create_new(path.join("jaba.toml"))?.write_all(data.as_bytes())?;
+    fs::File::create_new(path.join("src/main.jaba"))?.write_all("وليکه(\"سلام دنيا\")\n".as_bytes())
+}
+pub fn source_path(root: &Path, path: &Path) -> io::Result<PathBuf> {
+    let invalid = || {
+        io::Error::other(format!(
+            "J6004 د src دننه د .jaba فايل وليکه — {}",
+            path.display()
+        ))
+    };
+    if !path.starts_with("src")
+        || path.extension().is_none_or(|e| e != "jaba")
+        || !path.components().all(|c| matches!(c, Component::Normal(_)))
+    {
+        return Err(invalid());
+    }
+    let source_root = root.join("src").canonicalize()?;
+    let actual = root
+        .join(path)
+        .canonicalize()
+        .map_err(|e| io::Error::other(format!("J6004 {} — {e}", path.display())))?;
+    if source_root != root.join("src") || !actual.starts_with(&source_root) || !actual.is_file() {
+        return Err(invalid());
+    }
+    Ok(actual)
+}
+impl Project {
+    pub fn open(dir: &Path) -> io::Result<Self> {
+        let root = dir.canonicalize()?;
+        let path = root.join("jaba.toml");
+        if !path.is_file() || path.is_symlink() {
+            return Err(io::Error::other("J6000 دلته jaba.toml نشته"));
+        }
+        let mut src = String::new();
+        fs::File::open(path)?
+            .take(262145)
+            .read_to_string(&mut src)?;
+        if src.len() > 262144 {
+            return Err(io::Error::other("J6002 jaba.toml ډېر لوے دے"));
+        }
+        let manifest: Manifest =
+            toml::from_str(&src).map_err(|e| io::Error::other(format!("J6002 jaba.toml — {e}")))?;
+        let package = &manifest.package;
+        validate_name(&package.name)?;
+        version(&package.version)?;
+        if version(&package.compiler)? > version(VERSION)? {
+            return Err(io::Error::other(format!(
+                "J6005 دې بنډل ته Jaba {} پکار ده، دلته {VERSION} ده",
+                package.compiler
+            )));
+        }
+        let entry = source_path(&root, Path::new(&package.entry))?;
+        Ok(Self {
+            root,
+            manifest,
+            entry,
+        })
+    }
+    pub fn output(&self) -> PathBuf {
+        self.root.join(&self.manifest.package.name)
+    }
+}
