@@ -188,3 +188,9 @@ Keep the provider files in place. The binary records the adapter path. A Python 
 | `./lab web 8123` | Opens a short-lived demonstration on the loopback interface. Visit the root page and submit a Pashto name or run `./lab send 8123 حسن` in another terminal. One submission ends the example. |
 
 Use the separate [window example](reference.md#optional-windows-and-audio-devices) to practice Latin-keyboard completion. See the [provider review](https://github.com/hassanraza-ai/jaba/blob/main/plan/extensions.md) for dependencies and limits.
+
+## Other desktop source builds
+
+The desktop matrix passed on Windows Server 2025 x64 and macOS 15 Intel. Install the pinned Rust toolchain and Python 3.10 or newer for the Python checks. On macOS use Apple Clang from the developer tools. On Windows use the Rust MSVC target and LLVM Clang in the x64 Visual Studio developer prompt with the Windows SDK loaded. Run `cargo build --workspace --release --locked`. Keep the static runtime next to the compiler. The Windows files are `jaba.exe` and `jaba_runtime.lib`. The macOS files are `jaba` and `libjaba_runtime.a`.
+
+Windows builds append `.exe` to executable paths that lack it. Shared library bundles use `jaba.dll` and its import library on Windows, `libjaba.dylib` on macOS and `libjaba.so` on Linux. Recompile a bundle on its target platform. The Linux archive and optional Linux GTK and SDL helpers have separate checks.
