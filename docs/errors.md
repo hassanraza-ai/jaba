@@ -47,3 +47,7 @@ You should see `حسن`. Suggestions never change the file.
 Append `--diagnostics=beginner` for examples, `normal` for the default explanation, `expert` for one line or `machine` for JSON lines on stderr. Machine schema 1 uses a half-open UTF-8 byte range, one-based line and scalar column, severity, related location and suggestions. A terminal may visually reorder text. Compare logical positions using `:tokens`.
 
 Exit status 0 means success, 1 rejected source, 2 a command or system tool problem, 3 a program fault and 4 an internal failure. Missing `clang-18` prevents building. A missing `libjaba_runtime.a` means the compiler installation is incomplete. Keep compiler and runtime versions together.
+
+## Development build · matching and fields
+
+J2021 reports the wrong set of constructor arguments. J2025 points to a private field and its declaration. J2028 marks a duplicate arm, J2029 reports the expected number of payload names, and J2030 lists every missing alternative. Match all cases, even if one seems unlikely.

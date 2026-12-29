@@ -55,9 +55,12 @@ fn op(
             "jb_{f}({})",
             args.iter().map(|&i| r(i)).collect::<Vec<_>>().join(",")
         ),
-        Op::Array(v) | Op::Format(v) => {
+        Op::Array(v) | Op::Format(v) | Op::Record(_, v) => {
             for (j, &i) in v.iter().enumerate() {
                 writeln!(prelude, "scratch[{j}]={};", r(i)).unwrap();
+            }
+            if let Op::Record(tag, _) = x {
+                return format!("jb_record(scratch,{},{tag})", v.len());
             }
             format!(
                 "jb_list(scratch,{},{})",
@@ -131,7 +134,7 @@ pub fn emit(pr: &Program, src: &str, path: &str) -> io::Result<String> {
             .code
             .iter()
             .map(|(_, inst)| match inst {
-                Set(_, Op::Array(v) | Op::Format(v)) => v.len(),
+                Set(_, Op::Array(v) | Op::Format(v) | Op::Record(_, v)) => v.len(),
                 Set(_, Op::Call(_, v)) => v.len(),
                 _ => 0,
             })

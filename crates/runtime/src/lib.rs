@@ -9,6 +9,7 @@ enum Data {
     Char(char),
     Text(Rc<str>),
     Array(Rc<[Data]>),
+    Record(i64, Rc<[Data]>),
 }
 impl Data {
     fn render(&self) -> String {
@@ -17,7 +18,7 @@ impl Data {
             Self::Bool(b) => if *b { "سم" } else { "ناسم" }.to_string(),
             Self::Char(c) => c.to_string(),
             Self::Text(s) => s.to_string(),
-            Self::Array(_) => String::new(),
+            Self::Array(_) | Self::Record(..) => String::new(),
         }
     }
 }
@@ -42,7 +43,7 @@ fn read(v: V) -> Option<Data> {
         1 => Some(Data::Int(v.n)),
         2 => Some(Data::Bool(v.n != 0)),
         3 => char::from_u32(v.n as u32).map(Data::Char),
-        4 | 5 => HEAP.with_borrow(|h| h.values.get(v.n as usize)?.clone()),
+        4 | 5 | 7 => HEAP.with_borrow(|h| h.values.get(v.n as usize)?.clone()),
         _ => None,
     }
 }
@@ -58,7 +59,11 @@ fn put(value: Data) -> V {
             n: c as i64,
         },
         _ => HEAP.with_borrow_mut(|h| {
-            let tag = if matches!(value, Data::Text(_)) { 4 } else { 5 };
+            let tag = match value {
+                Data::Text(_) => 4,
+                Data::Record(..) => 7,
+                _ => 5,
+            };
             let id = if let Some(i) = h.free.pop() {
                 h.values[i] = Some(value);
                 i
@@ -72,7 +77,7 @@ fn put(value: Data) -> V {
 }
 #[unsafe(no_mangle)]
 pub extern "C" fn jb_drop(v: V) {
-    if matches!(v.tag, 4 | 5) {
+    if matches!(v.tag, 4 | 5 | 7) {
         HEAP.with_borrow_mut(|h| {
             let id = v.n as usize;
             if h.values.get_mut(id).and_then(Option::take).is_some() {
@@ -185,4 +190,40 @@ pub extern "C" fn jb_print(v: V) -> V {
         }
     }
     fault(5)
+}
+
+/// # Safety
+/// Generated callers provide a live, initialized scratch area with at
+/// least len values. No pointer to that area survives this call.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn jb_record(items: *const V, len: usize, variant: i64) -> V {
+    // SAFETY: the compiler reserves enough slots for the largest constructor.
+    let values = unsafe { std::slice::from_raw_parts(items, len) };
+    let mut fields = Vec::new();
+    if fields.try_reserve_exact(len).is_err() {
+        return fault(7);
+    }
+    for v in values {
+        let Some(field) = read(*v) else {
+            return fault(9);
+        };
+        fields.push(field);
+    }
+    put(Data::Record(variant, fields.into()))
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn jb_tag(v: V) -> V {
+    if let Some(Data::Record(tag, _)) = read(v) {
+        put(Data::Int(tag))
+    } else {
+        fault(9)
+    }
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn jb_field(v: V, index: V) -> V {
+    if let Some(Data::Record(_, fields)) = read(v) {
+        fields.get(index.n as usize).cloned().map_or(fault(9), put)
+    } else {
+        fault(9)
+    }
 }

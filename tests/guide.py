@@ -9,7 +9,7 @@ import tempfile
 cli = Path(sys.argv[1]).resolve()
 site = Path(sys.argv[2])
 expected = {"index": ["سلام دنيا"], "errors": ["حسن"],
-            "learn": ["حسن — 16", "حسن — 18", "3\n2\n39", "35", "حسن\nحسن"]}
+            "learn": ["حسن — 16", "حسن — 18", "3\n2\n39", "35", "حسن\nحسن", "ودرېږه\nپام کوه\nځه", "7\nحسن — 18\nغيرحاضر"]}
 count = 0
 pages = list(site.glob("*.html"))
 assert len(pages) == 6

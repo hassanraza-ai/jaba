@@ -65,3 +65,58 @@ second = first
 ```
 
 The first print reads the text. The assignment transfers ownership. Both lines print Hassan. Add `وليکه(first)` at the end to see [J3001](errors.md). The compiler arranges cleanup when the owner goes out of scope.
+
+## Give a traffic light a type
+
+This example requires the v0.2 development build. An enumeration gives a name to a set of alternatives. A structure stores the current color and a method reads it.
+
+```jaba
+انتخاب رنګ
+    سور
+    زېړ
+    شين
+
+جوړ_کړه څراغ
+    اوسنی_رنګ: رنګ
+
+    کار_وکړه لارښوونه(خپل)
+        وګوره خپل.اوسنی_رنګ
+            رنګ.سور
+                وليکه("ودرېږه")
+            رنګ.زېړ
+                وليکه("پام کوه")
+            رنګ.شين
+                وليکه("ځه")
+
+څراغ(رنګ.سور).لارښوونه()
+څراغ(رنګ.زېړ).لارښوونه()
+څراغ(رنګ.شين).لارښوونه()
+```
+
+The three instructions mean stop, take care and go. Remove the green arm and check again. J2030 names the missing color. Put the arm back, then try the three calls in a different order.
+
+## Carry data in one alternative
+
+```jaba
+انتخاب حالت
+    حاضر(ليک، پوره شمېره)
+    غيرحاضر
+
+جوړ_کړه زده_کوونکی
+    ښکاره نمبر: پوره شمېره
+    حال: حالت
+
+    کار_وکړه وښيه(خپل)
+        وګوره خپل.حال
+            حالت.غيرحاضر
+                وليکه("غيرحاضر")
+            حالت.حاضر(نوم، نمرې)
+                وليکه("{نوم} — {نمرې}")
+
+کس = زده_کوونکی(حال = حالت.حاضر("حسن"، 18)، نمبر = 7)
+وليکه(کس.نمبر)
+کس.وښيه()
+زده_کوونکی(8، حالت.غيرحاضر).وښيه()
+```
+
+The present case carries a name and score. The absent case carries neither. The public number is readable from outside the structure. The method reads the private attendance field through `خپل`. Expect 7, then Hassan's score, then the absence message.

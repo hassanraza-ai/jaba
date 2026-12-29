@@ -2,7 +2,7 @@
 
 [Plan](../PLAN.md) · [Type names](types.md) · [Functions](functions.md) · [Ownership](ownership.md)
 
-**Release placement.** After the single-file preview. Examples are future syntax.
+**Development build.** Structures, methods, enums and exhaustive matching are part of [v0.2](v0.2.md). Traits and generics follow in L5.
 
 ## Agreed design
 
@@ -23,7 +23,7 @@
 | General type | `قسم` | `Qism` | Agreed |
 | Match | `وګوره` | `Wagora` | Agreed |
 
-## Example for review
+## Traffic light
 
 A traffic light has three possible colors. The structure holds the current color. Its method checks that color and displays the corresponding instruction.
 

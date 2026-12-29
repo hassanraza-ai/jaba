@@ -3,17 +3,20 @@
 use jaba_source::{Res, err};
 use std::collections::HashSet;
 pub type Id = usize;
-pub type Ty = u16;
+pub type Ty = u128;
 pub const INT: Ty = 1;
 pub const BOOL: Ty = 2;
 pub const CHAR: Ty = 4;
 pub const TEXT: Ty = 8;
 pub const SCALAR: Ty = 15;
 pub const ARRAY: Ty = SCALAR << 4;
-pub const VALUE: Ty = SCALAR | ARRAY;
+// Keep the low bits for scalar and array constraints. Remaining bits
+// identify nominal types within one compilation, never in the ABI.
+pub const NOMINAL: Ty = Ty::MAX << 16;
+pub const VALUE: Ty = SCALAR | ARRAY | NOMINAL;
 pub const UNIT: Ty = 256;
 pub const ANY: Ty = VALUE | UNIT;
-pub const OWNED: Ty = TEXT | ARRAY;
+pub const OWNED: Ty = TEXT | ARRAY | NOMINAL;
 #[derive(Debug, Clone, PartialEq)]
 pub enum Lit {
     Int(i64),
@@ -40,6 +43,7 @@ pub enum Op {
     Unary(&'static str, Id),
     Binary(&'static str, Id, Id),
     Array(Vec<Id>),
+    Record(usize, Vec<Id>),
     Index(Id, Id),
     Format(Vec<Id>),
     Builtin(&'static str, Vec<Id>),
@@ -116,6 +120,10 @@ impl Program {
                                     v.len() == f.params.len()
                                         && v.iter().flatten().all(|r| regs.contains(r))
                                 }),
+                                Op::Record(_, v) => {
+                                    self.types[*a] & NOMINAL != 0
+                                        && v.iter().all(|r| regs.contains(r))
+                                }
                                 Op::Builtin(_, v) | Op::Array(v) | Op::Format(v) => {
                                     v.iter().all(|r| regs.contains(r))
                                 }

@@ -1,0 +1,150 @@
+use super::*;
+
+#[derive(Clone, Debug)]
+pub struct Definition {
+    pub name: Name,
+    pub p: usize,
+    pub public: bool,
+    pub doc: String,
+    pub kind: Kind,
+}
+#[derive(Clone, Debug)]
+pub enum Kind {
+    Record(Vec<Field>),
+    Enum(Vec<Variant>),
+}
+#[derive(Clone, Debug)]
+pub struct Field {
+    pub name: Name,
+    pub ty: String,
+    pub p: usize,
+    pub public: bool,
+}
+#[derive(Clone, Debug)]
+pub struct Variant {
+    pub name: Name,
+    pub p: usize,
+    pub payload: Vec<String>,
+}
+#[derive(Clone, Debug)]
+pub struct Arm {
+    pub p: usize,
+    pub qualifier: Option<Name>,
+    pub case: Name,
+    pub names: Vec<(usize, Name)>,
+    pub body: Block,
+}
+
+impl Parser {
+    pub(super) fn definition(&mut self, program: &mut Program) -> Res<()> {
+        let doc = self.t().doc.clone();
+        let public = self.eat("ښکاره");
+        if !public {
+            self.eat("پټ");
+        }
+        let is_enum = self.take() == "انتخاب";
+        let p = self.p();
+        let name = self.name()?;
+        self.need("<nl>")?;
+        self.need("<in>")?;
+        let mut cases = Vec::new();
+        let mut fields = Vec::new();
+        let mut methods = Vec::new();
+        while !self.eat("<out>") {
+            let pos = self.p();
+            if is_enum {
+                let variant = self.name()?;
+                let mut payload = Vec::new();
+                if self.eat("(") {
+                    loop {
+                        payload.push(self.ty()?);
+                        if self.eat(")") {
+                            break;
+                        }
+                        self.need(",")?;
+                    }
+                }
+                self.need("<nl>")?;
+                cases.push(Variant {
+                    name: variant,
+                    p: pos,
+                    payload,
+                });
+            } else if self.s() == "کار_وکړه"
+                || matches!(self.s(), "ښکاره" | "پټ") && self.next() == "کار_وکړه"
+            {
+                let mut method = self.function()?;
+                let receiver = method
+                    .params
+                    .first_mut()
+                    .filter(|x| x.name == "خپل" && x.default.is_none() && x.ty.is_none())
+                    .ok_or_else(|| err(pos, 111, "د کار اول قيمت «خپل» وليکه"))?;
+                receiver.ty = Some(format!("@{name}"));
+                method.name = format!("{name}.{}", method.name);
+                methods.push(method);
+            } else {
+                let public = self.eat("ښکاره");
+                if !public {
+                    self.eat("پټ");
+                }
+                let field = self.name()?;
+                self.need(":")?;
+                let ty = self.ty()?;
+                self.need("<nl>")?;
+                fields.push(Field {
+                    p: pos,
+                    name: field,
+                    public,
+                    ty,
+                });
+            }
+        }
+        program.funcs.extend(methods);
+        let kind = if is_enum {
+            Kind::Enum(cases)
+        } else {
+            Kind::Record(fields)
+        };
+        program.defs.push(Definition {
+            name,
+            p,
+            public,
+            kind,
+            doc,
+        });
+        Ok(())
+    }
+    pub(super) fn matching(&mut self) -> Res<St> {
+        let value = self.expr()?;
+        self.need("<nl>")?;
+        self.need("<in>")?;
+        let mut arms = Vec::new();
+        while !self.eat("<out>") {
+            let p = self.p();
+            let first = self.name()?;
+            let (qualifier, case) = if self.eat(".") {
+                (Some(first), self.name()?)
+            } else {
+                (None, first)
+            };
+            let mut names = vec![];
+            if self.eat("(") {
+                loop {
+                    names.push((self.p(), self.name()?));
+                    if self.eat(")") {
+                        break;
+                    }
+                    self.need(",")?;
+                }
+            }
+            arms.push(Arm {
+                p,
+                qualifier,
+                case,
+                names,
+                body: self.suite()?,
+            });
+        }
+        Ok(St::Match(value, arms))
+    }
+}

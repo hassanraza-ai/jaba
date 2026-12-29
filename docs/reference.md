@@ -59,3 +59,10 @@ All four functions borrow their inputs. Supply positional arguments. Use either 
 ## Preview limits
 
 The compiler targets Ubuntu 24.04 x86-64. Complex expressions and nesting have a depth limit of 256. Generated programs limit nested calls to 512 including the entry frame. Decimal arithmetic, user-defined types, imports, packages, concurrent tasks and foreign calls are planned separately.
+
+## Structures and alternatives in v0.2
+
+- `جوړ_کړه` (Jorka) declares a structure. Give each field a type. Fields default to private access. Prefix a field with `ښکاره` for direct reads. Construct with positional arguments followed by named arguments. Each field must be provided exactly once.
+- A nested `کار_وکړه` declares a method. Its first parameter `خپل` (khpal) borrows the receiver. Call it with a dot and parentheses.
+- `انتخاب` (Intikhab) declares alternatives. An arm can carry multiple typed fields. A constructor consumes text and other owned data. Use `وګوره` (Wagora) to borrow and unpack exactly one alternative. Each case must occur once. An arm may return explicitly.
+- Use an annotation when the compiler cannot yet identify the type of a receiver. The current implementation has space for 112 distinct named types per compilation. Arrays of structures are outside this step.

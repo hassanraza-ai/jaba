@@ -77,6 +77,23 @@ for source, answer in zip(functions[1:], ["15", "15\n7"], strict=True):
     cases.append((source.split("```")[0],answer))
 cases.extend([(score.rstrip().replace("\n", "\r\n")+"\r\n", "حسن — 18"),
               (score.rstrip(), "حسن — 18")])
+cases.extend([
+    ((examples/"traffic.jaba").read_text(),"ودرېږه\nپام کوه\nځه"),
+    ((examples/"event.jaba").read_text(),"7\nحسن — 18\nغيرحاضر"),
+    ("""انتخاب E
+    X(پوره شمېره)
+    Y
+کار_وکړه make() -> E
+    وليکه(1)
+    E.X(4)
+کار_وکړه value() -> پوره شمېره
+    وګوره make()
+        Y
+            واپس ورکړه 0
+        X(n)
+            واپس ورکړه n
+وليکه(value())""","1\n4"),
+])
 memory_checks = 0
 with tempfile.TemporaryDirectory() as folder:
     path = Path(folder)/"د ژبې مثال.jaba"
@@ -91,7 +108,7 @@ with tempfile.TemporaryDirectory() as folder:
                 assert run.returncode==3 and f"J500{want}" in run.stderr,(i,run)
             else:
                 assert (run.returncode,run.stdout,run.stderr)==(0,want+"\n",""),(i,src,run)
-            if "--memory" in sys.argv and i in (0,1,2,4,6,8,34,35,36,37):
+            if "--memory" in sys.argv and i in (0,1,2,4,6,8,34,35,36,37,42,43,44):
                 vg = sp.run(["valgrind", "--quiet", "--leak-check=full",
                              "--errors-for-leak-kinds=definite,indirect,possible",
                              "--error-exitcode=99", exe], capture_output=True, timeout=40)

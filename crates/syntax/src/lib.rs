@@ -1,6 +1,9 @@
 //! Token-level recursive descent. AST positions are byte offsets into the input.
 use jaba_source::{Error, Res, Token, canonical, err, ident};
+mod data;
+pub use data::*;
 type Name = String;
+pub type Args = Vec<(Option<Name>, E)>;
 #[derive(Debug, Clone)]
 pub struct E(pub usize, pub X);
 #[derive(Debug, Clone)]
@@ -12,7 +15,8 @@ pub enum X {
     Name(Name),
     Array(Vec<E>),
     Format(Vec<E>),
-    Call(Name, Vec<(Option<Name>, E)>),
+    Call(Name, Args),
+    Member(Box<E>, Name, Option<Args>),
     Index(Box<E>, Box<E>),
     Unary(&'static str, Box<E>),
     Binary(&'static str, Box<E>, Box<E>),
@@ -28,6 +32,7 @@ pub enum St {
     Break,
     Continue,
     If(E, Block, Block),
+    Match(E, Vec<Arm>),
     While(E, Block),
     For(Name, E, Block),
     Range(E, E, Block),
@@ -52,6 +57,7 @@ pub struct Function {
 #[derive(Debug, Default)]
 pub struct Program {
     pub funcs: Vec<Function>,
+    pub defs: Vec<Definition>,
     pub top: Block,
 }
 fn name(s: &str) -> bool {
@@ -73,7 +79,11 @@ pub fn parse(tokens: Vec<Token>) -> Result<Program, Vec<Error>> {
     let mut prog = Program::default();
     while a.s() != "<end>" && a.faults.len() < 21 {
         let start = a.i;
-        let item = if matches!(a.s(), "کار_وکړه" | "ښکاره" | "پټ") {
+        let item = if matches!(a.s(), "جوړ_کړه" | "انتخاب") && name(a.next())
+            || matches!(a.s(), "ښکاره" | "پټ") && matches!(a.next(), "جوړ_کړه" | "انتخاب")
+        {
+            a.definition(&mut prog)
+        } else if matches!(a.s(), "کار_وکړه" | "ښکاره" | "پټ") {
             a.function().map(|v| prog.funcs.push(v))
         } else {
             a.stmt().map(|v| prog.top.push(v))
@@ -178,6 +188,7 @@ impl Parser {
                 self.need("]")?;
                 Ok(format!("[{t}]"))
             }
+            _ if name(&s) => Ok(format!("@{s}")),
             _ => Err(err(p, 2001, format!("ناپېژندلے قسم «{s}»"))),
         }
     }
@@ -276,7 +287,10 @@ impl Parser {
     }
     fn stmt(&mut self) -> Res<S> {
         let p = self.p();
-        let a = if self.eat("که") {
+        let a = if self.s() == "وګوره" && !matches!(self.next(), "=" | ":" | "برابر") {
+            self.take();
+            self.matching()?
+        } else if self.eat("که") {
             self.conditional()?
         } else if self.eat("تر") {
             self.need("څو")?;
@@ -453,6 +467,12 @@ impl Parser {
                         nodes.push((a, child));
                         nodes.push((b, child));
                     }
+                    X::Member(base, _, args) => {
+                        nodes.push((base, child));
+                        if let Some(v) = args {
+                            nodes.extend(v.iter().map(|(_, e)| (e, child)))
+                        }
+                    }
                     X::Unary(_, v) => nodes.push((v, child)),
                     X::Array(v) | X::Format(v) => nodes.extend(v.iter().map(|e| (e, child))),
                     X::Call(_, v) => nodes.extend(v.iter().map(|(_, e)| (e, child))),
@@ -506,10 +526,21 @@ impl Parser {
             _ => return Err(err(p, 106, "دلته يو قيمت يا نوم پکار دے")),
         };
         let mut count = 0;
-        while matches!(self.s(), "(" | "[") {
+        while matches!(self.s(), "(" | "[" | ".") {
             count += 1;
             if count > 256 {
                 return Err(err(p, 103, "عبارت ډېر ژور دے"));
+            }
+            if self.eat(".") {
+                let pos = self.p();
+                let field = self.name()?;
+                let args = if self.eat("(") {
+                    Some(self.arguments()?)
+                } else {
+                    None
+                };
+                a = E(pos, X::Member(Box::new(a), field, args));
+                continue;
             }
             if self.eat("[") {
                 let i = self.expr()?;
@@ -521,26 +552,29 @@ impl Parser {
             let X::Name(n) = a.1 else {
                 return Err(err(p, 107, "د کار نوم وليکه"));
             };
-            let mut args = vec![];
-            if !self.eat(")") {
-                loop {
-                    let key = if name(self.s()) && matches!(self.next(), "=" | "برابر") {
-                        let k = self.take();
-                        self.assign()?;
-                        Some(k)
-                    } else {
-                        None
-                    };
-                    args.push((key, self.expr()?));
-                    if self.eat(")") {
-                        break;
-                    }
-                    self.need(",")?;
-                }
-            }
-            a = E(p, X::Call(n, args))
+            a = E(p, X::Call(n, self.arguments()?))
         }
         Ok(a)
+    }
+    fn arguments(&mut self) -> Res<Args> {
+        let mut args = vec![];
+        if !self.eat(")") {
+            loop {
+                let key = if name(self.s()) && matches!(self.next(), "=" | "برابر") {
+                    let k = self.take();
+                    self.assign()?;
+                    Some(k)
+                } else {
+                    None
+                };
+                args.push((key, self.expr()?));
+                if self.eat(")") {
+                    break;
+                }
+                self.need(",")?;
+            }
+        }
+        Ok(args)
     }
 }
 fn literal(p: usize, s: &str) -> Res<E> {

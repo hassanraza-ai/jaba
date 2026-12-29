@@ -1,5 +1,6 @@
 //! Resolve lexical bindings, constrain types, then check moves on the CFG.
 mod constant;
+mod data;
 mod flow;
 mod types;
 use jaba_ir::{Inst::*, *};
@@ -19,6 +20,7 @@ struct Sig<'a> {
     result: Id,
 }
 struct World<'a> {
+    registry: data::Registry,
     errors: Vec<Error>,
     types: Types,
     sigs: Vec<Sig<'a>>,
@@ -47,6 +49,7 @@ pub fn check(ast: &Ast) -> Res<jaba_ir::Program> {
 }
 pub fn check_all(ast: &Ast) -> Result<jaba_ir::Program, Vec<Error>> {
     let mut w = World {
+        registry: data::Registry::default(),
         errors: vec![],
         types: Types::default(),
         sigs: vec![],
@@ -65,7 +68,11 @@ pub fn check_all(ast: &Ast) -> Result<jaba_ir::Program, Vec<Error>> {
     }
 }
 fn lower<'a>(ast: &'a Ast, w: &mut World<'a>) -> Res<jaba_ir::Program> {
+    w.registry.prepare(&ast.defs)?;
     for (i, f) in ast.funcs.iter().enumerate() {
+        if w.registry.lookup(&f.name).is_some() {
+            return Err(err(f.p, 1004, "دا نوم د قسم دپاره استعمال شوے دے"));
+        }
         if w.names.insert(f.name.clone(), i).is_some() {
             return Err(err(f.p, 1002, "د کار نوم تکرار شوے دے"));
         }
@@ -76,13 +83,15 @@ fn lower<'a>(ast: &'a Ast, w: &mut World<'a>) -> Res<jaba_ir::Program> {
                 return Err(err(a.p, 2004, "ضروري قيمتونه اول وليکه"));
             }
             optional = a.default.is_some();
-            let t = a.ty.as_deref().map_or(VALUE, named);
+            let t = w.registry.annotation(a.p, a.ty.as_deref(), VALUE)?;
             if t & VALUE == 0 {
                 return Err(err(a.p, 2005, "ناسم قسم"));
             }
             args.push(w.types.new_var(a.p, t))
         }
-        let result = w.types.new_var(f.p, f.result.as_deref().map_or(ANY, named));
+        let result = w
+            .types
+            .new_var(f.p, w.registry.annotation(f.p, f.result.as_deref(), ANY)?);
         w.sigs.push(Sig { f, args, result })
     }
     let mut entry = w.names.get("شروع").copied();
@@ -406,6 +415,7 @@ impl<'w, 'a> Lower<'w, 'a> {
                 }
                 r
             }
+            X::Member(base, n, args) => self.member(p, base, n, args.as_ref(), take)?,
             X::Call(n, args) => {
                 if self
                     .scopes
@@ -415,19 +425,33 @@ impl<'w, 'a> Lower<'w, 'a> {
                     return Err(err(p, 2007, "دا نوم کار نه دے").hint("بل نوم ورکړه"));
                 }
                 let h = self.held.len();
-                let r = self.call(p, n, args)?;
+                let r = self.call(p, n, args, None)?;
                 self.held.truncate(h);
                 r
             }
         };
         Ok(r)
     }
-    fn call(&mut self, p: usize, n: &str, args: &[(Option<String>, E)]) -> Res<Id> {
+    fn call(
+        &mut self,
+        p: usize,
+        n: &str,
+        args: &[(Option<String>, E)],
+        receiver: Option<Id>,
+    ) -> Res<Id> {
+        if let Some(ty) = self.w.registry.lookup(n) {
+            return self.construct(p, ty, None, args);
+        }
         let bad = || err(p, 2008, format!("د «{n}» قيمتونه سم نه دي")).hint("نومونه او شمېر وګوره");
         if let Some(&k) = self.w.names.get(n) {
             self.w.calls[self.fn_id].push(k);
             let f = self.w.sigs[k].f;
             let mut ordered = vec![None; f.params.len()];
+            if let Some(r) = receiver {
+                let arg = *self.w.sigs[k].args.first().ok_or_else(bad)?;
+                self.same(arg, r, p)?;
+                ordered[0] = Some(r);
+            }
             let mut named_seen = false;
             for (i, (key, e)) in args.iter().enumerate() {
                 let j = if let Some(label) = key {
@@ -439,7 +463,7 @@ impl<'w, 'a> Lower<'w, 'a> {
                 } else if named_seen {
                     return Err(bad());
                 } else {
-                    i
+                    i + usize::from(receiver.is_some())
                 };
                 if j >= ordered.len() || ordered[j].is_some() {
                     return Err(bad());
@@ -540,7 +564,7 @@ impl<'w, 'a> Lower<'w, 'a> {
                         let r = self.expr(e, false)?;
                         self.req(r, v.ty(), p)?;
                         if let Some(t) = t {
-                            self.req(r, named(t), p)?
+                            self.req(r, self.w.registry.resolve(p, t)?, p)?
                         }
                         let sc = self.scopes.last_mut().unwrap();
                         if sc.locals.contains_key(n) || sc.constants.insert(n.clone(), v).is_some()
@@ -581,11 +605,12 @@ impl<'w, 'a> Lower<'w, 'a> {
                             r
                         };
                         if let Some(t) = t {
-                            self.req(r, named(t), p)?
+                            self.req(r, self.w.registry.resolve(p, t)?, p)?
                         }
                         self.assign(p, r, v)?;
                     }
                 }
+                St::Match(value, arms) => ends |= self.matching(p, value, arms)?,
                 St::If(test, yes, no) => {
                     let alt = self.label();
                     let done = self.label();
