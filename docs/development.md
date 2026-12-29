@@ -64,3 +64,25 @@ Keep `jaba.toml`, `jaba.lock` and the local library in version control. Change t
 For a GitHub package use `--github owner/repo --rev main` instead of a path. For a registry package set `JABA_REGISTRY` to a compatible HTTPS registry or local mirror and give the version requirement. Remote operations use Python 3.11 or newer. Jaba has no default hosted registry yet. Cache files live under `JABA_CACHE` or `~/.cache/jaba`.
 
 J6025 means the lock is missing or stale. J6026 identifies a missing cached package. J6028 shows which two requirements conflict. J6029 means the cached source changed. Restore trusted copies of the dependencies before building again. Review lock changes before running third-party code.
+
+## A terminal workflow without an editor plugin
+
+Try the following inside `examples/school` from the development archive or checkout.
+
+```sh
+jaba singar_ka --check
+jaba kara_ka
+jaba wazmoya
+jaba sanaduna
+```
+
+| Pashto command | Purpose |
+| --- | --- |
+| `سينګار_کړه` | Format source in place. Add `--check` for a read-only check that lists files needing changes |
+| `کره_کړه` | Lint source. J6101 asks for a documentation comment on a public declaration. J6102 identifies a mutable binding with no apparent update |
+| `وازمويه` | Run trusted tests in file order using the project's modules and dependencies. An optional `.stdout` file gives the exact expected output, including the last newline |
+| `سندونه` | Generate `jaba-api/index.html` from public signatures and preceding `##` documentation comments. Open the file locally in any browser |
+
+The formatter adjusts spacing around common operators, trims trailing spaces and adds a final newline. It compares the tokens before writing. It leaves indentation, quoted text and the original digit family intact. Pass a single file to format, lint or document only that file. The linter looks at spellings and later assignments, so it cannot always distinguish variables with the same name in different scopes. Use `jaba wagora` for full type and ownership checks.
+
+To test a new case, create `tests/bonus.jaba` with an import and a call. Put the expected output in `tests/bonus.stdout`. An unexpected result, compile failure or runtime error fails the suite. The test command executes native code with your permissions. Only run projects you trust.

@@ -128,6 +128,7 @@ dependencies = [
  "jaba-project",
  "jaba-source",
  "jaba-syntax",
+ "tempfile",
 ]
 
 [[package]]

@@ -1,3 +1,4 @@
+mod tooling;
 use jaba_source::{Error, err};
 use std::{
     env, fs,
@@ -9,6 +10,10 @@ use std::{
 const HELP: &str = "Jaba · ژبه
 مرسته       jaba mrasta
 نوی          jaba naway salam
+وازمويه     jaba wazmoya [--locked] [--release]
+سينګار_کړه  jaba singar_ka [--check] [file.jaba]
+کره_کړه     jaba kara_ka [file.jaba]
+سندونه      jaba sanaduna [file.jaba]
 شامل_کړه    jaba shamil_ka NAME [--path DIR | --github OWNER/REPO] [--version REQ]
 لرې_کړه      jaba lare_ka NAME
 تازه_کړه    jaba taza_ka [--offline]
@@ -74,6 +79,10 @@ fn cli() -> io::Result<i32> {
         {
             "build"
         }
+        "وازمويه" | "wazmoya" => "test",
+        "سينګار_کړه" | "singar_ka" => "fmt",
+        "کره_کړه" | "kara_ka" => "lint",
+        "سندونه" | "sanaduna" => "docs",
         "وچلوه" | "wachalawa" => "run",
         "وګوره" | "wagora" => "check",
         "وليکه" | "walika" => "input",
@@ -83,6 +92,7 @@ fn cli() -> io::Result<i32> {
     let mut mode = "normal".to_owned();
     let mut out = None;
     let mut opt = false;
+    let mut check = false;
     let mut locked = false;
     while let Some(arg) = args.next() {
         match arg.as_str() {
@@ -91,6 +101,7 @@ fn cli() -> io::Result<i32> {
                     args.next().ok_or_else(|| io::Error::other(HELP))?,
                 ))
             }
+            "--check" if action == "fmt" => check = true,
             "--release" => opt = true,
             "--locked" => locked = true,
             "--offline" => (),
@@ -103,6 +114,15 @@ fn cli() -> io::Result<i32> {
             s if !s.starts_with('-') && s.ends_with(".jaba") && file.is_none() => file = Some(arg),
             _ => return Err(io::Error::other(HELP)),
         }
+    }
+    if matches!(action, "fmt" | "lint" | "docs") {
+        return tooling::tools(action, file, check, &mode);
+    }
+    if action == "test" {
+        if file.is_some() {
+            return Err(io::Error::other(HELP));
+        }
+        return tooling::tests(locked, opt, &mode);
     }
     let project = if action != "input" && file.is_none() {
         Some(jaba_project::Project::open(std::path::Path::new("."))?)

@@ -33,3 +33,7 @@ Share compiler analysis, source positions and diagnostic codes across the CLI, R
 5. Run noninteractive checks on a clean checkout with cached dependencies and no editor configuration. Compare the diagnostic codes with an optional editor session on the same saved source.
 
 Network access may still be needed to fetch uncached dependencies or publish packages. The playground is optional throughout.
+
+## v0.3 terminal tools
+
+The [school project](../examples/school/jaba.toml) includes a [test](../examples/school/tests/score.jaba) and [expected output](../examples/school/tests/score.stdout). The [walkthrough](../docs/development.md) covers checking formatting, fixing lint findings and viewing local generated API documentation. The [tool tests](../tests/tools.py) exercise both scripts, failed tests, read-only formatting, UTF-8 and CRLF preservation, HTML escaping and refusal to overwrite unrelated documentation.
