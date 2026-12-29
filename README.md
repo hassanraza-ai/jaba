@@ -7,6 +7,8 @@
 وليکه("سلام {نوم}")
 ```
 
+[Candidate verification and known limits](plan/v0.1-review.md) · [Development checklist](plan/v0.1.md)
+
 ## Try it from source
 
 Install Rust through rustup, Clang 18, build-essential and Python 3. The workspace pins Rust 1.88.0. Fetch dependencies once, then build the compiler and its runtime together.

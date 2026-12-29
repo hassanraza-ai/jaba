@@ -1,6 +1,6 @@
 # Jaba · ژبه
 
-Jaba is a planned native programming language for people who speak Pakistani Pashto. A first success would be a learner typing on a standard English keyboard, reading a program in Pashto, and building a standalone executable using Pashto commands.
+Jaba is a native programming language for people who speak Pakistani Pashto. The [first preview](v0.1-review.md) supports writing Pashto with a Latin keyboard, checking a program in a terminal and building a standalone executable.
 
 ## Decisions so far
 
