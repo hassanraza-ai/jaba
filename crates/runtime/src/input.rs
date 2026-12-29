@@ -3,10 +3,10 @@
 use super::*;
 use std::io::{BufRead, Read};
 const LIMIT: u64 = 16 * 1024 * 1024;
-fn variant(tag: i64, field: Option<Data>) -> Data {
+pub(super) fn variant(tag: i64, field: Option<Data>) -> Data {
     Data::Record(tag, field.into_iter().collect::<Vec<_>>().into())
 }
-fn outcome(value: Result<Data, String>) -> V {
+pub(super) fn outcome(value: Result<Data, String>) -> V {
     put(match value {
         Ok(x) => variant(0, Some(x)),
         Err(s) => variant(1, Some(Data::Text(s.into()))),

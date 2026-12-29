@@ -1,10 +1,11 @@
 //! Single-threaded preview runtime. No Rust pointer is exposed as a Jaba
 //! integer. A frame releases its opaque slots on every exit edge.
 mod input;
+mod library;
 mod numeric;
 use std::{cell::RefCell, io::Write, rc::Rc};
 use unicode_segmentation::UnicodeSegmentation;
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq, PartialOrd, Ord)]
 enum Data {
     Int(i64),
     Decimal(i64),

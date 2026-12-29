@@ -2,7 +2,7 @@
 
 [Plan](../PLAN.md) · [Modules](modules.md) · [Documentation](documentation.md)
 
-**Design status.** The eleven built-in names, twelve module names and four technical spellings below are approved. This is a plan for a compiled library. The [preview contract](spec-semantics.md) defines the four functions to ship (`وليکه`, `اوږدوالے`, `شمېر`, `مجموعه`). Remaining entries are a staged expansion.
+**Design status.** The eleven built-in names, twelve module names and four technical spellings below are approved. This is a plan for a compiled library. The [preview contract](spec-semantics.md) defines the four functions to ship (`وليکه`, `اوږدوالے`, `شمېر`, `مجموعه`). The development build implements all eleven built-ins. See the [classroom checks](v0.4.md) and [current reference](../docs/reference.md).
 
 ## Built-ins available without an import
 

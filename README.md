@@ -48,4 +48,4 @@ Expect `حسن — 18`. Change `۱۶` to `۱۵` and rebuild to try the other bra
 
 Run `scripts/smoke.sh` for the toolchain check. [Verification](docs/development.md) covers the complete test suite, local site and packaging. The compiler uses Rust for the front end and runtime, lowers checked operations to C17 and calls Clang. The language checks ownership statically. Immutable backing storage for text and arrays uses reference counts and compiler-inserted cleanup. There is no tracing collector.
 
-[Live milestones](plan/v0.3.md) · [Specification](plan/spec.md) · [Design index](PLAN.md) · [Future releases](plan/roadmap.md). The wider standard library, interoperability and concurrency are future work.
+[Live milestones](plan/v0.4.md) · [Specification](plan/spec.md) · [Design index](PLAN.md) · [Future releases](plan/roadmap.md). The wider standard library, interoperability and concurrency are future work.

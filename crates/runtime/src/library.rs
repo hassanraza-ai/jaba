@@ -1,0 +1,190 @@
+//! Scalar arrays have homogeneous elements. Sorting uses the standard stable
+//! sort. The checked root is replaced only after a new value is available.
+use super::*;
+use crate::input::{outcome, variant};
+
+fn rearrange(v: V, reverse: bool) -> V {
+    let Some(Data::Array(items)) = read(v) else {
+        return fault(9);
+    };
+    let mut sorted = items.to_vec();
+    if reverse {
+        sorted.reverse()
+    } else {
+        sorted.sort()
+    }
+    put(Data::Array(sorted.into()))
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn jb_sorted(v: V) -> V {
+    rearrange(v, false)
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn jb_reversed(v: V) -> V {
+    rearrange(v, true)
+}
+fn extreme(v: V, high: bool) -> V {
+    let Some(Data::Array(items)) = read(v) else {
+        return fault(9);
+    };
+    let item = if high {
+        items.iter().max()
+    } else {
+        items.iter().min()
+    };
+    put(variant(i64::from(item.is_none()), item.cloned()))
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn jb_maximum(v: V) -> V {
+    extreme(v, true)
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn jb_minimum(v: V) -> V {
+    extreme(v, false)
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn jb_append(v: V, w: V) -> V {
+    let (Some(Data::Array(items)), Some(elem)) = (read(v), read(w)) else {
+        return fault(9);
+    };
+    let mut result = Vec::new();
+    if result.try_reserve_exact(items.len() + 1).is_err() {
+        return fault(7);
+    }
+    result.extend_from_slice(&items);
+    result.push(elem);
+    put(Data::Array(result.into()))
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn jb_replace_text(x: V, y: V, z: V) -> V {
+    let (Some(Data::Text(s)), Some(Data::Text(from)), Some(Data::Text(to))) =
+        (read(x), read(y), read(z))
+    else {
+        return fault(9);
+    };
+    if from.is_empty() {
+        return put(Data::Text(s));
+    }
+    let n = s.matches(&*from).count();
+    if n.checked_mul(to.len())
+        .and_then(|k| k.checked_add(s.len() - n * from.len()))
+        .is_none_or(|k| k > 16 * 1024 * 1024)
+    {
+        return fault(7);
+    }
+    put(Data::Text(s.replace(&*from, &to).into()))
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn jb_trim(x: V) -> V {
+    let Some(Data::Text(s)) = read(x) else {
+        return fault(9);
+    };
+    put(Data::Text(s.trim().into()))
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn jb_split(x: V, y: V) -> V {
+    let (Some(Data::Text(s)), Some(Data::Text(delimiter))) = (read(x), read(y)) else {
+        return fault(9);
+    };
+    let parts: Box<dyn Iterator<Item = &str>> = if delimiter.is_empty() {
+        Box::new(s.graphemes(true))
+    } else {
+        Box::new(s.split(&*delimiter))
+    };
+    let data: Vec<_> = parts
+        .take(1_000_001)
+        .map(|p| Data::Text(p.into()))
+        .collect();
+    if data.len() > 1_000_000 {
+        return fault(7);
+    }
+    put(Data::Array(data.into()))
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn jb_join(x: V, y: V) -> V {
+    let (Some(Data::Array(items)), Some(Data::Text(delimiter))) = (read(x), read(y)) else {
+        return fault(9);
+    };
+    let mut result = String::new();
+    for (i, item) in items.iter().enumerate() {
+        let Data::Text(s) = item else { return fault(9) };
+        let sep = if i == 0 { "" } else { &*delimiter };
+        if result.len() + sep.len() + s.len() > 16 * 1024 * 1024 {
+            return fault(7);
+        }
+        result.push_str(sep);
+        result.push_str(s)
+    }
+    put(Data::Text(result.into()))
+}
+fn integer(s: &str) -> Result<i64, String> {
+    let sign = s.starts_with('-');
+    let mut family = None;
+    let mut value = 0i64;
+    for (at, c) in s.char_indices() {
+        if at == 0 && matches!(c, '-' | '+') {
+            continue;
+        }
+        let bad = || format!("ناسمه شمېره، بايټ {at}");
+        let base = match c {
+            '0'..='9' => '0',
+            '۰'..='۹' => '۰',
+            '٠'..='٩' => '٠',
+            _ => return Err(bad()),
+        };
+        if family.replace(base).is_some_and(|prior| prior != base) {
+            return Err(bad());
+        }
+        let digit = i64::from(c as u32 - base as u32);
+        value = value
+            .checked_mul(10)
+            .and_then(|n| n.checked_add(if sign { -digit } else { digit }))
+            .ok_or_else(bad)?;
+    }
+    family.map(|_| value).ok_or_else(|| "شمېره وليکه".into())
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn jb_parse_int(x: V) -> V {
+    let Some(Data::Text(s)) = read(x) else {
+        return fault(9);
+    };
+    outcome(integer(&s).map(Data::Int))
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn jb_order(v: V) -> V {
+    let Some(Data::Array(items)) = read(v) else {
+        return fault(9);
+    };
+    let mut order: Vec<_> = (0..items.len()).collect();
+    order.sort_by(|&a, &b| items[a].cmp(&items[b]));
+    put(Data::Array(
+        order
+            .into_iter()
+            .map(|i| Data::Int(i as i64))
+            .collect::<Vec<_>>()
+            .into(),
+    ))
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn parse_digits() {
+        for s in ["123", "۱۲۳", "١٢٣", "+123"] {
+            assert_eq!(integer(s), Ok(123))
+        }
+        assert_eq!(integer("-9223372036854775808"), Ok(i64::MIN));
+        for s in [
+            "123x",
+            "-",
+            "+",
+            " 2",
+            "۱2",
+            "9223372036854775808",
+            "-9223372036854775809",
+        ] {
+            assert!(integer(s).is_err(), "{s}")
+        }
+        assert!(integer("۱۲x").unwrap_err().ends_with('4'))
+    }
+}

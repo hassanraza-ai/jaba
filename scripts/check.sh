@@ -13,6 +13,7 @@ python3 tests/packages.py "$cli"
 python3 tests/tools.py "$cli"
 timeout 40 python3 tests/lsp.py "$cli"
 python3 tests/outcomes.py "$cli"
+python3 tests/report.py "$cli"
 python3 tests/precision.py "$cli"
 python3 tests/guide.py "$cli" dist/site
 python3 tests/native.py "$cli" --memory

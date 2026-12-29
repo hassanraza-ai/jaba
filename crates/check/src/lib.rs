@@ -3,6 +3,7 @@ mod constant;
 mod data;
 mod flow;
 mod generic;
+mod library;
 mod outcome;
 mod types;
 use jaba_ir::{Inst::*, *};
@@ -569,14 +570,41 @@ impl<'w, 'a> Lower<'w, 'a> {
         if matches!(n, "قرض" | "حواله") {
             return Err(err(p, 3004, "حواله په خپل نوم کښې وساته").hint("view = قرض(x)"));
         }
-        let numeric: Option<(&str, Ty, &[Ty])> = match n {
+        if matches!(n, "ترتيب_کړه" | "سرچپه_کړه" | "ورزيات_کړه") {
+            return self.change_array(p, n, args);
+        }
+        if matches!(n, "لوے" | "وړوکے") {
+            let [(None, x)] = args else { return Err(bad()) };
+            let a = self.expr(x, false)?;
+            self.req(a, ARRAY, p)?;
+            let element = self.w.types.domain[a] >> ELEMENT_SHIFT;
+            if !element.is_power_of_two() {
+                return Err(err(p, 2006, "د لړۍ قسم وليکه"));
+            }
+            let ty = self.w.registry.wrapper(p, element, None)?;
+            return Ok(self.set(
+                p,
+                ty,
+                Op::Builtin(if n == "لوے" { "maximum" } else { "minimum" }, vec![a]),
+            ));
+        }
+        let builtin: Option<(&str, Ty, &[Ty])> = match n {
+            "بدل_کړه" => Some(("replace_text", TEXT, &[TEXT, TEXT, TEXT])),
+            "صفا_کړه" => Some(("trim", TEXT, &[TEXT])),
+            "جلا_کړه" => Some(("split", TEXT << ELEMENT_SHIFT, &[TEXT, TEXT])),
+            "يوځاے_کړه" => Some(("join", TEXT, &[TEXT << ELEMENT_SHIFT, TEXT])),
+            "شمېره_ولوله" => Some((
+                "parse_int",
+                self.w.registry.wrapper(p, INT, Some(TEXT))?,
+                &[TEXT],
+            )),
             "اعشاري_کړه" => Some(("decimal", DECIMAL, &[INT])),
             "پوره_کړه" => Some(("integer", INT, &[DECIMAL, TEXT])),
             "ګرد_کړه" => Some(("round", DECIMAL, &[DECIMAL, INT, TEXT])),
             "اعشاري_تقسيم" => Some(("divide", DECIMAL, &[DECIMAL, DECIMAL, INT, TEXT])),
             _ => None,
         };
-        if let Some((fun, ty, params)) = numeric {
+        if let Some((fun, ty, params)) = builtin {
             if args.len() != params.len() {
                 return Err(bad());
             }
@@ -605,6 +633,7 @@ impl<'w, 'a> Lower<'w, 'a> {
                 self.w.registry.wrapper(p, TEXT, Some(TEXT))?,
                 TEXT,
             ),
+            "د_ترتيب_شمېرې" => ("order", INT << ELEMENT_SHIFT, ARRAY),
             "کرښې" => ("lines", TEXT << ELEMENT_SHIFT, TEXT),
             "ولټوه" => ("find", self.w.registry.wrapper(p, INT, None)?, ARRAY),
             "وليکه" => ("print", UNIT, SCALAR),

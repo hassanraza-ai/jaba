@@ -116,3 +116,20 @@ A reference stays local. The compiler checks each path to the last use, includin
 Use `خاصيت` to declare a set of method signatures. Each one needs a first parameter `خپل`, types for additional parameters and an explicit return type. Use `-> تش` for a method with no result. Implement each signature once inside `عملي_کړه Trait د Type`. Keep the parameter names, ownership and types identical. The receiver is a shared borrow. Only locally declared structures and enumerations can implement traits.
 
 Use `کار_وکړه f[T: Trait, U](x: T, y: U)` to require a trait on T and leave U unconstrained. Supply concrete types in brackets at every call. See the [student and teacher example](learn.md). The compiler checks the body for each requested combination of types. Unused generic bodies are parsed but may still have type errors. Calls use static dispatch. This version supports up to 256 distinct function specializations and 112 named or outcome types in a compilation.
+
+## Collections and text in v0.4
+
+| Source · Roman input | Result and cost |
+| --- | --- |
+| `لوے(xs)` · loy and `وړوکے(xs)` · warokay | Maximum or minimum as an option. Linear scan, no change to the array |
+| `ترتيب_کړه(xs)` · tarteeb_ka | Sort a mutable array stably in ascending order. O(n log n) comparisons and O(n) storage |
+| `سرچپه_کړه(xs)` · sarchapa_ka | Reverse a mutable array. O(n) time and storage |
+| `د_ترتيب_شمېرې(xs)` · da_tarteeb_shmere | Return the original zero-based indices in stable sorted order. Use these to read related arrays |
+| `ورزيات_کړه(xs, item)` · warzyaat_ka | Append to a mutable array, consuming an owned element. Copies the array storage in O(n) time |
+| `بدل_کړه(s, old, new)` · badal_ka | Return text with non-overlapping literal matches replaced. Empty search keeps the original |
+| `صفا_کړه(s)` · safa_ka | Trim Unicode whitespace at both ends |
+| `جلا_کړه(s, sep)` · jala_ka | Split on a literal separator, retaining empty fields. An empty separator selects grapheme clusters |
+| `يوځاے_کړه(xs, sep)` · yozay_ka | Join an array of text with a separator |
+| `شمېره_ولوله(s)` · shmera_walola | Return a checked signed integer or a text error with a zero-based byte offset. One digit family per value. Trim before parsing if needed |
+
+Text order compares the original UTF-8 spelling. Operations preserve distinct Pashto letters. Replacements and joins limit output to 16 MiB and splitting permits one million parts. Array changes require a mutable owner or exclusive reference. A live shared borrow prevents modification.

@@ -235,3 +235,58 @@ In `src/main.jaba`, the selective import `د حساب نه راوړه جمع پ�
 Run `jaba وګوره` from the folder containing `jaba.toml`. Try `وليکه(حساب.حد())` to trigger J6018. The helper is private, so remove that line to restore the working example.
 
 For a nested module such as `tools.bonus`, save the file at `src/tools/bonus.jaba`. Begin with `ښکاره برخه tools.bonus`. Import it using `راوړه tools.bonus په_نوم b` and call its public functions through `b`. Without a rename the last component, `bonus`, becomes the local name. Use imports at the beginning of a file. Keep statements that run in the project entry file.
+
+## Work with classroom scores
+
+Start with two scores, add another and arrange them in each direction. For an empty list, the two extrema return `نشته`. Handle that case even if you expect data.
+
+```jaba
+بدلېدونکی نمرې = [15، 12]
+ورزيات_کړه(نمرې، 12)
+ترتيب_کړه(نمرې)
+وليکه(نمرې[0])
+سرچپه_کړه(نمرې)
+وليکه(نمرې[0])
+
+وګوره وړوکے(نمرې)
+    شته(نمره)
+        وليکه(نمره)
+    نشته
+        وليکه("تش")
+
+وګوره لوے(نمرې)
+    شته(نمره)
+        وليکه(نمره)
+    نشته
+        وليکه("تش")
+
+وليکه(بدل_کړه("سلام حسن"، "حسن"، "عمر"))
+```
+
+The first four lines are 12, 15, 12 and 15. The last line greets عمر. The text replacement returns new text.
+
+### Try a whole class
+
+Save these rows in `scores.csv` in the folder where you will run the command.
+
+```text
+عمر,15
+حسن,۱۲
+مريم,١٢
+غلط
+عمر,17
+```
+
+Run `jaba wachalawa examples/report.jaba` from the development checkout. The report reads a simple two-column file. A name cannot contain a comma. If the file is unreadable, the program prints a notice and accepts lines from the terminal until EOF. On Linux, use Ctrl+D on a new line to end input.
+
+The program identifies the bad row, keeps both entries for عمر and preserves the input order of the two equal scores. The final lines show the total and the median.
+
+```text
+غلطي 4
+حسن 12
+مريم 12
+عمر 15
+عمر 17
+ټول 56
+13.5
+```

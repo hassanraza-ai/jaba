@@ -110,3 +110,14 @@ rawra راوړه
 pa_nom په_نوم
 bandal بنډل
 kitabtoon کتابتون
+loy لوے
+warokay وړوکے
+tarteeb_ka ترتيب_کړه
+sarchapa_ka سرچپه_کړه
+badal_ka بدل_کړه
+warzyaat_ka ورزيات_کړه
+safa_ka صفا_کړه
+jala_ka جلا_کړه
+yozay_ka يوځاے_کړه
+shmera_walola شمېره_ولوله
+da_tarteeb_shmere د_ترتيب_شمېرې

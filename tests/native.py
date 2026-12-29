@@ -188,6 +188,30 @@ cases.extend([
     f[T](x,n-1)
 وليکه(f[ليک]("hi",5))""", "hi"),
 ])
+cases.extend([
+    ((examples/"collections.jaba").read_text(),"12\n15\n12\n15\nسلام عمر"),
+    ("""x: لړۍ[ليک] = []
+وګوره لوے(x)
+    شته(s)
+        وليکه(s)
+    نشته
+        وليکه("empty")""", "empty"),
+    ("""بدلېدونکی x = ["پ", "ب"]
+بدلېدونکی r = حواله(x)
+ورزيات_کړه(r, "ا")
+ترتيب_کړه(r)
+وليکه(يوځاے_کړه(x, " "))
+سرچپه_کړه(x)
+وليکه(يوځاے_کړه(x, ""))""","ا ب پ\nپبا"),
+    ("""a = جلا_کړه("بِې", "")
+وليکه(اوږدوالے(a))
+وليکه(a[0])
+وليکه(بدل_کړه("a", "", "z"))
+وليکه(بدل_کړه("aaaaa", "aa", "b"))""","2\nبِ\na\nbba"),
+    ("""بدلېدونکی x = [1.2, -5.9, 0.0]
+ترتيب_کړه(x)
+وليکه(x[0])""","-5.9"),
+])
 memory_checks = 0
 with tempfile.TemporaryDirectory() as folder:
     path = Path(folder)/"د ژبې مثال.jaba"
@@ -202,7 +226,7 @@ with tempfile.TemporaryDirectory() as folder:
                 assert run.returncode==3 and f"J500{want}" in run.stderr,(i,run)
             else:
                 assert (run.returncode,run.stdout,run.stderr)==(0,want+"\n",""),(i,src,run)
-            if "--memory" in sys.argv and i in (0,1,2,4,6,8,34,35,36,37,42,43,44,45,46,58,61,62,63,64,65,66):
+            if "--memory" in sys.argv and i in (0,1,2,4,6,8,34,35,36,37,42,43,44,45,46,58,61,62,63,64,65,66,67,68,69,70,71):
                 vg = sp.run(["valgrind", "--quiet", "--leak-check=full",
                              "--errors-for-leak-kinds=definite,indirect,possible",
                              "--error-exitcode=99", exe], capture_output=True, timeout=40)

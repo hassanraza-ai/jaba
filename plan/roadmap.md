@@ -2,7 +2,7 @@
 
 [Plan](../PLAN.md) · [First release](v0.1.md) · [Release checks](v0.1-tests.md)
 
-**Now.** The [first native preview](https://github.com/hassanraza-ai/jaba/releases/tag/v0.1.0) and [documentation](https://hassanraza-ai.github.io/jaba/) are public. Development continues through the remaining milestones. See the [v0.2 review](v0.2.md) and [v0.3 review](v0.3.md) and [v0.4 checklist](v0.4.md).
+**Now.** The [first native preview](https://github.com/hassanraza-ai/jaba/releases/tag/v0.1.0) and [documentation](https://hassanraza-ai.github.io/jaba/) are public. Development continues through the remaining milestones. See the [v0.2 review](v0.2.md), [v0.3 review](v0.3.md) and [v0.4 checklist](v0.4.md).
 
 | Order | Outcome | Evidence to advance |
 | --- | --- | --- |

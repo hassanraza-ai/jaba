@@ -120,9 +120,12 @@ fn lint(tokens: &[Token]) -> Vec<Error> {
                 && !rest[1..]
                     .windows(2)
                     .any(|w| w[0].s == *n && matches!(w[1].s.as_str(), "=" | "برابر"))
-                && !rest[1..]
-                    .windows(3)
-                    .any(|w| w[0].s == "حواله" && w[2].s == *n)
+                && !rest[1..].windows(3).any(|w| {
+                    matches!(
+                        w[0].s.as_str(),
+                        "حواله" | "ترتيب_کړه" | "سرچپه_کړه" | "ورزيات_کړه"
+                    ) && w[2].s == *n
+                })
             {
                 warnings.push(
                     err(t.p, 6102, "دا قيمت نه بدلېږي")
