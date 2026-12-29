@@ -1,17 +1,17 @@
 use jaba_ir::Lit;
 use jaba_source::{Res, err};
 use jaba_syntax::{E, X};
-use std::collections::BTreeMap;
-pub fn eval(e: &E, names: &BTreeMap<String, Lit>) -> Res<Lit> {
+
+pub fn eval(e: &E, lookup: &impl Fn(&str) -> Option<Lit>) -> Res<Lit> {
     use Lit::*;
     let bad = || err(e.0, 2010, "د ثابت قيمت حساب سم نه دے").hint("حد، قسم او صفر وګوره");
-    let sub = |x: &E| eval(x, names);
+    let sub = |x: &E| eval(x, lookup);
     Ok(match &e.1 {
         X::Num(n) => Int(*n),
-        X::Text(t) => Text(t.clone()),
+        X::Text(t) => Text(t.as_str().into()),
         X::Char(c) => Char(*c),
         X::Bool(x) => Bool(*x),
-        X::Name(n) => names.get(n).ok_or_else(bad)?.clone(),
+        X::Name(n) => lookup(n).ok_or_else(bad)?,
         X::Unary("-", x) => match sub(x)? {
             Int(v) => Int(v.checked_neg().ok_or_else(bad)?),
             _ => return Err(bad()),

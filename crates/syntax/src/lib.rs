@@ -172,6 +172,9 @@ impl Parser {
                     return Err(err(p, 4001, "يوه لړۍ په بله کښې نه شي راتلے"));
                 }
                 let t = self.ty()?;
+                if t == "unit" {
+                    return Err(err(p, 2005, "تش يوازې د کار د نتيجې دپاره دے"));
+                }
                 self.need("]")?;
                 Ok(format!("[{t}]"))
             }
@@ -180,7 +183,12 @@ impl Parser {
     }
     fn ann(&mut self, sep: &str) -> Res<Option<String>> {
         if self.eat(sep) {
-            Ok(Some(self.ty()?))
+            let p = self.p();
+            let ty = self.ty()?;
+            if ty == "unit" && sep != "->" {
+                return Err(err(p, 2005, "تش يوازې د کار د نتيجې دپاره دے"));
+            }
+            Ok(Some(ty))
         } else {
             Ok(None)
         }
@@ -431,6 +439,27 @@ impl Parser {
             a = E(p, X::Binary(op, Box::new(a), Box::new(b)))
         }
         self.depth -= 1;
+        // Parentheses can join several individually short left-associative
+        // chains. Bound the actual tree before later recursive passes.
+        if min == 1 || min == 4 {
+            let mut nodes = vec![(&a, 0)];
+            while let Some((E(pos, x), level)) = nodes.pop() {
+                if level > 256 {
+                    return Err(err(*pos, 103, "عبارت ډېر ژور دے"));
+                }
+                let child = level + 1;
+                match x {
+                    X::Binary(_, a, b) | X::Index(a, b) => {
+                        nodes.push((a, child));
+                        nodes.push((b, child));
+                    }
+                    X::Unary(_, v) => nodes.push((v, child)),
+                    X::Array(v) | X::Format(v) => nodes.extend(v.iter().map(|e| (e, child))),
+                    X::Call(_, v) => nodes.extend(v.iter().map(|(_, e)| (e, child))),
+                    _ => {}
+                }
+            }
+        }
         Ok(a)
     }
     fn atom(&mut self) -> Res<E> {

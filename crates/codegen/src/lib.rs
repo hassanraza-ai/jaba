@@ -16,7 +16,12 @@ fn bytes(v: &[u8]) -> String {
     s.push_str("0}");
     s
 }
-fn op(x: &Op, slot: &impl Fn(Id) -> String) -> String {
+fn op(
+    x: &Op,
+    slot: &impl Fn(Id) -> String,
+    prelude: &mut String,
+    literals: &HashMap<*const u8, usize>,
+) -> String {
     let r = slot;
     match x {
         Op::Literal(l) => match l {
@@ -25,7 +30,7 @@ fn op(x: &Op, slot: &impl Fn(Id) -> String) -> String {
             Lit::Int(n) => format!("NUM({n}LL)"),
             Lit::Bool(b) => format!("BOOL({})", *b as i32),
             Lit::Char(c) => format!("(V){{3,{}}}", *c as u32),
-            Lit::Text(s) => format!("jb_text({},{})", bytes(s.as_bytes()), s.len()),
+            Lit::Text(s) => format!("jb_text(t{},{})", literals[&s.as_ptr()], s.len()),
         },
         Op::Read(a, m) => {
             if *m {
@@ -51,23 +56,25 @@ fn op(x: &Op, slot: &impl Fn(Id) -> String) -> String {
             args.iter().map(|&i| r(i)).collect::<Vec<_>>().join(",")
         ),
         Op::Array(v) | Op::Format(v) => {
-            let mut s = String::from("jb_list((V[]){");
-            for &i in v {
-                write!(s, "{},", r(i)).unwrap()
+            for (j, &i) in v.iter().enumerate() {
+                writeln!(prelude, "scratch[{j}]={};", r(i)).unwrap();
             }
             format!(
-                "{s}ZERO}},{},{})",
+                "jb_list(scratch,{},{})",
                 v.len(),
                 matches!(x, Op::Format(_)) as i32
             )
         }
         Op::Call(i, args) => {
-            let mut s = format!("f{i}((V[]){{");
-            for arg in args {
-                write!(s, "{},", arg.map_or("(V){-1,0}".to_string(), r)).unwrap()
+            for (j, arg) in args.iter().enumerate() {
+                writeln!(
+                    prelude,
+                    "scratch[{j}]={};",
+                    arg.map_or("(V){-1,0}".to_string(), r)
+                )
+                .unwrap();
             }
-            s.push_str("ZERO})");
-            s
+            format!("f{i}(scratch)")
         }
     }
 }
@@ -95,6 +102,23 @@ pub fn emit(pr: &Program, src: &str, path: &str) -> io::Result<String> {
             col += 1
         }
     }
+    // Each Arc lives through emission. Repeated references to a text
+    // constant share a single read-only byte array in the translation unit.
+    let mut literals = HashMap::new();
+    for (_, inst) in pr.bodies.iter().flat_map(|b| &b.code) {
+        if let Set(_, Op::Literal(Lit::Text(text))) = inst {
+            let id = literals.len();
+            literals.entry(text.as_ptr()).or_insert_with(|| {
+                writeln!(
+                    s,
+                    "static const unsigned char t{id}[] = {};",
+                    bytes(text.as_bytes()).trim_start_matches("(const unsigned char[])")
+                )
+                .unwrap();
+                id
+            });
+        }
+    }
     for i in 0..pr.bodies.len() {
         writeln!(s, "static V f{i}(V *args);").unwrap()
     }
@@ -102,7 +126,20 @@ pub fn emit(pr: &Program, src: &str, path: &str) -> io::Result<String> {
         let slots: HashMap<_, _> = b.regs.iter().enumerate().map(|(i, &r)| (r, i)).collect();
         let r = |id| format!("r[{}]", slots[&id]);
         let n = slots.len().max(1);
-        writeln!(s,"static V f{i}(V *args){{\nif(depth>=512)return FAIL(8);\nV *r=calloc({n},sizeof(V));if(!r)return FAIL(7);\n++depth;\nV out=ZERO;").unwrap();
+        // Keep aggregate argument storage on the heap even at -O0.
+        let extra = b
+            .code
+            .iter()
+            .map(|(_, inst)| match inst {
+                Set(_, Op::Array(v) | Op::Format(v)) => v.len(),
+                Set(_, Op::Call(_, v)) => v.len(),
+                _ => 0,
+            })
+            .max()
+            .unwrap_or(0)
+            .max(1);
+        let total = n + extra;
+        writeln!(s,"static V f{i}(V *args){{\nif(depth>=512)return FAIL(8);\nV *r=calloc({total},sizeof(V));if(!r)return FAIL(7);V *scratch=r+{n};\n++depth;\nV out=ZERO;").unwrap();
         for (idx, &a) in b.params.iter().enumerate() {
             writeln!(s, "if(args[{idx}].tag>=0){}=jb_copy(args[{idx}]);", r(a)).unwrap()
         }
@@ -113,7 +150,7 @@ pub fn emit(pr: &Program, src: &str, path: &str) -> io::Result<String> {
                     let (l, c) = positions.get(p).copied().unwrap_or((1, 1));
                     format!(
                         "replace(&{v},{}); if({v}.tag==6){{if(!fault_line){{fault_line={l};fault_col={c};}}out={v};goto cleanup;}}",
-                        op(x, &r)
+                        op(x, &r, &mut s, &literals)
                     )
                 }
                 Drop(a) => format!("replace(&{},ZERO);", r(*a)),

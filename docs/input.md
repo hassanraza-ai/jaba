@@ -35,7 +35,7 @@ A session appends to existing text. Use a plain editor for arbitrary changes. A 
 | walika / wlika | وليکه | print |
 | jama / zarab | جمع / ضرب | add / multiply |
 
-Press Tab after each word in a phrase. You can also complete a prefix from previously entered names. The dictionary ships in `share/jaba/words.txt`. The compiler checks which names are in scope.
+Press Tab after each word in a phrase. Try `digits16` for `۱۶` or `dash` for `—`. You can also complete a prefix from previously entered names. The dictionary ships in `share/jaba/words.txt`. The compiler checks which names are in scope.
 
 ## Terminal commands
 

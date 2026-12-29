@@ -56,6 +56,26 @@ with tempfile.TemporaryDirectory() as tmp:
     output = run("وليکه", f, data=data).stdout
     assert "1:1 word" in output and "سلام دنيا" in output
     assert f.read_text() == 'وليکه("سلام دنيا")\n'
+    # Type the complete classroom example with an ASCII keyboard.
+    classroom = Path("score.jaba")
+    keys = """## Add a bonus to a score.
+Kar_oka| hisab|(nambre|, izafa| = 2)
+    nambre| jama| izafa|
+
+nom| = "hassan|"
+tol| = hisab|(digits16|)
+ka| tol| 18 ya| zyat| day| no|
+    walika|("{nom|} dash| {tol|}")
+gani|
+    walika|("bia| koshish| okra|")
+:save
+yes
+""".replace("|", "\t")
+    assert keys.isascii()
+    run("walika",classroom,data=keys)
+    direct = Path(__file__).resolve().parents[1] / "examples/score.jaba"
+    assert classroom.read_text() == direct.read_text().replace("،", ","), classroom.read_text()
+    assert run("wachalawa",classroom).stdout == "حسن — 18\n"
     before = f.read_bytes()
     run("walika", f, data=":undo\n:save\nno\n:quit\n")
     assert before == f.read_bytes()

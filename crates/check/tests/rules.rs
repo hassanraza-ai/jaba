@@ -39,3 +39,42 @@ fn reject() {
         assert_eq!(verify(s), Err(n), "{s}")
     }
 }
+
+#[test]
+fn signed_integer_ir() {
+    let src = "x = 2147483648";
+    let ast = jaba_syntax::parse(jaba_source::scan(src).unwrap().0).unwrap();
+    let ir = jaba_check::check(&ast).unwrap();
+    let (_, jaba_ir::Inst::Set(r, jaba_ir::Op::Literal(jaba_ir::Lit::Int(value)))) =
+        &ir.bodies[0].code[0]
+    else {
+        panic!("expected integer literal")
+    };
+    assert_eq!(ir.types[*r], jaba_ir::INT);
+    assert_eq!(*value, 2147483648i64);
+}
+
+#[test]
+fn overlapping_borrows() {
+    for source in [
+        "بدلېدونکی a = [1]\nد هر x په a کښې\n    a = [2]",
+        "بدلېدونکی x = \"a\"\nx = x",
+        "کار_وکړه f(a: ليک,b: لړۍ[ليک])\n    وليکه(a)\nx = \"a\"\nf(x,[x])",
+    ] {
+        assert!(matches!(verify(source), Err(3002 | 3003)), "{source}");
+    }
+}
+
+#[test]
+fn earlier_constants_only() {
+    assert_eq!(
+        verify(
+            "ټاکلے a = 2\nکار_وکړه f()\n    a\nټاکلے b = a + 1\nکار_وکړه g()\n    b\nوليکه(f()+g())"
+        ),
+        Ok(())
+    );
+    assert_eq!(
+        verify("کار_وکړه f()\n    a\nټاکلے a = 2\nوليکه(f())"),
+        Err(1001)
+    );
+}

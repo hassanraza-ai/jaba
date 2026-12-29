@@ -57,7 +57,25 @@ cases = [
     ("وليکه(-9223372036854775808 / -1)",1),
     ("وليکه(5 / 0)",2),("وليکه(2 ** -1)",3),
     ("وليکه([10][-1])",4),("وليکه([10][1])",4),
+    ('ټاکلے a = "a"\nټاکلے b = a\nوليکه(b)\nوليکه(a)',"a\na"),
+    ('نوم = "حسن"\r\nscore = ۱۶ # 17\r\nوليکه("{نوم} # {score}")', "حسن # 16"),
+    ('که سم نو\n    که رښتيا نو\n        وليکه(صحيح)\nوليکه(دروغ)', "سم\nناسم"),
+    ('کار_وکړه add(x, y)\n    x+y\nوليکه(add(1,2))\nوليکه(add(1،2))', "3\n3"),
+    ('عمر = 18\nوليکه(عمر د 18 نه زيات دے)\nوليکه(عمر د 18 سره برابر نه دے)\nوليکه(نه عمر == 17 او سم)',"ناسم\nناسم\nسم"),
+    ('د 1 نه تر 10 پورې\n    وليکه("سلام")', "\n".join(["سلام"]*10)),
+    ('وليکه(-9223372036854775808 % -1)', 1),
+    ('وليکه(مجموعه([9223372036854775807, 1]))', 1),
+    ('کار_وکړه f(x: پوره شمېره) -> پوره شمېره\n    f(x)\nوليکه(f(1))',8),
+    ('کار_وکړه id(x)\n    وليکه(x)\n    x\nکار_وکړه f(a,b=id(35))\n    a+b\nوليکه(f(b=id(2),a=id(3)))\nوليکه(f(id(1)))',"2\n3\n5\n1\n35\n36"),
+    ('کار_وکړه early()\n    x = ["a","b"]\n    د هر s په x کښې\n        وليکه(s)\n        واپس ورکړه\nearly()', "a"),
+    ('x = ["a"]\nوليکه(x[3])',4),
+    ('x = "a"\nوليکه(x)\nوليکه(10%0)',2),
+    ('بدلېدونکی a = "a"\nb = a\na = "b"\nوليکه(b)\nوليکه(a)',"a\nb"),
 ]
+functions = (examples.parent / "plan/functions.md").read_text().split("```text\n")
+for source, answer in zip(functions[1:], ["15", "15\n7"], strict=True):
+    cases.append((source.split("```")[0],answer))
+memory_checks = 0
 with tempfile.TemporaryDirectory() as folder:
     path = Path(folder)/"د ژبې مثال.jaba"
     exe = path.with_suffix("")
@@ -71,5 +89,16 @@ with tempfile.TemporaryDirectory() as folder:
                 assert run.returncode==3 and f"J500{want}" in run.stderr,(i,run)
             else:
                 assert (run.returncode,run.stdout,run.stderr)==(0,want+"\n",""),(i,src,run)
+            if "--memory" in sys.argv and i in (0,1,2,4,6,8,34,35,36,37):
+                vg = sp.run(["valgrind", "--quiet", "--leak-check=full",
+                             "--errors-for-leak-kinds=definite,indirect,possible",
+                             "--error-exitcode=99", exe], capture_output=True, timeout=40)
+                assert (vg.returncode, vg.stdout) == (run.returncode, run.stdout.encode()), vg
+                memory_checks += 1
+            if i == 0:
+                with open("/dev/full", "wb", buffering=0) as full:
+                    fault = sp.run([exe], stdout=full, stderr=sp.PIPE,timeout=10)
+                    assert fault.returncode == 3 and b"J5005" in fault.stderr
         print("PASS",i+1,flush=True)
+print(memory_checks,"memory checks passed")
 print(len(cases)*2,"native executions passed")

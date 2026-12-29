@@ -71,3 +71,5 @@ izafa اضافه
 bia بیا
 koshish کوشش
 okra وکړه
+dash —
+comma ،

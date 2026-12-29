@@ -1,0 +1,18 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+name=jaba-0.1.0-linux-x86_64
+(cd dist && sha256sum -c "$name.tar.gz.sha256")
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+tar -C "$work" -xzf "dist/$name.tar.gz"
+root="$work/$name"
+cli="$root/bin/jaba"
+cat "$root/BUILD.txt"
+python3 tests/cli.py "$cli"
+python3 tests/guide.py "$cli" "$root/guide"
+python3 tests/native.py "$cli" --memory
+"$cli" jor kra "$root/examples/score.jaba" -o "$work/score" --release
+ldd "$work/score"
+test "$(env -i "$work/score")" = "حسن — 18"
+echo "Candidate walkthrough passed"

@@ -27,7 +27,7 @@ impl Drop for Terminal {
         }
     }
 }
-fn choices(word: &str, source: &str) -> Vec<String> {
+fn choices(word: &str, source: &str, indent: usize) -> Vec<String> {
     let mut out = vec![];
     for row in VOCAB.lines() {
         let Some((roman, pashto)) = row.split_once(' ') else {
@@ -44,16 +44,40 @@ fn choices(word: &str, source: &str) -> Vec<String> {
     {
         out.push(c.to_string())
     }
+    if word.starts_with("digits") && word.len() > 6 && word[6..].bytes().all(|b| b.is_ascii_digit())
+    {
+        out.push(
+            word[6..]
+                .bytes()
+                .map(|b| char::from_u32(0x6f0 + u32::from(b - b'0')).unwrap())
+                .collect(),
+        );
+    }
+    // Walk outward from the current indentation. Ignore closed blocks,
+    // comments and quoted strings when collecting name completions.
     if !word.is_empty() {
-        for n in source.split(|x: char| !x.is_alphanumeric() && x != '_') {
-            if n != word
-                && n.starts_with(word)
-                && jaba_source::ident(n)
-                && !out.iter().any(|s| s == n)
-            {
-                out.push(n.into());
-                if out.len() >= 9 {
-                    break;
+        let mut depth = indent;
+        'lines: for row in source.lines().rev() {
+            let text = row.trim_start();
+            let spaces = row.len() - text.len();
+            if text.is_empty() || text.starts_with('#') || spaces > depth {
+                continue;
+            }
+            depth = spaces;
+            let Ok((tokens, _)) = jaba_source::scan(text) else {
+                continue;
+            };
+            for t in tokens {
+                let n = t.s.as_str();
+                if n != word
+                    && n.starts_with(word)
+                    && jaba_source::ident(n)
+                    && !out.iter().any(|s| s == n)
+                {
+                    out.push(n.into());
+                    if out.len() >= 9 {
+                        break 'lines;
+                    }
                 }
             }
         }
@@ -228,7 +252,7 @@ pub fn session(path: &Path) -> io::Result<()> {
                 }
                 9 => {
                     let j = previous_word(&line);
-                    menu = choices(&line[j..], &source);
+                    menu = choices(&line[j..], &source, line.len() - line.trim_start().len());
                     if menu.len() == 1 {
                         before = Some(line.clone());
                         line.truncate(j);
@@ -336,8 +360,12 @@ mod tests {
     use super::*;
     #[test]
     fn hints() {
-        assert_eq!(choices("walika", ""), ["وليکه"]);
-        assert_eq!(choices("Kar_oka", ""), ["کار_وکړه"]);
-        assert_eq!(choices("نو", "نوم نور"), ["نوم", "نور"]);
+        assert_eq!(
+            choices("abc", "abc1 = 1\nکه سم نو\n    abc2 = 2\n# abc3", 0),
+            ["abc1"]
+        );
+        assert_eq!(choices("walika", "", 0), ["وليکه"]);
+        assert_eq!(choices("Kar_oka", "", 0), ["کار_وکړه"]);
+        assert_eq!(choices("نو", "نوم نور", 0), ["نوم", "نور"]);
     }
 }

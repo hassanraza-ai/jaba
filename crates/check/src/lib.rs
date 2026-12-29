@@ -107,13 +107,7 @@ fn lower<'a>(ast: &'a Ast, w: &mut World<'a>) -> Res<jaba_ir::Program> {
     for S(p, st) in &ast.top {
         if let St::Bind(n, k, t, e) = st {
             if k == "ټاکلے" {
-                let value = constant::eval(
-                    e,
-                    &globals
-                        .iter()
-                        .map(|(k, (_, v))| (k.clone(), v.clone()))
-                        .collect(),
-                )?;
+                let value = constant::eval(e, &|k| globals.get(k).map(|(_, v)| v.clone()))?;
                 if t.as_ref().is_some_and(|t| named(t) != value.ty())
                     || globals.insert(n.clone(), (*p, value)).is_some()
                     || w.names.contains_key(n)
@@ -123,16 +117,21 @@ fn lower<'a>(ast: &'a Ast, w: &mut World<'a>) -> Res<jaba_ir::Program> {
             }
         }
     }
+    let mut ordered: Vec<_> = globals.into_iter().collect();
+    ordered.sort_unstable_by_key(|(_, (p, _))| *p);
+    let mut ordered = ordered.into_iter().peekable();
+    let mut visible = BTreeMap::new();
     let mut bodies = vec![];
     for (i, f) in ast.funcs.iter().enumerate() {
         let args = w.sigs[i].args.clone();
         let result = w.sigs[i].result;
         let mut l = Lower::new(w, i, result);
-        l.scopes[0].constants = globals
-            .iter()
-            .filter(|(_, v)| v.0 < f.p)
-            .map(|(k, v)| (k.clone(), v.1.clone()))
-            .collect();
+        // Function declarations arrive in source order. Move the scope
+        // forward so each global is added once, before its first use.
+        while let Some((name, (_, v))) = ordered.next_if(|(_, (p, _))| *p < f.p) {
+            visible.insert(name, v);
+        }
+        l.scopes[0].constants = visible;
         l.scopes.push(Scope::default());
         for (idx, (a, &r)) in f.params.iter().zip(&args).enumerate() {
             l.body.regs.push(r);
@@ -148,6 +147,7 @@ fn lower<'a>(ast: &'a Ast, w: &mut World<'a>) -> Res<jaba_ir::Program> {
             l.bind(a.p, &a.name, r, false, true)?;
         }
         l.finish(&f.body, true)?;
+        visible = std::mem::take(&mut l.scopes[0].constants);
         bodies.push(l.body);
     }
     let main = ast.funcs.len();
@@ -288,7 +288,7 @@ impl<'w, 'a> Lower<'w, 'a> {
             X::Num(x) => self.lit(p, Lit::Int(*x)),
             X::Char(x) => self.lit(p, Lit::Char(*x)),
             X::Bool(x) => self.lit(p, Lit::Bool(*x)),
-            X::Text(x) => self.lit(p, Lit::Text(x.clone())),
+            X::Text(x) => self.lit(p, Lit::Text(x.as_str().into())),
             X::Name(n) => {
                 for s in self.scopes.iter().rev() {
                     if let Some(v) = s.constants.get(n) {
@@ -526,14 +526,17 @@ impl<'w, 'a> Lower<'w, 'a> {
                 }
                 St::Bind(n, k, t, e) => {
                     if k == "ټاکلے" {
-                        let mut map = BTreeMap::new();
-                        for scope in &self.scopes {
-                            for n in scope.locals.keys() {
-                                map.remove(n);
+                        let v = constant::eval(e, &|key| {
+                            for scope in self.scopes.iter().rev() {
+                                if scope.locals.contains_key(key) {
+                                    return None;
+                                }
+                                if let Some(v) = scope.constants.get(key) {
+                                    return Some(v.clone());
+                                }
                             }
-                            map.extend(scope.constants.clone())
-                        }
-                        let v = constant::eval(e, &map)?;
+                            None
+                        })?;
                         let r = self.expr(e, false)?;
                         self.req(r, v.ty(), p)?;
                         if let Some(t) = t {

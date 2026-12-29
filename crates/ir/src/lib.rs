@@ -19,7 +19,7 @@ pub enum Lit {
     Int(i64),
     Bool(bool),
     Char(char),
-    Text(String),
+    Text(std::sync::Arc<str>),
     Unit,
 }
 impl Lit {

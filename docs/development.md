@@ -14,7 +14,7 @@ jaba wachalawa examples/score.jaba
 
 ## Review a change
 
-Run `scripts/check.sh` to format-check, lint, test the workspace, exercise the CLI and compare native runs. Run `mkdocs build --strict` to create the offline guide in `dist/site`. Open `index.html`. Test the [first lesson](index.md) with a Latin keyboard.
+Build the guide using `mkdocs build --strict` first. Run `scripts/check.sh` to format-check, lint, test the workspace, exercise the CLI and compare native runs. Find the offline guide in `dist/site`. Open `index.html`. Test the [first lesson](index.md) with a Latin keyboard.
 
 ## Review a candidate
 
