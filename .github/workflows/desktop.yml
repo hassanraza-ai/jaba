@@ -42,8 +42,10 @@ jobs:
         shell: bash
         run: |
           if [[ "$RUNNER_OS" == Windows ]]; then py=python; cli=target/release/jaba.exe; else py=python3; cli=target/release/jaba; fi
-          "$py" tests/lsp.py "$cli"
-          "$py" tests/desktop.py "$cli"
+          result=0
+          "$py" tests/lsp.py "$cli" || result=1
+          "$py" tests/desktop.py "$cli" || result=1
+          exit "$result"
       - name: Execute every language fixture with both optimization settings
         if: success() || failure()
         shell: bash

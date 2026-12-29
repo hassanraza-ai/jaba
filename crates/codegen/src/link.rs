@@ -41,11 +41,20 @@ pub(super) fn link(input: &Path, output: &Path, opt: bool, shared: bool) -> io::
         cc.args([
             "-fms-runtime-lib=dll",
             "-Xlinker",
+            "/NODEFAULTLIB:libcmt",
+            "-Xlinker",
+            "/NODEFAULTLIB:libucrt",
+            "-Xlinker",
+            "/NODEFAULTLIB:libvcruntime",
+            "-Xlinker",
             "/OPT:REF",
             "-Xlinker",
             "/STACK:8388608",
         ]);
         for lib in [
+            "msvcrt",
+            "ucrt",
+            "vcruntime",
             "advapi32",
             "bcrypt",
             "crypt32",

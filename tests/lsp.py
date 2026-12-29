@@ -55,7 +55,7 @@ with tempfile.TemporaryDirectory(prefix="پښتو ") as tmp:
             source=Path(tmp)/"single.jaba"
             uri=source.as_uri()
             bad='نوم="👋"\nx=["👋"،نام]'
-            source.write_text(bad)
+            source.write_bytes(bad.encode())
             diag=show(bad,uri)[0]
             result=sp.run([cli,"wagora",source,"--diagnostics=machine"],capture_output=True,text=True)
             d=json.loads(result.stderr.splitlines()[0])
