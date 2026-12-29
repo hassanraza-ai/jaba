@@ -7,7 +7,7 @@ revision=${JABA_REVISION:-$(git rev-parse HEAD)}
 if [ -z "${JABA_REVISION:-}" ]; then
     test -z "$(git status --porcelain)" || { echo "Clean checkout required" >&2; exit 1; }
 fi
-name=jaba-0.4.0-dev-linux-x86_64
+name=jaba-0.5.0-dev-linux-x86_64
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 root="$stage/$name"

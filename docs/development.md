@@ -32,7 +32,7 @@ Inside a new project, create `vendor/math/src`. Save the following as `vendor/ma
 [package]
 name = "math"
 version = "1.0.0"
-compiler = "0.4.0-dev"
+compiler = "0.5.0-dev"
 entry = "src/lib.jaba"
 ```
 
