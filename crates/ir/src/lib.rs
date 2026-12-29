@@ -55,6 +55,7 @@ pub enum Op {
     Builtin(&'static str, Vec<Id>),
     Call(usize, Vec<Option<Id>>),
     Apply(usize, Vec<Id>),
+    Foreign(Box<jaba_catalog::Foreign>, Vec<Id>),
 }
 #[derive(Debug)]
 pub enum Inst {
@@ -81,7 +82,15 @@ pub struct Body {
     pub code: Vec<(usize, Inst)>,
 }
 #[derive(Debug)]
+pub struct Export {
+    pub name: String,
+    pub index: usize,
+    pub result: Ty,
+    pub wrapped: u8,
+}
+#[derive(Debug)]
 pub struct Program {
+    pub exports: Vec<Export>,
     pub types: Vec<Ty>,
     pub bodies: Vec<Body>,
     pub entry: Option<usize>,
@@ -150,6 +159,11 @@ impl Program {
                                                 .all(|id| self.types.get(*id) == Some(&INT))
                                     }) && v.len() == 3
                                         && v.iter().all(|id| regs.contains(id))
+                                }
+                                Op::Foreign(f, args) => {
+                                    args.len() == f.params.len()
+                                        && args.iter().all(|id| regs.contains(id))
+                                        && f.result.native_tag().is_some()
                                 }
                                 Op::Record(_, v) => {
                                     self.types[*a] & NOMINAL != 0

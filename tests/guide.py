@@ -12,7 +12,7 @@ expected = {"index": ["سلام دنيا"], "errors": ["حسن"],
             "learn": ["حسن — 16", "حسن — 18", "3\n2\n39", "35", "حسن\nحسن", "ودرېږه\nپام کوه\nځه", "7\nحسن — 18\nغيرحاضر", "0", "37.5\n0.3\n5.36\n2.34\n-2", "حسن\nعمر\nعمر\nحسن","سلام حسن\nسلام عمر","12\n15\n12\n15\nسلام عمر"]}
 count = 0
 pages = list(site.glob("*.html"))
-assert len(pages) == 6
+assert len(pages) == 7
 with tempfile.TemporaryDirectory() as tmp:
     src = Path(tmp) / "lesson.jaba"
     for page in pages:

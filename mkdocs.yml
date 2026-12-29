@@ -12,5 +12,6 @@ nav:
   - Keyboard: input.md
   - Lessons: learn.md
   - Reference: reference.md
+  - Interop: interop.md
   - Errors: errors.md
   - Build: development.md

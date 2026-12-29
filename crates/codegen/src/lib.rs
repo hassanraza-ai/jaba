@@ -8,6 +8,8 @@ use std::{
     path::{Path, PathBuf},
     process::Command,
 };
+mod bridge;
+pub use bridge::build_library;
 fn bytes(v: &[u8]) -> String {
     let mut s = String::from("(const unsigned char[]){");
     for b in v {
@@ -22,6 +24,7 @@ fn op(
     prelude: &mut String,
     literals: &HashMap<*const u8, usize>,
     ty: Ty,
+    site: (&str, usize, usize),
 ) -> String {
     let r = slot;
     match x {
@@ -78,6 +81,19 @@ fn op(
             r(args[1]),
             r(args[2])
         ),
+        Op::Foreign(f, args) => {
+            for (j, &id) in args.iter().enumerate() {
+                writeln!(prelude, "scratch[{j}]={};", r(id)).unwrap()
+            }
+            format!(
+                "jb_foreign((const char*){},(const char*){},(const char*){},scratch,{},{})",
+                bytes(f.path.as_bytes()),
+                bytes(format!("{}:{}:{} {}", site.0, site.1, site.2, f.alias).as_bytes()),
+                bytes(f.symbol.as_bytes()),
+                args.len(),
+                f.result.native_tag().unwrap()
+            )
+        }
         Op::Call(i, args) => {
             for (j, arg) in args.iter().enumerate() {
                 writeln!(
@@ -99,6 +115,11 @@ pub fn emit_files(pr: &Program, files: &[(usize, &str, &str)]) -> io::Result<Str
     let entry = pr
         .entry
         .ok_or_else(|| io::Error::other("شروع يا يوه چلېدونکې کرښه وليکه"))?;
+    let mut s = translation_unit(pr, files)?;
+    writeln!(s,"int main(void){{V result=f{entry}(NULL);if(result.tag==6){{fprintf(stderr,\"%s:%d:%d J500%d غلطي — %s\\n\",fault_file ? fault_file : file0,fault_line,fault_col,(int)result.n,message(result.n));return 3;}}jb_drop(result);return jb_live()?4:0;}}").unwrap();
+    Ok(s)
+}
+fn translation_unit(pr: &Program, files: &[(usize, &str, &str)]) -> io::Result<String> {
     pr.verify().map_err(|e| io::Error::other(e.msg))?;
     let mut s = include_str!("runtime.h").to_string();
     let mut positions: HashMap<_, _> = pr
@@ -161,6 +182,7 @@ pub fn emit_files(pr: &Program, files: &[(usize, &str, &str)]) -> io::Result<Str
             .map(|(_, inst)| match inst {
                 Set(_, Op::Array(v) | Op::Format(v) | Op::Record(_, v)) => v.len(),
                 Set(_, Op::Call(_, v)) => v.len(),
+                Set(_, Op::Foreign(_, v)) => v.len(),
                 _ => 0,
             })
             .max()
@@ -178,7 +200,14 @@ pub fn emit_files(pr: &Program, files: &[(usize, &str, &str)]) -> io::Result<Str
                     let (l, c, file) = positions.get(p).copied().unwrap_or((1, 1, 0));
                     format!(
                         "replace(&{v},{}); if({v}.tag==6){{if(!fault_line){{fault_file=file{file};fault_line={l};fault_col={c};}}out={v};goto cleanup;}}",
-                        op(x, &r, &mut s, &literals, pr.types[*dst])
+                        op(
+                            x,
+                            &r,
+                            &mut s,
+                            &literals,
+                            pr.types[*dst],
+                            (files[file].1, l, c)
+                        )
                     )
                 }
                 Loan { .. } | Through(_) => continue,
@@ -197,7 +226,6 @@ pub fn emit_files(pr: &Program, files: &[(usize, &str, &str)]) -> io::Result<Str
         )
         .unwrap()
     }
-    writeln!(s,"int main(void){{V result=f{entry}(NULL);if(result.tag==6){{fprintf(stderr,\"%s:%d:%d J500%d غلطي — %s\\n\",fault_file ? fault_file : file0,fault_line,fault_col,(int)result.n,message(result.n));return 3;}}jb_drop(result);return jb_live()?4:0;}}").unwrap();
     Ok(s)
 }
 fn digest(p: &Path) -> io::Result<String> {

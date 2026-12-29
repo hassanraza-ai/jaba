@@ -1,6 +1,7 @@
 //! Single-threaded preview runtime. No Rust pointer is exposed as a Jaba
 //! integer. A frame releases its opaque slots on every exit edge.
 mod algorithms;
+mod bridge;
 mod collections;
 mod input;
 mod library;

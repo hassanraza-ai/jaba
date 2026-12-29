@@ -5,6 +5,7 @@ edition.workspace=true
 publish.workspace=true
 
 [dependencies]
+serde_json = "1"
 jaba-ir = { path = "../ir" }
 jaba-source = { path = "../source" }
 tempfile="3"

@@ -24,7 +24,7 @@ const HELP: &str = "Jaba · ژبه
 بنډل        jaba wagora | jaba jor kra | jaba wachalawa
 وليکه       jaba walika salam.jaba
 وګوره       jaba wagora salam.jaba
-جوړ کړه     jaba jor kra salam.jaba [-o app] [--release]
+جوړ کړه     jaba jor kra salam.jaba [-o app] [--release] [--library]
 وچلوه      jaba wachalawa salam.jaba [--release]
 --diagnostics=normal|beginner|expert|machine
 --version";
@@ -113,6 +113,7 @@ fn cli() -> io::Result<i32> {
     let mut opt = false;
     let mut check = false;
     let mut locked = false;
+    let mut library = false;
     while let Some(arg) = args.next() {
         match arg.as_str() {
             "-o" if action == "build" && out.is_none() => {
@@ -121,6 +122,7 @@ fn cli() -> io::Result<i32> {
                 ))
             }
             "--check" if action == "fmt" => check = true,
+            "--library" if action == "build" => library = true,
             "--release" => opt = true,
             "--locked" => locked = true,
             "--offline" => (),
@@ -221,7 +223,7 @@ fn cli() -> io::Result<i32> {
     if action == "check" {
         return Ok(0);
     }
-    if program.entry.is_none() {
+    if !library && program.entry.is_none() {
         report(vec![err(0, 2012, "شروع يا يوه چلېدونکې کرښه وليکه")]);
         return Ok(1);
     }
@@ -230,6 +232,11 @@ fn cli() -> io::Result<i32> {
         .iter()
         .map(|(base, path, text)| (*base, path.as_str(), text.as_str()))
         .collect();
+    if library {
+        let dst = out.unwrap_or_else(|| PathBuf::from("jaba-lib"));
+        jaba_codegen::build_library(&program, &files, &dst, opt)?;
+        return Ok(0);
+    }
     let c = jaba_codegen::emit_files(&program, &files)?;
     if action == "run" {
         return jaba_codegen::run(&c, opt);

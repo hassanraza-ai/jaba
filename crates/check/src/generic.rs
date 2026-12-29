@@ -19,6 +19,7 @@ struct Expand<'a> {
 pub(super) fn expand(ast: &Ast) -> Res<Ast> {
     let mut cx = Expand::default();
     let mut out = Ast {
+        foreign: ast.foreign.clone(),
         source_starts: ast.source_starts.clone(),
         top: ast.top.clone(),
         ..Default::default()

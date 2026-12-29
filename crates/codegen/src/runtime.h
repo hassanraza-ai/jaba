@@ -5,6 +5,7 @@
 #include <limits.h>
 typedef struct {int64_t tag,n;} V;
 _Static_assert(sizeof(V)==16, "runtime ABI");
+extern V jb_foreign(const char *,const char *,const char *,const V *,size_t,int64_t);
 extern V jb_apply(V (*)(V *),V,V,V);
 extern V jb_standard(V,V,V,V,V);
 extern V jb_order(V),jb_sorted(V),jb_reversed(V),jb_append(V,V),jb_maximum(V),jb_minimum(V);
@@ -23,9 +24,9 @@ extern size_t jb_live(void);
 #define FAIL(n) ((V){6,(n)})
 // Empty arrays carry no runtime element tag. Use the checked result type.
 static V decimal_sum(V v){V n=jb_sum(v);if(n.tag==1)n.tag=8;return n;}
-static int depth;
-static int fault_line, fault_col;
-static const unsigned char *fault_file;
+static _Thread_local int depth;
+static _Thread_local int fault_line, fault_col;
+static _Thread_local const unsigned char *fault_file;
 static V move_out(V *s){V v=*s; *s=ZERO; return v;}
 static void replace(V *slot,V v){jb_drop(*slot); *slot=v;}
 static V calc(char op,int64_t a,int64_t b){

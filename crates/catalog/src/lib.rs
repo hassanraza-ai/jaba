@@ -150,3 +150,34 @@ mod tests {
         }
     }
 }
+
+#[derive(Debug, Clone)]
+pub struct Foreign {
+    pub alias: String,
+    pub path: String,
+    pub symbol: String,
+    pub params: Vec<Shape>,
+    pub result: Shape,
+}
+impl Shape {
+    pub fn native_type(s: &str) -> Option<Self> {
+        match s {
+            "int" => Some(Int),
+            "decimal" => Some(Decimal),
+            "text" => Some(Text),
+            "bool" => Some(Bool),
+            "ints" => Some(Ints),
+            _ => None,
+        }
+    }
+    pub fn native_tag(self) -> Option<i64> {
+        match self {
+            Int => Some(1),
+            Bool => Some(2),
+            Text => Some(4),
+            Ints => Some(5),
+            Decimal => Some(8),
+            _ => None,
+        }
+    }
+}

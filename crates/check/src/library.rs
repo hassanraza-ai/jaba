@@ -63,7 +63,7 @@ impl Lower<'_, '_> {
 }
 
 impl Lower<'_, '_> {
-    fn shape(&mut self, p: usize, t: jaba_catalog::Shape) -> Res<Ty> {
+    pub(super) fn shape(&mut self, p: usize, t: jaba_catalog::Shape) -> Res<Ty> {
         use jaba_catalog::Shape::*;
         Ok(match t {
             Dictionary => DICT,

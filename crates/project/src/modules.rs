@@ -147,6 +147,9 @@ impl Project {
             exports: Default::default(),
             bytes: 0,
         };
+        graph.result.foreign = self
+            .bindings()
+            .map_err(|e| vec![err(0, 6300, e.to_string())])?;
         graph.visit(&self.root, &self.entry, None, 0)?;
         graph.result.source_starts = graph.sources.files.iter().map(|v| v.0).collect();
         graph.result.funcs.sort_by_key(|f| f.p);
@@ -233,6 +236,12 @@ impl Graph<'_> {
         let mut aliases = BTreeMap::new();
         let mut scope = Symbols::new();
         let mut used = BTreeSet::new();
+        if module.is_none() {
+            for (i, f) in self.result.foreign.iter().enumerate() {
+                used.insert(f.alias.clone());
+                scope.insert(f.alias.clone(), format!("__jaba_ffi_{i}"));
+            }
+        }
         for i in imports {
             if !used.insert(i.alias.clone()) {
                 return Err(vec![err(i.p, 6016, format!("تکراري نوم «{}»", i.alias))]);

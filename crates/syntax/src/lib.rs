@@ -62,6 +62,7 @@ pub struct Function {
 }
 #[derive(Debug, Default, Clone)]
 pub struct Program {
+    pub foreign: Vec<jaba_catalog::Foreign>,
     /// First global byte of each source file, in load order.
     pub source_starts: Vec<usize>,
     pub traits: Vec<Trait>,

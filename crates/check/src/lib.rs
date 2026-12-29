@@ -24,6 +24,7 @@ struct Sig<'a> {
     result: Id,
 }
 struct World<'a> {
+    foreign: &'a [jaba_catalog::Foreign],
     starts: &'a [usize],
     registry: data::Registry,
     discarded: Vec<(Id, usize)>,
@@ -67,6 +68,7 @@ pub fn check_all(ast: &Ast) -> Result<jaba_ir::Program, Vec<Error>> {
     };
     let mut w = World {
         starts: &ast.source_starts,
+        foreign: &ast.foreign,
         registry: data::Registry::default(),
         discarded: vec![],
         bindings: Default::default(),
@@ -233,7 +235,35 @@ fn lower<'a>(ast: &'a Ast, w: &mut World<'a>) -> Res<jaba_ir::Program> {
     for body in &bodies {
         flow::outcomes(body, w)?;
     }
+    let mut exports = vec![];
+    for (index, sig) in w.sigs.iter().enumerate() {
+        let f = sig.f;
+        if !f.public || f.name.contains(['.', '[']) || w.starts.get(1).is_some_and(|p| f.p >= *p) {
+            continue;
+        }
+        let name = if w.starts.is_empty() {
+            f.name.clone()
+        } else {
+            f.name
+                .strip_prefix("__jaba_0_")
+                .unwrap_or(&f.name)
+                .to_string()
+        };
+        let result = w.types.domain[sig.result];
+        let (result, wrapped) = match w.registry.outcome(result) {
+            Some((ok, Some(TEXT))) => (ok, 1),
+            Some((ok, None)) => (ok, 2),
+            _ => (result, 0),
+        };
+        exports.push(Export {
+            name,
+            index,
+            result,
+            wrapped,
+        })
+    }
     let prog = jaba_ir::Program {
+        exports,
         types: std::mem::take(&mut w.types.domain),
         bodies,
         entry,
@@ -561,6 +591,32 @@ impl<'w, 'a> Lower<'w, 'a> {
             .and_then(|v| v.parse::<usize>().ok())
         {
             return self.standard(p, index, args);
+        }
+        if let Some(index) = n
+            .strip_prefix("__jaba_ffi_")
+            .and_then(|s| s.parse::<usize>().ok())
+        {
+            let f = self.w.foreign.get(index).ok_or_else(bad)?.clone();
+            let fail = || {
+                err(
+                    p,
+                    6301,
+                    format!("د کار قيمتونه وګوره — {} ({})", f.alias, f.symbol),
+                )
+            };
+            if args.len() != f.params.len() || args.iter().any(|a| a.0.is_some()) {
+                return Err(fail());
+            }
+            let mut inputs = vec![];
+            for ((_, e), ty) in args.iter().zip(&f.params) {
+                let t = self.shape(p, *ty)?;
+                let id = self.expr_as(e, false, t)?;
+                self.req(id, t, e.0).map_err(|_| fail())?;
+                inputs.push(id)
+            }
+            let result = self.shape(p, f.result)?;
+            let ty = self.w.registry.wrapper(p, result, Some(TEXT))?;
+            return Ok(self.set(p, ty, Op::Foreign(Box::new(f), inputs)));
         }
         if matches!(n, "نقل" | "انتقال") {
             let [(None, x)] = args else { return Err(bad()) };

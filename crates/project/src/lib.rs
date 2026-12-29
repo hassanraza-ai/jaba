@@ -17,6 +17,8 @@ const VERSION: &str = env!("CARGO_PKG_VERSION");
 #[serde(deny_unknown_fields)]
 pub struct Manifest {
     pub package: Package,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub foreign: BTreeMap<String, ForeignDecl>,
     #[serde(default)]
     pub dependencies: BTreeMap<String, toml::Value>,
 }
@@ -50,6 +52,7 @@ pub fn create(name: &str) -> io::Result<()> {
     validate_name(name)?;
     let path = Path::new(name);
     let manifest = Manifest {
+        foreign: Default::default(),
         package: Package {
             name: name.to_string(),
             version: "0.1.0".into(),
@@ -115,13 +118,63 @@ impl Project {
             )));
         }
         let entry = source_path(&root, Path::new(&package.entry))?;
-        Ok(Self {
+        let project = Self {
             root,
             manifest,
             entry,
-        })
+        };
+        project.bindings()?;
+        Ok(project)
     }
     pub fn output(&self) -> PathBuf {
         self.root.join(&self.manifest.package.name)
+    }
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ForeignDecl {
+    pub library: String,
+    pub symbol: String,
+    pub params: Vec<String>,
+    pub result: String,
+}
+impl Project {
+    fn bindings(&self) -> io::Result<Vec<jaba_catalog::Foreign>> {
+        use jaba_catalog::Shape;
+        self.manifest
+            .foreign
+            .iter()
+            .map(|(alias, item)| {
+                let invalid = || {
+                    io::Error::other(format!(
+                        "J6300 د بهرني کار نوم يا قسم وګوره — {alias} ({})",
+                        item.symbol
+                    ))
+                };
+                if !jaba_source::ident(alias)
+                    || !jaba_source::ident(&item.symbol)
+                    || item.library.contains('\0')
+                    || item.library.is_empty()
+                    || item.params.len() > 64
+                {
+                    return Err(invalid());
+                }
+                let path = self.root.join(&item.library);
+                let params = item
+                    .params
+                    .iter()
+                    .map(|t| Shape::native_type(t).ok_or_else(invalid))
+                    .collect::<Result<_, _>>()?;
+                let result = Shape::native_type(&item.result).ok_or_else(invalid)?;
+                Ok(jaba_catalog::Foreign {
+                    path: path.to_str().ok_or_else(invalid)?.to_owned(),
+                    alias: alias.clone(),
+                    symbol: item.symbol.clone(),
+                    params,
+                    result,
+                })
+            })
+            .collect()
     }
 }
