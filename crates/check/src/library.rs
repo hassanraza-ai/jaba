@@ -143,6 +143,15 @@ impl Lower<'_, '_> {
             inputs.push(self.lit(p, Lit::Unit))
         }
         let ty = self.shape(p, spec.result)?;
-        Ok(self.set(p, ty, Op::Builtin("standard", inputs)))
+        // A separate call target for each group lets the linker drop unused
+        // backends, including the bundled SQL engine.
+        let group = match spec.module {
+            "فايل" | "لار" | "نظام" | "TOML" | "اختيارونه" => "systems",
+            "JSON" | "CSV" => "formats",
+            "بايټ" | "زېرمه" => "binary",
+            "ډېټابېس" | "SQL" => "database",
+            _ => "standard",
+        };
+        Ok(self.set(p, ty, Op::Builtin(group, inputs)))
     }
 }

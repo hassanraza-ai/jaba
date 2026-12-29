@@ -33,6 +33,30 @@ macro_rules! catalog{
  }
 }
 catalog! {
+    JsonGet "JSON" "قيمت" "qeemat" [Text,Text] Checked(&Text);
+    JsonText "JSON" "ليک" "leek" [Text,Text] Checked(&Text);
+    JsonInt "JSON" "شمېره" "shmera" [Text,Text] Checked(&Int);
+    JsonPretty "JSON" "سينګار_کړه" "singar_ka" [Text] Checked(&Text);
+    JsonArray "JSON" "لړۍ" "larai" [Texts] Checked(&Text);
+    JsonStream "JSON" "قطارونه" "qatarona" [Text,Int] Checked(&Texts);
+    CsvRead "CSV" "ولوله" "walola" [Text,Text] Checked(&Texts);
+    CsvObjects "CSV" "سرليک" "sarleek" [Text,Text] Checked(&Texts);
+    CsvWrite "CSV" "وليکه" "walika" [Texts,Text] Checked(&Text);
+    Hex "بايټ" "شپاړس" "shparras" [Ints] Checked(&Text);
+    Unhex "بايټ" "ولوله" "walola" [Text] Checked(&Ints);
+    B64 "بايټ" "واړوه" "warawa" [Ints] Checked(&Text);
+    Un64 "بايټ" "راواړوه" "rawarawa" [Text] Checked(&Ints);
+    WriteInt "بايټ" "وليکه" "walika" [Int,Int,Bool] Checked(&Ints);
+    ReadInt "بايټ" "شمېره" "shmera" [Ints,Int,Int,Bool] Checked(&Int);
+    Compress "زېرمه" "کم_کړه" "kam_ka" [Ints] Checked(&Ints);
+    Decompress "زېرمه" "خلاص_کړه" "khlas_ka" [Ints,Int] Checked(&Ints);
+    TarList "زېرمه" "فهرست" "fehrist" [Text,Int] Checked(&Texts);
+    TarRead "زېرمه" "ولوله" "walola" [Text,Text,Int] Checked(&Ints);
+    SqlExec "ډېټابېس" "چلوه" "chalawa" [Text,Text,Text] Checked(&Int);
+    SqlBatch "ډېټابېس" "درج_کړه" "daraj_ka" [Text,Text,Texts] Checked(&Int);
+    SqlQuery "ډېټابېس" "ولټوه" "walatawa" [Text,Text,Text,Int] Checked(&Texts);
+    SqlVersion "SQL" "نسخه" "nuskha" [] Text;
+    SqlMigrate "SQL" "بدلون" "badloon" [Text,Int,Texts] Checked(&Bool);
     FileRead "فايل" "ولوله" "walola" [Text] Checked(&Text);
     FileWrite "فايل" "وليکه" "walika" [Text,Text] Checked(&Int);
     FileAppend "فايل" "ورزيات_کړه" "warzyaat_ka" [Text,Text] Checked(&Int);

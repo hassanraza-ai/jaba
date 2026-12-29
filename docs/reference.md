@@ -178,3 +178,32 @@ Run `jaba kitabtoon فايل` for typed signatures. Most operations return `نت
 | اختيارونه | `ولوله` accepts an argument list and allowed switches, for example `["--debug","--file="]`. The trailing equals sign requires a value. The result preserves order, normalizes values to `--file=value` and keeps subcommands and positional arguments. A standalone `--` stops flag parsing. `مرسته` builds a usage line. |
 
 For example, run `jaba wachalawa -- --file "زما ټولګی/ټول.txt"` from a project. The checked result of `نظام.ارزښتونه()` contains two items. The first is `--file` and the second is the complete filename.
+
+## Data formats and storage
+
+All format and database operations report errors through `نتيجه` except `SQL.نسخه()`, which returns the SQLite library version. Check the exact signatures with `jaba kitabtoon` and a module name.
+
+### JSON and CSV
+
+Use a JSON Pointer such as `/names/0` to select a value. The empty pointer selects the root. `JSON.قيمت` returns encoded JSON, `JSON.ليک` returns decoded text and `JSON.شمېره` requires a signed integer. A missing key and a value of the wrong type give different errors that include the pointer. Use doubled braces for literal braces inside Jaba strings. Use `JSON.سينګار_کړه` for indented output, `JSON.قطارونه` for a bounded stream of documents and `JSON.لړۍ` to combine encoded documents into one array.
+
+`CSV.ولوله(text,",")` produces one JSON array of strings per row. `CSV.سرليک` uses the first row as unique field names and produces one JSON object per remaining row. `CSV.وليکه` reverses the array form. Use `"\t"` for TSV. Fields containing delimiters, newlines or quotes are quoted. Invalid quoting and unequal row widths are errors. Records have a maximum of 65536 rows and 16 MiB of encoded output.
+
+### Binary data and archives
+
+`بايټ.وليکه(n,width,big)` encodes a signed integer in 1, 2, 4 or 8 bytes. `بايټ.شمېره(xs,start,width,big)` reads it back at a zero-based offset. Use `سم` for big-endian, `ناسم` for little-endian. `شپاړس` and `ولوله` convert hex, while `واړوه` and `راواړوه` convert standard Base64. Byte lists contain integers from 0 through 255.
+
+Use `زېرمه.کم_کړه` to compress with gzip. Give `زېرمه.خلاص_کړه` the compressed bytes and the maximum output size. `زېرمه.فهرست` lists regular files in a tar archive up to a given count. `زېرمه.ولوله` takes an archive path, member name and output limit. It copies one file into memory. No member paths are created on disk. Binary output is capped at 2 MiB.
+
+### Local SQLite
+
+Supply trusted, single-statement SQL and pass values separately using `?` placeholders and JSON array parameters. Text, integers, finite real numbers, Boolean values and null are supported. SQLite stores Booleans as integers. A strict table can validate numeric CSV fields.
+
+| Call | Behavior |
+| --- | --- |
+| `ډېټابېس.چلوه(db,statement,params)` | Execute a statement and return the change count. Pass `"[]"` for no parameters. |
+| `ډېټابېس.درج_کړه(db,statement,rows)` | Bind a list of JSON arrays to the same statement in one transaction. A failed row rolls back every change. |
+| `ډېټابېس.ولټوه(db,query,params,limit)` | Open read-only and return one JSON object per row. Use unique column names and a row limit from 1 through 65536. An empty list means the query succeeded with no matches. |
+| `SQL.بدلون(db,version,statements)` | Apply the next numbered migration atomically, starting at 1. Return false for a version already applied. |
+
+Each call closes its connection. Use a file path for persistence. SQLite ships in the runtime archive. Connection pooling, network databases and database-specific types require separate adapters. No external driver is needed for the classroom exercise.

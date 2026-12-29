@@ -291,7 +291,12 @@ pub fn build(source: &str, out: &Path, opt: bool) -> io::Result<()> {
     let res = Command::new("clang-18")
         .env_remove("CFLAGS")
         .env_remove("LDFLAGS")
-        .args(["-std=c17", if opt { "-O2" } else { "-O0" }])
+        .args([
+            "-std=c17",
+            "-Wl,--gc-sections",
+            if opt { "-O2" } else { "-O0" },
+        ])
+        .args(opt.then_some("-Wl,--strip-debug"))
         .arg(&input)
         .arg(rt)
         .args(["-ldl", "-lpthread", "-lm", "-o"])

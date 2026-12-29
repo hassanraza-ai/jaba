@@ -302,12 +302,24 @@ fn digits_date(s: &str) -> Result<String, String> {
     }
     Ok(pieces.join("-"))
 }
-#[unsafe(no_mangle)]
-pub extern "C" fn jb_standard(id: V, a: V, b: V, c: V, d: V) -> V {
+macro_rules! group {
+    ($name:ident, $run:path) => {
+        #[unsafe(no_mangle)]
+        pub extern "C" fn $name(id: V, a: V, b: V, c: V, d: V) -> V {
+            dispatch(id, [a, b, c, d], $run)
+        }
+    };
+}
+group!(jb_standard, execute);
+group!(jb_systems, super::systems::execute);
+group!(jb_formats, super::formats::execute);
+group!(jb_binary, super::binary::execute);
+group!(jb_database, super::database::execute);
+fn dispatch(id: V, inputs: [V; 4], run: impl FnOnce(Operation, &[Data]) -> Answer) -> V {
     let Some(entry) = ENTRIES.get(id.n as usize) else {
         return fault(9);
     };
-    let Some(args) = [a, b, c, d]
+    let Some(args) = inputs
         .into_iter()
         .take(entry.args.len())
         .map(read)
@@ -321,7 +333,7 @@ pub extern "C" fn jb_standard(id: V, a: V, b: V, c: V, d: V) -> V {
     {
         return fault(1000 + status);
     }
-    let r = execute(entry.op, &args);
+    let r = run(entry.op, &args);
     if matches!(entry.result, Shape::Checked(_)) {
         outcome(r)
     } else {

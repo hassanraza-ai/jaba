@@ -117,9 +117,11 @@ def __getattr__(name):
             "-fPIC",
             "-shared",
             "-Wl,--exclude-libs,ALL",
+            "-Wl,--gc-sections",
             "-Wl,-z,defs",
             if opt { "-O2" } else { "-O0" },
         ])
+        .args(opt.then_some("-Wl,--strip-debug"))
         .arg(src)
         .arg(archive()?)
         .args(["-ldl", "-lpthread", "-lm", "-o"])

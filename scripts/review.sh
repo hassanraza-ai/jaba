@@ -40,10 +40,13 @@ python3 tests/containers.py "$cli"
 python3 tests/interop.py "$cli"
 python3 tests/python_bridge.py "$cli"
 python3 tests/systems.py "$cli"
+python3 tests/storage.py "$cli"
 python3 tests/precision.py "$cli"
 python3 tests/guide.py "$cli" "$root/guide"
 python3 tests/native.py "$cli" --memory
 "$cli" jor kra "$root/examples/score.jaba" -o "$work/score" --release
 ldd "$work/score"
+nm --defined-only "$work/score" > "$work/symbols"
+if grep -q sqlite3_ "$work/symbols"; then echo "Unneeded SQLite linkage"; exit 1; fi
 test "$(env -i "$work/score")" = "حسن — 18"
 echo "Candidate walkthrough passed"
