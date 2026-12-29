@@ -101,7 +101,7 @@ fn op(
                 f.result.native_tag().unwrap()
             )
         }
-        Op::Call(i, args) => {
+        Op::Call(i, args) | Op::Spawn(i, args) => {
             for (j, arg) in args.iter().enumerate() {
                 writeln!(
                     prelude,
@@ -110,7 +110,14 @@ fn op(
                 )
                 .unwrap();
             }
-            format!("f{i}(scratch)")
+            if matches!(x, Op::Spawn(..)) {
+                format!(
+                    "jb_spawn(&group,f{i},task_run,swap_context,scratch,{})",
+                    args.len()
+                )
+            } else {
+                format!("f{i}(scratch)")
+            }
         }
     }
 }
@@ -178,7 +185,16 @@ fn translation_unit(pr: &Program, files: &[(usize, &str, &str)]) -> io::Result<S
     for i in 0..pr.bodies.len() {
         writeln!(s, "static V f{i}(V *args);").unwrap()
     }
+    let concurrent = pr.bodies.iter().any(|body| {
+        body.code
+            .iter()
+            .any(|(_, inst)| matches!(inst, Set(_, Op::Spawn(..))))
+    });
     for (i, b) in pr.bodies.iter().enumerate() {
+        let parent = b
+            .code
+            .iter()
+            .any(|(_, inst)| matches!(inst, Set(_, Op::Spawn(..))));
         let slots: HashMap<_, _> = b.regs.iter().enumerate().map(|(i, &r)| (r, i)).collect();
         let r = |id| format!("r[{}]", slots[&id]);
         let n = slots.len().max(1);
@@ -188,7 +204,7 @@ fn translation_unit(pr: &Program, files: &[(usize, &str, &str)]) -> io::Result<S
             .iter()
             .map(|(_, inst)| match inst {
                 Set(_, Op::Array(v) | Op::Format(v) | Op::Record(_, v)) => v.len(),
-                Set(_, Op::Call(_, v)) => v.len(),
+                Set(_, Op::Call(_, v) | Op::Spawn(_, v)) => v.len(),
                 Set(_, Op::Foreign(_, v)) => v.len(),
                 _ => 0,
             })
@@ -197,6 +213,10 @@ fn translation_unit(pr: &Program, files: &[(usize, &str, &str)]) -> io::Result<S
             .max(1);
         let total = n + extra;
         writeln!(s,"static V f{i}(V *args){{\nif(depth>=512)return FAIL(8);\nV *r=calloc({total},sizeof(V));if(!r)return FAIL(7);V *scratch=r+{n};\n++depth;\nV out=ZERO;").unwrap();
+        if parent {
+            s.push_str("V group=ZERO;\n")
+        }
+        let mut seen = std::collections::HashSet::new();
         for (idx, &a) in b.params.iter().enumerate() {
             writeln!(s, "if(args[{idx}].tag>=0){}=jb_copy(args[{idx}]);", r(a)).unwrap()
         }
@@ -219,7 +239,13 @@ fn translation_unit(pr: &Program, files: &[(usize, &str, &str)]) -> io::Result<S
                 }
                 Loan { .. } | Through(_) => continue,
                 Drop(a) => format!("replace(&{},ZERO);", r(*a)),
-                Label(l) => format!("L{l}: ;"),
+                Label(l) => {
+                    seen.insert(*l);
+                    format!("L{l}: ;")
+                }
+                Jump(l) if concurrent && seen.contains(l) => {
+                    format!("if(jb_point()){{out=FAIL(11);goto cleanup;}}goto L{l};")
+                }
                 Jump(l) => format!("goto L{l};"),
                 False(a, l) => format!("if(!{}.n)goto L{l};", r(*a)),
                 Supplied(a, l) => format!("if(args[{a}].tag>=0)goto L{l};"),
@@ -229,7 +255,8 @@ fn translation_unit(pr: &Program, files: &[(usize, &str, &str)]) -> io::Result<S
         }
         writeln!(
             s,
-            "cleanup: for(size_t i={n};i>0;i--)jb_drop(r[i-1]);free(r);--depth;return out;}}"
+            "cleanup: for(size_t i={n};i>0;i--)jb_drop(r[i-1]);free(r);{}--depth;return out;}}",
+            if parent { "jb_group_end(group);" } else { "" }
         )
         .unwrap()
     }

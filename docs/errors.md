@@ -73,3 +73,7 @@ J6010 means an import or module name is malformed. Separate names with a single 
 ## External code
 
 J6300 indicates an invalid foreign table. Check the symbol, interpreter, timeout and manifest types. For J6301, compare the arguments with the declaration. The message includes the Pashto alias and external symbol. J6302 requires a public function in the entry file. J6303 protects an existing output folder. Choose an unused directory after `-o`. J6304 identifies an unsupported exported type. See the [adapter guide](interop.md) for the supported values.
+
+## Task checks
+
+J3100 requires a named function call inside `بې_انتظاره`. J3101 requires an integer result. J3102 identifies an unsupported argument crossing the task boundary. J3103 means a task handle would leave the function that owns it. Await the task in that function and return its result. J3001 also catches a second await after the handle was consumed.

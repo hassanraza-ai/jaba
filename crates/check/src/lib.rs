@@ -5,6 +5,7 @@ mod flow;
 mod generic;
 mod library;
 mod outcome;
+mod parallel;
 mod types;
 use jaba_ir::{Inst::*, *};
 use jaba_source::{Error, Res, err};
@@ -232,6 +233,7 @@ fn lower<'a>(ast: &'a Ast, w: &mut World<'a>) -> Res<jaba_ir::Program> {
             return Err(flow::unhandled(p));
         }
     }
+    parallel::check(&bodies, w)?;
     for body in &bodies {
         flow::outcomes(body, w)?;
     }
@@ -618,13 +620,16 @@ impl<'w, 'a> Lower<'w, 'a> {
             let ty = self.w.registry.wrapper(p, result, Some(TEXT))?;
             return Ok(self.set(p, ty, Op::Foreign(Box::new(f), inputs)));
         }
+        if let Some(result) = self.parallel(p, n, args) {
+            return result;
+        }
         if matches!(n, "نقل" | "انتقال") {
             let [(None, x)] = args else { return Err(bad()) };
             if n == "انتقال" {
                 return self.expr(x, true);
             }
             let value = self.expr(x, false)?;
-            self.req(value, VALUE, p)?;
+            self.req(value, VALUE & !TASK, p)?;
             let copy = self.set(p, VALUE, Op::Builtin("duplicate", vec![value]));
             self.same(value, copy, p)?;
             return Ok(copy);

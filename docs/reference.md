@@ -255,3 +255,14 @@ Run `jaba wachalawa` from `examples/chart` in a writable copy. It prints three n
 | انځور | `پرې_کړه(src,dst,[x,y,width,height])` crops inside the image. `بدل_کړه(src,dst,width,height)` resizes with bilinear interpolation. Use dimensions up to 4096 pixels and PNG files up to 16 MiB. Output files are replaced. |
 | هندسه | `واټن([x,y],[u,v])` measures straight-line distance to six decimal places. `ګډ` compares two rectangles given as origin, width and height. Touching edges count as no overlap. |
 | غږ | `چوپ(count)` produces zero samples. `ګډ_کړه` adds two equally sized lists with saturation to the signed 16-bit range. `وليکه(path,samples,rate)` writes mono PCM WAV at 8000 through 192000 Hz. `ولوله(path)` reads mono 16-bit PCM. The limit is one million samples. `وسيله()` lists Linux PCM devices and reports absence explicitly. |
+
+## Structured tasks
+
+The [development build](development.md) supports a named call inside `بې_انتظاره`. In `examples/tasks.jaba`, two children double 12 and 15. The parent awaits both and prints 54. Run the same file with `JABA_WORKERS=1 jaba wachalawa examples/tasks.jaba` to exercise cooperative scheduling on one worker.
+
+- `بې_انتظاره(double(12))` schedules a child. Use a named function returning a whole number. Scalars, text and one-dimensional arrays are copied into independent worker storage. Ordinary ownership rules still apply to parameters marked as owned.
+- `انتظار(task)` consumes the handle and returns a checked integer. Supply a second argument for a deadline in milliseconds. The deadline requests cancellation on expiry. A child fault becomes an error with its Jaba code.
+- `لغوه_کړه(task)` requests cancellation. Await the task to observe completion. Returning from the parent cancels and joins outstanding children before the function exits.
+- `تم_شه(ms)` yields for up to 60000 milliseconds. Use zero to give another task a turn. `کارکوونکے()` returns a worker number starting at one, or zero outside a worker.
+
+The scheduler uses 1 through 16 workers based on available parallelism or the optional `JABA_WORKERS` override. A function with children starts a pool if it runs outside an existing worker. Nested tasks reuse the pool. There can be up to 1024 active tasks per pool. Waiting and loop back edges cooperate with cancellation. Blocking foreign functions must return before cleanup can finish.

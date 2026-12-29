@@ -36,14 +36,14 @@ pub(super) fn execute(op: Operation, args: &[Data]) -> Answer {
         (DictKeys, [Dictionary(d)]) => Ok(list(d.keys().cloned().map(Text))),
         (Member, [Array(a), Int(x)]) => Ok(Bool(a.contains(&Int(*x)))),
         (Union | Intersect | Difference, [Array(a), Array(b)]) => {
-            let left: BTreeSet<_> = a.iter().collect();
-            let right: BTreeSet<_> = b.iter().collect();
+            let left: BTreeSet<_> = ints(a)?.into_iter().collect();
+            let right: BTreeSet<_> = ints(b)?.into_iter().collect();
             let combined = match op {
                 Union => &left | &right,
                 Intersect => &left & &right,
                 _ => &left - &right,
             };
-            Ok(list(combined.into_iter().cloned()))
+            Ok(list(combined.into_iter().map(Int)))
         }
         (Enqueue, [Array(xs), value, Int(n)]) => {
             if *n < 0 || xs.len() >= *n as usize {

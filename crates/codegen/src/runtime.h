@@ -28,12 +28,30 @@ extern size_t jb_live(void);
 #define FAIL(n) ((V){6,(n)})
 // Empty arrays carry no runtime element tag. Use the checked result type.
 static V decimal_sum(V v){V n=jb_sum(v);if(n.tag==1)n.tag=8;return n;}
-static _Thread_local int depth;
-static _Thread_local int fault_line, fault_col;
-static _Thread_local const unsigned char *fault_file;
 typedef struct {const unsigned char *file;int line,col;} Site;
-static _Thread_local Site trace[32];
-static _Thread_local size_t trace_count;
+typedef struct {int calls,line,col;const unsigned char *file;Site frames[32];size_t count;} TaskContext;
+static _Thread_local TaskContext initial;
+static _Thread_local TaskContext *current;
+static TaskContext *context(void){return current?current:&initial;}
+static void *swap_context(void *next){TaskContext *prev=current;current=next;return prev;}
+#define depth (context()->calls)
+#define fault_line (context()->line)
+#define fault_col (context()->col)
+#define fault_file (context()->file)
+#define trace (context()->frames)
+#define trace_count (context()->count)
+typedef V (*TaskFn)(V*);
+static V task_run(TaskFn f,V *args){
+    TaskContext state={0};
+    void *prev=swap_context(&state);
+    V result=f(args);
+    swap_context(prev);
+    return result;
+}
+extern V jb_spawn(V*,TaskFn,V(*)(TaskFn,V*),void *(*)(void*),V*,size_t);
+extern void jb_group_end(V);
+extern int32_t jb_point(void);
+extern V jb_await(V,V),jb_cancel(V),jb_pause(V),jb_worker(void);
 static void note_fault(const unsigned char *file,int line,int col){
     if(!fault_line){fault_file=file;fault_line=line;fault_col=col;}
     else if(trace_count<32)trace[trace_count++]=(Site){file,line,col};
@@ -80,6 +98,8 @@ static const char *message(int n){
  case 6:return "اعشاري قيمت سم نه دے، د ګردولو طريقه او د شمېرو شمېر وګوره";
  case 7:return "حافظه کمه ده";
  case 8:return "کار ډېر ځله تکرار شو";
+ case 10:return "کار پيل نه شو";
+ case 11:return "کار لغوه شو";
  default:return "دننه غلطي";
  }
 }

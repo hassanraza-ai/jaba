@@ -49,6 +49,7 @@ python3 tests/network.py "$cli"
 python3 tests/classroom.py "$cli"
 python3 tests/quality.py "$cli"
 python3 tests/media.py "$cli"
+python3 tests/tasks.py "$cli"
 python3 tests/precision.py "$cli"
 python3 tests/guide.py "$cli" "$root/guide"
 python3 tests/native.py "$cli" --memory

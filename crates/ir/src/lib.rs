@@ -17,10 +17,11 @@ pub const ARRAY: Ty = SCALAR << ELEMENT_SHIFT;
 // identify nominal types within one compilation, never in the ABI.
 pub const NOMINAL: Ty = Ty::MAX << 16;
 pub const DICT: Ty = 1 << 11;
-pub const VALUE: Ty = SCALAR | ARRAY | NOMINAL | DICT;
+pub const TASK: Ty = 1 << 12;
+pub const VALUE: Ty = SCALAR | ARRAY | NOMINAL | DICT | TASK;
 pub const UNIT: Ty = 1024;
 pub const ANY: Ty = VALUE | UNIT;
-pub const OWNED: Ty = TEXT | ARRAY | NOMINAL | DICT;
+pub const OWNED: Ty = TEXT | ARRAY | NOMINAL | DICT | TASK;
 #[derive(Debug, Clone, PartialEq)]
 pub enum Lit {
     Int(i64),
@@ -54,6 +55,7 @@ pub enum Op {
     Format(Vec<Id>),
     Builtin(&'static str, Vec<Id>),
     Call(usize, Vec<Option<Id>>),
+    Spawn(usize, Vec<Option<Id>>),
     Apply(usize, Vec<Id>),
     Foreign(Box<jaba_catalog::Foreign>, Vec<Id>),
 }
@@ -146,10 +148,12 @@ impl Program {
                                 Op::Binary(_, x, y) | Op::Index(x, y) => {
                                     regs.contains(x) && regs.contains(y)
                                 }
-                                Op::Call(k, v) => self.bodies.get(*k).is_some_and(|f| {
-                                    v.len() == f.params.len()
-                                        && v.iter().flatten().all(|r| regs.contains(r))
-                                }),
+                                Op::Call(k, v) | Op::Spawn(k, v) => {
+                                    self.bodies.get(*k).is_some_and(|f| {
+                                        v.len() == f.params.len()
+                                            && v.iter().flatten().all(|r| regs.contains(r))
+                                    })
+                                }
                                 Op::Apply(k, v) => {
                                     self.bodies.get(*k).is_some_and(|body| {
                                         matches!(body.params.len(), 1 | 2)

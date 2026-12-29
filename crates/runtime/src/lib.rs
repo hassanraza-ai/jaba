@@ -1,4 +1,4 @@
-//! Single-threaded preview runtime. No Rust pointer is exposed as a Jaba
+//! Each worker owns its heap slots. No Rust pointer is exposed as a Jaba
 //! integer. A frame releases its opaque slots on every exit edge.
 mod algorithms;
 mod binary;
@@ -16,11 +16,13 @@ mod quality;
 mod sound;
 mod standard;
 mod systems;
+mod tasks;
 mod web;
 use std::{cell::RefCell, io::Write, rc::Rc};
 use unicode_segmentation::UnicodeSegmentation;
 #[derive(Clone, Debug, Eq, PartialEq, PartialOrd, Ord)]
 enum Data {
+    Resource(tasks::Handle),
     Int(i64),
     Decimal(i64),
     Bool(bool),
@@ -38,7 +40,9 @@ impl Data {
             Self::Bool(b) => if *b { "سم" } else { "ناسم" }.to_string(),
             Self::Char(c) => c.to_string(),
             Self::Text(s) => s.to_string(),
-            Self::Array(_) | Self::Dictionary(_) | Self::Record(..) => String::new(),
+            Self::Resource(_) | Self::Array(_) | Self::Dictionary(_) | Self::Record(..) => {
+                String::new()
+            }
         }
     }
 }

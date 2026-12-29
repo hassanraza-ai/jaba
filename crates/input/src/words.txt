@@ -144,3 +144,8 @@ record ریکارډ
 anzor انځور
 hindasa هندسه
 ghag غږ
+be_intizara بې_انتظاره
+intizar انتظار
+laghwa_ka لغوه_کړه
+tam_sha تم_شه
+karkawonkay کارکوونکے
