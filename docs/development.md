@@ -180,14 +180,14 @@ Keep the provider files in place. The binary records the adapter path. A Python 
 
 | Command | Expected behavior |
 | --- | --- |
-| `./lab hmac` | Computes the public HMAC-SHA-256 test case from [RFC 4231 §4.2](https://www.rfc-editor.org/rfc/rfc4231.html#section-4.2) with the standard Python provider. The embedded key is public test data. |
+| `./lab hmac` | Computes the public HMAC-SHA-256 test case from RFC 4231 §4.2 with the standard Python provider. The embedded key is public test data. |
 | `./lab matrix` | Prints 11 · 11 · 4. Native vector arithmetic and the first cell of a NumPy matrix product agree. Try `./lab mismatch` to see the dimension error. |
 | `./lab report` | Creates a new `report` directory with a raster PDF and a right-to-left workbook with a sum of 39. Refuses an existing directory. |
 | `./lab image input.png` | Prints dimensions and color mode and creates `gray.png`. Use a local PNG or JPEG of at most 16 million pixels. |
 | `./lab model` | Loads the included two-input ONNX regression and prints 13.5. Try `./lab shape` to see both expected and supplied dimensions. |
 | `./lab web 8123` | Opens a short-lived demonstration on the loopback interface. Visit the root page and submit a Pashto name or run `./lab send 8123 حسن` in another terminal. One submission ends the example. |
 
-Use the separate [window example](reference.md#optional-windows-and-audio-devices) to practice Latin-keyboard completion. See the [provider review](https://github.com/hassanraza-ai/jaba/blob/main/plan/extensions.md) for dependencies and limits.
+Use the separate [window example](reference.md#optional-windows-and-audio-devices) to practice Latin-keyboard completion. The project source includes provider comparisons and license notes in `plan/extensions.md`.
 
 ## Other desktop source builds
 
