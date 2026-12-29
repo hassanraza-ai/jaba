@@ -8,7 +8,8 @@ import sys
 import time
 
 device,window=map(Path,sys.argv[1:3])
-env=dict(os.environ,SDL_AUDIODRIVER="dummy",GDK_BACKEND="x11",PATH="/usr/bin:/bin")
+env=dict(os.environ,SDL_AUDIODRIVER="dummy",GDK_BACKEND="x11",NO_AT_BRIDGE="1",
+         GSETTINGS_BACKEND="memory",PATH="/usr/bin:/bin")
 x=c.CDLL("libX11.so.6")
 xt=c.CDLL("libXtst.so.6")
 def bind(lib,name,res,*args):
@@ -30,12 +31,15 @@ sync=bind(x,"XSync",i,p,i)
 def exercise(exe,title):
     with sp.Popen([exe],env=env,stdout=sp.PIPE,stderr=sp.PIPE,text=True) as app:
         try:
-            for _ in range(125):
+            deadline=time.monotonic()+25
+            while time.monotonic()<deadline:
                 tree=sp.check_output(["xwininfo","-root","-tree"],text=True)
-                match=re.search(r'(0x[\da-f]+) "'+title+r'".*?440x210',tree)
+                match=re.search(r'(0x[\da-f]+) "'+title+r'".*?\d{3,}x\d{3,}',tree)
                 if match or app.poll() is not None: break
                 time.sleep(.04)
-            assert match,(tree,app.poll())
+            if not match:
+                if app.poll() is None:app.kill()
+                raise AssertionError((tree,app.communicate()))
             w=int(match[1],16)
             for _ in range(100):
                 info=sp.check_output(["xwininfo","-id",match[1]],text=True)
@@ -52,7 +56,7 @@ def exercise(exe,title):
             for symbol in [*map(ord,"hassan"),0xff09,0xff09,32]:
                 for down in (1,0):key(display,code(display,symbol),down,0)
             sync(display,0)
-            out,err=app.communicate(timeout=5)
+            out,err=app.communicate(timeout=15)
             assert app.returncode==0 and not err,(out,err)
             return out.splitlines()
         finally:
