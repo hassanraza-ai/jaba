@@ -21,6 +21,7 @@ fn op(
     slot: &impl Fn(Id) -> String,
     prelude: &mut String,
     literals: &HashMap<*const u8, usize>,
+    ty: Ty,
 ) -> String {
     let r = slot;
     match x {
@@ -33,7 +34,7 @@ fn op(
             Lit::Text(s) => format!("jb_text(t{},{})", literals[&s.as_ptr()], s.len()),
         },
         Op::Read(a, m) => {
-            if *m {
+            if *m && ty & OWNED != 0 {
                 format!("move_out(&{})", r(*a))
             } else {
                 format!("jb_copy({})", r(*a))
@@ -150,7 +151,7 @@ pub fn emit(pr: &Program, src: &str, path: &str) -> io::Result<String> {
                     let (l, c) = positions.get(p).copied().unwrap_or((1, 1));
                     format!(
                         "replace(&{v},{}); if({v}.tag==6){{if(!fault_line){{fault_line={l};fault_col={c};}}out={v};goto cleanup;}}",
-                        op(x, &r, &mut s, &literals)
+                        op(x, &r, &mut s, &literals, pr.types[*dst])
                     )
                 }
                 Drop(a) => format!("replace(&{},ZERO);", r(*a)),

@@ -77,6 +77,20 @@ for source, answer in zip(functions[1:], ["15", "15\n7"], strict=True):
     cases.append((source.split("```")[0],answer))
 cases.extend([(score.rstrip().replace("\n", "\r\n")+"\r\n", "حسن — 18"),
               (score.rstrip(), "حسن — 18")])
+cases.extend([
+    ("""x = 12
+y = x
+وليکه(x)
+وليکه(y)
+b = سم
+a = b
+وليکه(b)
+c = 'پ'
+d = c
+وليکه(c)
+وليکه([x, x][1])
+وليکه(x)""", "12\n12\nسم\nپ\n12\n12"),
+])
 memory_checks = 0
 with tempfile.TemporaryDirectory() as folder:
     path = Path(folder)/"د ژبې مثال.jaba"

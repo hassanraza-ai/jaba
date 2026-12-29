@@ -7,6 +7,8 @@
 وليکه("سلام {نوم}")
 ```
 
+This is the [v0.1.1 maintenance candidate](plan/v0.1.1.md). It fixes reads after scalar assignment in v0.1.0.
+
 ## Try it from source
 
 Install Rust through rustup, Clang 18, build-essential and Python 3. The workspace pins Rust 1.88.0. Fetch dependencies once, then build the compiler and its runtime together.
