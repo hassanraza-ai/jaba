@@ -1,5 +1,7 @@
 # Jaba · ژبه — design plan
 
+**In progress · [v0.2 language expansion](plan/v0.2.md).** Follow the [delivery sequence](plan/roadmap.md) for subsequent milestones.
+
 **v0.1.0 · M0–M6 complete.** The [Ubuntu preview](https://github.com/hassanraza-ai/jaba/releases/tag/v0.1.0) and [GitHub Pages guide](https://hassanraza-ai.github.io/jaba/) are live. See the [milestone checklist](plan/v0.1.md), [design review](plan/decisions.md), [engineering contract](plan/engineering.md) and [verification matrix](plan/v0.1-tests.md).
 
 The [later release plan](plan/roadmap.md) keeps the broader language goals visible. A feature's presence in a vocabulary list or example does not make it a v0.1.0 promise.
