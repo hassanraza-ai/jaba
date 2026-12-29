@@ -26,4 +26,4 @@
 | Native toolchain portability or overhead | M0 smoke build and M4 timings | Record dependencies and isolate the backend so a later replacement preserves semantics. |
 | Growth in compile time or memory | M4–M6, fixed source sizes and nested expressions | Measure peak memory, elapsed time and output size on the same host. Investigate superlinear scaling before widening limits. |
 
-**Approval requested.** Begin M0 and proceed through the six later development milestones as their gates pass. Stop for material changes to scope, public compatibility or external publication. Nothing here records approval to execute those steps.
+**Development approved.** Begin M0 and proceed through the six later development milestones as their gates pass. Stop for material changes to scope, public compatibility or external publication.

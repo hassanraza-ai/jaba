@@ -2,7 +2,7 @@
 
 [Plan](../PLAN.md) · [First release](v0.1.md) · [Release checks](v0.1-tests.md)
 
-**Now.** The first implementation baseline is frozen. Development awaits Hassan's approval. Tagging and publication require their own decision.
+**Now.** The first implementation baseline is frozen. Development is authorized for M0–M6. Tagging and publication require their own decision.
 
 | Order | Outcome | Evidence to advance |
 | --- | --- | --- |

@@ -1,6 +1,6 @@
 # Jaba · ژبه — design plan
 
-**v0.1.0 planning baseline · ready for development approval.** No implementation or release has started. Start with the [scope and milestone checklist](plan/v0.1.md), then read the [design review](plan/decisions.md). The [specification](plan/spec.md) governs the language subset. The [engineering plan](plan/engineering.md) governs construction, security, compatibility and distribution. The [release matrix](plan/v0.1-tests.md) defines the evidence required to ship.
+**v0.1.0 development · M0.** In progress — workspace and toolchain setup. See the [live checklist](plan/v0.1.md), [design review](plan/decisions.md), [engineering contract](plan/engineering.md) and [release matrix](plan/v0.1-tests.md).
 
 The [later release plan](plan/roadmap.md) keeps the broader language goals visible. A feature's presence in a vocabulary list or example does not make it a v0.1.0 promise.
 

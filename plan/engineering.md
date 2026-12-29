@@ -2,7 +2,7 @@
 
 [Plan](../PLAN.md) · [Milestones](v0.1.md) · [Compiler](compiler.md) · [Tests](v0.1-tests.md)
 
-This document describes work to begin after approval. The paths are planned. No workflow, executable or publication is part of the planning commit.
+See the [live checklist](v0.1.md) for implementation status.
 
 ## Repository boundaries
 
