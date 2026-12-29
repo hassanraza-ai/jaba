@@ -2,12 +2,12 @@
 
 [Roadmap](roadmap.md) · [Compiler policy](compiler.md) · [Ecosystem review](v0.6.md)
 
-**In progress.** Self-hosting review remains. Run these experiments separately from the production compiler. Keep new dependencies out of a normal workspace build. An evaluation can recommend deferral. A backend with incomplete semantics cannot replace the current path.
+**Evaluated.** Retain the Rust compiler and C17 backend. Run these experiments separately from the production compiler. Keep new dependencies out of a normal workspace build. An evaluation can recommend deferral. A backend with incomplete semantics cannot replace the current path.
 
 - [x] **Evaluated · F1** — Compare C17, direct LLVM and Cranelift on the same checked arithmetic functions. Verify results and overflow in a common calling convention. Include a rejection for unsupported operations. Measure generation, object size and native execution separately. Compare a real CLI build with the probes and identify unfair comparisons.
 - [x] **Evaluated · F2** — Rebuild after editing one function, changing its dependencies and inserting a previously unseen error. Check incremental work against clean compilation. Identify the inputs needed to avoid stale outputs.
 - [x] **Evaluated · F3** — Evaluate browser, Android and bare-metal targets after independent desktop testing. Confirm actual execution, the scope of runtime dependencies and the remaining host-specific requirements. Avoid claiming device support from object generation alone.
-- [ ] **In progress · F4** — Assess compiler dependencies and language expressiveness for self-hosting. Exercise a compiler component in Jaba. Identify blockers to a complete bootstrap and state the adoption decision.
+- [x] **Evaluated · F4** — Assess compiler dependencies and language expressiveness for self-hosting. Exercise a compiler component in Jaba. Identify blockers to a complete bootstrap and state the adoption decision.
 
 Use the native conformance runs as the baseline. Record the specimen, host, tools, limits, commands and measurements for reproducibility. No experimental backend, public release or site deployment is enabled by this review.
 
@@ -56,3 +56,21 @@ All outputs matched clean builds and the production CLI. An unknown name produce
 The [independent desktop tests](v0.5.md) preceded these experiments. The [browser sandbox](v0.6.md#e3-evidence) executes a checked subset inside a bounded WebAssembly worker with no host imports. The [hosted browser run](https://github.com/hassanraza-ai/jaba/actions/runs/52585984859) covers local download and native replay. Keep the sandbox for lessons. Native I/O and system libraries remain outside its scope.
 
 Clang cross-compiled [one checked addition](../evaluation/backends/portable.jaba) via LLVM for Android API 24 AArch64 and Thumb Cortex-M4. The [emulator](../evaluation/backends/targets.py) executed 28 and 36 bytes of text respectively with no text relocations. Both passed 1,006 inputs, including overflow and output preservation. The host supplies registers, stack and memory. These runs establish instruction-level behavior only. Android still needs NDK linking, application lifecycle and OS testing. A board needs startup code, interrupt and memory layouts, allocation and fault policies. Neither target has passed the standard library or hardware suite.
+
+## F4 · Keep Rust for the compiler
+
+The [Jaba compiler component](../evaluation/bootstrap/src/main.jaba) takes one space-separated expression of up to 63 tokens. It recursively splits at the rightmost operator of lowest precedence, validates integer tokens and emits C17 with checked helpers. Only parsed numbers and fixed operations enter generated source. It supports `جمع`, `منفي`, `ضرب`, their symbols and negative integer literals. It has no parentheses, variables or statements. For example, from a checkout with the release compiler on PATH run the following commands.
+
+```sh
+cd evaluation/bootstrap
+jaba jor kra --release -o /tmp/jaba-expression
+/tmp/jaba-expression '2 جمع 3 ضرب 4' > /tmp/expression.c
+clang-18 -std=c17 /tmp/expression.c -o /tmp/expression
+/tmp/expression
+```
+
+Expect 14. The [comparison](../evaluation/bootstrap/compare.py) passed in debug and release. Eight results matched the native compiler, including Pashto digits, subtraction order, minimum integer and a 32-operand expression. Three overflows returned status 3 with no value where the production compiler reports J5001. Twelve malformed, out-of-range or unsupported invocations failed before emitting C.
+
+Recursive functions, borrowed arrays and checked outcomes work for this parser. Representing arbitrary syntax trees and typed blocks would need richer collections or a measured alternative to arrays of records. The [scanner](../crates/source/Cargo.toml) depends on pinned Unicode identifier and normalization data. The [package resolver](../crates/project/Cargo.toml) needs structured manifest edits, semantic versions and lockfile integrity. The [driver](../crates/jaba/Cargo.toml) still depends on Rust code generation, process management and the native runtime. Replacing these pieces also requires equivalent diagnostics, source positions, cleanup and deterministic builds.
+
+Defer a full bootstrap until a compiler built by the Rust stage can compile its own source. Compare the next two stages' normalized output, diagnostics, memory use and complete conformance runs on each supported desktop. Keep a reproducible Rust bootstrap available until that comparison succeeds.

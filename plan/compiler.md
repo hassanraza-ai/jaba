@@ -25,7 +25,9 @@ Emit a private C17 translation unit and link with Clang and the bundled runtime.
 - Keep the UTF-8 runtime small. Implement it in Rust as a static library with a narrow internal C interface. Define fixed-width scalars and opaque owned handles. The runtime that creates a handle also frees it. Validate C/Rust layouts and prevent unwinding across the boundary.
 - Test debug and optimized builds against identical output, error and cleanup fixtures. Record compile time, executable size, peak memory and runtime. No benchmark claims precede measurement.
 
-## Later evaluation
+## Evaluation policy
+
+The [completed experiments](evaluations.md) retain Rust and C17. New backends and a full bootstrap remain deferred.
 
 Compare direct LLVM, Cranelift and incremental builds against this baseline only after the conformance suite passes. Adopt a second backend only with demonstrated benefit and equal semantics. Extend desktop testing to Windows and macOS before WebAssembly, Android and embedded targets. Evaluate self-hosting once the compiler's own dependencies and syntax are expressible in Jaba.
 

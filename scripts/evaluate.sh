@@ -15,3 +15,4 @@ trap 'rm -rf "$work"' EXIT
 clang-18 --target=aarch64-linux-android24 -O2 -Wno-override-module -c "$work/portable.ll" -o "$work/android.o"
 clang-18 --target=thumbv7em-none-eabi -mthumb -mcpu=cortex-m4 -O2 -Wno-override-module -c "$work/portable.ll" -o "$work/embedded.o"
 python3 "$base/targets.py" "$work"
+python3 evaluation/bootstrap/compare.py "$cli"
