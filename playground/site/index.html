@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ps-PK" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'">
+<title>د ژبې تمرين · Jaba</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="bar">
+<div class="brand"><svg width="42" height="42" viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#125748"/><path d="M8 22 22 8l14 14-14 14Z M15 22l7-7 7 7-7 7Z" fill="none" stroke="#f6cf75" stroke-width="2"/><circle cx="22" cy="22" r="2" fill="white"/></svg>ژبه <span>Jaba</span></div>
+<a href="https://github.com/hassanraza-ai/jaba" rel="noreferrer">د پروژې پاڼه ↖</a>
+</div></header>
+<main>
+<section class="intro"><div><h1>د ژبې تمرين</h1>
+<p>کوډ بدل کړه، بيا يې وچلوه. ستا کوډ په همدې براوزر کښې چلېږي.</p></div>
+<label>مثال <select id="lesson"><option value="score">د نمرو حساب</option><option value="salam">سلام دنيا</option><option value="marks">لړۍ</option><option value="loops">لوپ</option></select></label></section>
+<section class="work">
+<div class="pane"><div class="top"><b dir="ltr">lesson.jaba</b><button id="download">↓ فايل واخله</button></div>
+<textarea id="code" dir="ltr" aria-label="کوډ" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+<div class="foot"><button id="run"><span aria-hidden="true">▶</span> وچلوه</button><kbd dir="ltr">Ctrl + Enter</kbd></div></div>
+<div class="pane output"><div class="top"><b>نتيجه</b><span id="state"></span></div>
+<pre id="output" dir="auto" aria-live="polite"></pre>
+<div class="foot"><button id="clear">پاک کړه</button></div></div>
+</section>
+<details><summary>په خپل کمپيوټر يې څنګه وچلوم؟</summary>
+<p>فايل واخله. د ژبې نوې نسخه نصب کړه او په هماغه فولډر کښې دا کمانډ وچلوه.</p><pre dir="ltr">jaba wachalawa lesson.jaba</pre>
+<p>دلته د شمېرو، ليک، لړيو، شرطونو، لوپونو او کارونو تمرين کولے شې. د فايل، شبکې او نورو کتابتونونو دپاره خپل کمپيوټر وکاروه.</p></details>
+<footer dir="ltr">Jaba · 64 KiB source · 64 MiB memory · 200,000 steps · 3 seconds</footer>
+</main>
+</body></html>

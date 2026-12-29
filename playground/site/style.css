@@ -1,0 +1,26 @@
+*{box-sizing:border-box}body{margin:0;font:18px/1.7 "Noto Sans Arabic","Segoe UI",sans-serif;background:#f6f5ef;color:#163a34}
+header{background:#fffefa;border-bottom:1px solid #dcded5}.bar,main{width:min(1120px,92%);margin:auto}
+.bar,.brand,.intro,.top,.foot,label{display:flex;align-items:center;gap:16px}
+.bar,.top,.intro{justify-content:space-between}.bar{min-height:78px}
+.brand{font-size:27px;font-weight:bold;gap:12px}.brand span{font:600 17px system-ui;color:#51796c}
+a,button{color:#125748;text-underline-offset:5px}a{font-size:16px}
+.intro{margin:36px 0 22px;flex-wrap:wrap}h1{margin:0;font-size:clamp(32px,4.8vw,46px);line-height:1.55}p{margin:4px 0;color:#50645e}
+select,button{font:inherit;cursor:pointer;background:none;padding:4px 14px;border:none;border-radius:9px}
+select{background:#fffefa;color:inherit;border:1px solid #b8c8bd;min-width:178px}
+.work{display:grid;grid-template-columns:1.55fr 1fr;gap:18px}
+.pane{background:#fff;border:1px solid #d7dcd3;border-radius:17px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.top,.foot{padding:10px 18px;min-height:66px}.top{border-bottom:1px solid #dedfd7}
+.top b[dir],kbd,footer{font:14px ui-monospace,monospace}.top b[dir]{padding:3px 8px;color:#175a4c}
+textarea,pre{margin:0;font:18px/1.95 "DejaVu Sans Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4}
+textarea{width:100%;min-height:405px;flex:1;resize:vertical;padding:20px;color:#143d36;border:0}
+.foot{border-top:1px solid #dedfd7;min-height:75px}
+.output{background:#102f2a;color:#fafff5;border-color:#102f2a}.output .top,.output .foot{border-color:#34504c}
+.output pre{padding:20px;flex:1;max-height:540px;overflow:auto;unicode-bidi:plaintext}
+.output button{color:#e3ede7}#state{color:#f6cf75;font-size:15px}
+button:hover{background:#e8ede7}.output button:hover{background:#324e48}
+#run{background:#145b4a;color:white;min-width:140px;font-weight:bold}#run:hover{background:#237560}
+#run span{font-size:14px;color:#ffdc93;margin-left:8px}button:disabled{opacity:.55}
+:focus-visible{outline:3px solid #dc9634;outline-offset:-3px}
+kbd,footer{color:#64736c}details{margin-top:26px}summary{cursor:pointer;font-weight:bold}
+details pre{padding:12px;margin:8px 0;background:white}footer{margin:38px 0;text-align:center;font-size:12px}
+@media(max-width:760px){.work{grid-template-columns:1fr}.intro{margin-top:20px}textarea{min-height:320px}.output pre{min-height:125px}.top,.foot{padding:8px 10px}.foot{min-height:60px}.bar{min-height:66px}}

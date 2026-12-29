@@ -1,0 +1,30 @@
+name: Browser sandbox
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['playground/**', 'scripts/playground.sh', 'tests/playground.py', '.github/workflows/playground.yml']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build independent native and browser engines
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-18 python3-venv
+          rustup target add wasm32-unknown-unknown
+          cargo fetch --locked --manifest-path playground/engine/Cargo.toml
+          scripts/playground.sh
+          cargo build --workspace --release --locked
+      - name: Run browser lessons and compile the download on Linux
+        run: |
+          python3 -m venv "$RUNNER_TEMP/browser"
+          "$RUNNER_TEMP/browser/bin/pip" install playwright==1.56.0
+          CHROMIUM="$(which google-chrome)" "$RUNNER_TEMP/browser/bin/python" tests/playground.py dist/lesson.jaba
+          test "$(target/release/jaba wachalawa dist/lesson.jaba)" = "سلام پښتو"

@@ -143,3 +143,20 @@ Run `jaba badlawal` or `jaba بدلول` in its root to see proposed edits witho
 - `jaba badlawal --apply all` selects both rules.
 
 The tool checks the candidate entry and its imports in memory before writing. Keep changes under version control and rerun `jaba wazmoya` to check project-specific behavior.
+
+## Optional editor and browser
+
+The VS Code extension starts `jaba khidmatgar` for completion, diagnostics, formatting and definitions. See `editors/vscode/README.md` for local packaging. The six command-palette actions launch the same tools used in the terminal.
+
+To try the classroom playground locally, run these commands from a source checkout.
+
+```sh
+rustup target add wasm32-unknown-unknown
+cargo fetch --manifest-path playground/engine/Cargo.toml --locked
+scripts/playground.sh
+python3 -m http.server 8000 --bind 127.0.0.1 --directory dist/playground
+```
+
+Open the loopback address shown in the terminal. Choose an example, edit it and press Ctrl+Enter. Download the source as `lesson.jaba` and run `jaba wachalawa lesson.jaba` locally. Your edits stay in the browser. The page needs an HTTP server only to load its static files.
+
+The browser shares Jaba's scanner, parser, type checker and ownership checks. A fresh WebAssembly worker interprets the checked instructions for each run. It supports the four lessons, scalar arithmetic, text, arrays, control flow and ordinary functions. J6502 means an operation needs native Jaba, including file or network access, tasks and foreign calls. J6501 indicates that the exercise exceeded its limits or the worker stopped. The page allows up to 64 KiB of source and output each, 64 MiB of WebAssembly memory, a 200,000-step budget, 96 call frames and three seconds per run.
