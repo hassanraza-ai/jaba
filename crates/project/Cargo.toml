@@ -9,3 +9,4 @@ jaba-source = { path = "../source" }
 semver = "1"
 serde = { version = "1", features = ["derive"] }
 toml = "0.8.23"
+jaba-syntax = { path = "../syntax" }

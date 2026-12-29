@@ -175,6 +175,7 @@ name = "jaba-project"
 version = "0.3.0-dev"
 dependencies = [
  "jaba-source",
+ "jaba-syntax",
  "semver",
  "serde",
  "toml",

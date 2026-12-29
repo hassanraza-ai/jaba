@@ -23,6 +23,7 @@ struct Sig<'a> {
     result: Id,
 }
 struct World<'a> {
+    starts: &'a [usize],
     registry: data::Registry,
     discarded: Vec<(Id, usize)>,
     bindings: std::collections::HashSet<Id>,
@@ -64,6 +65,7 @@ pub fn check_all(ast: &Ast) -> Result<jaba_ir::Program, Vec<Error>> {
         &expanded
     };
     let mut w = World {
+        starts: &ast.source_starts,
         registry: data::Registry::default(),
         discarded: vec![],
         bindings: Default::default(),
@@ -156,6 +158,10 @@ fn lower<'a>(ast: &'a Ast, w: &mut World<'a>) -> Res<jaba_ir::Program> {
         // forward so each global is added once, before its first use.
         while let Some((name, (_, v))) = ordered.next_if(|(_, (p, _))| *p < f.p) {
             visible.insert(name, v);
+        }
+        // Only the entry file may declare top-level constants.
+        if ast.source_starts.get(1).is_some_and(|base| f.p >= *base) {
+            visible.clear()
         }
         l.scopes[0].constants = visible;
         l.scopes.push(Scope::default());
@@ -499,6 +505,15 @@ impl<'w, 'a> Lower<'w, 'a> {
         if let Some(&k) = self.w.names.get(n) {
             self.w.calls[self.fn_id].push(k);
             let f = self.w.sigs[k].f;
+            if receiver.is_some()
+                && !f.public
+                && self.w.starts.partition_point(|b| *b <= p)
+                    != self.w.starts.partition_point(|b| *b <= f.p)
+            {
+                return Err(err(p, 6018, "دا کار پټ دے")
+                    .related(f.p)
+                    .hint("ښکاره کار_وکړه"));
+            }
             let mut ordered = vec![None; f.params.len()];
             if let Some(r) = receiver {
                 let arg = *self.w.sigs[k].args.first().ok_or_else(bad)?;

@@ -8,6 +8,7 @@ cargo build --workspace --release --locked --offline
 cli="${CARGO_TARGET_DIR:-target}/release/jaba"
 python3 tests/cli.py "$cli"
 python3 tests/projects.py "$cli"
+python3 tests/modules.py "$cli"
 python3 tests/outcomes.py "$cli"
 python3 tests/precision.py "$cli"
 python3 tests/guide.py "$cli" dist/site

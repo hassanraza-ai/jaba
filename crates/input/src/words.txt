@@ -105,3 +105,8 @@ qarz قرض
 intiqal انتقال
 naqal نقل
 hawala حواله
+barkha برخه
+rawra راوړه
+pa_nom په_نوم
+bandal بنډل
+kitabtoon کتابتون

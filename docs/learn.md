@@ -217,3 +217,21 @@ A student and a teacher can both tell us their name. A trait (`خاصيت`) list
 Read `T: پېژندنه` as “any type T that implements پېژندنه”. The compiler builds one version of the greeting for each type. You should see `سلام حسن` and `سلام عمر`. Remove the teacher implementation and check again. J2046 identifies the unmet requirement and the call that needs it.
 
 For a function with two independent type parameters, write `f[T, U]` at the declaration and `f[ليک, هو_نه]` at a call. Each call needs explicit types. Ordinary indexing such as `names[0]` still selects an element.
+
+## Split a project into modules
+
+Open `examples/school` in the development checkout or archive. Run `jaba wachalawa` there. A student can earn two extra points, up to a maximum of 20. You should see 18 and 20.
+
+The first line of `src/حساب.jaba` is `ښکاره برخه حساب`. It declares the public module. Its helper `حد` knows the maximum score and stays private. The function `جمع` is marked `ښکاره` so other files can call it.
+
+In `src/main.jaba`, the selective import `د حساب نه راوړه جمع په_نوم زياتول` gives that function the local name `زياتول`. Try replacing the file with the following equivalent program.
+
+```text
+راوړه حساب
+وليکه(حساب.جمع(16، 2))
+وليکه(حساب.جمع(19، 3))
+```
+
+Run `jaba وګوره` from the folder containing `jaba.toml`. Try `وليکه(حساب.حد())` to trigger J6018. The helper is private, so remove that line to restore the working example.
+
+For a nested module such as `tools.bonus`, save the file at `src/tools/bonus.jaba`. Begin with `ښکاره برخه tools.bonus`. Import it using `راوړه tools.bonus په_نوم b` and call its public functions through `b`. Without a rename the last component, `bonus`, becomes the local name. Use imports at the beginning of a file. Keep statements that run in the project entry file.

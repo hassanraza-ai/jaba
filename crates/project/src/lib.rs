@@ -1,5 +1,7 @@
 //! Project discovery is explicit. Only the selected directory supplies
 //! configuration. Checking a source file never consults a parent manifest.
+mod modules;
+pub use modules::Sources;
 use semver::Version;
 use serde::{Deserialize, Serialize};
 use std::{

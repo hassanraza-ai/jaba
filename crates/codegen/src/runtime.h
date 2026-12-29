@@ -21,6 +21,7 @@ extern size_t jb_live(void);
 static V decimal_sum(V v){V n=jb_sum(v);if(n.tag==1)n.tag=8;return n;}
 static int depth;
 static int fault_line, fault_col;
+static const unsigned char *fault_file;
 static V move_out(V *s){V v=*s; *s=ZERO; return v;}
 static void replace(V *slot,V v){jb_drop(*slot); *slot=v;}
 static V calc(char op,int64_t a,int64_t b){

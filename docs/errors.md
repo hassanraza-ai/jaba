@@ -65,3 +65,7 @@ J2035 means a decimal literal has more than six fractional digits. J5006 means a
 J3004 asks you to bind a reference directly to an existing name. For J3005 check that the original value is mutable. J3006 reports access while another reference is still needed. Finish using that reference before the conflicting operation, or take an independent copy with `نقل`.
 
 J2040 marks duplicate type parameters or a naming conflict. J2041 points to an unknown trait. J2042 reports a repeated implementation. For J2043 compare each method's name, parameters, ownership and result with its declaration. J2044 names a missing method. For J2045 compare the number of type arguments in brackets with the generic function declaration. J2046 means the chosen type needs an implementation of the required trait. J4012 limits expansion of generic functions. Check recursive calls for ever-growing type arguments.
+
+## Projects and modules
+
+J6010 means an import or module name is malformed. Separate names with a single dot. J6011 finds a cycle. Move shared definitions into a third module that both files can import. J6015 asks for an exported module whose full name matches its path. J6016 reports a name collision. Use `په_نوم` to choose a different name. For J6017 check the exact path and file extension. J6018 reports a missing or private member. J6019 keeps executable statements in the entry file.

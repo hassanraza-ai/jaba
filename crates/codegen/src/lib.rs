@@ -86,6 +86,10 @@ fn op(
     }
 }
 pub fn emit(pr: &Program, src: &str, path: &str) -> io::Result<String> {
+    emit_files(pr, &[(0, path, src)])
+}
+/// Offsets in the IR are global. Reset row and column at each file boundary.
+pub fn emit_files(pr: &Program, files: &[(usize, &str, &str)]) -> io::Result<String> {
     let entry = pr
         .entry
         .ok_or_else(|| io::Error::other("شروع يا يوه چلېدونکې کرښه وليکه"))?;
@@ -95,18 +99,29 @@ pub fn emit(pr: &Program, src: &str, path: &str) -> io::Result<String> {
         .bodies
         .iter()
         .flat_map(|b| &b.code)
-        .filter_map(|(p, inst)| matches!(inst, Set(..)).then_some((*p, (1, 1))))
+        .filter_map(|(p, inst)| matches!(inst, Set(..)).then_some((*p, (1, 1, 0))))
         .collect();
-    let (mut line, mut col) = (1, 1);
-    for (p, c) in src.char_indices().chain([(src.len(), '\0')]) {
-        if let Some(v) = positions.get_mut(&p) {
-            *v = (line, col)
-        }
-        if c == '\n' {
-            line += 1;
-            col = 1
-        } else if c != '\u{feff}' {
-            col += 1
+    if files.is_empty() {
+        return Err(io::Error::other("فايل نشته"));
+    }
+    for (id, &(base, path, src)) in files.iter().enumerate() {
+        writeln!(
+            s,
+            "static const unsigned char file{id}[]={};",
+            bytes(path.as_bytes()).trim_start_matches("(const unsigned char[])")
+        )
+        .unwrap();
+        let (mut line, mut col) = (1, 1);
+        for (p, c) in src.char_indices().chain([(src.len(), '\0')]) {
+            if let Some(v) = positions.get_mut(&(p + base)) {
+                *v = (line, col, id)
+            }
+            if c == '\n' {
+                line += 1;
+                col = 1
+            } else if c != '\u{feff}' {
+                col += 1
+            }
         }
     }
     // Each Arc lives through emission. Repeated references to a text
@@ -154,9 +169,9 @@ pub fn emit(pr: &Program, src: &str, path: &str) -> io::Result<String> {
             let st = match inst {
                 Set(dst, x) => {
                     let v = r(*dst);
-                    let (l, c) = positions.get(p).copied().unwrap_or((1, 1));
+                    let (l, c, file) = positions.get(p).copied().unwrap_or((1, 1, 0));
                     format!(
-                        "replace(&{v},{}); if({v}.tag==6){{if(!fault_line){{fault_line={l};fault_col={c};}}out={v};goto cleanup;}}",
+                        "replace(&{v},{}); if({v}.tag==6){{if(!fault_line){{fault_file=file{file};fault_line={l};fault_col={c};}}out={v};goto cleanup;}}",
                         op(x, &r, &mut s, &literals, pr.types[*dst])
                     )
                 }
@@ -176,7 +191,7 @@ pub fn emit(pr: &Program, src: &str, path: &str) -> io::Result<String> {
         )
         .unwrap()
     }
-    writeln!(s,"int main(void){{V result=f{entry}(NULL);if(result.tag==6){{fprintf(stderr,\"%s:%d:%d J500%d غلطي — %s\\n\",{},fault_line,fault_col,(int)result.n,message(result.n));return 3;}}jb_drop(result);return jb_live()?4:0;}}",bytes(path.as_bytes())).unwrap();
+    writeln!(s,"int main(void){{V result=f{entry}(NULL);if(result.tag==6){{fprintf(stderr,\"%s:%d:%d J500%d غلطي — %s\\n\",fault_file ? fault_file : file0,fault_line,fault_col,(int)result.n,message(result.n));return 3;}}jb_drop(result);return jb_live()?4:0;}}").unwrap();
     Ok(s)
 }
 fn digest(p: &Path) -> io::Result<String> {

@@ -62,6 +62,8 @@ pub struct Function {
 }
 #[derive(Debug, Default, Clone)]
 pub struct Program {
+    /// First global byte of each source file, in load order.
+    pub source_starts: Vec<usize>,
     pub traits: Vec<Trait>,
     pub implementations: Vec<Implementation>,
     pub funcs: Vec<Function>,

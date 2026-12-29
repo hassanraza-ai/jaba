@@ -112,43 +112,51 @@ fn cli() -> io::Result<i32> {
     if action == "input" {
         return jaba_input::session(path.as_ref()).map(|_| 0);
     }
-    let mut bytes = vec![];
-    fs::File::open(&path)?
-        .take(4194305)
-        .read_to_end(&mut bytes)?;
-    if bytes.len() > 4194304 {
-        return Err(io::Error::other("فايل د 4 MiB نه لوے دے"));
-    }
-    let src = match std::str::from_utf8(&bytes) {
-        Ok(s) => s,
-        Err(e) => {
-            let s = std::str::from_utf8(&bytes[..e.valid_up_to()]).unwrap();
-            eprintln!("{}", err(s.len(), 1, "ناسم UTF-8").render(&path, s, &mode));
-            return Ok(1);
+    let mut sources = jaba_project::Sources::default();
+    let ast = if let Some(project) = &project {
+        let result = project.parse(&mut sources);
+        for w in std::mem::take(&mut sources.warnings) {
+            eprintln!("{}", sources.render(w, &mode))
         }
+        result
+    } else {
+        let mut bytes = vec![];
+        fs::File::open(&path)?
+            .take(4194305)
+            .read_to_end(&mut bytes)?;
+        if bytes.len() > 4194304 {
+            return Err(io::Error::other("فايل د 4 MiB نه لوے دے"));
+        }
+        let src = match std::str::from_utf8(&bytes) {
+            Ok(s) => s,
+            Err(e) => {
+                let s = std::str::from_utf8(&bytes[..e.valid_up_to()]).unwrap();
+                eprintln!("{}", err(s.len(), 1, "ناسم UTF-8").render(&path, s, &mode));
+                return Ok(1);
+            }
+        };
+
+        sources.files.push((0, path.clone(), src.to_owned()));
+        jaba_source::scan(src).and_then(|(tokens, w)| {
+            for d in w {
+                eprintln!("{}", d.render(&path, src, &mode))
+            }
+            jaba_syntax::parse(tokens)
+        })
     };
     let report = |mut ds: Vec<Error>| {
         ds.sort_by_key(|e| e.p);
         if ds.len() > 20 && !ds[0].warning {
             ds.truncate(20);
-            ds.push(err(src.len(), 12, "نورې غلطۍ هم شته"))
+            ds.push(err(0, 12, "نورې غلطۍ هم شته"))
         }
         for d in ds {
-            eprintln!("{}", d.render(&path, src, &mode))
+            eprintln!("{}", sources.render(d, &mode))
         }
     };
-    let tokens = match jaba_source::scan(src) {
-        Ok((ts, w)) => {
-            report(w);
-            ts
-        }
-        Err(e) => {
-            report(e);
-            return Ok(1);
-        }
-    };
-    let ast = match jaba_syntax::parse(tokens) {
-        Ok(a) => a,
+
+    let ast = match ast {
+        Ok(ast) => ast,
         Err(e) => {
             report(e);
             return Ok(1);
@@ -168,7 +176,12 @@ fn cli() -> io::Result<i32> {
         report(vec![err(0, 2012, "شروع يا يوه چلېدونکې کرښه وليکه")]);
         return Ok(1);
     }
-    let c = jaba_codegen::emit(&program, src, &path)?;
+    let files: Vec<_> = sources
+        .files
+        .iter()
+        .map(|(base, path, text)| (*base, path.as_str(), text.as_str()))
+        .collect();
+    let c = jaba_codegen::emit_files(&program, &files)?;
     if action == "run" {
         return jaba_codegen::run(&c, opt);
     }
