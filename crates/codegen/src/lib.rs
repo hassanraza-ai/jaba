@@ -1,1 +1,220 @@
-
+//! C17 lowering and private build directory management.
+use jaba_ir::{Inst::*, *};
+use sha2::{Digest, Sha256};
+use std::{
+    collections::HashMap,
+    fmt::Write as _,
+    fs, io,
+    path::{Path, PathBuf},
+    process::Command,
+};
+fn bytes(v: &[u8]) -> String {
+    let mut s = String::from("(const unsigned char[]){");
+    for b in v {
+        write!(s, "{b},").unwrap()
+    }
+    s.push_str("0}");
+    s
+}
+fn op(x: &Op, slot: &impl Fn(Id) -> String) -> String {
+    let r = slot;
+    match x {
+        Op::Literal(l) => match l {
+            Lit::Unit => "ZERO".into(),
+            Lit::Int(i64::MIN) => "NUM(INT64_MIN)".into(),
+            Lit::Int(n) => format!("NUM({n}LL)"),
+            Lit::Bool(b) => format!("BOOL({})", *b as i32),
+            Lit::Char(c) => format!("(V){{3,{}}}", *c as u32),
+            Lit::Text(s) => format!("jb_text({},{})", bytes(s.as_bytes()), s.len()),
+        },
+        Op::Read(a, m) => {
+            if *m {
+                format!("move_out(&{})", r(*a))
+            } else {
+                format!("jb_copy({})", r(*a))
+            }
+        }
+        Op::Unary("!", a) => format!("BOOL(!{}.n)", r(*a)),
+        Op::Unary(_, a) => format!("calc('-',0,{}.n)", r(*a)),
+        Op::Binary(o, a, b) => {
+            let (a, b) = (r(*a), r(*b));
+            match *o {
+                "==" => format!("BOOL(jb_equal({a},{b}))"),
+                "!=" => format!("BOOL(!jb_equal({a},{b}))"),
+                "<" | ">" | "<=" | ">=" => format!("BOOL({a}.n{o}{b}.n)"),
+                _ => format!("calc('{}',{a}.n,{b}.n)", if *o == "**" { "^" } else { o }),
+            }
+        }
+        Op::Index(a, i) => format!("jb_index({},{})", r(*a), r(*i)),
+        Op::Builtin(f, args) => format!(
+            "jb_{f}({})",
+            args.iter().map(|&i| r(i)).collect::<Vec<_>>().join(",")
+        ),
+        Op::Array(v) | Op::Format(v) => {
+            let mut s = String::from("jb_list((V[]){");
+            for &i in v {
+                write!(s, "{},", r(i)).unwrap()
+            }
+            format!(
+                "{s}ZERO}},{},{})",
+                v.len(),
+                matches!(x, Op::Format(_)) as i32
+            )
+        }
+        Op::Call(i, args) => {
+            let mut s = format!("f{i}((V[]){{");
+            for arg in args {
+                write!(s, "{},", arg.map_or("(V){-1,0}".to_string(), r)).unwrap()
+            }
+            s.push_str("ZERO})");
+            s
+        }
+    }
+}
+pub fn emit(pr: &Program, src: &str, path: &str) -> io::Result<String> {
+    let entry = pr
+        .entry
+        .ok_or_else(|| io::Error::other("شروع يا يوه چلېدونکې کرښه وليکه"))?;
+    pr.verify().map_err(|e| io::Error::other(e.msg))?;
+    let mut s = include_str!("runtime.h").to_string();
+    let mut positions = HashMap::new();
+    let (mut line, mut col) = (1, 1);
+    for (p, c) in src.char_indices().chain([(src.len(), '\0')]) {
+        positions.insert(p, (line, col));
+        if c == '\n' {
+            line += 1;
+            col = 1
+        } else if c != '\u{feff}' {
+            col += 1
+        }
+    }
+    for i in 0..pr.bodies.len() {
+        writeln!(s, "static V f{i}(V *args);").unwrap()
+    }
+    for (i, b) in pr.bodies.iter().enumerate() {
+        let slots: HashMap<_, _> = b.regs.iter().enumerate().map(|(i, &r)| (r, i)).collect();
+        let r = |id| format!("r[{}]", slots[&id]);
+        let n = slots.len().max(1);
+        writeln!(s,"static V f{i}(V *args){{\nif(depth>=512)return FAIL(8);\nV *r=calloc({n},sizeof(V));if(!r)return FAIL(7);\n++depth;\nV out=ZERO;").unwrap();
+        for (idx, &a) in b.params.iter().enumerate() {
+            writeln!(s, "if(args[{idx}].tag>=0){}=jb_copy(args[{idx}]);", r(a)).unwrap()
+        }
+        for (p, inst) in &b.code {
+            let st = match inst {
+                Set(dst, x) => {
+                    let v = r(*dst);
+                    let (l, c) = positions.get(p).copied().unwrap_or((1, 1));
+                    format!(
+                        "replace(&{v},{}); if({v}.tag==6){{if(!fault_line){{fault_line={l};fault_col={c};}}out={v};goto cleanup;}}",
+                        op(x, &r)
+                    )
+                }
+                Drop(a) => format!("replace(&{},ZERO);", r(*a)),
+                Label(l) => format!("L{l}: ;"),
+                Jump(l) => format!("goto L{l};"),
+                False(a, l) => format!("if(!{}.n)goto L{l};", r(*a)),
+                Supplied(a, l) => format!("if(args[{a}].tag>=0)goto L{l};"),
+                Return(a) => format!("out=move_out(&{});goto cleanup;", r(*a)),
+            };
+            writeln!(s, "{st}").unwrap()
+        }
+        writeln!(
+            s,
+            "cleanup: for(size_t i={n};i>0;i--)jb_drop(r[i-1]);free(r);--depth;return out;}}"
+        )
+        .unwrap()
+    }
+    writeln!(s,"int main(void){{V result=f{entry}(NULL);if(result.tag==6){{fprintf(stderr,\"%s:%d:%d J500%d غلطي — %s\\n\",{},fault_line,fault_col,(int)result.n,message(result.n));return 3;}}jb_drop(result);return jb_live()?4:0;}}",bytes(path.as_bytes())).unwrap();
+    Ok(s)
+}
+fn digest(p: &Path) -> io::Result<String> {
+    use std::io::Read;
+    let mut file = fs::File::open(p)?;
+    let mut sha = Sha256::new();
+    let mut buf = [0; 65536];
+    loop {
+        let n = file.read(&mut buf)?;
+        if n == 0 {
+            break;
+        }
+        sha.update(&buf[..n]);
+    }
+    Ok(format!("{:x}", sha.finalize()))
+}
+fn archive() -> io::Result<PathBuf> {
+    let exe = std::env::current_exe()?;
+    let dir = exe.parent().unwrap();
+    [
+        dir.join("libjaba_runtime.a"),
+        dir.join("../lib/libjaba_runtime.a"),
+    ]
+    .into_iter()
+    .find(|p| p.is_file())
+    .ok_or_else(|| io::Error::other("libjaba_runtime.a نشته — cargo build --workspace --locked"))
+}
+pub fn build(source: &str, out: &Path, opt: bool) -> io::Result<()> {
+    let parent = out
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or(Path::new("."))
+        .canonicalize()?;
+    let path = parent.join(
+        out.file_name()
+            .ok_or_else(|| io::Error::other("ناسم نوم"))?,
+    );
+    let meta = parent.join(format!(
+        ".{}.jaba-build",
+        path.file_name().unwrap().to_string_lossy()
+    ));
+    let owned = match path.symlink_metadata() {
+        Ok(m) => {
+            m.is_file()
+                && meta.symlink_metadata().is_ok_and(|m| m.is_file())
+                && fs::read_to_string(&meta)? == digest(&path)?
+        }
+        Err(e) if e.kind() == io::ErrorKind::NotFound => false,
+        Err(e) => return Err(e),
+    };
+    if !owned && (path.symlink_metadata().is_ok() || meta.symlink_metadata().is_ok()) {
+        return Err(io::Error::other("فايل شته — بل نوم د -o سره ورکړه"));
+    }
+    let dir = tempfile::Builder::new()
+        .prefix(".jaba-")
+        .tempdir_in(&parent)?;
+    let input = dir.path().join("native.c");
+    let output = dir.path().join("app");
+    fs::write(&input, source)?;
+    let rt = archive()?;
+    let res = Command::new("clang-18")
+        .env_remove("CFLAGS")
+        .env_remove("LDFLAGS")
+        .args(["-std=c17", if opt { "-O2" } else { "-O0" }])
+        .arg(&input)
+        .arg(rt)
+        .args(["-ldl", "-lpthread", "-lm", "-o"])
+        .arg(&output)
+        .output()
+        .map_err(|e| io::Error::other(format!("clang-18: {e}")))?;
+    if !res.status.success() {
+        return Err(io::Error::other(String::from_utf8_lossy(&res.stderr)));
+    }
+    let stamp = dir.path().join("stamp");
+    fs::write(&stamp, digest(&output)?)?;
+    if owned {
+        fs::rename(output, path)?;
+        fs::rename(stamp, meta)?
+    } else {
+        fs::hard_link(&stamp, &meta)?;
+        if let Err(e) = fs::hard_link(&output, path) {
+            let _ = fs::remove_file(meta);
+            return Err(e);
+        }
+    }
+    Ok(())
+}
+pub fn run(source: &str, opt: bool) -> io::Result<i32> {
+    let dir = tempfile::tempdir()?;
+    let out = dir.path().join("prog");
+    build(source, &out, opt)?;
+    Ok(Command::new(out).status()?.code().unwrap_or(3))
+}

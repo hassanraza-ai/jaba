@@ -1,1 +1,279 @@
-
+//! Offline composer. Text is converted only on an explicit Tab.
+use std::{
+    fs,
+    io::{self, IsTerminal, Read, Write},
+    path::Path,
+    process::{Command, Stdio},
+};
+const VOCAB: &str = include_str!("words.txt");
+const LETTERS: &str = "ابتټثجځچڅحخدډذرړزژږسشښصضطظعغفقکګلمنوهۀيېیۍئآے";
+struct Terminal(Option<String>);
+fn stty(flags: &[&str]) -> io::Result<String> {
+    let r = Command::new("stty")
+        .args(flags)
+        .stdin(Stdio::inherit())
+        .output()?;
+    if !r.status.success() {
+        return Err(io::Error::other("stty"));
+    }
+    Ok(String::from_utf8_lossy(&r.stdout).trim().to_owned())
+}
+impl Drop for Terminal {
+    fn drop(&mut self) {
+        if let Some(s) = &self.0 {
+            let _ = stty(&[s]);
+            print!("\x1b[?2004l");
+            let _ = io::stdout().flush();
+        }
+    }
+}
+fn choices(word: &str, source: &str) -> Vec<String> {
+    let mut out = vec![];
+    for row in VOCAB.lines() {
+        let Some((roman, pashto)) = row.split_once(' ') else {
+            continue;
+        };
+        if word.eq_ignore_ascii_case(roman) && !out.iter().any(|s| s == pashto) {
+            out.push(pashto.to_string())
+        }
+    }
+    if let Some(c) = word
+        .strip_prefix("letter")
+        .and_then(|i| i.parse::<usize>().ok())
+        .and_then(|i| LETTERS.chars().nth(i))
+    {
+        out.push(c.to_string())
+    }
+    if !word.is_empty() {
+        for n in source.split(|x: char| !x.is_alphanumeric() && x != '_') {
+            if n != word
+                && n.starts_with(word)
+                && jaba_source::ident(n)
+                && !out.iter().any(|s| s == n)
+            {
+                out.push(n.into());
+                if out.len() >= 9 {
+                    break;
+                }
+            }
+        }
+    }
+    out
+}
+fn previous_word(s: &str) -> usize {
+    s.trim_end_matches(|c: char| c.is_alphanumeric() || c == '_')
+        .len()
+}
+fn visible(s: &str) -> String {
+    s.chars()
+        .map(|x| {
+            if x.is_control() && x != '\n' || jaba_source::bidi(x) {
+                '�'
+            } else {
+                x
+            }
+        })
+        .collect()
+}
+pub fn session(path: &Path) -> io::Result<()> {
+    let original = match path.symlink_metadata() {
+        Ok(m) if m.is_file() && m.len() <= 4194304 => Some(fs::read_to_string(path)?),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => None,
+        _ => return Err(io::Error::other("ناسم فايل")),
+    };
+    let mut source = original.clone().unwrap_or_default();
+    let live = io::stdin().is_terminal();
+    let _terminal = if live {
+        let old = stty(&["-g"])?;
+        stty(&["-icanon", "-echo", "-isig", "min", "1", "time", "0"])?;
+        print!("\x1b[?2004h");
+        Terminal(Some(old))
+    } else {
+        Terminal(None)
+    };
+    println!("Tab → پښتو | Esc → لغوه | Ctrl-Z → واپس\n:letters  :undo  :preview  :save  :quit");
+    if original.is_some() {
+        println!("{}", visible(&source))
+    }
+    let mut line = String::new();
+    let mut before = None;
+    let mut menu: Vec<String> = Vec::new();
+    let mut bytes = io::stdin().lock().bytes();
+    let mut save = false;
+    let mut paste = false;
+    loop {
+        if live {
+            print!("\r\x1b[2K> {}", visible(&line));
+            io::stdout().flush()?
+        }
+        let Some(b) = bytes.next() else { return Ok(()) };
+        let b = b?;
+        if b == 27 {
+            if let Some(old) = before.take() {
+                line = old
+            }
+            menu.clear();
+            if live {
+                stty(&["min", "0", "time", "1"])?;
+                let mut buf = String::new();
+                for _ in 0..6 {
+                    let Some(Ok(c)) = bytes.next() else { break };
+                    buf.push(c as char);
+                    if buf.len() == 1 && c != b'[' {
+                        line.push(c as char);
+                        break;
+                    }
+                    if c == b'~' || c.is_ascii_alphabetic() {
+                        break;
+                    }
+                }
+                stty(&["min", "1", "time", "0"])?;
+                if buf == "[200~" {
+                    paste = true
+                }
+                if buf == "[201~" {
+                    paste = false
+                }
+            }
+            continue;
+        }
+        if paste {
+            if b >= 32 || matches!(b, b'\n' | b'\t') {
+                line.push(read_char(b, &mut bytes)?)
+            }
+        } else if !menu.is_empty() && matches!(b, b'1'..=b'9') {
+            if let Some(s) = menu.get((b - b'1') as usize) {
+                before = Some(line.clone());
+                line.truncate(previous_word(&line));
+                line.push_str(s)
+            }
+            menu.clear()
+        } else {
+            match b {
+                3 | 4 => return Ok(()),
+                8 | 127 => {
+                    line.pop();
+                    before = None;
+                    menu.clear()
+                }
+                26 => {
+                    if let Some(s) = before.take() {
+                        line = s
+                    }
+                }
+                21 => {
+                    line.clear();
+                    menu.clear();
+                    before = None
+                }
+                9 => {
+                    let j = previous_word(&line);
+                    menu = choices(&line[j..], &source);
+                    if menu.len() == 1 {
+                        before = Some(line.clone());
+                        line.truncate(j);
+                        line.push_str(&menu[0]);
+                        menu.clear()
+                    } else if !menu.is_empty() {
+                        println!();
+                        for (i, v) in menu.iter().enumerate() {
+                            println!("{} {v}", i + 1)
+                        }
+                    }
+                }
+                10 | 13 => {
+                    if live {
+                        println!()
+                    }
+                    if save {
+                        if line == "yes" || line == "هو" {
+                            let dir = path
+                                .parent()
+                                .filter(|d| !d.as_os_str().is_empty())
+                                .unwrap_or(Path::new("."));
+                            let mut temp = tempfile::NamedTempFile::new_in(dir)?;
+                            temp.write_all(source.as_bytes())?;
+                            if let Some(contents) = &original {
+                                if !path.symlink_metadata()?.is_file()
+                                    || *contents != fs::read_to_string(path)?
+                                {
+                                    return Err(io::Error::other("فايل بدل شوے دے"));
+                                }
+                                temp.persist(path).map_err(|e| e.error)?;
+                            } else {
+                                temp.persist_noclobber(path).map_err(|e| e.error)?;
+                            }
+                            return Ok(());
+                        }
+                        save = false;
+                    } else {
+                        match line.as_str() {
+                            ":quit" => return Ok(()),
+                            ":letters" => {
+                                for (i, c) in LETTERS.chars().enumerate() {
+                                    print!("letter{i} {c}  ")
+                                }
+                                println!()
+                            }
+                            ":preview" | ":save" => {
+                                println!("{}", visible(&source));
+                                if line == ":save" {
+                                    println!("خوندي کول؟ هو / yes");
+                                    save = true
+                                }
+                            }
+                            ":undo" => source.truncate(
+                                source
+                                    .trim_end_matches('\n')
+                                    .rfind('\n')
+                                    .map_or(0, |n| n + 1),
+                            ),
+                            _ => {
+                                if !source.is_empty() && !source.ends_with('\n') {
+                                    source.push('\n')
+                                }
+                                source.push_str(&line);
+                                source.push('\n')
+                            }
+                        }
+                    }
+                    before = None;
+                    line.clear();
+                    menu.clear()
+                }
+                32..=255 => {
+                    line.push(read_char(b, &mut bytes)?);
+                    before = None;
+                    menu.clear()
+                }
+                _ => {}
+            }
+        }
+        if line.len() + source.len() > 4194304 {
+            return Err(io::Error::other("4 MiB"));
+        }
+    }
+}
+fn read_char(b: u8, iter: &mut impl Iterator<Item = io::Result<u8>>) -> io::Result<char> {
+    let mut buf = vec![b];
+    while buf.len() <= 4 {
+        if let Ok(s) = std::str::from_utf8(&buf) {
+            return Ok(s.chars().next().unwrap());
+        }
+        if buf.len() == 4 {
+            break;
+        }
+        buf.push(iter.next().ok_or_else(|| io::Error::other("UTF-8"))??)
+    }
+    Err(io::Error::other("UTF-8"))
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn hints() {
+        assert_eq!(choices("walika", ""), ["وليکه"]);
+        assert_eq!(choices("Kar_oka", ""), ["کار_وکړه"]);
+        assert_eq!(choices("نو", "نوم نور"), ["نوم", "نور"]);
+    }
+}

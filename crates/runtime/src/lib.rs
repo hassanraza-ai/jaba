@@ -1,1 +1,188 @@
-
+//! Single-threaded preview runtime. No Rust pointer is exposed as a Jaba
+//! integer. A frame releases its opaque slots on every exit edge.
+use std::{cell::RefCell, io::Write, rc::Rc};
+use unicode_segmentation::UnicodeSegmentation;
+#[derive(Clone, Debug, PartialEq)]
+enum Data {
+    Int(i64),
+    Bool(bool),
+    Char(char),
+    Text(Rc<str>),
+    Array(Rc<[Data]>),
+}
+impl Data {
+    fn render(&self) -> String {
+        match self {
+            Self::Int(n) => n.to_string(),
+            Self::Bool(b) => if *b { "سم" } else { "ناسم" }.to_string(),
+            Self::Char(c) => c.to_string(),
+            Self::Text(s) => s.to_string(),
+            Self::Array(_) => String::new(),
+        }
+    }
+}
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct V {
+    tag: i64,
+    n: i64,
+}
+const EMPTY: V = V { tag: 0, n: 0 };
+fn fault(n: i64) -> V {
+    V { tag: 6, n }
+}
+#[derive(Default)]
+struct Store {
+    values: Vec<Option<Data>>,
+    free: Vec<usize>,
+}
+thread_local! {static HEAP:RefCell<Store>=RefCell::default();}
+fn read(v: V) -> Option<Data> {
+    match v.tag {
+        1 => Some(Data::Int(v.n)),
+        2 => Some(Data::Bool(v.n != 0)),
+        3 => char::from_u32(v.n as u32).map(Data::Char),
+        4 | 5 => HEAP.with_borrow(|h| h.values.get(v.n as usize)?.clone()),
+        _ => None,
+    }
+}
+fn put(value: Data) -> V {
+    match value {
+        Data::Int(n) => V { tag: 1, n },
+        Data::Bool(b) => V {
+            tag: 2,
+            n: b as i64,
+        },
+        Data::Char(c) => V {
+            tag: 3,
+            n: c as i64,
+        },
+        _ => HEAP.with_borrow_mut(|h| {
+            let tag = if matches!(value, Data::Text(_)) { 4 } else { 5 };
+            let id = if let Some(i) = h.free.pop() {
+                h.values[i] = Some(value);
+                i
+            } else {
+                h.values.push(Some(value));
+                h.values.len() - 1
+            };
+            V { tag, n: id as i64 }
+        }),
+    }
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn jb_drop(v: V) {
+    if matches!(v.tag, 4 | 5) {
+        HEAP.with_borrow_mut(|h| {
+            let id = v.n as usize;
+            if h.values.get_mut(id).and_then(Option::take).is_some() {
+                h.free.push(id)
+            }
+        })
+    }
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn jb_copy(v: V) -> V {
+    if v.tag < 4 {
+        v
+    } else {
+        read(v).map_or(fault(9), put)
+    }
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn jb_live() -> usize {
+    HEAP.with_borrow(|h| h.values.len() - h.free.len())
+}
+/// # Safety
+/// The generated caller passes a non-null address of a live byte array
+/// containing at least len initialized bytes for the duration of this call.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn jb_text(bytes: *const u8, len: usize) -> V {
+    // SAFETY: generated literal storage outlives the copy.
+    let data = unsafe { std::slice::from_raw_parts(bytes, len) };
+    std::str::from_utf8(data).map_or(fault(9), |s| put(Data::Text(s.into())))
+}
+/// # Safety
+/// The caller owns a contiguous initialized V array for the whole call.
+/// Empty lists use a one-element sentinel with a logical length of zero.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn jb_list(items: *const V, len: usize, format: i32) -> V {
+    // SAFETY: the generated C array provides exactly these slots.
+    let slice = unsafe { std::slice::from_raw_parts(items, len) };
+    let mut text = String::new();
+    let mut data = Vec::new();
+    for &v in slice {
+        let Some(x) = read(v) else { return fault(9) };
+        if format != 0 {
+            let part = x.render();
+            if text.len().saturating_add(part.len()) > 64 * 1024 * 1024 {
+                return fault(7);
+            }
+            text.push_str(&part)
+        } else {
+            data.push(x)
+        }
+    }
+    if format != 0 {
+        put(Data::Text(text.into()))
+    } else {
+        put(Data::Array(data.into()))
+    }
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn jb_index(v: V, i: V) -> V {
+    if let Some(Data::Array(a)) = read(v) {
+        a.get(i.n as usize).cloned().map_or(fault(4), put)
+    } else {
+        fault(9)
+    }
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn jb_equal(a: V, b: V) -> i32 {
+    (read(a) == read(b)) as i32
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn jb_len(v: V) -> V {
+    match read(v) {
+        Some(Data::Text(s)) => put(Data::Int(s.graphemes(true).count() as i64)),
+        Some(Data::Array(a)) => put(Data::Int(a.len() as i64)),
+        _ => fault(9),
+    }
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn jb_sum(v: V) -> V {
+    let Some(Data::Array(a)) = read(v) else {
+        return fault(9);
+    };
+    let mut n = 0i64;
+    for x in a.iter() {
+        let Data::Int(b) = x else { return fault(9) };
+        let Some(next) = n.checked_add(*b) else {
+            return fault(1);
+        };
+        n = next
+    }
+    put(Data::Int(n))
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn jb_count(v: V, w: V) -> V {
+    match (read(v), read(w)) {
+        (Some(Data::Array(a)), Some(x)) => {
+            put(Data::Int(a.iter().filter(|y| **y == x).count() as i64))
+        }
+        _ => fault(9),
+    }
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn jb_print(v: V) -> V {
+    if let Some(x) = read(v) {
+        let mut out = std::io::stdout().lock();
+        if writeln!(out, "{}", x.render())
+            .and_then(|_| out.flush())
+            .is_ok()
+        {
+            return EMPTY;
+        }
+    }
+    fault(5)
+}

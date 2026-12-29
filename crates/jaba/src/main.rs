@@ -1,3 +1,150 @@
-fn main() {
-    println!("Jaba {}", env!("CARGO_PKG_VERSION"));
+use jaba_source::{Error, err};
+use std::{
+    env, fs,
+    io::{self, Read},
+    path::PathBuf,
+    process::ExitCode,
+};
+
+const HELP: &str = "Jaba · ژبه
+مرسته       jaba mrasta
+وليکه       jaba walika salam.jaba
+وګوره       jaba wagora salam.jaba
+جوړ کړه     jaba jor kra salam.jaba [-o app] [--release]
+وچلوه      jaba wachalawa salam.jaba [--release]
+--diagnostics=normal|beginner|expert|machine
+--version";
+fn main() -> ExitCode {
+    match std::thread::Builder::new()
+        .stack_size(32 * 1024 * 1024)
+        .spawn(cli)
+    {
+        Ok(h) => match h.join() {
+            Ok(Ok(c)) => ExitCode::from(c as u8),
+            Ok(Err(e)) => {
+                eprintln!("غلطي — {e}");
+                ExitCode::from(2)
+            }
+            Err(_) => ExitCode::from(4),
+        },
+        Err(e) => {
+            eprintln!("{e}");
+            ExitCode::from(4)
+        }
+    }
+}
+fn cli() -> io::Result<i32> {
+    let mut args = env::args().skip(1);
+    let cmd = args.next().unwrap_or_default();
+    let action = match cmd.as_str() {
+        "" | "mrasta" | "مرسته" | "--help" => {
+            println!("{HELP}");
+            return Ok(0);
+        }
+        "--version" => {
+            println!("Jaba {}", env!("CARGO_PKG_VERSION"));
+            return Ok(0);
+        }
+        "جوړ" | "jor"
+            if args.next().as_deref() == Some(if cmd == "jor" { "kra" } else { "کړه" }) =>
+        {
+            "build"
+        }
+        "وچلوه" | "wachalawa" => "run",
+        "وګوره" | "wagora" => "check",
+        "وليکه" | "walika" => "input",
+        _ => return Err(io::Error::other(HELP)),
+    };
+    let mut file = None;
+    let mut mode = "normal".to_owned();
+    let mut out = None;
+    let mut opt = false;
+    while let Some(arg) = args.next() {
+        match arg.as_str() {
+            "-o" if action == "build" && out.is_none() => {
+                out = Some(PathBuf::from(
+                    args.next().ok_or_else(|| io::Error::other(HELP))?,
+                ))
+            }
+            "--release" => opt = true,
+            s if s.starts_with("--diagnostics=") => {
+                mode = s[14..].to_owned();
+                if !matches!(mode.as_str(), "normal" | "beginner" | "expert" | "machine") {
+                    return Err(io::Error::other(HELP));
+                }
+            }
+            s if !s.starts_with('-') && s.ends_with(".jaba") && file.is_none() => file = Some(arg),
+            _ => return Err(io::Error::other(HELP)),
+        }
+    }
+    let path = file.ok_or_else(|| io::Error::other(HELP))?;
+    if action == "input" {
+        return jaba_input::session(path.as_ref()).map(|_| 0);
+    }
+    let mut bytes = vec![];
+    fs::File::open(&path)?
+        .take(4194305)
+        .read_to_end(&mut bytes)?;
+    if bytes.len() > 4194304 {
+        return Err(io::Error::other("فايل د 4 MiB نه لوے دے"));
+    }
+    let src = match std::str::from_utf8(&bytes) {
+        Ok(s) => s,
+        Err(e) => {
+            let s = std::str::from_utf8(&bytes[..e.valid_up_to()]).unwrap();
+            eprintln!("{}", err(s.len(), 1, "ناسم UTF-8").render(&path, s, &mode));
+            return Ok(1);
+        }
+    };
+    let report = |mut ds: Vec<Error>| {
+        ds.sort_by_key(|e| e.p);
+        if ds.len() > 20 {
+            ds.truncate(20);
+            ds.push(err(src.len(), 12, "نورې غلطۍ هم شته"))
+        }
+        for d in ds {
+            eprintln!("{}", d.render(&path, src, &mode))
+        }
+    };
+    let tokens = match jaba_source::scan(src) {
+        Ok((ts, w)) => {
+            report(w);
+            ts
+        }
+        Err(e) => {
+            report(e);
+            return Ok(1);
+        }
+    };
+    let ast = match jaba_syntax::parse(tokens) {
+        Ok(a) => a,
+        Err(e) => {
+            report(e);
+            return Ok(1);
+        }
+    };
+    let program = match jaba_check::check(&ast) {
+        Ok(ir) => ir,
+        Err(e) => {
+            report(vec![e]);
+            return Ok(1);
+        }
+    };
+    if action == "check" {
+        return Ok(0);
+    }
+    if program.entry.is_none() {
+        report(vec![err(0, 2012, "شروع يا يوه چلېدونکې کرښه وليکه")]);
+        return Ok(1);
+    }
+    let c = jaba_codegen::emit(&program, src, &path)?;
+    if action == "run" {
+        return jaba_codegen::run(&c, opt);
+    }
+    let dst = out.unwrap_or_else(|| PathBuf::from(&path).with_extension(""));
+    if dst.extension().is_some_and(|x| x == "jaba") {
+        return Err(io::Error::other("بل نوم ورکړه"));
+    }
+    jaba_codegen::build(&c, &dst, opt)?;
+    Ok(0)
 }
