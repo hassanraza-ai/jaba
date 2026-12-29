@@ -5,6 +5,7 @@ mod binary;
 mod bridge;
 mod collections;
 mod database;
+mod debug;
 mod formats;
 mod graphics;
 mod input;

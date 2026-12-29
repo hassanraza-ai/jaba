@@ -85,6 +85,9 @@ pub struct Body {
     pub params: Vec<Id>,
     pub regs: Vec<Id>,
     pub code: Vec<(usize, Inst)>,
+    /// Statement boundaries (instruction index, original byte offset).
+    pub statements: Vec<(usize, usize)>,
+    pub locals: Vec<(Id, String)>,
 }
 #[derive(Debug)]
 pub struct Export {

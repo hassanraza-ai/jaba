@@ -48,7 +48,7 @@ unsafe extern "C" {
 "#,
     );
     let mut symbols = vec![];
-    let mut native = translation_unit(pr, files)?;
+    let mut native = translation_unit(pr, files, false)?;
     native.push_str("\n#define JABA_BUILD\n#include \"lib/jaba.h\"\n");
     native.push_str(include_str!("abi.c"));
     for f in &pr.exports {

@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
-name=jaba-0.5.0-dev-linux-x86_64
+name=jaba-0.6.0-dev-linux-x86_64
 (cd dist && sha256sum -c "$name.tar.gz.sha256")
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -36,6 +36,7 @@ python3 tests/projects.py "$cli"
 python3 tests/modules.py "$cli"
 python3 tests/packages.py "$cli"
 python3 tests/tools.py "$cli"
+python3 tests/terminal.py "$cli"
 timeout 40 python3 tests/lsp.py "$cli"
 python3 tests/outcomes.py "$cli"
 python3 tests/report.py "$cli"

@@ -11,14 +11,14 @@ Use Ubuntu 24.04 on an x86-64 computer. Install `clang-18` and `build-essential`
 If you have the candidate archive, compare its hash with the trusted review record. From the directory with the archive and checksum, run the following in a terminal.
 
 ```sh
-sha256sum -c jaba-0.5.0-dev-linux-x86_64.tar.gz.sha256
+sha256sum -c jaba-0.6.0-dev-linux-x86_64.tar.gz.sha256
 mkdir -p "$HOME/.local/opt"
-tar -xzf jaba-0.5.0-dev-linux-x86_64.tar.gz -C "$HOME/.local/opt"
-export PATH="$HOME/.local/opt/jaba-0.5.0-dev-linux-x86_64/bin:$PATH"
+tar -xzf jaba-0.6.0-dev-linux-x86_64.tar.gz -C "$HOME/.local/opt"
+export PATH="$HOME/.local/opt/jaba-0.6.0-dev-linux-x86_64/bin:$PATH"
 jaba --version
 ```
 
-You should see `Jaba 0.5.0-dev`. Keep the entire extracted directory together. For a source checkout, use the [build instructions](development.md). You can keep multiple versions in separate directories and return to an earlier one by restoring your old PATH.
+You should see `Jaba 0.6.0-dev`. Keep the entire extracted directory together. For a source checkout, use the [build instructions](development.md). You can keep multiple versions in separate directories and return to an earlier one by restoring your old PATH.
 
 ## وليکه · Write
 

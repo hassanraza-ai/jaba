@@ -612,7 +612,7 @@ checksum = "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4"
 
 [[package]]
 name = "jaba"
-version = "0.5.0-dev"
+version = "0.6.0-dev"
 dependencies = [
  "jaba-catalog",
  "jaba-check",
@@ -630,11 +630,11 @@ dependencies = [
 
 [[package]]
 name = "jaba-catalog"
-version = "0.5.0-dev"
+version = "0.6.0-dev"
 
 [[package]]
 name = "jaba-check"
-version = "0.5.0-dev"
+version = "0.6.0-dev"
 dependencies = [
  "jaba-catalog",
  "jaba-decimal",
@@ -645,7 +645,7 @@ dependencies = [
 
 [[package]]
 name = "jaba-codegen"
-version = "0.5.0-dev"
+version = "0.6.0-dev"
 dependencies = [
  "jaba-ir",
  "jaba-source",
@@ -656,11 +656,11 @@ dependencies = [
 
 [[package]]
 name = "jaba-decimal"
-version = "0.5.0-dev"
+version = "0.6.0-dev"
 
 [[package]]
 name = "jaba-input"
-version = "0.5.0-dev"
+version = "0.6.0-dev"
 dependencies = [
  "jaba-catalog",
  "jaba-source",
@@ -670,7 +670,7 @@ dependencies = [
 
 [[package]]
 name = "jaba-ir"
-version = "0.5.0-dev"
+version = "0.6.0-dev"
 dependencies = [
  "jaba-catalog",
  "jaba-source",
@@ -678,7 +678,7 @@ dependencies = [
 
 [[package]]
 name = "jaba-project"
-version = "0.5.0-dev"
+version = "0.6.0-dev"
 dependencies = [
  "jaba-catalog",
  "jaba-source",
@@ -694,7 +694,7 @@ dependencies = [
 
 [[package]]
 name = "jaba-runtime"
-version = "0.5.0-dev"
+version = "0.6.0-dev"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -725,7 +725,7 @@ dependencies = [
 
 [[package]]
 name = "jaba-source"
-version = "0.5.0-dev"
+version = "0.6.0-dev"
 dependencies = [
  "serde_json",
  "unicode-ident",
@@ -734,7 +734,7 @@ dependencies = [
 
 [[package]]
 name = "jaba-syntax"
-version = "0.5.0-dev"
+version = "0.6.0-dev"
 dependencies = [
  "jaba-catalog",
  "jaba-decimal",

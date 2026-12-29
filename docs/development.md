@@ -32,7 +32,7 @@ Inside a new project, create `vendor/math/src`. Save the following as `vendor/ma
 [package]
 name = "math"
 version = "1.0.0"
-compiler = "0.5.0-dev"
+compiler = "0.6.0-dev"
 entry = "src/lib.jaba"
 ```
 
@@ -94,3 +94,20 @@ Configure a compatible editor to start `jaba khidmatgar` or `jaba خدمتګار
 The server checks complete buffers on open and change, including unsaved edits. It reports compiler codes with UTF-16 positions, suggests Roman spellings and Pashto keywords, follows imported declarations and returns formatter edits. The client chooses when to apply edits. Local navigation uses declaration spellings and can choose the wrong declaration when multiple scopes reuse a name. A module outside the entry's import graph receives single-file checking.
 
 To compare a saved file against the terminal, use `jaba wagora file.jaba --diagnostics=machine`. For a project, omit the path. An editor line starts at zero. The terminal displays one-based lines and columns and includes the UTF-8 byte range. A character such as 👋 occupies two UTF-16 code units. Compare the highlighted text and diagnostic code.
+
+## Debug a program in the terminal
+
+Run `jaba palatana examples/score.jaba` or `jaba پلټنه examples/score.jaba`. Omit the path to debug the current project. The compiler checks the source, builds a temporary native executable and stops before the first statement. Try the following commands one at a time.
+
+| Command | What to expect |
+| --- | --- |
+| `b 6` | Set a breakpoint on line 6 of the current file. Use `b حساب.jaba:8` to select another file. |
+| `c` | Continue to line 6. |
+| `p نوم` | Inspect the current name. It should be حسن. |
+| `s` | Step into the calculation on line 3. |
+| `p نمرې` | Read the parameter value 16. |
+| `ګام` | Step back to the caller at line 7. |
+| `وښيه ټول` | Read the computed total 18. |
+| `دوام` | Continue until the program prints حسن — 18 and exits. |
+
+Use `clear` or `لرې` to remove breakpoints, `q` or `بس` to quit and `?` for help. The debugger accepts `ودرېږه` for `b`. Breakpoints stop at executable statements on the main thread. Inspect live local values and parameters in the current function. Lists show up to 20 items. Inspection is read-only. Debugger prompts use stderr. Commands and program input share stdin, so enter commands only at the debugger prompt. Debugging executes your code with the same privileges as running it.

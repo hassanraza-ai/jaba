@@ -127,14 +127,25 @@ pub fn emit(pr: &Program, src: &str, path: &str) -> io::Result<String> {
 }
 /// Offsets in the IR are global. Reset row and column at each file boundary.
 pub fn emit_files(pr: &Program, files: &[(usize, &str, &str)]) -> io::Result<String> {
+    executable_source(pr, files, false)
+}
+pub fn executable_source(
+    pr: &Program,
+    files: &[(usize, &str, &str)],
+    debug: bool,
+) -> io::Result<String> {
     let entry = pr
         .entry
         .ok_or_else(|| io::Error::other("شروع يا يوه چلېدونکې کرښه وليکه"))?;
-    let mut s = translation_unit(pr, files)?;
+    let mut s = translation_unit(pr, files, debug)?;
     writeln!(s,"int main(void){{V result=f{entry}(NULL);if(result.tag==6 && result.n>=1000 && result.n<=1255)return (int)result.n-1000;if(result.tag==6){{fprintf(stderr,\"%s:%d:%d J500%d غلطي — %s\\n\",fault_file ? fault_file : file0,fault_line,fault_col,(int)result.n,message(result.n));show_trace();return 3;}}jb_drop(result);return jb_live()?4:0;}}").unwrap();
     Ok(s)
 }
-fn translation_unit(pr: &Program, files: &[(usize, &str, &str)]) -> io::Result<String> {
+fn translation_unit(
+    pr: &Program,
+    files: &[(usize, &str, &str)],
+    debug: bool,
+) -> io::Result<String> {
     pr.verify().map_err(|e| io::Error::other(e.msg))?;
     let mut s = include_str!("runtime.h").to_string();
     let mut positions: HashMap<_, _> = pr
@@ -143,6 +154,14 @@ fn translation_unit(pr: &Program, files: &[(usize, &str, &str)]) -> io::Result<S
         .flat_map(|b| &b.code)
         .filter_map(|(p, inst)| matches!(inst, Set(..)).then_some((*p, (1, 1, 0))))
         .collect();
+    if debug {
+        s.push_str("typedef struct {size_t index;const unsigned char *name;} Local;\nextern int32_t jb_debug(const unsigned char*,size_t,const V*,const Local*,size_t);\n");
+        for b in &pr.bodies {
+            for &(_, p) in &b.statements {
+                positions.insert(p, (1, 1, 0));
+            }
+        }
+    }
     if files.is_empty() {
         return Err(io::Error::other("فايل نشته"));
     }
@@ -221,7 +240,30 @@ fn translation_unit(pr: &Program, files: &[(usize, &str, &str)]) -> io::Result<S
         for (idx, &a) in b.params.iter().enumerate() {
             writeln!(s, "if(args[{idx}].tag>=0){}=jb_copy(args[{idx}]);", r(a)).unwrap()
         }
-        for (p, inst) in &b.code {
+        let mut points = b.statements.iter().peekable();
+        if debug {
+            // Put names in static storage even when debugging recursive calls.
+            for (id, name) in &b.locals {
+                writeln!(
+                    s,
+                    "static const unsigned char name{id}[]={};",
+                    bytes(name.as_bytes()).trim_start_matches("(const unsigned char[])")
+                )
+                .unwrap();
+            }
+            s.push_str("static const Local vars[]={{0,NULL},");
+            for (id, _) in &b.locals {
+                writeln!(s, "{{{},name{id}}},", slots[id]).unwrap();
+            }
+            s.push_str("};\n");
+        }
+        for (pc, (p, inst)) in b.code.iter().enumerate() {
+            if debug {
+                while let Some(&(_, at)) = points.next_if(|&&(i, _)| i == pc) {
+                    let (line, _, file) = positions[&at];
+                    writeln!(s,"if(jb_debug(file{file},{line},r,vars+1,{})){{out=FAIL(1000);goto cleanup;}}",b.locals.len()).unwrap()
+                }
+            }
             let st = match inst {
                 Set(dst, x) => {
                     let v = r(*dst);

@@ -320,6 +320,7 @@ impl<'w, 'a> Lower<'w, 'a> {
     }
     fn bind(&mut self, p: usize, n: &str, id: Id, mutable: bool, borrowed: bool) -> Res<()> {
         self.w.bindings.insert(id);
+        self.body.locals.push((id, n.to_owned()));
         let scope = self.scopes.last_mut().unwrap();
         if scope.constants.contains_key(n)
             || scope
@@ -753,6 +754,9 @@ impl<'w, 'a> Lower<'w, 'a> {
             let p = *p;
             let start = self.temps.len();
             let h = self.held.len();
+            // Revisit the condition on each trip through a while loop.
+            let pc = self.body.code.len() + usize::from(matches!(s, St::While(..)));
+            self.body.statements.push((pc, p));
             match s {
                 St::Expr(e) if !tail || idx + 1 != body.len() => {
                     match self.expr(e, false) {

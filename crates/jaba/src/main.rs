@@ -16,6 +16,7 @@ const HELP: &str = "Jaba · ژبه
 کره_کړه     jaba kara_ka [file.jaba]
 سندونه      jaba sanaduna [file.jaba]
 خدمتګار    jaba khidmatgar
+پلټنه        jaba palatana [file.jaba]
 کتابتون     jaba kitabtoon [NAME]
 شامل_کړه    jaba shamil_ka NAME [--path DIR | --github OWNER/REPO] [--version REQ]
 لرې_کړه      jaba lare_ka NAME
@@ -98,6 +99,7 @@ fn cli() -> io::Result<i32> {
         {
             "build"
         }
+        "پلټنه" | "palatana" => "debug",
         "وازمويه" | "wazmoya" => "test",
         "سينګار_کړه" | "singar_ka" => "fmt",
         "کره_کړه" | "kara_ka" => "lint",
@@ -122,7 +124,7 @@ fn cli() -> io::Result<i32> {
                     args.next().ok_or_else(|| io::Error::other(HELP))?,
                 ))
             }
-            "--" if action == "run" => {
+            "--" if matches!(action, "run" | "debug") => {
                 forwarded.extend(args);
                 break;
             }
@@ -241,6 +243,10 @@ fn cli() -> io::Result<i32> {
         let dst = out.unwrap_or_else(|| PathBuf::from("jaba-lib"));
         jaba_codegen::build_library(&program, &files, &dst, opt)?;
         return Ok(0);
+    }
+    if action == "debug" {
+        let source = jaba_codegen::executable_source(&program, &files, true)?;
+        return jaba_codegen::run(&source, opt, &forwarded);
     }
     let c = jaba_codegen::emit_files(&program, &files)?;
     if action == "run" {
