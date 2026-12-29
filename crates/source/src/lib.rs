@@ -299,7 +299,7 @@ pub fn scan(src: &str) -> Result<(Vec<Token>, Vec<Error>), Vec<Error>> {
                     ) {
                         ds.push(err(at + start, 9, "قوس سم نه دے"))
                     }
-                } else if !",،:+-*/%=<>!".contains(x) {
+                } else if !",،.:+-*/%=<>!".contains(x) {
                     ds.push(err(at + start, 10, format!("ناسم نښان U+{:04X}", x as u32)));
                     continue;
                 }

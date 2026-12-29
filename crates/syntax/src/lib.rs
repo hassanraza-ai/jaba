@@ -1,1 +1,571 @@
-
+//! Token-level recursive descent. AST positions are byte offsets into the input.
+use jaba_source::{Error, Res, Token, canonical, err, ident};
+type Name = String;
+#[derive(Debug, Clone)]
+pub struct E(pub usize, pub X);
+#[derive(Debug, Clone)]
+pub enum X {
+    Num(i64),
+    Bool(bool),
+    Char(char),
+    Text(String),
+    Name(Name),
+    Array(Vec<E>),
+    Format(Vec<E>),
+    Call(Name, Vec<(Option<Name>, E)>),
+    Index(Box<E>, Box<E>),
+    Unary(&'static str, Box<E>),
+    Binary(&'static str, Box<E>, Box<E>),
+}
+#[derive(Debug, Clone)]
+pub struct S(pub usize, pub St);
+pub type Block = Vec<S>;
+#[derive(Debug, Clone)]
+pub enum St {
+    Bind(Name, String, Option<String>, E),
+    Expr(E),
+    Ret(Option<E>),
+    Break,
+    Continue,
+    If(E, Block, Block),
+    While(E, Block),
+    For(Name, E, Block),
+    Range(E, E, Block),
+}
+#[derive(Debug, Clone)]
+pub struct Param {
+    pub p: usize,
+    pub name: Name,
+    pub ty: Option<Name>,
+    pub default: Option<E>,
+}
+#[derive(Debug, Clone)]
+pub struct Function {
+    pub p: usize,
+    pub name: Name,
+    pub public: bool,
+    pub doc: String,
+    pub params: Vec<Param>,
+    pub result: Option<Name>,
+    pub body: Block,
+}
+#[derive(Debug, Default)]
+pub struct Program {
+    pub funcs: Vec<Function>,
+    pub top: Block,
+}
+fn name(s: &str) -> bool {
+    ident(s)&&!"که نو ګنې او يا نه بدلېدونکی ټاکلے کار_وکړه ښکاره پټ واپس ودرېږه دوام د تر منفي رښتيا دروغ سم ناسم صحيح غلط".split_whitespace().any(|w|s==w)
+}
+struct Parser {
+    tokens: Vec<Token>,
+    i: usize,
+    depth: usize,
+    faults: Vec<Error>,
+}
+pub fn parse(tokens: Vec<Token>) -> Result<Program, Vec<Error>> {
+    let mut a = Parser {
+        tokens,
+        i: 0,
+        depth: 0,
+        faults: vec![],
+    };
+    let mut prog = Program::default();
+    while a.s() != "<end>" && a.faults.len() < 20 {
+        let start = a.i;
+        let item = if matches!(a.s(), "کار_وکړه" | "ښکاره" | "پټ") {
+            a.function().map(|v| prog.funcs.push(v))
+        } else {
+            a.stmt().map(|v| prog.top.push(v))
+        };
+        if let Err(e) = item {
+            a.faults.push(e);
+            a.depth = 0;
+            if start == a.i {
+                a.take();
+            }
+            while !matches!(a.s(), "<end>" | "<nl>") {
+                a.take();
+            }
+            a.eat("<nl>");
+            while a.eat("<out>") {}
+        }
+    }
+    if a.faults.is_empty() {
+        Ok(prog)
+    } else {
+        Err(a.faults)
+    }
+}
+impl Parser {
+    fn t(&self) -> &Token {
+        &self.tokens[self.i]
+    }
+    fn s(&self) -> &str {
+        &self.t().s
+    }
+    fn p(&self) -> usize {
+        self.t().p
+    }
+    fn next(&self) -> &str {
+        self.tokens.get(self.i + 1).map_or("", |x| x.s.as_str())
+    }
+    fn take(&mut self) -> String {
+        let x = self.s().to_owned();
+        if x != "<end>" {
+            self.i += 1
+        }
+        x
+    }
+    fn eat(&mut self, s: &str) -> bool {
+        if self.s() == s {
+            self.take();
+            true
+        } else {
+            false
+        }
+    }
+    fn need(&mut self, s: &str) -> Res<()> {
+        if self.eat(s) {
+            Ok(())
+        } else {
+            let what = match s {
+                "<nl>" => "د کرښې ختم",
+                "<in>" => "څلور خالي ځايونه",
+                "<out>" => "د بلاک ختم",
+                _ => s,
+            };
+            Err(err(self.p(), 101, format!("دلته «{what}» پکار دے"))
+                .hint(format!("«{what}» ورزيات کړه")))
+        }
+    }
+    fn name(&mut self) -> Res<Name> {
+        if name(self.s()) {
+            Ok(self.take())
+        } else {
+            Err(err(self.p(), 102, "دلته نوم پکار دے"))
+        }
+    }
+    fn assign(&mut self) -> Res<bool> {
+        if self.eat("برابر") {
+            self.need("کړه")?;
+            Ok(true)
+        } else {
+            Ok(self.eat("="))
+        }
+    }
+    fn ty(&mut self) -> Res<String> {
+        let p = self.p();
+        let s = self.take();
+        match s.as_str() {
+            "پوره" => {
+                self.need("شمېره")?;
+                Ok("int".into())
+            }
+            "ليک" => Ok("text".into()),
+            "حرف" => Ok("char".into()),
+            "هو_نه" => Ok("bool".into()),
+            "تش" => Ok("unit".into()),
+            "لړۍ" => {
+                self.need("[")?;
+                if self.s() == "لړۍ" {
+                    return Err(err(p, 4001, "يوه لړۍ په بله کښې نه شي راتلے"));
+                }
+                let t = self.ty()?;
+                self.need("]")?;
+                Ok(format!("[{t}]"))
+            }
+            _ => Err(err(p, 2001, format!("ناپېژندلے قسم «{s}»"))),
+        }
+    }
+    fn ann(&mut self, sep: &str) -> Res<Option<String>> {
+        if self.eat(sep) {
+            Ok(Some(self.ty()?))
+        } else {
+            Ok(None)
+        }
+    }
+    fn function(&mut self) -> Res<Function> {
+        let doc = self.t().doc.clone();
+        let public = self.eat("ښکاره");
+        if !public {
+            self.eat("پټ");
+        }
+        self.need("کار_وکړه")?;
+        let p = self.p();
+        let name = self.name()?;
+        self.need("(")?;
+        let mut params = vec![];
+        if !self.eat(")") {
+            loop {
+                let p = self.p();
+                let name = self.name()?;
+                let ty = self.ann(":")?;
+                let default = if self.assign()? {
+                    Some(self.expr()?)
+                } else {
+                    None
+                };
+                params.push(Param {
+                    p,
+                    name,
+                    ty,
+                    default,
+                });
+                if self.eat(")") {
+                    break;
+                }
+                self.need(",")?;
+            }
+        }
+        let result = self.ann("->")?;
+        let body = self.suite()?;
+        Ok(Function {
+            p,
+            name,
+            public,
+            doc,
+            params,
+            result,
+            body,
+        })
+    }
+    fn guard(&mut self) -> Res<()> {
+        self.depth += 1;
+        if self.depth > 256 {
+            Err(err(self.p(), 103, "عبارت ډېر ژور دے"))
+        } else {
+            Ok(())
+        }
+    }
+    fn suite(&mut self) -> Res<Block> {
+        self.need("<nl>")?;
+        self.need("<in>")?;
+        self.guard()?;
+        let mut v = vec![];
+        while !self.eat("<out>") {
+            v.push(self.stmt()?);
+        }
+        self.depth -= 1;
+        Ok(v)
+    }
+    fn conditional(&mut self) -> Res<St> {
+        self.guard()?;
+        let test = self.expr()?;
+        self.need("نو")?;
+        let yes = self.suite()?;
+        let no = if self.eat("ګنې") {
+            if self.eat("که") {
+                vec![S(self.p(), self.conditional()?)]
+            } else {
+                self.suite()?
+            }
+        } else {
+            vec![]
+        };
+        self.depth -= 1;
+        Ok(St::If(test, yes, no))
+    }
+    fn stmt(&mut self) -> Res<S> {
+        let p = self.p();
+        let a = if self.eat("که") {
+            self.conditional()?
+        } else if self.eat("تر") {
+            self.need("څو")?;
+            St::While(self.expr()?, self.suite()?)
+        } else if self.eat("د") {
+            if self.eat("هر") {
+                let n = self.name()?;
+                self.need("په")?;
+                let e = self.expr()?;
+                self.need("کښې")?;
+                St::For(n, e, self.suite()?)
+            } else {
+                let lo = self.bin(4)?;
+                self.need("نه")?;
+                self.need("تر")?;
+                let hi = self.bin(4)?;
+                self.need("پورې")?;
+                St::Range(lo, hi, self.suite()?)
+            }
+        } else {
+            let a = if self.eat("واپس") {
+                self.need("ورکړه")?;
+                St::Ret(if self.s() == "<nl>" {
+                    None
+                } else {
+                    Some(self.expr()?)
+                })
+            } else if self.eat("ودرېږه") {
+                St::Break
+            } else if self.eat("دوام") {
+                self.need("ورکړه")?;
+                St::Continue
+            } else if matches!(self.s(), "بدلېدونکی" | "ټاکلے")
+                || (name(self.s()) && matches!(self.next(), ":" | "=" | "برابر"))
+            {
+                let kind = if matches!(self.s(), "بدلېدونکی" | "ټاکلے") {
+                    self.take()
+                } else {
+                    String::new()
+                };
+                let n = self.name()?;
+                let ty = self.ann(":")?;
+                if !self.assign()? {
+                    return Err(err(self.p(), 104, "دلته = يا برابر کړه پکار دي"));
+                }
+                St::Bind(n, kind, ty, self.expr()?)
+            } else if matches!(
+                self.s(),
+                "راوړه"
+                    | "جوړ_کړه"
+                    | "انتخاب"
+                    | "وګوره"
+                    | "بې_انتظاره"
+                    | "خاصيت"
+                    | "عملي_کړه"
+            ) {
+                return Err(err(p, 4000, "دا ځانګړنه په دې نسخه کښې نشته"));
+            } else {
+                St::Expr(self.expr()?)
+            };
+            self.need("<nl>")?;
+            a
+        };
+        Ok(S(p, a))
+    }
+    fn expr(&mut self) -> Res<E> {
+        self.bin(1)
+    }
+    fn bin(&mut self, min: u8) -> Res<E> {
+        self.guard()?;
+        let p = self.p();
+        let mut a = if min <= 3 && self.eat("نه") {
+            E(p, X::Unary("!", Box::new(self.bin(3)?)))
+        } else if self.eat("-") || self.eat("منفي") {
+            if self.s() == "9223372036854775808" && !matches!(self.next(), "**" | "طاقت") {
+                self.take();
+                E(p, X::Num(i64::MIN))
+            } else {
+                E(p, X::Unary("-", Box::new(self.bin(6)?)))
+            }
+        } else {
+            self.atom()?
+        };
+        let mut compared = false;
+        let mut chain = 0;
+        loop {
+            let p = self.p();
+            let (level, op) = match self.s() {
+                "يا" => (1, "||"),
+                "او" => (2, "&&"),
+                "==" => (3, "=="),
+                "!=" => (3, "!="),
+                "<" => (3, "<"),
+                ">" => (3, ">"),
+                "<=" => (3, "<="),
+                ">=" => (3, ">="),
+                "د" => (3, "phrase"),
+                "+" | "جمع" => (4, "+"),
+                "-" | "منفي" => (4, "-"),
+                "*" | "ضرب" => (5, "*"),
+                "/" | "تقسيم" => (5, "/"),
+                "%" | "باقي" => (5, "%"),
+                "**" | "طاقت" => (6, "**"),
+                s if (name(s) || s.starts_with(|x: char| x.is_ascii_digit()))
+                    && self.next() == "يا"
+                    && self
+                        .tokens
+                        .get(self.i + 2)
+                        .is_some_and(|t| matches!(t.s.as_str(), "زيات" | "کم")) =>
+                {
+                    (3, "inclusive")
+                }
+                _ => break,
+            };
+            if level < min {
+                break;
+            }
+            chain += 1;
+            if chain > 256 {
+                return Err(err(p, 103, "عبارت ډېر اوږد دے"));
+            }
+            if level == 3 && compared {
+                return Err(err(p, 105, "د دوو شرطونو په منځ کښې «او» وليکه"));
+            }
+            compared = level == 3;
+            let (op, b) = if op == "inclusive" {
+                let b = self.atom()?;
+                self.need("يا")?;
+                let op = if self.eat("زيات") {
+                    ">="
+                } else {
+                    self.need("کم")?;
+                    "<="
+                };
+                self.need("دے")?;
+                (op, b)
+            } else {
+                self.take();
+                let b = self.bin(if level == 6 { 6 } else { level + 1 })?;
+                let op = if op == "phrase" {
+                    let op = if self.eat("نه") {
+                        if self.eat("کم") {
+                            "<"
+                        } else {
+                            self.need("زيات")?;
+                            ">"
+                        }
+                    } else {
+                        self.need("سره")?;
+                        self.need("برابر")?;
+                        if self.eat("نه") { "!=" } else { "==" }
+                    };
+                    self.need("دے")?;
+                    op
+                } else {
+                    op
+                };
+                (op, b)
+            };
+            a = E(p, X::Binary(op, Box::new(a), Box::new(b)))
+        }
+        self.depth -= 1;
+        Ok(a)
+    }
+    fn atom(&mut self) -> Res<E> {
+        let p = self.p();
+        let s = self.take();
+        let mut a = match s.as_str() {
+            "(" => {
+                let e = self.expr()?;
+                self.need(")")?;
+                e
+            }
+            "[" => {
+                let mut data = vec![];
+                if !self.eat("]") {
+                    loop {
+                        data.push(self.expr()?);
+                        if self.eat("]") {
+                            break;
+                        }
+                        self.need(",")?;
+                    }
+                }
+                E(p, X::Array(data))
+            }
+            "سم" | "صحيح" | "رښتيا" => E(p, X::Bool(true)),
+            "ناسم" | "غلط" | "دروغ" => E(p, X::Bool(false)),
+            _ if s.starts_with(['\'', '"']) => literal(p, &s)?,
+            _ if s.as_bytes()[0].is_ascii_digit() => {
+                if self.s() == "." {
+                    return Err(err(p, 4002, "اعشاري شمېره په دې نسخه کښې نشته"));
+                }
+                E(
+                    p,
+                    X::Num(
+                        s.parse()
+                            .map_err(|_| err(p, 2002, "شمېره د حد نه زياته ده"))?,
+                    ),
+                )
+            }
+            _ if name(&s) => E(p, X::Name(s)),
+            _ => return Err(err(p, 106, "دلته يو قيمت يا نوم پکار دے")),
+        };
+        let mut count = 0;
+        while matches!(self.s(), "(" | "[") {
+            count += 1;
+            if count > 256 {
+                return Err(err(p, 103, "عبارت ډېر ژور دے"));
+            }
+            if self.eat("[") {
+                let i = self.expr()?;
+                self.need("]")?;
+                a = E(p, X::Index(Box::new(a), Box::new(i)));
+                continue;
+            }
+            self.take();
+            let X::Name(n) = a.1 else {
+                return Err(err(p, 107, "د کار نوم وليکه"));
+            };
+            let mut args = vec![];
+            if !self.eat(")") {
+                loop {
+                    let key = if name(self.s()) && matches!(self.next(), "=" | "برابر") {
+                        let k = self.take();
+                        self.assign()?;
+                        Some(k)
+                    } else {
+                        None
+                    };
+                    args.push((key, self.expr()?));
+                    if self.eat(")") {
+                        break;
+                    }
+                    self.need(",")?;
+                }
+            }
+            a = E(p, X::Call(n, args))
+        }
+        Ok(a)
+    }
+}
+fn literal(p: usize, s: &str) -> Res<E> {
+    let ch = s.starts_with('\'');
+    let mut cs = s[1..s.len() - 1].char_indices().peekable();
+    let mut parts = vec![];
+    let mut txt = String::new();
+    while let Some((i, x)) = cs.next() {
+        let at = p + 1 + i;
+        match x {
+            '\\' => txt.push(match cs.next().map(|v| v.1) {
+                Some('n') => '\n',
+                Some('t') => '\t',
+                Some(y @ ('"' | '\'' | '\\')) => y,
+                _ => return Err(err(at, 108, "ناسمه نښه")),
+            }),
+            '{' | '}' if !ch => {
+                if cs.peek().is_some_and(|v| v.1 == x) {
+                    cs.next();
+                    txt.push(x);
+                    continue;
+                }
+                if x == '}' {
+                    return Err(err(at, 109, "اضافي قوس"));
+                }
+                let mut n = String::new();
+                loop {
+                    match cs.next() {
+                        Some((_, '}')) => break,
+                        Some((_, y)) => n.push(y),
+                        None => return Err(err(at, 109, "قوس بند کړه")),
+                    }
+                }
+                if !name(&n) {
+                    return Err(err(at + 1, 110, "يوازې نوم وليکه"));
+                }
+                if !txt.is_empty() {
+                    parts.push(E(p, X::Text(std::mem::take(&mut txt))))
+                }
+                parts.push(E(at + 1, X::Name(canonical(&n))));
+            }
+            _ => txt.push(x),
+        }
+    }
+    if ch {
+        return if txt.chars().count() == 1 {
+            Ok(E(p, X::Char(txt.chars().next().unwrap())))
+        } else {
+            Err(err(p, 111, "يو حرف وليکه"))
+        };
+    }
+    if parts.is_empty() {
+        Ok(E(p, X::Text(txt)))
+    } else {
+        if !txt.is_empty() {
+            parts.push(E(p, X::Text(txt)))
+        }
+        Ok(E(p, X::Format(parts)))
+    }
+}
