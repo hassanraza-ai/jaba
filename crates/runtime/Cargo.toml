@@ -1,0 +1,10 @@
+[package]
+name = "jaba-runtime"
+version.workspace=true
+edition.workspace=true
+publish.workspace=true
+
+[dependencies]
+unicode-segmentation="=1.12.0"
+[lib]
+crate-type=["staticlib","rlib"]

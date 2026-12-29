@@ -1,0 +1,9 @@
+[package]
+name = "jaba-syntax"
+version.workspace=true
+edition.workspace=true
+publish.workspace=true
+
+[dependencies]
+jaba-source = { path = "../source" }
+

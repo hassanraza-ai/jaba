@@ -1,0 +1,11 @@
+[package]
+name = "jaba-codegen"
+version.workspace=true
+edition.workspace=true
+publish.workspace=true
+
+[dependencies]
+jaba-ir = { path = "../ir" }
+jaba-source = { path = "../source" }
+tempfile="3"
+sha2="0.10"
