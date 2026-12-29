@@ -20,7 +20,13 @@ exports.run = async function () {
   const choices=await vscode.commands.executeCommand('vscode.executeCompletionItemProvider',uri,position);
   assert.ok(choices.items.some(x=>x.label==='وليکه' && x.detail==='walika'));
   const edits=await vscode.commands.executeCommand('vscode.executeFormatDocumentProvider',uri,{tabSize:4,insertSpaces:true});
-  assert.ok(edits.some(x=>x.newText.includes('نوم = "حسن"')));
+  // The editor can split a full-document replacement into minimal edits.
+  let formatted=doc.getText();
+  for (const edit of edits.slice().sort((a,b)=>b.range.start.compareTo(a.range.start))){
+    formatted=formatted.slice(0,doc.offsetAt(edit.range.start))+edit.newText+
+        formatted.slice(doc.offsetAt(edit.range.end));
+  }
+  assert.equal(formatted,'نوم = "حسن"\nوليکه(نام)\n');
   const commands = await vscode.commands.getCommands();
   for (const name of ['test','run','check','project','debug','repl']) assert.ok(commands.includes('jaba.'+name));
   assert.equal(fs.readFileSync(uri.fsPath,'utf8'),doc.getText());

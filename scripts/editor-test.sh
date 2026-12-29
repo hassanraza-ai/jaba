@@ -3,7 +3,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 work=$(mktemp -d)
-trap 'rm -rf "$work"' EXIT
+trap 'sleep 1; rm -rf "$work"' EXIT
 unzip -q "${1:-dist/jaba.vsix}" -d "$work/pkg"
 mkdir "$work/lesson"
 printf 'نوم="حسن"\nوليکه(نام)\n' > "$work/lesson/زده کړه.jaba"
