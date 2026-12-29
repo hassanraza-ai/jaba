@@ -150,6 +150,9 @@ impl Lower<'_, '_> {
             "JSON" | "CSV" => "formats",
             "بايټ" | "زېرمه" => "binary",
             "ډېټابېس" | "SQL" => "database",
+            "شبکه" | "URL" => "network",
+            "HTTP" => "web",
+            "WebSocket" => "socket",
             _ => "standard",
         };
         Ok(self.set(p, ty, Op::Builtin(group, inputs)))

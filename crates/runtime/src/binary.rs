@@ -11,7 +11,7 @@ use std::{
     path::Component,
 };
 const MAX: usize = LIMIT / 8;
-fn bytes(xs: &[Data]) -> Result<Vec<u8>, String> {
+pub(super) fn bytes(xs: &[Data]) -> Result<Vec<u8>, String> {
     if xs.len() > MAX {
         return Err(RANGE.into());
     }
@@ -23,7 +23,7 @@ fn bytes(xs: &[Data]) -> Result<Vec<u8>, String> {
         })
         .collect()
 }
-fn array(xs: Vec<u8>) -> Answer {
+pub(super) fn array(xs: Vec<u8>) -> Answer {
     if xs.len() > MAX {
         return Err(RANGE.into());
     }

@@ -135,3 +135,7 @@ byte بايټ
 zerma زېرمه
 database ډېټابېس
 sql SQL
+shabaka شبکه
+url URL
+http HTTP
+websocket WebSocket

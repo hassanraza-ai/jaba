@@ -33,6 +33,18 @@ macro_rules! catalog{
  }
 }
 catalog! {
+    Address "شبکه" "پته" "pata" [Text] Checked(&Text);
+    Resolve "شبکه" "پتې" "pate" [Text] Checked(&Texts);
+    Tcp "شبکه" "TCP" "tcp" [Text,Text,Int,Int] Checked(&Text);
+    Udp "شبکه" "UDP" "udp" [Text,Text,Int,Int] Checked(&Text);
+    UrlJoin "URL" "يوځاے_کړه" "yozay_ka" [Text,Text] Checked(&Text);
+    UrlAdd "URL" "پوښتنه" "pokhtana" [Text,Text,Text] Checked(&Text);
+    UrlRead "URL" "قيمت" "qeemat" [Text,Text] Checked(&Maybe(&Text));
+    HttpGet "HTTP" "راواخله" "rawakhla" [Text,Texts,Int,Int] Checked(&Texts);
+    HttpPost "HTTP" "ولېږه" "walega" [Text,Text,Int,Int] Checked(&Texts);
+    Serve "HTTP" "خدمت" "khidmat" [Text,Text,Text,Int] Checked(&Int);
+    WsText "WebSocket" "ليک" "leek" [Text,Text,Int,Int] Checked(&Texts);
+    WsBinary "WebSocket" "بايټونه" "byteona" [Text,Ints,Int,Int] Checked(&Ints);
     JsonGet "JSON" "قيمت" "qeemat" [Text,Text] Checked(&Text);
     JsonText "JSON" "ليک" "leek" [Text,Text] Checked(&Text);
     JsonInt "JSON" "شمېره" "shmera" [Text,Text] Checked(&Int);

@@ -8,6 +8,7 @@ _Static_assert(sizeof(V)==16, "runtime ABI");
 extern V jb_foreign(const char *,uint32_t,const char *,const char *,const char *,const V *,size_t,int64_t);
 extern V jb_apply(V (*)(V *),V,V,V);
 extern V jb_standard(V,V,V,V,V),jb_systems(V,V,V,V,V),jb_formats(V,V,V,V,V);
+extern V jb_network(V,V,V,V,V),jb_web(V,V,V,V,V),jb_socket(V,V,V,V,V);
 extern V jb_binary(V,V,V,V,V),jb_database(V,V,V,V,V);
 extern V jb_order(V),jb_sorted(V),jb_reversed(V),jb_append(V,V),jb_maximum(V),jb_minimum(V);
 extern V jb_trim(V),jb_split(V,V),jb_join(V,V),jb_replace_text(V,V,V),jb_parse_int(V);

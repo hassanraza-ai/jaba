@@ -8,10 +8,12 @@ mod database;
 mod formats;
 mod input;
 mod library;
+mod network;
 mod numeric;
 mod python;
 mod standard;
 mod systems;
+mod web;
 use std::{cell::RefCell, io::Write, rc::Rc};
 use unicode_segmentation::UnicodeSegmentation;
 #[derive(Clone, Debug, Eq, PartialEq, PartialOrd, Ord)]

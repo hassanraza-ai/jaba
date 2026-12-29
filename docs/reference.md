@@ -207,3 +207,26 @@ Supply trusted, single-statement SQL and pass values separately using `?` placeh
 | `SQL.بدلون(db,version,statements)` | Apply the next numbered migration atomically, starting at 1. Return false for a version already applied. |
 
 Each call closes its connection. Use a file path for persistence. SQLite ships in the runtime archive. Connection pooling, network databases and database-specific types require separate adapters. No external driver is needed for the classroom exercise.
+
+## Local services and connectivity
+
+The network calls below return checked results and block the calling thread. Socket and HTTP calls accept a deadline in milliseconds from 1 through 60000 and an explicit byte cap up to 16 MiB. The separate name lookup uses the operating system resolver.
+
+| Module | Examples and result |
+| --- | --- |
+| شبکه | `پته` parses a numeric socket address. `پتې` resolves a host and port. `TCP(address,text,ms,bytes)` sends UTF-8, closes the write half and reads until EOF. `UDP` exchanges a single datagram with the selected peer. |
+| URL | `يوځاے_کړه` resolves a relative link. `پوښتنه(url,key,value)` appends a percent-encoded pair. `قيمت(url,key)` returns the first matching decoded value or absence. |
+| HTTP | `راواخله(url,headers,ms,bytes)` sends GET with a list of header lines. `ولېږه(url,text,ms,bytes)` sends a plain text POST. Each returns three strings containing status, UTF-8 body and headers. A 404 is a response. A failed connection is an error. The client accepts HTTP and HTTPS, verifies certificates against the bundled roots and follows up to four redirects. |
+| WebSocket | `ليک(url,text,ms,bytes)` sends one message to a loopback ws endpoint. It returns a pair with `text` and the reply or `close` and the close code. `بايټونه` exchanges byte lists and reports close as an error. Reconnect explicitly. Calls never automatically replay a sent message. |
+
+### Classroom CSV to HTTP
+
+In `examples/classroom`, run the following command. Use a new database or a copy you can change. The program updates marks by name.
+
+```sh
+jaba wachalawa -- "زما ټولګی.db" 127.0.0.1:8080
+```
+
+When the program prints `قطارونه — 3`, open `http://127.0.0.1:8080/scores` within ten seconds. Expect `[{"mark":12,"name":"حسن"}]`. The program returns 200 and exits. The `HTTP.خدمت` helper serves one GET on a loopback address, accepts up to 64 headers within 16 KiB, rejects request bodies and returns 404 for a different route. Run it again to serve another request.
+
+The register has no header. Each record has a name and a score. Try changing the first mark to 79 and the second to 101. The second row fails the table's range check, so the original first mark remains 12. Restore the file before running the example again.
