@@ -23,3 +23,44 @@ Build the guide first. Run `scripts/package.sh` on a clean checkout with a popul
 ## Scope
 
 The Rust scanner, parser and type checker produce typed control flow. The backend emits private C17 source and links a Rust static runtime. Text and array handles share immutable backing storage using reference counts. Compiler checks control moves and arrange cleanup. The preview has no general-purpose garbage collector or stable foreign ABI. Runtime limits and diagnostics remain under review.
+
+## Add a library to your project
+
+Inside a new project, create `vendor/math/src`. Save the following as `vendor/math/jaba.toml`.
+
+```toml
+[package]
+name = "math"
+version = "1.0.0"
+compiler = "0.3.0-dev"
+entry = "src/lib.jaba"
+```
+
+Save this library in `vendor/math/src/lib.jaba`.
+
+```text
+ښکاره برخه math
+ښکاره کار_وکړه twice(x: پوره شمېره)
+    x + x
+```
+
+Write `راوړه math` and then `وليکه(math.twice(6))` on separate lines in the project's `src/main.jaba`. Run the commands below. The last command prints 12.
+
+```sh
+jaba shamil_ka math --path vendor/math --version '^1'
+jaba wagora --locked --offline
+jaba wachalawa --locked --offline
+```
+
+Keep `jaba.toml`, `jaba.lock` and the local library in version control. Change the library, then run `jaba تازه_کړه --offline` to refresh its checksum. Remove the import and call before using `jaba لرې_کړه math` to remove the dependency.
+
+| Command | Roman input | Purpose |
+| --- | --- | --- |
+| `شامل_کړه` | `shamil_ka` | Add a named library |
+| `لرې_کړه` | `lare_ka` | Remove it |
+| `تازه_کړه` | `taza_ka` | Refresh the lock and cache |
+| `خپور_کړه` | `khpor_ka` | Preview the files for publication |
+
+For a GitHub package use `--github owner/repo --rev main` instead of a path. For a registry package set `JABA_REGISTRY` to a compatible HTTPS registry or local mirror and give the version requirement. Remote operations use Python 3.11 or newer. Jaba has no default hosted registry yet. Cache files live under `JABA_CACHE` or `~/.cache/jaba`.
+
+J6025 means the lock is missing or stale. J6026 identifies a missing cached package. J6028 shows which two requirements conflict. J6029 means the cached source changed. Restore trusted copies of the dependencies before building again. Review lock changes before running third-party code.

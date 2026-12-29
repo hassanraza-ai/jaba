@@ -9,6 +9,10 @@ use std::{
 const HELP: &str = "Jaba · ژبه
 مرسته       jaba mrasta
 نوی          jaba naway salam
+شامل_کړه    jaba shamil_ka NAME [--path DIR | --github OWNER/REPO] [--version REQ]
+لرې_کړه      jaba lare_ka NAME
+تازه_کړه    jaba taza_ka [--offline]
+خپور_کړه    jaba khpor_ka --dry-run
 بنډل        jaba wagora | jaba jor kra | jaba wachalawa
 وليکه       jaba walika salam.jaba
 وګوره       jaba wagora salam.jaba
@@ -56,6 +60,11 @@ fn cli() -> io::Result<i32> {
             println!("«{name}» جوړ شو");
             return Ok(0);
         }
+        "شامل_کړه" | "shamil_ka" | "لرې_کړه" | "lare_ka" | "تازه_کړه" | "taza_ka" | "خپور_کړه"
+        | "khpor_ka" => {
+            jaba_project::package_command(&cmd, &args.collect::<Vec<_>>())?;
+            return Ok(0);
+        }
         "--version" => {
             println!("Jaba {}", env!("CARGO_PKG_VERSION"));
             return Ok(0);
@@ -74,6 +83,7 @@ fn cli() -> io::Result<i32> {
     let mut mode = "normal".to_owned();
     let mut out = None;
     let mut opt = false;
+    let mut locked = false;
     while let Some(arg) = args.next() {
         match arg.as_str() {
             "-o" if action == "build" && out.is_none() => {
@@ -82,6 +92,8 @@ fn cli() -> io::Result<i32> {
                 ))
             }
             "--release" => opt = true,
+            "--locked" => locked = true,
+            "--offline" => (),
             s if s.starts_with("--diagnostics=") => {
                 mode = s[14..].to_owned();
                 if !matches!(mode.as_str(), "normal" | "beginner" | "expert" | "machine") {
@@ -98,9 +110,6 @@ fn cli() -> io::Result<i32> {
         None
     };
     let path = if let Some(project) = &project {
-        if !project.manifest.dependencies.is_empty() {
-            return Err(io::Error::other("J6006 بنډلونه لا نه دي راوړل شوي"));
-        }
         project
             .entry
             .to_str()
@@ -114,7 +123,8 @@ fn cli() -> io::Result<i32> {
     }
     let mut sources = jaba_project::Sources::default();
     let ast = if let Some(project) = &project {
-        let result = project.parse(&mut sources);
+        let deps = project.packages(locked)?;
+        let result = project.parse(&mut sources, &deps);
         for w in std::mem::take(&mut sources.warnings) {
             eprintln!("{}", sources.render(w, &mode))
         }

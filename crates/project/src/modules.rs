@@ -118,7 +118,7 @@ fn header(tokens: Vec<Token>) -> Parse<Header> {
     })
 }
 struct Graph<'a> {
-    project: &'a Project,
+    packages: &'a Packages,
     sources: &'a mut Sources,
     result: Program,
     visiting: BTreeSet<PathBuf>,
@@ -126,23 +126,29 @@ struct Graph<'a> {
     bytes: usize,
 }
 impl Project {
-    pub fn parse(&self, sources: &mut Sources) -> Parse<Program> {
+    pub fn parse(&self, sources: &mut Sources, packages: &Packages) -> Parse<Program> {
         let mut graph = Graph {
-            project: self,
+            packages,
             sources,
             result: Program::default(),
             visiting: Default::default(),
             exports: Default::default(),
             bytes: 0,
         };
-        graph.visit(&self.entry, None, 0)?;
+        graph.visit(&self.root, &self.entry, None, 0)?;
         graph.result.source_starts = graph.sources.files.iter().map(|v| v.0).collect();
         graph.result.funcs.sort_by_key(|f| f.p);
         Ok(graph.result)
     }
 }
 impl Graph<'_> {
-    fn visit(&mut self, path: &Path, module: Option<&str>, at: usize) -> Parse<Symbols> {
+    fn visit(
+        &mut self,
+        root: &Path,
+        path: &Path,
+        module: Option<&str>,
+        at: usize,
+    ) -> Parse<Symbols> {
         if let Some(exports) = self.exports.get(path) {
             return Ok(exports.clone());
         }
@@ -215,19 +221,28 @@ impl Graph<'_> {
             if !used.insert(i.alias.clone()) {
                 return Err(vec![err(i.p, 6016, format!("تکراري نوم «{}»", i.alias))]);
             }
-            let rel = PathBuf::from("src")
-                .join(i.path.replace('.', "/"))
-                .with_extension("jaba");
-            let file = source_path(&self.project.root, &rel).map_err(|_| {
-                vec![
-                    err(i.p, 6017, format!("برخه ونه موندل شوه «{}»", i.path))
-                        .hint(rel.display().to_string()),
-                ]
-            })?;
-            if file != self.project.root.join(&rel) {
-                return Err(vec![err(i.p, 6017, "د برخې اصلي فايل وکاروه")]);
-            }
-            let symbols = self.visit(&file, Some(&i.path), i.p)?;
+            let symbols = if let Some((dep, entry)) = self
+                .packages
+                .entries
+                .get(&(root.to_owned(), i.path.clone()))
+                .cloned()
+            {
+                self.visit(&dep, &entry, Some(&i.path), i.p)?
+            } else {
+                let rel = PathBuf::from("src")
+                    .join(i.path.replace('.', "/"))
+                    .with_extension("jaba");
+                let file = source_path(root, &rel).map_err(|_| {
+                    vec![
+                        err(i.p, 6017, format!("برخه ونه موندل شوه «{}»", i.path))
+                            .hint(rel.display().to_string()),
+                    ]
+                })?;
+                if file != root.join(&rel) {
+                    return Err(vec![err(i.p, 6017, "د برخې اصلي فايل وکاروه")]);
+                }
+                self.visit(root, &file, Some(&i.path), i.p)?
+            };
             if let Some(member) = i.member {
                 let name = symbols
                     .get(&member)
