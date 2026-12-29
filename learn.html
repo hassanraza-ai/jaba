@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lessons · Jaba</title>
+<link rel="stylesheet" href="guide.css">
+<header><a href="index.html" class="brand">ژبه &nbsp; Jaba</a><small>0.1.0 &nbsp; / &nbsp; Preview</small></header>
+<nav aria-label="Guide"><a href="index.html">Start</a><a href="input.html">Keyboard</a><a href="learn.html" aria-current="page">Lessons</a><a href="reference.html">Reference</a><a href="errors.html">Errors</a><a href="development.html">Build</a></nav>
+<label for="q">Search · لټون</label>
+<input id="q" type="search" placeholder="J1001, وليکه, walika">
+<ul id="results" aria-live="polite"></ul>
+<main><h1 id="a-classroom-score">زده کړه · A classroom score</h1>
+<p dir="rtl" lang="ps">د حسن نمرې شپاړس دي. دوه نمرې ورسره جمع کوو. که نمرې اتلس يا زياتې شي، نوم او نمرې به ښکاره شي.</p>
+
+<h2 id="give-a-value-a-name">Give a value a name</h2>
+<pre><code class="language-jaba">نوم = &quot;حسن&quot;
+score = ۱۶
+وليکه(&quot;{نوم} — {score}&quot;)
+</code></pre>
+<p>Read the first line as “store Hassan under the name نوم”. The braces look up each name. Expect <code>حسن — 16</code>. Try <code>16</code> or <code>١٦</code> for the same result. Keep one digit family per number.</p>
+<h2 id="make-a-decision">Make a decision</h2>
+<p>Save this as <code>score.jaba</code> and run <code>jaba wachalawa score.jaba</code>.</p>
+<pre><code class="language-jaba">## Add a bonus to a score.
+کار_وکړه حساب(نمرې، اضافه = 2)
+    نمرې جمع اضافه
+
+نوم = &quot;حسن&quot;
+ټول = حساب(۱۶)
+که ټول 18 يا زيات دے نو
+    وليکه(&quot;{نوم} — {ټول}&quot;)
+ګنې
+    وليکه(&quot;بیا کوشش وکړه&quot;)
+</code></pre>
+<p>The function <code>حساب</code> adds a bonus of two when the caller omits the second value. The last expression gives its result. The condition includes 18, so this prints <code>حسن — 18</code>. Replace <code>۱۶</code> with <code>۱۵</code> to get <code>بیا کوشش وکړه</code>. Each branch begins four spaces deeper than its header. Align <code>ګنې</code> with <code>که</code>.</p>
+<h2 id="work-with-a-list">Work with a list</h2>
+<pre><code class="language-jaba">نمرې = [12، 15، 12]
+وليکه(اوږدوالے(نمرې))
+وليکه(شمېر(نمرې، 12))
+وليکه(مجموعه(نمرې))
+</code></pre>
+<p>Expect 3 items, 2 matches and a total of 39 on separate lines. Try <code>وليکه(نمرې[0])</code> to display the first mark.</p>
+<h2 id="skip-a-low-mark">Skip a low mark</h2>
+<pre><code class="language-jaba">بدلېدونکی ټول = 0
+د هر نمره په [10، 15، 20] کښې
+    که نمره &lt; 15 نو
+        دوام ورکړه
+    ټول برابر کړه ټول جمع نمره
+وليکه(ټول)
+</code></pre>
+<p>The running total must change, so mark it mutable. The loop skips 10 and adds 15 and 20. Expect 35. Change the condition to <code>نمره د 15 نه کم دے</code> and predict the result.</p>
+<h2 id="transfer-ownership">Transfer ownership</h2>
+<pre><code class="language-jaba">first = &quot;حسن&quot;
+وليکه(first)
+second = first
+وليکه(second)
+</code></pre>
+<p>The first print reads the text. The assignment transfers ownership. Both lines print Hassan. Add <code>وليکه(first)</code> at the end to see <a href="errors.html">J3001</a>. The compiler arranges cleanup when the owner goes out of scope.</p></main>
+<footer>ژبه · <a href="https://github.com/hassanraza-ai/jaba">GitHub</a> &nbsp; / &nbsp; Ubuntu 24.04 x86-64</footer>
+<script src="index-data.js"></script>
+<script src="guide.js"></script>
+</html>

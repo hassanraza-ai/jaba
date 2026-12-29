@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reference · Jaba</title>
+<link rel="stylesheet" href="guide.css">
+<header><a href="index.html" class="brand">ژبه &nbsp; Jaba</a><small>0.1.0 &nbsp; / &nbsp; Preview</small></header>
+<nav aria-label="Guide"><a href="index.html">Start</a><a href="input.html">Keyboard</a><a href="learn.html">Lessons</a><a href="reference.html" aria-current="page">Reference</a><a href="errors.html">Errors</a><a href="development.html">Build</a></nav>
+<label for="q">Search · لټون</label>
+<input id="q" type="search" placeholder="J1001, وليکه, walika">
+<ul id="results" aria-live="polite"></ul>
+<main><h1 id="reference">د ژبې اصول · Reference</h1>
+<h2 id="files-and-names">Files and names</h2>
+<p>Use one UTF-8 <code>.jaba</code> file up to 4 MiB. Indent each block by four spaces. Inside brackets or parentheses you can continue on the next line. End statements with a newline. <code>#</code> starts a comment outside quotes. <code>##</code> above a declaration documents it. Accept LF or CRLF.</p>
+<p>Names use Unicode 16 identifier letters or underscore, with digits allowed after the start. Lookup uses NFC and distinguishes case. Latin and Pashto names both work. Invisible direction controls in code produce an error. Positions count from one in logical order.</p>
+<h2 id="values">Values</h2>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Example</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>پوره شمېره</code></td>
+<td><code>-18</code></td>
+<td>signed 64-bit integer</td>
+</tr>
+<tr>
+<td><code>ليک</code></td>
+<td><code>"سلام"</code></td>
+<td>immutable UTF-8 text</td>
+</tr>
+<tr>
+<td><code>حرف</code></td>
+<td><code>'پ'</code></td>
+<td>one Unicode scalar</td>
+</tr>
+<tr>
+<td><code>هو_نه</code></td>
+<td><code>سم</code></td>
+<td>true words <code>سم</code>, <code>صحيح</code>, <code>رښتيا</code> and false words <code>ناسم</code>, <code>غلط</code>, <code>دروغ</code></td>
+</tr>
+<tr>
+<td><code>لړۍ[پوره شمېره]</code></td>
+<td><code>[1، 2]</code></td>
+<td>one-dimensional array of matching scalars, first index zero</td>
+</tr>
+<tr>
+<td><code>تش</code></td>
+<td>bare return</td>
+<td>unit result</td>
+</tr>
+</tbody>
+</table>
+<p>Use <code>x: پوره شمېره = 5</code> to specify a type. Give an empty array an element type if context leaves it unclear. A text template can include <code>{name}</code>. Use <code>{{</code> or <code>}}</code> to display one brace. Escape a quote or backslash with a backslash. Use <code>\n</code> and <code>\t</code> for newline and tab.</p>
+<h2 id="statements-and-reserved-words">Statements and reserved words</h2>
+<ul>
+<li><code>که ... نو</code> begins a condition. Add <code>ګنې که ... نو</code> or <code>ګنې</code> at the same indentation. Each condition needs a Boolean.</li>
+<li><code>تر څو condition</code> repeats while true. <code>د هر x په items کښې</code> visits items in order. <code>د 1 نه تر 10 پورې</code> repeats ten times. The range includes both ends and skips descending bounds. Use <code>ودرېږه</code> to break or <code>دوام ورکړه</code> to continue.</li>
+<li><code>کار_وکړه</code> introduces a function. <code>ښکاره</code> and <code>پټ</code> mark visibility. Functions are private by default. Use <code>واپس ورکړه</code> for early return or use a direct final expression. Pass arguments in order followed by any named arguments. Omitted defaults are evaluated in parameter order. A recursive function needs parameter and return annotations.</li>
+<li>Write statements at the top level or define a parameterless <code>شروع()</code>. A file containing only constants and functions without an entry point can be checked.</li>
+<li><code>=</code> and <code>برابر کړه</code> assign. Bindings are immutable by default. Mark a changing name <code>بدلېدونکی</code>. Use <code>ټاکلے</code> for a compile-time scalar constant. Inside a block a marked or annotated name can shadow an outer one.</li>
+<li>Reading text or an array as a function argument borrows it. Assigning an owned value to a new name transfers ownership. An old owner cannot be used again unless reinitialized. Borrowed text and array parameters cannot escape. Integers, Booleans and characters copy.</li>
+</ul>
+<p>The six Boolean words and <code>که نو ګنې او يا نه بدلېدونکی ټاکلے کار_وکړه ښکاره پټ واپس ودرېږه دوام د تر منفي</code> are reserved. Other words in phrases depend on context. Built-ins can be shadowed.</p>
+<h2 id="operators">Operators</h2>
+<p>From highest to lowest precedence, use calls and indexing, power (<code>**</code> or <code>طاقت</code>), unary minus (<code>-</code> or <code>منفي</code>), product (<code>* / %</code> or <code>ضرب تقسيم باقي</code>), sum (<code>+ -</code> or <code>جمع منفي</code>), comparison, negation (<code>نه</code>), AND (<code>او</code>), OR (<code>يا</code>). Power groups to the right. AND and OR skip unnecessary work. Use parentheses to group expressions. Arithmetic checks overflow. Division truncates toward zero, remainder follows the dividend and power requires a nonnegative exponent.</p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Condition</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&gt;</code></td>
+<td><code>عمر د 18 نه زيات دے</code></td>
+<td>over 18</td>
+</tr>
+<tr>
+<td><code>&lt;</code></td>
+<td><code>عمر د 18 نه کم دے</code></td>
+<td>under 18</td>
+</tr>
+<tr>
+<td><code>&gt;=</code></td>
+<td><code>عمر 18 يا زيات دے</code></td>
+<td>at least 18</td>
+</tr>
+<tr>
+<td><code>&lt;=</code></td>
+<td><code>عمر 18 يا کم دے</code></td>
+<td>at most 18</td>
+</tr>
+<tr>
+<td><code>==</code></td>
+<td><code>عمر د 18 سره برابر دے</code></td>
+<td>equal</td>
+</tr>
+<tr>
+<td><code>!=</code></td>
+<td><code>عمر د 18 سره برابر نه دے</code></td>
+<td>different</td>
+</tr>
+</tbody>
+</table>
+<p>Use two comparisons with <code>او</code> for a range. Inclusive word forms take a single name or numeral as the threshold.</p>
+<h2 id="built-in-library">Built-in library</h2>
+<p>All four functions borrow their inputs. Supply positional arguments. Use either <code>,</code> or <code>،</code> as a separator.</p>
+<table>
+<thead>
+<tr>
+<th>Call</th>
+<th>Result</th>
+<th>Failure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>وليکه(سم)</code></td>
+<td>Print one scalar and newline, return unit. Booleans print <code>سم</code> or <code>ناسم</code></td>
+<td>J5005 on output failure</td>
+</tr>
+<tr>
+<td><code>اوږدوالے("بَ")</code></td>
+<td>Integer 1. Counts graphemes for text or elements for an array</td>
+<td>Type error for other inputs</td>
+</tr>
+<tr>
+<td><code>شمېر([1,2,1], 1)</code></td>
+<td>Integer 2. Counts exact matches</td>
+<td>Element type must match</td>
+</tr>
+<tr>
+<td><code>مجموعه([1,2])</code></td>
+<td>Integer 3. Empty integer arrays sum to zero</td>
+<td>J5001 on overflow</td>
+</tr>
+</tbody>
+</table>
+<h2 id="preview-limits">Preview limits</h2>
+<p>The compiler targets Ubuntu 24.04 x86-64. Complex expressions and nesting have a depth limit of 256. Generated programs limit nested calls to 512 including the entry frame. Decimal arithmetic, user-defined types, imports, packages, concurrent tasks and foreign calls are planned separately.</p></main>
+<footer>ژبه · <a href="https://github.com/hassanraza-ai/jaba">GitHub</a> &nbsp; / &nbsp; Ubuntu 24.04 x86-64</footer>
+<script src="index-data.js"></script>
+<script src="guide.js"></script>
+</html>

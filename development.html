@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Build · Jaba</title>
+<link rel="stylesheet" href="guide.css">
+<header><a href="index.html" class="brand">ژبه &nbsp; Jaba</a><small>0.1.0 &nbsp; / &nbsp; Preview</small></header>
+<nav aria-label="Guide"><a href="index.html">Start</a><a href="input.html">Keyboard</a><a href="learn.html">Lessons</a><a href="reference.html">Reference</a><a href="errors.html">Errors</a><a href="development.html" aria-current="page">Build</a></nav>
+<label for="q">Search · لټون</label>
+<input id="q" type="search" placeholder="J1001, وليکه, walika">
+<ul id="results" aria-live="polite"></ul>
+<main><h1 id="build-and-test">Build and test</h1>
+<p>Use Ubuntu 24.04 x86-64, rustup, Clang 18, build-essential, Python 3 with venv, GNU time and Valgrind. Run the following from the repository root. The first commands download pinned dependencies.</p>
+<pre><code class="language-sh">cargo fetch --locked
+python3 -m venv /tmp/jaba-docs
+. /tmp/jaba-docs/bin/activate
+pip install -r docs-requirements.txt
+cargo build --release --workspace --locked --offline
+export PATH=&quot;$PWD/target/release:$PATH&quot;
+jaba wachalawa examples/score.jaba
+</code></pre>
+<h2 id="review-a-change">Review a change</h2>
+<p>Build the guide using <code>mkdocs build --strict</code> first. Run <code>scripts/check.sh</code> to format-check, lint, test the workspace, exercise the CLI and compare native runs. Find the offline guide in <code>dist/site</code>. Open <code>index.html</code>. Test the <a href="index.html">first lesson</a> with a Latin keyboard.</p>
+<h2 id="review-a-candidate">Review a candidate</h2>
+<p>Build the guide first. Run <code>scripts/package.sh</code> on a clean checkout with a populated Cargo cache. Use <code>scripts/review.sh</code> to extract the archive to a fresh directory and rerun the CLI, examples and memory checks. Preserve its checksum alongside the build revision and tool versions. Packaging and review are local operations. Tagging, publication and GitHub Pages deployment require a separate release decision.</p>
+<h2 id="scope">Scope</h2>
+<p>The Rust scanner, parser and type checker produce typed control flow. The backend emits private C17 source and links a Rust static runtime. Text and array handles share immutable backing storage using reference counts. Compiler checks control moves and arrange cleanup. The preview has no general-purpose garbage collector or stable foreign ABI. Runtime limits and diagnostics remain under review.</p></main>
+<footer>ژبه · <a href="https://github.com/hassanraza-ai/jaba">GitHub</a> &nbsp; / &nbsp; Ubuntu 24.04 x86-64</footer>
+<script src="index-data.js"></script>
+<script src="guide.js"></script>
+</html>

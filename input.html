@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Keyboard · Jaba</title>
+<link rel="stylesheet" href="guide.css">
+<header><a href="index.html" class="brand">ژبه &nbsp; Jaba</a><small>0.1.0 &nbsp; / &nbsp; Preview</small></header>
+<nav aria-label="Guide"><a href="index.html">Start</a><a href="input.html" aria-current="page">Keyboard</a><a href="learn.html">Lessons</a><a href="reference.html">Reference</a><a href="errors.html">Errors</a><a href="development.html">Build</a></nav>
+<label for="q">Search · لټون</label>
+<input id="q" type="search" placeholder="J1001, وليکه, walika">
+<ul id="results" aria-live="polite"></ul>
+<main><h1 id="input-and-commands">په کيبورډ پښتو · Input and commands</h1>
+<p dir="rtl" lang="ps">که په کيبورډ مو پښتو توري نشته، د انګرېزۍ په تورو لفظ وليکئ او بيا د Tab تڼۍ کېکاږئ. د خوندي کولو نه وړاندې خپل پروګرام وګورئ.</p>
+
+<h2 id="type-with-latin-letters">Type with Latin letters</h2>
+<p>Run <code>jaba walika salam.jaba</code> in a terminal. Use a fresh file. Type <code>walika</code> and press Tab. Type <code>("</code>, then <code>salam</code> and Tab, a space, <code>dunya</code> and Tab. Type <code>")</code> and press Enter. Look for <code>وليکه("سلام دنيا")</code>.</p>
+<p>Enter <code>:preview</code> on a line by itself. Use <code>:save</code> and confirm with <code>yes</code> or <code>هو</code>. Open the file in an ordinary editor to see the accepted characters. The compiler treats Roman names like <code>walika</code> as ordinary names.</p>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Key or line</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Convert the word before the cursor, including inside quotes</td>
+<td>Tab</td>
+</tr>
+<tr>
+<td>Choose among matches</td>
+<td>Digit 1 to 9</td>
+</tr>
+<tr>
+<td>Cancel or undo the last conversion immediately</td>
+<td>Escape or Ctrl-Z</td>
+</tr>
+<tr>
+<td>Move one Unicode scalar in storage order</td>
+<td>Left or right arrow</td>
+</tr>
+<tr>
+<td>Delete one scalar or clear the line</td>
+<td>Backspace or Ctrl-U</td>
+</tr>
+<tr>
+<td>Remove the last submitted line</td>
+<td><code>:undo</code></td>
+</tr>
+<tr>
+<td>List individual letters</td>
+<td><code>:letters</code> then type a code such as <code>letter0</code> and press Tab</td>
+</tr>
+<tr>
+<td>Review stored order and Roman hints</td>
+<td><code>:tokens</code></td>
+</tr>
+<tr>
+<td>Discard the session</td>
+<td><code>:quit</code> or Ctrl-C</td>
+</tr>
+</tbody>
+</table>
+<p>A session appends to existing text. Use a plain editor for arbitrary changes. A bracketed paste stays literal. In terminals without bracketed paste, paste only trusted input. Terminal support for joined letters varies. The token view displays escaped characters and logical positions so you can check order even there.</p>
+<h2 id="words-to-try">Words to try</h2>
+<table>
+<thead>
+<tr>
+<th>Hint</th>
+<th>Pashto</th>
+<th>English</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kar_oka</td>
+<td>کار_وکړه</td>
+<td>function</td>
+</tr>
+<tr>
+<td>wapas warka</td>
+<td>واپس ورکړه</td>
+<td>return</td>
+</tr>
+<tr>
+<td>ka / no / gani</td>
+<td>که / نو / ګنې</td>
+<td>if / then / else</td>
+</tr>
+<tr>
+<td>nom / hassan</td>
+<td>نوم / حسن</td>
+<td>name / Hassan</td>
+</tr>
+<tr>
+<td>badledunkay</td>
+<td>بدلېدونکی</td>
+<td>mutable</td>
+</tr>
+<tr>
+<td>ya / aw / na</td>
+<td>يا / او / نه</td>
+<td>or / and / not</td>
+</tr>
+<tr>
+<td>walika / wlika</td>
+<td>وليکه</td>
+<td>print</td>
+</tr>
+<tr>
+<td>jama / zarab</td>
+<td>جمع / ضرب</td>
+<td>add / multiply</td>
+</tr>
+</tbody>
+</table>
+<p>Press Tab after each word in a phrase. Try <code>digits16</code> for <code>۱۶</code> or <code>dash</code> for <code>—</code>. You can also complete a prefix from previously entered names. The dictionary ships in <code>share/jaba/words.txt</code>. The compiler checks which names are in scope.</p>
+<h2 id="terminal-commands">Terminal commands</h2>
+<table>
+<thead>
+<tr>
+<th>Pashto</th>
+<th>Roman</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>jaba مرسته</code></td>
+<td><code>jaba mrasta</code></td>
+<td>help</td>
+</tr>
+<tr>
+<td><code>jaba وليکه x.jaba</code></td>
+<td><code>jaba walika x.jaba</code></td>
+<td>compose</td>
+</tr>
+<tr>
+<td><code>jaba وګوره x.jaba</code></td>
+<td><code>jaba wagora x.jaba</code></td>
+<td>check only</td>
+</tr>
+<tr>
+<td><code>jaba جوړ کړه x.jaba</code></td>
+<td><code>jaba jor kra x.jaba</code></td>
+<td>build</td>
+</tr>
+<tr>
+<td><code>jaba وچلوه x.jaba</code></td>
+<td><code>jaba wachalawa x.jaba</code></td>
+<td>build and run</td>
+</tr>
+</tbody>
+</table>
+<p>Quote paths containing spaces. Use <code>--release</code> on a build or run for optimization. Use <code>-o app</code> on a build to choose the output. Keep the hidden <code>.app.jaba-build</code> checksum file beside it. Pick another name if the executable has changed or its checksum is missing.</p></main>
+<footer>ژبه · <a href="https://github.com/hassanraza-ai/jaba">GitHub</a> &nbsp; / &nbsp; Ubuntu 24.04 x86-64</footer>
+<script src="index-data.js"></script>
+<script src="guide.js"></script>
+</html>
