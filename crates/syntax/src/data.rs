@@ -73,7 +73,10 @@ impl Parser {
             } else if self.s() == "کار_وکړه"
                 || matches!(self.s(), "ښکاره" | "پټ") && self.next() == "کار_وکړه"
             {
-                let mut method = self.function()?;
+                let mut method = self.function(false)?;
+                if !method.generics.is_empty() {
+                    return Err(err(pos, 112, "د قسمونو نومونه د خپلواک کار سره وليکه"));
+                }
                 let receiver = method
                     .params
                     .first_mut()

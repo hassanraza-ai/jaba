@@ -183,3 +183,37 @@ A text value has one owner. Give a reader temporary access with `قرض`. If you
 The program prints حسن, عمر, عمر and حسن on separate lines. The final line still has the old name because the copy owns its text. The parameter marked `مالک` receives ownership. Reading `نوم` after the transfer would cause J3001.
 
 Move the first print below the change to see J3006. Finish reading the reference before replacing the original to fix it. Integers, decimals, characters and Boolean values copy automatically.
+
+## Give two types the same operation
+
+A student and a teacher can both tell us their name. A trait (`خاصيت`) lists the operations we require. Each type supplies a method under `عملي_کړه`. The shared receiver `خپل` refers to the current value. Its name belongs to that value, so the method returns an independent copy.
+
+```jaba
+خاصيت پېژندنه
+    کار_وکړه نوم(خپل) -> ليک
+
+جوړ_کړه زده_کوونکی
+    متن: ليک
+
+جوړ_کړه استاد
+    متن: ليک
+
+عملي_کړه پېژندنه د زده_کوونکی
+    کار_وکړه نوم(خپل) -> ليک
+        نقل(خپل.متن)
+
+عملي_کړه پېژندنه د استاد
+    کار_وکړه نوم(خپل) -> ليک
+        نقل(خپل.متن)
+
+کار_وکړه سلام[T: پېژندنه](کس: T)
+    نوم = کس.نوم()
+    وليکه("سلام {نوم}")
+
+سلام[زده_کوونکی](زده_کوونکی("حسن"))
+سلام[استاد](استاد("عمر"))
+```
+
+Read `T: پېژندنه` as “any type T that implements پېژندنه”. The compiler builds one version of the greeting for each type. You should see `سلام حسن` and `سلام عمر`. Remove the teacher implementation and check again. J2046 identifies the unmet requirement and the call that needs it.
+
+For a function with two independent type parameters, write `f[T, U]` at the declaration and `f[ليک, هو_نه]` at a call. Each call needs explicit types. Ordinary indexing such as `names[0]` still selects an element.

@@ -59,3 +59,9 @@ J2031 asks for the missing type of a failure or an absence. J2032 reports that a
 ## Development build · decimals
 
 J2035 means a decimal literal has more than six fractional digits. J5006 means an operation needs rounding, the precision is outside 0–6, or the rounding name is invalid. Try `اعشاري_تقسيم(1.0، 3.0، 2، "نږدې")` for a two-place quotient. Invalid constant arithmetic is diagnosed at compile time with J2010.
+
+## Development build · borrowing and traits
+
+J3004 asks you to bind a reference directly to an existing name. For J3005 check that the original value is mutable. J3006 reports access while another reference is still needed. Finish using that reference before the conflicting operation, or take an independent copy with `نقل`.
+
+J2040 marks duplicate type parameters or a naming conflict. J2041 points to an unknown trait. J2042 reports a repeated implementation. For J2043 compare each method's name, parameters, ownership and result with its declaration. J2044 names a missing method. For J2045 compare the number of type arguments in brackets with the generic function declaration. J2046 means the chosen type needs an implementation of the required trait. J4012 limits expansion of generic functions. Check recursive calls for ever-growing type arguments.

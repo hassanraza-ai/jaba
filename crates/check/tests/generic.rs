@@ -1,0 +1,69 @@
+fn check(s: &str) -> Result<usize, u16> {
+    let ast = jaba_syntax::parse(jaba_source::scan(s).unwrap().0).map_err(|es| es[0].code)?;
+    jaba_check::check(&ast)
+        .map(|v| v.bodies.len())
+        .map_err(|e| e.code)
+}
+const CONTRACT: &str = "خاصيت Show\n    کار_وکړه get(خپل) -> ليک\nجوړ_کړه Data\n    value: ليک\n";
+const IMPL: &str = "عملي_کړه Show د Data\n    کار_وکړه get(خپل) -> ليک\n        نقل(خپل.value)\n";
+const COPY: &str = "کار_وکړه copy[T](x: T) -> T\n    نقل(x)\n";
+#[test]
+fn distinct_specializations() {
+    assert_eq!(check(include_str!("../../../examples/traits.jaba")), Ok(5));
+    let s = format!(
+        "{COPY}وليکه(copy[ليک](\"ه\"))\nوليکه(copy[ليک](\"ب\"))\nوليکه(copy[پوره شمېره](1))"
+    );
+    assert_eq!(check(&s), Ok(3));
+    let s = format!(
+        "{COPY}کار_وکړه pair[T, U](x: T,y: U) -> T\n    copy[T](x)\nوليکه(pair[ليک, هو_نه](\"hi\",سم))"
+    );
+    assert_eq!(check(&s), Ok(3));
+}
+#[test]
+fn invalid_contracts() {
+    for (src, code) in [
+        (format!("{CONTRACT}{IMPL}{IMPL}"), 2042),
+        (format!("{CONTRACT}{}", IMPL.replace("Show", "Other")), 2041),
+        (format!("{CONTRACT}{}", IMPL.replace("get", "other")), 2043),
+        (
+            format!("{CONTRACT}{}", IMPL.replace("-> ليک", "-> تش")),
+            2043,
+        ),
+        (
+            format!(
+                "{}{IMPL}",
+                CONTRACT.replace("جوړ_کړه", "    کار_وکړه other(خپل) -> تش\nجوړ_کړه")
+            ),
+            2044,
+        ),
+        (
+            format!("{CONTRACT}کار_وکړه f[T: Show](x:T)\n    وليکه(x.get())\nf[Data](Data(\"a\"))"),
+            2046,
+        ),
+        (format!("{COPY}copy[ليک,ليک](\"a\")"), 2045),
+        (format!("{COPY}copy(\"a\")"), 2045),
+        (format!("{COPY}copy[Unknown](1)"), 2001),
+        (format!("{COPY}copy[ليک](1)"), 2003),
+        (COPY.replace("[T]", "[T,T]"), 2040),
+        (COPY.replace("[T]", "[T: NoTrait]"), 2041),
+        (
+            format!("{}copy[ليک](\"a\")", COPY.replace("نقل(x)", "x")),
+            3002,
+        ),
+        ("خاصيت Show\n    کار_وکړه f(x) -> تش".to_owned(), 111),
+        ("خاصيت Show\n    کار_وکړه f(خپل)".to_owned(), 112),
+    ] {
+        assert_eq!(check(&src), Err(code), "{src}")
+    }
+}
+#[test]
+fn recursive_instances() {
+    assert_eq!(
+        check("کار_وکړه f[T](x:T) -> تش\n    f[T](x)\nf[ليک](\"a\")"),
+        Ok(2)
+    );
+    assert_eq!(
+        check("کار_وکړه f[T](x:T) -> تش\n    f[نتيجه[T,T]](x)\nf[ليک](\"a\")"),
+        Err(4012)
+    );
+}

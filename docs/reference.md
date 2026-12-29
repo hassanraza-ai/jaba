@@ -97,3 +97,22 @@ Use two decimals for arithmetic, equality and ordering. Power takes a decimal ba
 | Convert to a whole number | `پوره_کړه(-2.8، "پرېکول")` | −2 |
 
 Use `"نږدې"` for nearest with ties to even or `"پرېکول"` for truncation toward zero. Plain division of 1.0 by 3.0 fails because the exact answer needs more than six places.
+
+## Ownership in v0.2
+
+| Form | Effect |
+| --- | --- |
+| `y = x` | Copy an integer, decimal, character or Boolean. Transfer an owned value, including text, arrays and records |
+| `y = انتقال(x)` | Explicitly request the same transfer rules |
+| `y = نقل(x)` | Duplicate the value, including owned fields. A borrowed source stays valid |
+| `r = قرض(x)` or `r = حواله(x)` | Read the current value through a local shared reference |
+| `بدلېدونکی r = حواله(x)` | Exclusively borrow a mutable owner. Assign to r to replace x |
+| `کار_وکړه f(مالک x: ليک)` | Accept ownership of text. Omitting مالک borrows the argument |
+
+A reference stays local. The compiler checks each path to the last use, including loop back-edges. End a reader's use before editing the value. Use a copy to keep a snapshot across edits.
+
+## Traits and generic functions in v0.2
+
+Use `خاصيت` to declare a set of method signatures. Each one needs a first parameter `خپل`, types for additional parameters and an explicit return type. Use `-> تش` for a method with no result. Implement each signature once inside `عملي_کړه Trait د Type`. Keep the parameter names, ownership and types identical. The receiver is a shared borrow. Only locally declared structures and enumerations can implement traits.
+
+Use `کار_وکړه f[T: Trait, U](x: T, y: U)` to require a trait on T and leave U unconstrained. Supply concrete types in brackets at every call. See the [student and teacher example](learn.md). The compiler checks the body for each requested combination of types. Unused generic bodies are parsed but may still have type errors. Calls use static dispatch. This version supports up to 256 distinct function specializations and 112 named or outcome types in a compilation.

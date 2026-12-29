@@ -2,6 +2,7 @@
 mod constant;
 mod data;
 mod flow;
+mod generic;
 mod outcome;
 mod types;
 use jaba_ir::{Inst::*, *};
@@ -52,6 +53,16 @@ pub fn check(ast: &Ast) -> Res<jaba_ir::Program> {
     check_all(ast).map_err(|v| v.into_iter().next().unwrap())
 }
 pub fn check_all(ast: &Ast) -> Result<jaba_ir::Program, Vec<Error>> {
+    let expanded;
+    let ast = if ast.traits.is_empty()
+        && ast.implementations.is_empty()
+        && ast.funcs.iter().all(|f| f.generics.is_empty())
+    {
+        ast
+    } else {
+        expanded = generic::expand(ast).map_err(|e| vec![e])?;
+        &expanded
+    };
     let mut w = World {
         registry: data::Registry::default(),
         discarded: vec![],
@@ -457,6 +468,7 @@ impl<'w, 'a> Lower<'w, 'a> {
                 r
             }
             X::Member(base, n, args) => self.member(p, base, n, args.as_ref(), take)?,
+            X::Specialize(_, _, _) => return Err(err(p, 2045, "عمومي کار نشته")),
             X::Call(n, args) => {
                 if self
                     .scopes

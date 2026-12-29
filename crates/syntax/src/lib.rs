@@ -1,7 +1,9 @@
 //! Token-level recursive descent. AST positions are byte offsets into the input.
 use jaba_source::{Error, Res, Token, canonical, err, ident};
 mod data;
+mod generic;
 pub use data::*;
+pub use generic::*;
 type Name = String;
 pub type Args = Vec<(Option<Name>, E)>;
 #[derive(Debug, Clone)]
@@ -17,6 +19,7 @@ pub enum X {
     Array(Vec<E>),
     Format(Vec<E>),
     Call(Name, Args),
+    Specialize(Name, Vec<String>, Args),
     Member(Box<E>, Name, Option<Args>),
     Index(Box<E>, Box<E>),
     Unary(&'static str, Box<E>),
@@ -48,6 +51,7 @@ pub struct Param {
 }
 #[derive(Debug, Clone)]
 pub struct Function {
+    pub generics: Vec<TypeParam>,
     pub p: usize,
     pub name: Name,
     pub public: bool,
@@ -56,8 +60,10 @@ pub struct Function {
     pub result: Option<Name>,
     pub body: Block,
 }
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Clone)]
 pub struct Program {
+    pub traits: Vec<Trait>,
+    pub implementations: Vec<Implementation>,
     pub funcs: Vec<Function>,
     pub defs: Vec<Definition>,
     pub top: Block,
@@ -87,8 +93,10 @@ pub fn parse(tokens: Vec<Token>) -> Result<Program, Vec<Error>> {
             || matches!(a.s(), "ښکاره" | "پټ") && matches!(a.next(), "جوړ_کړه" | "انتخاب")
         {
             a.definition(&mut prog)
+        } else if matches!(a.s(), "خاصيت" | "عملي_کړه") && name(a.next()) {
+            a.trait_item(&mut prog)
         } else if matches!(a.s(), "کار_وکړه" | "ښکاره" | "پټ") {
-            a.function().map(|v| prog.funcs.push(v))
+            a.function(false).map(|v| prog.funcs.push(v))
         } else {
             a.stmt().map(|v| prog.top.push(v))
         };
@@ -232,7 +240,7 @@ impl Parser {
             Ok(None)
         }
     }
-    fn function(&mut self) -> Res<Function> {
+    fn function(&mut self, signature: bool) -> Res<Function> {
         let doc = self.t().doc.clone();
         let public = self.eat("ښکاره");
         if !public {
@@ -241,6 +249,23 @@ impl Parser {
         self.need("کار_وکړه")?;
         let p = self.p();
         let name = self.name()?;
+        let mut generics = vec![];
+        if self.eat("[") {
+            loop {
+                let p = self.p();
+                let name = self.name()?;
+                let bound = if self.eat(":") {
+                    Some(self.name()?)
+                } else {
+                    None
+                };
+                generics.push(TypeParam { p, name, bound });
+                if self.eat("]") {
+                    break;
+                }
+                self.need(",")?;
+            }
+        }
         self.need("(")?;
         let mut params = vec![];
         if !self.eat(")") {
@@ -271,8 +296,14 @@ impl Parser {
             }
         }
         let result = self.ann("->")?;
-        let body = self.suite()?;
+        let body = if signature {
+            self.need("<nl>")?;
+            vec![]
+        } else {
+            self.suite()?
+        };
         Ok(Function {
+            generics,
             p,
             name,
             public,
@@ -515,7 +546,9 @@ impl Parser {
                     }
                     X::Unary(_, v) => nodes.push((v, child)),
                     X::Array(v) | X::Format(v) => nodes.extend(v.iter().map(|e| (e, child))),
-                    X::Call(_, v) => nodes.extend(v.iter().map(|(_, e)| (e, child))),
+                    X::Call(_, v) | X::Specialize(_, _, v) => {
+                        nodes.extend(v.iter().map(|(_, e)| (e, child)))
+                    }
                     _ => {}
                 }
             }
@@ -593,6 +626,21 @@ impl Parser {
                     None
                 };
                 a = E(pos, X::Member(Box::new(a), field, args));
+                continue;
+            }
+            if self.s() == "[" && matches!(a.1, X::Name(_)) && self.type_call() {
+                let X::Name(n) = a.1 else { unreachable!() };
+                self.take();
+                let mut types = vec![];
+                loop {
+                    types.push(self.ty()?);
+                    if self.eat("]") {
+                        break;
+                    }
+                    self.need(",")?;
+                }
+                self.need("(")?;
+                a = E(p, X::Specialize(n, types, self.arguments()?));
                 continue;
             }
             if self.eat("[") {

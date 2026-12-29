@@ -27,7 +27,7 @@ Expect `حسن — 18`. Open `guide/index.html` for offline lessons or use the [
 
 ## Try the v0.2 development build from source
 
-The main branch adds [named types and exhaustive matching](plan/v0.2.md). The downloadable v0.1.0 preview remains available above.
+The main branch adds [named types, exhaustive matching, checked outcomes, decimals, borrowing and generic functions](plan/v0.2.md). The downloadable v0.1.0 preview remains available above.
 
 Install Rust through rustup, Clang 18, build-essential and Python 3. The workspace pins Rust 1.88.0. Fetch dependencies once, then build the compiler and its runtime together.
 

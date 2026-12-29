@@ -2,7 +2,7 @@
 
 [Plan](../PLAN.md) · [Type names](types.md) · [Functions](functions.md) · [Ownership](ownership.md)
 
-**Development build.** Structures, methods, enums and exhaustive matching are part of [v0.2](v0.2.md). Traits and generics follow in L5.
+**Development build.** Structures, methods, enums and exhaustive matching are part of [v0.2](v0.2.md). The [student and teacher example](../examples/traits.jaba) shows the L5 trait and generic function syntax.
 
 ## Agreed design
 
