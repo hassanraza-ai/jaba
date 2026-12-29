@@ -45,7 +45,7 @@ q = چينل(1)
     t.build(*flags)
     for n in ("1","4"):
         t.check(t.run("./app",env={"JABA_WORKERS":n}))
-    t.check(t.run(*memory,"./app",timeout=60,env={"JABA_WORKERS":"1"}))
+    t.check(t.run(*memory, "--fair-sched=yes", "./app",timeout=60,env={"JABA_WORKERS":"1"}))
     assert t.run(cli,"wachalawa",example,*flags)=="27\n"
     print(len(t.expected),"channel results in three runs, plus example",flags,flush=True)
     t.close()

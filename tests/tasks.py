@@ -63,7 +63,8 @@ for flags in ([],["--release"]):
         for i in range(5):
             out = t.run("./app",timeout=10,env={"JABA_WORKERS":str(workers)})
             assert out.splitlines()==expected,(workers,out)
-    t.run(*memory, "./app", timeout=60, env={"JABA_WORKERS":"1"})
+    # Let the thread issuing cancellation compete fairly with the busy worker.
+    t.run(*memory, "--fair-sched=yes", "./app", timeout=60, env={"JABA_WORKERS":"1"})
     t.close()
     print("Nested tasks, snapshot, cancellation, early join, fault and timeout passed",flags,flush=True)
 

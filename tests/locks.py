@@ -50,7 +50,8 @@ child = بې_انتظاره(busy(counter))
     for workers in ("1","2","4"):
         for _ in range(5):
             t.check(t.run("./app",env={"JABA_WORKERS":workers}, timeout=10))
-    t.check(t.run(*memory,"./app",env={"JABA_WORKERS":"2"},timeout=80))
+    # Let the thread issuing cancellation compete fairly with the busy worker.
+    t.check(t.run(*memory, "--fair-sched=yes", "./app",env={"JABA_WORKERS":"2"},timeout=80))
     assert t.run(cli,"wachalawa",example,*flags)=="0\n1\n42\n"
     print("Lock stress, faults, cancellation and example passed",flags,flush=True)
     t.close()
