@@ -19,7 +19,7 @@ jobs:
       - name: Prepare Ubuntu and pinned dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang-18 build-essential valgrind time python3-venv fonts-dejavu-core fonts-noto-core openssl
+          sudo apt-get install -y clang-18 build-essential valgrind time python3-venv fonts-dejavu-core fonts-noto-core openssl xvfb xauth x11-utils libxtst6 libsdl2-2.0-0 python3-gi gir1.2-gtk-3.0
           rustup toolchain install 1.88.0 --profile minimal --component rustfmt,clippy
           cargo fetch --locked
           python3 -m venv "$RUNNER_TEMP/guide"
@@ -28,6 +28,8 @@ jobs:
         run: '"$RUNNER_TEMP/guide/bin/mkdocs" build --strict'
       - name: Run compiler and native tests
         run: scripts/check.sh
+      - name: Exercise optional GTK and SDL providers on virtual devices
+        run: scripts/devices.sh
       - name: Inspect a local candidate
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: |

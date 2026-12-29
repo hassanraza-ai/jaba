@@ -6,6 +6,7 @@ mod bridge;
 mod collections;
 mod database;
 mod debug;
+mod devices;
 mod formats;
 mod graphics;
 mod input;

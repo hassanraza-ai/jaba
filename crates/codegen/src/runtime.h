@@ -11,6 +11,7 @@ extern V jb_apply(V (*)(V *),V,V,V);
 extern V jb_standard(V,V,V,V,V),jb_systems(V,V,V,V,V),jb_formats(V,V,V,V,V);
 extern V jb_quality(const char*,V,V,V,V,V);
 extern V jb_graphics(V,V,V,V,V),jb_sound(V,V,V,V,V);
+extern V jb_devices(V,V,V,V,V);
 extern V jb_network(V,V,V,V,V),jb_web(V,V,V,V,V),jb_socket(V,V,V,V,V);
 extern V jb_binary(V,V,V,V,V),jb_database(V,V,V,V,V);
 extern V jb_order(V),jb_sorted(V),jb_reversed(V),jb_append(V,V),jb_maximum(V),jb_minimum(V);

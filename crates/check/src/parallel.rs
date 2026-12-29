@@ -188,7 +188,14 @@ fn guards(bodies: &[Body]) -> Res<()> {
             op,
             Op::Spawn(..)
                 | Op::Builtin(
-                    "guard" | "pause" | "await" | "recv" | "send" | "network" | "socket",
+                    "guard"
+                        | "pause"
+                        | "await"
+                        | "recv"
+                        | "send"
+                        | "devices"
+                        | "network"
+                        | "socket",
                     _
                 )
         )

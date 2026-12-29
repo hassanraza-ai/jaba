@@ -47,6 +47,10 @@ catalog! {
     WavWrite "غږ" "وليکه" "walika" [Text,Ints,Int] Checked(&Int);
     WavRead "غږ" "ولوله" "walola" [Text] Checked(&Ints);
     Mix "غږ" "ګډ_کړه" "gad_ka" [Ints,Ints] Checked(&Ints);
+    Play "غږ" "واوروه" "waorawa" [Ints,Int] Checked(&Int);
+    RecordSound "غږ" "ثبت_کړه" "sabt_ka" [Int,Int] Checked(&Ints);
+    Form "کړکۍ" "فورمه" "forma" [Text,Text,Texts,Int] Checked(&Text);
+    Events "کړکۍ" "پېښې" "pekhe" [Text,Text,Texts,Int] Checked(&Texts);
     Device "غږ" "وسيله" "waseela" [] Checked(&Texts);
     AssertNum "ازموينه" "شمېره" "shmera" [Int,Int] Checked(&Bool);
     AssertText "ازموينه" "ليک" "leek" [Text,Text] Checked(&Bool);

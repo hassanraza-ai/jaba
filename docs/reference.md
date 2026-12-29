@@ -289,3 +289,16 @@ Use `counter = تالا(0)` when several tasks must update one integer. Give eac
 One task at a time can run that update. The block releases the guard on normal exit, early return, a runtime fault or cancellation. Release preserves any completed write. To wait before the block ends, call `خلاص_کړه(g)` first. This consumes the guard. You cannot retain a reference to it. The compiler checks every path to the wait, including calls to other Jaba functions. Keep critical sections short and avoid blocking I/O. A running task checks for cancellation at loop edges but keeps the worker until it releases the guard.
 
 Run `jaba wachalawa examples/locks.jaba`. One child rejects a negative update and returns 0. The other returns 1. The parent acquires the same lock and prints 42.
+
+## Optional windows and audio devices
+
+These operations were tested on Linux with Python 3, PyGObject, GTK 3 and SDL 2. On Ubuntu, install `python3-gi gir1.2-gtk-3.0 libsdl2-2.0-0`. Use a Python interpreter on PATH that includes the system GTK bindings. Offline WAV files, charts and console programs work without these extras. Device operations block their caller, use a separate local helper and return checked results.
+
+From `examples/window`, run `jaba wachalawa`. Type `hassan` and press Tab to replace the Latin text with حسن. Press Tab again to reach the submit button and Space to accept. The program prints سلام حسن.
+
+- `کړکۍ.فورمه(title,label,choices,ms)` (`forma`) returns the submitted text. Pass a list of up to 256 completions like `["hassan=حسن"]` and a deadline from 100 through 300000 milliseconds. A blank entry prompts for a name. Closing without submission produces a checked error.
+- `کړکۍ.پېښې(title,label,choices,ms)` (`pekhe`) opens the same form and returns up to 256 event descriptions after it closes. These include keyboard input, completion, pointer coordinates, focus, size changes, submission and timeout. Event records contain input text. Avoid sensitive data.
+- `غږ.واوروه(samples,rate)` (`waorawa`) plays 1 through 1,000,000 signed 16-bit mono samples and returns the sample count. The sample rate ranges from 8000 through 192000 Hz.
+- `غږ.ثبت_کړه(count,rate)` (`sabt_ka`) starts recording from the default microphone immediately when called. Obtain consent before recording. It returns at most 60 seconds or 1,000,000 samples, whichever is smaller. An unavailable device returns an error. For silent tests set `SDL_AUDIODRIVER=dummy`.
+
+Run `scripts/devices.sh` on Linux with Xvfb, xauth, x11-utils and libxtst6 to repeat both builds using a private display and simulated audio.

@@ -155,6 +155,14 @@ impl Lower<'_, '_> {
             "WebSocket" => "socket",
             "ازموينه" | "ریکارډ" => "quality",
             "انځور" | "هندسه" => "graphics",
+            "کړکۍ" => "devices",
+            "غږ" if matches!(
+                spec.op,
+                jaba_catalog::Operation::Play | jaba_catalog::Operation::RecordSound
+            ) =>
+            {
+                "devices"
+            }
             "غږ" => "sound",
             _ => "standard",
         };
