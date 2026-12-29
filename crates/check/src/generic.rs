@@ -281,7 +281,7 @@ impl Expand<'_> {
                         self.block(&mut arm.body, vars)?
                     }
                 }
-                St::While(e, b) | St::For(_, e, b) => {
+                St::While(e, b) | St::For(_, e, b) | St::Lock(_, e, b) => {
                     self.expr(e, vars)?;
                     self.block(b, vars)?
                 }

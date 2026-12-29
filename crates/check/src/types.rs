@@ -11,6 +11,7 @@ pub struct Types {
 }
 pub fn named(t: &str) -> Ty {
     match t {
+        "lock" => LOCK,
         "channel" => CHANNEL,
         "dictionary" => DICT,
         "int" => INT,
@@ -25,6 +26,7 @@ pub fn named(t: &str) -> Ty {
 }
 fn show(t: Ty) -> &'static str {
     match t {
+        LOCK => "تالا",
         CHANNEL => "چينل",
         INT => "پوره شمېره",
         DECIMAL => "اعشاري شمېره",

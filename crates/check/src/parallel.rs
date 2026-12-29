@@ -25,6 +25,10 @@ impl Lower<'_, '_> {
                 | "لغوه_کړه"
                 | "تم_شه"
                 | "کارکوونکے"
+                | "تالا"
+                | "خوندي_ولوله"
+                | "خوندي_وليکه"
+                | "خلاص_کړه"
                 | "چينل"
                 | "ولېږه"
                 | "واخله"
@@ -41,6 +45,18 @@ impl Lower<'_, '_> {
                 ("بې_انتظاره", [(_, E(at, X::Call(name, params)))])
                     if self.w.names.contains_key(name) =>
                 {
+                    for (_, E(pos, expr)) in params {
+                        if let X::Name(n) = expr
+                            && let Some(binding) =
+                                self.scopes.iter().rev().find_map(|s| s.locals.get(n))
+                            && binding.root.is_some()
+                            && binding.mutable
+                        {
+                            return Err(err(*pos, 3108, "د ليکلو حواله د بل کار سره مه شريکوه")
+                                .related(self.w.types.at[binding.id])
+                                .hint("تالا يا چينل وکاروه"));
+                        }
+                    }
                     // Reuse argument ordering, ownership transfers and inference.
                     // Replace the final invocation with a scheduled invocation.
                     let id = self.call(*at, name, params, None)?;
@@ -51,7 +67,7 @@ impl Lower<'_, '_> {
                     };
                     self.temps.pop();
                     for &arg in inputs.iter().flatten() {
-                        self.req(arg, SCALAR | ARRAY | CHANNEL, p)
+                        self.req(arg, SCALAR | ARRAY | CHANNEL | LOCK, p)
                             .map_err(|_| err(p, 3102, "د کار دپاره خپل قيمت وليکه"))?
                     }
                     Ok(self.set(p, TASK, Op::Spawn(k, inputs)))
@@ -78,6 +94,42 @@ impl Lower<'_, '_> {
                     let ms = self.expr(ms, false)?;
                     self.req(ms, INT, p)?;
                     Ok(self.set(p, UNIT, Op::Builtin("pause", vec![ms])))
+                }
+                ("تالا", [(_, x)]) => {
+                    let n = self.expr(x, false)?;
+                    self.req(n, INT, p)?;
+                    Ok(self.set(p, LOCK, Op::Builtin("lock", vec![n])))
+                }
+                ("خوندي_ولوله" | "خلاص_کړه", [(_, e)]) | ("خوندي_وليکه", [(_, e), _]) =>
+                {
+                    let bad = || {
+                        err(p, 3105, "د شريک قيمت دپاره تالا_کړه وکاروه")
+                            .hint("تالا_کړه(counter) په_نوم guard")
+                    };
+                    let X::Name(name) = &e.1 else {
+                        return Err(bad());
+                    };
+                    let binding = self
+                        .scopes
+                        .iter()
+                        .rev()
+                        .find_map(|s| s.locals.get(name))
+                        .ok_or_else(bad)?;
+                    if self.w.types.domain[binding.id] != GUARD {
+                        return Err(bad().related(self.w.types.at[binding.id]));
+                    }
+                    let id = self.set(p, GUARD, Op::Read(binding.id, n == "خلاص_کړه"));
+                    match n {
+                        "خوندي_ولوله" => {
+                            Ok(self.set(p, INT, Op::Builtin("locked_read", vec![id])))
+                        }
+                        "خلاص_کړه" => Ok(self.set(p, UNIT, Op::Builtin("unlock", vec![id]))),
+                        _ => {
+                            let value = self.expr(&args[1].1, false)?;
+                            self.req(value, INT, p)?;
+                            Ok(self.set(p, UNIT, Op::Builtin("locked_write", vec![id, value])))
+                        }
+                    }
                 }
                 ("چينل", [(_, cap)]) => {
                     let size = self.expr(cap, false)?;
@@ -106,6 +158,7 @@ impl Lower<'_, '_> {
     }
 }
 pub(super) fn check(bodies: &[Body], w: &World<'_>) -> Res<()> {
+    guards(bodies)?;
     for sig in &w.sigs {
         if std::iter::once(&sig.result)
             .chain(&sig.args)
@@ -120,6 +173,95 @@ pub(super) fn check(bodies: &[Body], w: &World<'_>) -> Res<()> {
                 && fields.iter().any(|&id| w.types.domain[id] == TASK)
             {
                 return Err(err(*p, 3103, "کار په جوړښت کښې مه ساته"));
+            }
+        }
+    }
+    Ok(())
+}
+
+// Summarize suspension through calls, including recursion and callbacks.
+// Then walk the CFG from each acquisition to the first release on each path.
+fn guards(bodies: &[Body]) -> Res<()> {
+    use std::collections::{HashMap, HashSet};
+    let direct = |op: &Op| {
+        matches!(
+            op,
+            Op::Spawn(..)
+                | Op::Builtin(
+                    "guard" | "pause" | "await" | "recv" | "send" | "network" | "socket",
+                    _
+                )
+        )
+    };
+    let mut incoming = vec![vec![]; bodies.len()];
+    let mut suspends = vec![false; bodies.len()];
+    let mut pending = vec![];
+    for (i, b) in bodies.iter().enumerate() {
+        for (_, inst) in &b.code {
+            if let Set(_, op) = inst {
+                if direct(op) && !suspends[i] {
+                    suspends[i] = true;
+                    pending.push(i)
+                }
+                if let Op::Call(k, _) | Op::Apply(k, _) = op {
+                    incoming[*k].push(i)
+                }
+            }
+        }
+    }
+    while let Some(i) = pending.pop() {
+        for &k in &incoming[i] {
+            if !suspends[k] {
+                suspends[k] = true;
+                pending.push(k)
+            }
+        }
+    }
+    for b in bodies {
+        let labels: HashMap<_, _> = b
+            .code
+            .iter()
+            .enumerate()
+            .filter_map(|(pc, (_, i))| {
+                if let Label(l) = i {
+                    Some((*l, pc))
+                } else {
+                    None
+                }
+            })
+            .collect();
+        for (start, (p, inst)) in b.code.iter().enumerate() {
+            let Set(guard, Op::Builtin("guard", _)) = inst else {
+                continue;
+            };
+            let mut work = vec![start + 1];
+            let mut seen = HashSet::new();
+            while let Some(pc) = work.pop() {
+                if !seen.insert(pc) {
+                    continue;
+                }
+                let Some((pos, i)) = b.code.get(pc) else {
+                    continue;
+                };
+                match i {
+                    Drop(id) | Set(_, Op::Read(id, true)) if id == guard => continue,
+                    Return(_) => continue,
+                    Jump(l) => {
+                        work.push(labels[l]);
+                        continue;
+                    }
+                    False(_, l) | Supplied(_, l) => work.push(labels[l]),
+                    Set(_, op)
+                        if direct(op)
+                            || matches!(op,Op::Call(k,_)|Op::Apply(k,_) if suspends[*k]) =>
+                    {
+                        return Err(err(*pos, 3106, "په تالا کښې انتظار نه شي کېدے")
+                            .related(*p)
+                            .hint("اول خلاص_کړه وکاروه"));
+                    }
+                    _ => (),
+                }
+                work.push(pc + 1)
             }
         }
     }

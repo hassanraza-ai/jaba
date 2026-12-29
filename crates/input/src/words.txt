@@ -153,3 +153,8 @@ channel چينل
 walega ولېږه
 wakhla واخله
 band_ka بند_کړه
+tala تالا
+tala_ka تالا_کړه
+khlas_ka خلاص_کړه
+khundi_walola خوندي_ولوله
+khundi_walika خوندي_وليکه

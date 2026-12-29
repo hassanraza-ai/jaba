@@ -77,3 +77,7 @@ J6300 indicates an invalid foreign table. Check the symbol, interpreter, timeout
 ## Task checks
 
 J3100 requires a named function call inside `بې_انتظاره`. J3101 requires an integer result. J3102 identifies an unsupported argument crossing the task boundary. J3103 means a task handle would leave the function that owns it. Await the task in that function and return its result. J3001 also catches a second await after the handle was consumed.
+
+J3104 means a guard would be copied, borrowed or moved outside its protected block. J3105 means a read or write needs the guard from `تالا_کړه`. Use the name after `په_نوم`. A guard released with `خلاص_کړه` cannot be used again (J3001).
+
+J3106 points to a possible suspension or nested lock while a guard is live. Move that operation after the block or release the guard on every path leading to it. J3108 points to an exclusive reference passed to another task. Pass an independent value, a channel or a [protected counter](reference.md#shared-counters).

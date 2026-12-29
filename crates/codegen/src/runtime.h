@@ -51,6 +51,7 @@ static V task_run(TaskFn f,V *args){
 extern V jb_spawn(V*,TaskFn,V(*)(TaskFn,V*),void *(*)(void*),V*,size_t);
 extern void jb_group_end(V);
 extern int32_t jb_point(void);
+extern V jb_lock(V),jb_guard(V),jb_locked_read(V),jb_locked_write(V,V),jb_unlock(V);
 extern V jb_channel(V),jb_send(V,V,V),jb_recv(V,V),jb_close(V);
 extern V jb_await(V,V),jb_cancel(V),jb_pause(V),jb_worker(void);
 static void note_fault(const unsigned char *file,int line,int col){

@@ -18,11 +18,13 @@ pub const ARRAY: Ty = SCALAR << ELEMENT_SHIFT;
 pub const NOMINAL: Ty = Ty::MAX << 16;
 pub const DICT: Ty = 1 << 11;
 pub const CHANNEL: Ty = 1 << 13;
+pub const LOCK: Ty = 1 << 14;
+pub const GUARD: Ty = 1 << 15;
 pub const TASK: Ty = 1 << 12;
-pub const VALUE: Ty = SCALAR | ARRAY | NOMINAL | DICT | TASK | CHANNEL;
+pub const VALUE: Ty = SCALAR | ARRAY | NOMINAL | DICT | TASK | CHANNEL | LOCK;
 pub const UNIT: Ty = 1024;
 pub const ANY: Ty = VALUE | UNIT;
-pub const OWNED: Ty = TEXT | ARRAY | NOMINAL | DICT | TASK | CHANNEL;
+pub const OWNED: Ty = TEXT | ARRAY | NOMINAL | DICT | TASK | CHANNEL | LOCK | GUARD;
 #[derive(Debug, Clone, PartialEq)]
 pub enum Lit {
     Int(i64),

@@ -40,6 +40,7 @@ pub enum St {
     While(E, Block),
     For(Name, E, Block),
     Range(E, E, Block),
+    Lock(Name, E, Block),
 }
 #[derive(Debug, Clone)]
 pub struct Param {
@@ -192,6 +193,7 @@ impl Parser {
                 self.need("شمېره")?;
                 Ok("decimal".into())
             }
+            "تالا" => Ok("lock".into()),
             "چينل" => Ok("channel".into()),
             "قاموس" => Ok("dictionary".into()),
             "ليک" => Ok("text".into()),
@@ -359,6 +361,13 @@ impl Parser {
         let a = if self.s() == "وګوره" && !matches!(self.next(), "=" | ":" | "برابر") {
             self.take();
             self.matching()?
+        } else if self.eat("تالا_کړه") {
+            self.need("(")?;
+            let lock = self.expr()?;
+            self.need(")")?;
+            self.need("په_نوم")?;
+            let name = self.name()?;
+            St::Lock(name, lock, self.suite()?)
         } else if self.eat("که") {
             self.conditional()?
         } else if self.eat("تر") {

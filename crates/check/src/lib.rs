@@ -381,6 +381,10 @@ impl<'w, 'a> Lower<'w, 'a> {
                         return Ok(self.lit(p, v.clone()));
                     }
                     if let Some(b) = s.locals.get(n).cloned() {
+                        if self.w.types.domain[b.id] == GUARD {
+                            return Err(err(p, 3104, "د تالا ساتونکے د دې ځاے نه بهر مه وړئ")
+                                .related(self.w.types.at[b.id]));
+                        }
                         let root = b.root.unwrap_or(b.id);
                         if take && (b.borrowed || self.held.contains(&root)) {
                             self.protect(b.id, p)
@@ -866,6 +870,17 @@ impl<'w, 'a> Lower<'w, 'a> {
                         self.assign(p, r, v)?;
                     }
                 }
+                St::Lock(name, expr, body) => {
+                    let lock = self.expr(expr, false)?;
+                    self.req(lock, LOCK, p)?;
+                    let guard = self.reg(p, GUARD);
+                    self.emit(p, Set(guard, Op::Builtin("guard", vec![lock])));
+                    self.scopes.push(Scope::default());
+                    self.bind(p, name, guard, false, false)?;
+                    ends |= self.block(body, false)?;
+                    self.cleanup(self.scopes.len() - 1);
+                    self.scopes.pop();
+                }
                 St::Match(value, arms) => ends |= self.matching(p, value, arms)?,
                 St::If(test, yes, no) => {
                     let alt = self.label();
@@ -990,6 +1005,11 @@ impl Lower<'_, '_> {
             }
         }
         let b = source.ok_or_else(invalid)?;
+        if self.w.types.domain[b.id] == GUARD {
+            return Err(
+                err(*pos, 3104, "د تالا ساتونکے په قرض مه اخله").related(self.w.types.at[b.id])
+            );
+        }
         if b.root.is_some() || k == "ټاکلے" || n == name {
             return Err(invalid());
         }

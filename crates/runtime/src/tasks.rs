@@ -2,6 +2,7 @@
 //! coroutine stays on one worker and borrows only that worker's heap slots.
 use super::*;
 mod channel;
+mod locks;
 pub(super) fn running() -> bool {
     CURRENT.with_borrow(Option::is_some)
 }
@@ -49,6 +50,8 @@ impl Ord for Handle {
 }
 
 enum Resource {
+    Counter(Arc<locks::Counter>),
+    Guard(locks::Lease),
     Channel(Arc<channel::Channel>),
     Job(Arc<State>),
     Group(Group),
@@ -64,6 +67,7 @@ fn handle(v: V) -> Option<Rc<Resource>> {
     }
 }
 enum Wire {
+    Counter(Arc<locks::Counter>),
     Channel(Arc<channel::Channel>),
     Scalar(V),
     Text(String),
@@ -73,6 +77,7 @@ impl Wire {
     fn copy(v: &Data) -> Option<Self> {
         Some(match v {
             Data::Resource(r) => match r.0.as_ref() {
+                Resource::Counter(c) => Self::Counter(c.clone()),
                 Resource::Channel(ch) => Self::Channel(ch.clone()),
                 _ => return None,
             },
@@ -86,6 +91,7 @@ impl Wire {
     }
     fn into_data(self) -> Option<Data> {
         Some(match self {
+            Self::Counter(c) => Data::Resource(Handle(Rc::new(Resource::Counter(c)))),
             Self::Channel(ch) => Data::Resource(Handle(Rc::new(Resource::Channel(ch)))),
             Self::Text(s) => Data::Text(s.into()),
             Self::Array(xs) => Data::Array(Rc::new(
@@ -389,7 +395,7 @@ pub extern "C" fn jb_point() -> i32 {
             r.ticks % 256 == 0
         })
     });
-    if switch {
+    if switch && !locks::held() {
         yield_task(false)
     }
     i32::from(cancelled())

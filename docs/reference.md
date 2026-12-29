@@ -276,3 +276,16 @@ The scheduler uses 1 through 16 workers based on available parallelism or the op
 - `بند_کړه(q)` closes the queue and returns true only the first time. Receivers drain pending values before getting the closed-channel error.
 
 Run `jaba wachalawa examples/channels.jaba` to see two senders use a one-slot queue. The total is 27 in either arrival order. Waiting tasks yield to other work. Task cancellation also interrupts waits for TCP and UDP data. Name resolution and connection setup can still occupy the worker.
+
+### Shared counters
+
+Use `counter = تالا(0)` when several tasks must update one integer. Give each function a parameter of type `تالا`. Only the guard inside the block can read or change the protected value.
+
+```text
+تالا_کړه(counter) په_نوم g
+    خوندي_وليکه(g، خوندي_ولوله(g) + 1)
+```
+
+One task at a time can run that update. The block releases the guard on normal exit, early return, a runtime fault or cancellation. Release preserves any completed write. To wait before the block ends, call `خلاص_کړه(g)` first. This consumes the guard. You cannot retain a reference to it. The compiler checks every path to the wait, including calls to other Jaba functions. Keep critical sections short and avoid blocking I/O. A running task checks for cancellation at loop edges but keeps the worker until it releases the guard.
+
+Run `jaba wachalawa examples/locks.jaba`. One child rejects a negative update and returns 0. The other returns 1. The parent acquires the same lock and prints 42.
