@@ -230,3 +230,16 @@ jaba wachalawa -- "زما ټولګی.db" 127.0.0.1:8080
 When the program prints `قطارونه — 3`, open `http://127.0.0.1:8080/scores` within ten seconds. Expect `[{"mark":12,"name":"حسن"}]`. The program returns 200 and exits. The `HTTP.خدمت` helper serves one GET on a loopback address, accepts up to 64 headers within 16 KiB, rejects request bodies and returns 404 for a different route. Run it again to serve another request.
 
 The register has no header. Each record has a name and a score. Try changing the first mark to 79 and the second to 101. The second row fails the table's range check, so the original first mark remains 12. Restore the file before running the example again.
+
+## Tests and event logs
+
+Import `ازموينه` in a project. The checked assertions `شمېره` and `ليک` take the expected value first, then the actual value. `قطارونه` compares two integer lists and reports the first differing row. `غلطي` looks for an expected fragment of a failure message. Use `کوشش_وکړه` to stop a test function on the first failure.
+
+`ازموينه.خاصيت(77,500,check)` calls a named integer predicate with up to 500 generated integers in the inclusive range −10000 to 10000. Failure gives the seed, trial number and offending value. Repeat with the same arguments to reproduce the sequence. Supply a trial count from 1 through 100000.
+
+- `ازموينه.پوښۍ()` creates a private fixture directory. Save its returned path and remove the fixture using `ازموينه.پاک_کړه(path)`. Cleanup only accepts a live directory made by this helper. Avoid writing unrelated files there.
+- `ازموينه.ساعت(1234)` sets the current thread's test clock to Unix second 1234. `تېر_کړه(2)` advances it by two seconds. `اصلي_وخت()` restores the system clock. Real process and network deadlines continue to work.
+- `ریکارډ.وليکه(2,1,"سلام حسن",سم)` writes a JSON line to stderr. The first two arguments are event severity and minimum severity. The four levels are 0 for detail, 1 for information, 2 for warning and 3 for error. Use `ناسم` for plain text. A successful result of false means the event was filtered out.
+- `ریکارډ.تفصيل("CSV",reason)` adds the source location and operation to an existing error. Native runtime faults include up to 32 caller locations.
+
+To compare the two builds from a source checkout, run `python3 scripts/compare.py target/release/jaba` on Linux with GNU time and Clang 18. Redirect stdout to a JSON file. The harness validates the output of the score program, warms each build three times and records eleven elapsed times including process startup. It measures peak resident memory in a separate run.

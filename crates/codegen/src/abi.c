@@ -15,6 +15,7 @@ static int32_t jaba_call(V (*fn)(V *),const int64_t *expected,size_t n,
         status=jb_from_v1(&argv[i],expected[i],&input[i]);
         if(status)goto cleanup;
     }
+    trace_count=0;
     fault_line=fault_col=0;
     fault_file=NULL;
     V result=fn(input);

@@ -153,6 +153,7 @@ impl Lower<'_, '_> {
             "شبکه" | "URL" => "network",
             "HTTP" => "web",
             "WebSocket" => "socket",
+            "ازموينه" | "ریکارډ" => "quality",
             _ => "standard",
         };
         Ok(self.set(p, ty, Op::Builtin(group, inputs)))

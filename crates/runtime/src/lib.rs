@@ -11,6 +11,7 @@ mod library;
 mod network;
 mod numeric;
 mod python;
+mod quality;
 mod standard;
 mod systems;
 mod web;

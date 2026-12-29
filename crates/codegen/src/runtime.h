@@ -8,6 +8,7 @@ _Static_assert(sizeof(V)==16, "runtime ABI");
 extern V jb_foreign(const char *,uint32_t,const char *,const char *,const char *,const V *,size_t,int64_t);
 extern V jb_apply(V (*)(V *),V,V,V);
 extern V jb_standard(V,V,V,V,V),jb_systems(V,V,V,V,V),jb_formats(V,V,V,V,V);
+extern V jb_quality(const char*,V,V,V,V,V);
 extern V jb_network(V,V,V,V,V),jb_web(V,V,V,V,V),jb_socket(V,V,V,V,V);
 extern V jb_binary(V,V,V,V,V),jb_database(V,V,V,V,V);
 extern V jb_order(V),jb_sorted(V),jb_reversed(V),jb_append(V,V),jb_maximum(V),jb_minimum(V);
@@ -29,6 +30,18 @@ static V decimal_sum(V v){V n=jb_sum(v);if(n.tag==1)n.tag=8;return n;}
 static _Thread_local int depth;
 static _Thread_local int fault_line, fault_col;
 static _Thread_local const unsigned char *fault_file;
+typedef struct {const unsigned char *file;int line,col;} Site;
+static _Thread_local Site trace[32];
+static _Thread_local size_t trace_count;
+static void note_fault(const unsigned char *file,int line,int col){
+    if(!fault_line){fault_file=file;fault_line=line;fault_col=col;}
+    else if(trace_count<32)trace[trace_count++]=(Site){file,line,col};
+}
+static void show_trace(void){
+    for(size_t i=0;i<trace_count;i++){
+        fprintf(stderr,"    ↳ %s:%d:%d\n",trace[i].file,trace[i].line,trace[i].col);
+    }
+}
 static V move_out(V *s){V v=*s; *s=ZERO; return v;}
 static void replace(V *slot,V v){jb_drop(*slot); *slot=v;}
 static V calc(char op,int64_t a,int64_t b){

@@ -33,6 +33,18 @@ macro_rules! catalog{
  }
 }
 catalog! {
+    AssertNum "ازموينه" "شمېره" "shmera" [Int,Int] Checked(&Bool);
+    AssertText "ازموينه" "ليک" "leek" [Text,Text] Checked(&Bool);
+    AssertRows "ازموينه" "قطارونه" "qatarona" [Ints,Ints] Checked(&Bool);
+    AssertError "ازموينه" "غلطي" "ghalti" [Text,Text] Checked(&Bool);
+    Property "ازموينه" "خاصيت" "khasiyat" [Int,Int,Predicate] Checked(&Bool);
+    TempDir "ازموينه" "پوښۍ" "poshai" [] Checked(&Text);
+    EndTemp "ازموينه" "پاک_کړه" "paak_ka" [Text] Checked(&Bool);
+    Freeze "ازموينه" "ساعت" "saat" [Int] Int;
+    Tick "ازموينه" "تېر_کړه" "ter_ka" [Int] Checked(&Int);
+    Restore "ازموينه" "اصلي_وخت" "asli_wakht" [] Int;
+    Event "ریکارډ" "وليکه" "walika" [Int,Int,Text,Bool] Checked(&Bool);
+    Context "ریکارډ" "تفصيل" "tafseel" [Text,Text] Text;
     Address "شبکه" "پته" "pata" [Text] Checked(&Text);
     Resolve "شبکه" "پتې" "pate" [Text] Checked(&Texts);
     Tcp "شبکه" "TCP" "tcp" [Text,Text,Int,Int] Checked(&Text);

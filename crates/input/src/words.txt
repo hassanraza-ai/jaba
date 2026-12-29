@@ -139,3 +139,5 @@ shabaka شبکه
 url URL
 http HTTP
 websocket WebSocket
+azmoyna ازموينه
+record ریکارډ

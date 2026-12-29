@@ -43,6 +43,23 @@ fn run(f: Callback, id: V, items: V, param: V) -> Checked<V> {
     let Some(spec) = ENTRIES.get(id.n as usize) else {
         return Err(fault(9));
     };
+    if spec.op == Property {
+        if !(1..=100000).contains(&param.n) {
+            return Ok(outcome(Err("د ازموينو حد 100000".into())));
+        }
+        let mut rng = crate::standard::Sequence(items.n as u64);
+        for i in 0..param.n {
+            let sample = rng.below(20001) as i64 - 10000;
+            if apply(f, sample, 0, true)? == 0 {
+                return Ok(outcome(Err(format!(
+                    "تخم {}، ازموينه {}، قيمت {sample}",
+                    items.n,
+                    i + 1
+                ))));
+            }
+        }
+        return Ok(outcome(Ok(Data::Bool(true))));
+    }
     let Some(Array(xs)) = read(items) else {
         return Err(fault(9));
     };

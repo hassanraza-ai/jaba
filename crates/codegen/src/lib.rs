@@ -58,6 +58,11 @@ fn op(
         }
         Op::Index(a, i) => format!("jb_index({},{})", r(*a), r(*i)),
         Op::Builtin("sum", args) if ty == DECIMAL => format!("decimal_sum({})", r(args[0])),
+        Op::Builtin("quality", args) => format!(
+            "jb_quality((const char*){},{})",
+            bytes(format!("{}:{}:{}", site.0, site.1, site.2).as_bytes()),
+            args.iter().map(|&i| r(i)).collect::<Vec<_>>().join(",")
+        ),
         Op::Builtin(f, args) => format!(
             "jb_{f}({})",
             args.iter().map(|&i| r(i)).collect::<Vec<_>>().join(",")
@@ -118,7 +123,7 @@ pub fn emit_files(pr: &Program, files: &[(usize, &str, &str)]) -> io::Result<Str
         .entry
         .ok_or_else(|| io::Error::other("شروع يا يوه چلېدونکې کرښه وليکه"))?;
     let mut s = translation_unit(pr, files)?;
-    writeln!(s,"int main(void){{V result=f{entry}(NULL);if(result.tag==6 && result.n>=1000 && result.n<=1255)return (int)result.n-1000;if(result.tag==6){{fprintf(stderr,\"%s:%d:%d J500%d غلطي — %s\\n\",fault_file ? fault_file : file0,fault_line,fault_col,(int)result.n,message(result.n));return 3;}}jb_drop(result);return jb_live()?4:0;}}").unwrap();
+    writeln!(s,"int main(void){{V result=f{entry}(NULL);if(result.tag==6 && result.n>=1000 && result.n<=1255)return (int)result.n-1000;if(result.tag==6){{fprintf(stderr,\"%s:%d:%d J500%d غلطي — %s\\n\",fault_file ? fault_file : file0,fault_line,fault_col,(int)result.n,message(result.n));show_trace();return 3;}}jb_drop(result);return jb_live()?4:0;}}").unwrap();
     Ok(s)
 }
 fn translation_unit(pr: &Program, files: &[(usize, &str, &str)]) -> io::Result<String> {
@@ -201,7 +206,7 @@ fn translation_unit(pr: &Program, files: &[(usize, &str, &str)]) -> io::Result<S
                     let v = r(*dst);
                     let (l, c, file) = positions.get(p).copied().unwrap_or((1, 1, 0));
                     format!(
-                        "replace(&{v},{}); if({v}.tag==6){{if(!fault_line){{fault_file=file{file};fault_line={l};fault_col={c};}}out={v};goto cleanup;}}",
+                        "replace(&{v},{}); if({v}.tag==6){{note_fault(file{file},{l},{c});out={v};goto cleanup;}}",
                         op(
                             x,
                             &r,

@@ -8,7 +8,7 @@ use jaba_catalog::{ENTRIES, Operation, Shape};
 use jaba_decimal::SCALE;
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
-use std::time::{SystemTime, UNIX_EPOCH};
+
 use unicode_normalization::UnicodeNormalization;
 pub(super) type Answer = Result<Data, String>;
 pub(super) const BAD: &str = "د قيمت قسم سم نه دے";
@@ -159,9 +159,9 @@ fn stats(op: Operation, mut xs: Vec<i64>, tail: &[Data]) -> Answer {
 }
 // Version 1 of the classroom simulator, with rejection sampling to avoid
 // modulo bias. Never use a repeatable sequence for security decisions.
-struct Sequence(u64);
+pub(super) struct Sequence(pub u64);
 impl Sequence {
-    fn below(&mut self, bound: u64) -> u64 {
+    pub(super) fn below(&mut self, bound: u64) -> u64 {
         loop {
             self.0 = self.0.wrapping_add(0x9e3779b97f4a7c15);
             let mut z = self.0;
@@ -277,10 +277,7 @@ fn execute(op: Operation, args: &[Data]) -> Answer {
         (Instant, [Text(s)]) => DateTime::parse_from_rfc3339(s)
             .map(|dt| Int(dt.timestamp()))
             .map_err(|_| "ناسم وخت".into()),
-        (Now, []) => Ok(Int(SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .unwrap_or_default()
-            .as_secs() as i64)),
+        (Now, []) => Ok(Int(super::quality::now())),
         (Elapsed, []) => {
             static START: OnceLock<std::time::Instant> = OnceLock::new();
             Ok(Int(START
@@ -318,7 +315,7 @@ group!(jb_systems, super::systems::execute);
 group!(jb_formats, super::formats::execute);
 group!(jb_binary, super::binary::execute);
 group!(jb_database, super::database::execute);
-fn dispatch(id: V, inputs: [V; 4], run: impl FnOnce(Operation, &[Data]) -> Answer) -> V {
+pub(super) fn dispatch(id: V, inputs: [V; 4], run: impl FnOnce(Operation, &[Data]) -> Answer) -> V {
     let Some(entry) = ENTRIES.get(id.n as usize) else {
         return fault(9);
     };

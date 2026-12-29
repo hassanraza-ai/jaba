@@ -21,3 +21,4 @@ wc -c "$work/score"
        "$1" >/dev/null
        i=$((i+1))
    done' sh "$work/score"
+python3 scripts/compare.py "$cli"
