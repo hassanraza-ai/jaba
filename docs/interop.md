@@ -68,3 +68,38 @@ Only declare reviewed native code. It runs with the program's permissions. Check
 A native caller can also supply raw bytes (tag 9) for an integer list. Tag 0 means no return value. The mapping's wrapper field is 0 for an ordinary result, 1 for a checked result with a text error, or 2 for an option. A call returns status 0 for success, 1 for bad input, 2 for a type error, 3 for invalid UTF-8, 10 for a checked failure, 11 for absence or a 5000-series runtime fault.
 
 The caller owns and borrows out the arguments for one synchronous call. Provide aligned, initialized memory for the declared range. Only zero-length buffers may use a null data pointer. Limit each buffer to 16 MiB. The recipient copies values. Always return the output slot to the producer's `jaba_v1_release` exactly once, including on failure. Never release inputs or retain returned pointers after release. Keep handles private to the adapter. Do not unwind, call back into Jaba or share slots between threads.
+
+## Call Jaba from Python
+
+Use Python 3.10 or newer in the 3.x series with its standard `ctypes` module. The tests run on CPython 3.12. Run Python from the directory containing the generated `classroom` folder.
+
+```python
+import classroom
+
+print(classroom.mean([12, 15, 12]))
+print(classroom.echo("پښتو"))
+try:
+    classroom.mean([])
+except ValueError as error:
+    print(error)
+```
+
+Expect `13.000000`, `پښتو` and `empty`. Checked failures become `ValueError`, absence becomes `None`, and runtime faults raise `RuntimeError`. For names that collide with Python attributes, use `classroom.functions["name"]`. Decimal inputs accept an integer or an exact `decimal.Decimal` with at most six significant fractional places. Use lists of signed integers or bytes for the `ints` type. The wrapper copies results and releases the native slot even if conversion fails.
+
+## Call Python from Jaba
+
+From the parent directory copy `examples/bridge/adapter.py` to `school/adapter.py`. Replace the existing foreign table with this one.
+
+```toml
+[foreign."اوسط"]
+python = "python3"
+library = "adapter.py"
+symbol = "class_mean"
+params = ["ints"]
+result = "decimal"
+timeout_ms = 5000
+```
+
+Run the earlier `اوسط` example. It prints `13.0`. Empty input reports `ValueError` at the Jaba call site. To use a virtual environment, set `python = ".venv/bin/python"`. Install any dependencies into that environment. Plain executable names use PATH. Paths with a directory are relative to the project. The worker runs with `-I -B`, loads the specified file and suppresses printed output. Return values explicitly. Require Python only for programs that call this adapter.
+
+Batch many scores in a single call. Each call starts a new process, so module globals do not persist. Allow 1 through 60000 milliseconds per call, with 5000 as the default. The binary request including framing and the response payload may each occupy up to 16 MiB. The worker reports missing imports, exceptions, timeouts and abnormal exits as checked failures. The deadline covers the direct worker. Use only trusted modules. They have normal user permissions and may start independent processes.

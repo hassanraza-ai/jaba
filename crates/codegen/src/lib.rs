@@ -86,7 +86,9 @@ fn op(
                 writeln!(prelude, "scratch[{j}]={};", r(id)).unwrap()
             }
             format!(
-                "jb_foreign((const char*){},(const char*){},(const char*){},scratch,{},{})",
+                "jb_foreign((const char*){},{},(const char*){},(const char*){},(const char*){},scratch,{},{})",
+                bytes(f.python.as_deref().unwrap_or_default().as_bytes()),
+                f.timeout_ms,
                 bytes(f.path.as_bytes()),
                 bytes(format!("{}:{}:{} {}", site.0, site.1, site.2, f.alias).as_bytes()),
                 bytes(f.symbol.as_bytes()),

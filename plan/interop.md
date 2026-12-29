@@ -43,3 +43,16 @@ An adapter accepts a pointer to an array of borrowed values, a count and a writa
 A call returns status zero for success. Codes 1–3 denote bad arguments, incompatible types and invalid UTF-8. A checked failure uses 10, absence uses 11 and runtime faults use their 5000-series code. An adapter may supply a UTF-8 error value. Every output must be returned exactly once to the producer's `jaba_v1_release`, including errors. Never release an input. Consumers copy before release and cannot retain pointers. A library must export that release function even if every output is scalar. It must contain its own exceptions or panics. Calls are synchronous, with no retained callbacks or cross-thread use.
 
 The first examples call a mean function for 12, 15 and 12 and require 13.0. Empty input must yield a checked error. Round-trip پښتو and embedded zeros, reject invalid encodings and exercise repeated calls with independent allocation and cleanup. Loading native code requires trusting its implementation. Only explicitly running a compiled program or loading a shared library may invoke foreign code.
+
+## Python adapter evaluation
+
+The [comparison](../scripts/python-cost.py) builds a small [embedded client](../scripts/python-embed.c) with the matching `python3-config --embed` headers and shared library. It passes the same list to the same Python function as the worker. On this Linux x86-64 host with CPython 3.12.14, median milliseconds over eleven samples were as follows.
+
+| Scores | Fresh embedded process | Reused embedded call | Fresh worker |
+| --- | ---: | ---: | ---: |
+| 3 | 32.509 | 0.0012 | 36.952 |
+| 30000 | 36.627 | 0.358 | 45.165 |
+
+Cold measurements include process creation, imports, conversion, arithmetic and teardown. Warm measurements average 100 calls per sample including C list construction. The worker test sends a prebuilt binary frame via a pipe. These numbers describe the harness. A Jaba application also prepares the request and uses anonymous files to keep timeouts independent of pipe capacity.
+
+Choose an optional one-shot worker for the first Jaba-to-Python implementation. It needs a selected interpreter and installed packages, with no interpreter linkage in a pure executable. The tests observed a checked failure when a worker exited with status 42 and verified recovery after a deadline. In-process embedding would make that exit terminate the host and requires matching development files. Repeated small calls favor a persistent interpreter. Reconsider a reusable worker with a lifetime and cancellation contract when that use case matters. Python callers can import a native Jaba package directly today.

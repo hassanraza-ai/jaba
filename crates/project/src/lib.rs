@@ -134,6 +134,8 @@ impl Project {
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ForeignDecl {
+    pub python: Option<String>,
+    pub timeout_ms: Option<u32>,
     pub library: String,
     pub symbol: String,
     pub params: Vec<String>,
@@ -157,6 +159,13 @@ impl Project {
                     || item.library.contains('\0')
                     || item.library.is_empty()
                     || item.params.len() > 64
+                    || item
+                        .timeout_ms
+                        .is_some_and(|v| item.python.is_none() || !(1..=60000).contains(&v))
+                    || item
+                        .python
+                        .as_ref()
+                        .is_some_and(|v| v.is_empty() || v.contains('\0'))
                 {
                     return Err(invalid());
                 }
@@ -167,7 +176,24 @@ impl Project {
                     .map(|t| Shape::native_type(t).ok_or_else(invalid))
                     .collect::<Result<_, _>>()?;
                 let result = Shape::native_type(&item.result).ok_or_else(invalid)?;
+                let python = item
+                    .python
+                    .as_ref()
+                    .map(|exe| {
+                        if Path::new(exe).components().count() > 1 {
+                            self.root
+                                .join(exe)
+                                .to_str()
+                                .map(str::to_owned)
+                                .ok_or_else(invalid)
+                        } else {
+                            Ok(exe.to_owned())
+                        }
+                    })
+                    .transpose()?;
                 Ok(jaba_catalog::Foreign {
+                    python,
+                    timeout_ms: item.timeout_ms.unwrap_or(5000),
                     path: path.to_str().ok_or_else(invalid)?.to_owned(),
                     alias: alias.clone(),
                     symbol: item.symbol.clone(),

@@ -229,6 +229,8 @@ unsafe fn native(path: &str, symbol: &str, args: &[V], tag: i64) -> Result<Data,
 /// The loaded library and its symbols must satisfy the v1 ABI.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn jb_foreign(
+    python: *const c_char,
+    timeout_ms: u32,
     path: *const c_char,
     alias: *const c_char,
     symbol: *const c_char,
@@ -246,6 +248,13 @@ pub unsafe extern "C" fn jb_foreign(
             std::slice::from_raw_parts(items, count),
         )
     };
-    let answer = unsafe { native(&path, &symbol, args, tag) };
+    // SAFETY: interpreter name is another compiler-generated C string.
+    let exe = unsafe { CStr::from_ptr(python) }.to_string_lossy();
+    let answer = if exe.is_empty() {
+        unsafe { native(&path, &symbol, args, tag) }
+    } else {
+        crate::python::run(&exe, timeout_ms, &path, &symbol, args, tag)
+            .map_err(|e| format!("{exe} — {e}"))
+    };
     outcome(answer.map_err(|e| format!("{alias} ({symbol}) — {path} — {e}")))
 }

@@ -153,6 +153,8 @@ mod tests {
 
 #[derive(Debug, Clone)]
 pub struct Foreign {
+    pub python: Option<String>,
+    pub timeout_ms: u32,
     pub alias: String,
     pub path: String,
     pub symbol: String,

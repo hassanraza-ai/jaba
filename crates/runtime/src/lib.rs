@@ -6,6 +6,7 @@ mod collections;
 mod input;
 mod library;
 mod numeric;
+mod python;
 mod standard;
 use std::{cell::RefCell, io::Write, rc::Rc};
 use unicode_segmentation::UnicodeSegmentation;

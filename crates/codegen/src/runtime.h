@@ -5,7 +5,7 @@
 #include <limits.h>
 typedef struct {int64_t tag,n;} V;
 _Static_assert(sizeof(V)==16, "runtime ABI");
-extern V jb_foreign(const char *,const char *,const char *,const V *,size_t,int64_t);
+extern V jb_foreign(const char *,uint32_t,const char *,const char *,const char *,const V *,size_t,int64_t);
 extern V jb_apply(V (*)(V *),V,V,V);
 extern V jb_standard(V,V,V,V,V);
 extern V jb_order(V),jb_sorted(V),jb_reversed(V),jb_append(V,V),jb_maximum(V),jb_minimum(V);

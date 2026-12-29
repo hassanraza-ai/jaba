@@ -243,6 +243,7 @@ dependencies = [
  "libloading",
  "num-bigint",
  "regex",
+ "tempfile",
  "unicode-normalization",
  "unicode-segmentation",
 ]

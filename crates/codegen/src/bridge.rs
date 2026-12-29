@@ -88,6 +88,25 @@ unsafe extern "C" {
         bundle.join("jaba.json"),
         serde_json::to_vec_pretty(&json!({"abi":1,"functions":symbols}))?,
     )?;
+    fs::write(
+        bundle.join("_jaba.py"),
+        concat!(
+            include_str!("../../runtime/src/values.py"),
+            "\n",
+            include_str!("package.py")
+        ),
+    )?;
+    fs::write(
+        bundle.join("__init__.py"),
+        r#"from ._jaba import functions
+__all__ = list(functions)
+
+def __getattr__(name):
+    if name in functions:
+        return functions[name]
+    raise AttributeError(name)
+"#,
+    )?;
     let src = dir.path().join("library.c");
     fs::write(&src, native)?;
     let output = Command::new("clang-18")
