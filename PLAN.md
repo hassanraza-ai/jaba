@@ -1,10 +1,10 @@
 # Jaba · ژبه — design plan
 
-**In progress · [v0.6 ecosystem review](plan/v0.6.md) and [compiler evaluations](plan/evaluations.md).** [Concurrency and desktop portability](plan/v0.5.md) passed on Ubuntu, Windows and Intel macOS. [Language expansion](plan/v0.2.md), [projects and tools](plan/v0.3.md) and [libraries and interoperability](plan/v0.4.md) are developed and verified on Linux x86-64. Follow the [delivery sequence](plan/roadmap.md) for subsequent milestones.
+**Development complete through v0.6.** See the [delivery sequence](plan/roadmap.md), [installed package evidence](plan/v0.6.md) and [compiler evaluation decisions](plan/evaluations.md). The development build adds [language features](plan/v0.2.md), [projects and tools](plan/v0.3.md), [libraries and interoperability](plan/v0.4.md), [concurrency and desktop portability](plan/v0.5.md) and the [ecosystem tools](plan/v0.6.md). Publication remains a separate decision.
 
 **v0.1.0 · M0–M6 complete.** The [Ubuntu preview](https://github.com/hassanraza-ai/jaba/releases/tag/v0.1.0) and [GitHub Pages guide](https://hassanraza-ai.github.io/jaba/) are live. See the [milestone checklist](plan/v0.1.md), [design review](plan/decisions.md), [engineering contract](plan/engineering.md) and [verification matrix](plan/v0.1-tests.md).
 
-The [later release plan](plan/roadmap.md) keeps the broader language goals visible. A feature's presence in a vocabulary list or example does not make it a v0.1.0 promise.
+Use the versioned reviews for feature availability. The design modules also describe longer-term goals.
 
 | Module | Design question |
 | --- | --- |

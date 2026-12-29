@@ -74,3 +74,7 @@ Expect 14. The [comparison](../evaluation/bootstrap/compare.py) passed in debug 
 Recursive functions, borrowed arrays and checked outcomes work for this parser. Representing arbitrary syntax trees and typed blocks would need richer collections or a measured alternative to arrays of records. The [scanner](../crates/source/Cargo.toml) depends on pinned Unicode identifier and normalization data. The [package resolver](../crates/project/Cargo.toml) needs structured manifest edits, semantic versions and lockfile integrity. The [driver](../crates/jaba/Cargo.toml) still depends on Rust code generation, process management and the native runtime. Replacing these pieces also requires equivalent diagnostics, source positions, cleanup and deterministic builds.
 
 Defer a full bootstrap until a compiler built by the Rust stage can compile its own source. Compare the next two stages' normalized output, diagnostics, memory use and complete conformance runs on each supported desktop. Keep a reproducible Rust bootstrap available until that comparison succeeds.
+
+## Independent verification
+
+The [Ubuntu workflow](https://github.com/hassanraza-ai/jaba/actions/runs/52589530085) built both workspaces from their lockfiles and passed F1–F4, including the two modes of the expression compiler. The [installed v0.6 compiler](v0.6.md#e6-installed-review) also built the optimized expression compiler. Valgrind passed a valid expression and an invalid integer. The valid output compiled with Clang and printed 14. The invalid case emitted a diagnostic and left the C stream empty.

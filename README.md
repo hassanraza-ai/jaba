@@ -27,7 +27,9 @@ Expect `حسن — 18`. Open `guide/index.html` for offline lessons or use the [
 
 ## Try the v0.6 development build from source
 
-The main branch adds [named types, exhaustive matching, checked outcomes, decimals, borrowing and generic functions](plan/v0.2.md). It also includes [projects and tools](plan/v0.3.md), [C, Rust and Python adapters](docs/interop.md), [SQLite and HTTP](examples/classroom) and [headless reports](examples/chart). The download above is the original preview.
+The main branch adds [named types, exhaustive matching, checked outcomes, decimals, borrowing and generic functions](plan/v0.2.md). It also includes [projects and tools](plan/v0.3.md), [C, Rust and Python adapters](docs/interop.md), [SQLite and HTTP](examples/classroom) and [headless reports](examples/chart). See the [roadmap and verification results](plan/roadmap.md) for the scope of each milestone.
+
+The [development guide](docs/development.md) covers tasks and channels, the terminal debugger, REPL, migration previews, optional VS Code integration and the browser playground. Windows x64 and Intel macOS have passed the [desktop source-build suite](plan/v0.5.md). The [compiler experiments](plan/evaluations.md) are separate from the normal build. The download above is the original preview.
 
 Install Rust through rustup, Clang 18, build-essential and Python 3. The workspace pins Rust 1.88.0. Fetch dependencies once, then build the compiler and its runtime together.
 
