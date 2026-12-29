@@ -143,3 +143,19 @@ In the directory where you run the program, create a UTF-8 file called `register
 The example uses `کوشش_وکړه` inside a function to return a failed read immediately. On success, it splits the text into lines and searches for a matching name. The outer match handles the read and the inner one handles the search.
 
 For terminal input, run `jaba wachalawa examples/read.jaba`. Try typing a name, submitting an empty line or pressing Ctrl-D at an empty prompt in separate runs.
+
+## Calculate a price
+
+Jaba stores six digits after the decimal point. A price of 12.50 multiplied by three gives exactly 37.5. Dividing the total into seven shares requires a rounding decision.
+
+```jaba
+ټاکلے بيه: اعشاري شمېره = ۱۲.۵۰
+ټول = بيه ضرب اعشاري_کړه(3)
+وليکه(ټول)
+وليکه(0.1 جمع 0.2)
+وليکه(اعشاري_تقسيم(ټول، 7.0، 2، "نږدې"))
+وليکه(ګرد_کړه(2.345، 2، "نږدې"))
+وليکه(پوره_کړه(-2.9، "پرېکول"))
+```
+
+Expect 37.5, 0.3, 5.36, 2.34 and −2 on separate lines. In the fourth line of output, 2.345 lies exactly between 2.34 and 2.35. The final digit of 2.34 is even, so the tie goes to 2.34.

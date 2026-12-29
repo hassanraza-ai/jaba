@@ -93,3 +93,10 @@ band_ka بند_کړه
 file_walola فايل_ولوله
 karkhe کرښې
 walatawa ولټوه
+ashari اعشاري
+ashari_kra اعشاري_کړه
+pora_kra پوره_کړه
+gard_kra ګرد_کړه
+ashari_taqseem اعشاري_تقسيم
+nazde نږدې
+prekol پرېکول

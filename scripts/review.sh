@@ -11,6 +11,7 @@ cli="$root/bin/jaba"
 cat "$root/BUILD.txt"
 python3 tests/cli.py "$cli"
 python3 tests/outcomes.py "$cli"
+python3 tests/precision.py "$cli"
 python3 tests/guide.py "$cli" "$root/guide"
 python3 tests/native.py "$cli" --memory
 "$cli" jor kra "$root/examples/score.jaba" -o "$work/score" --release

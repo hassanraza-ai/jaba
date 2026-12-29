@@ -8,12 +8,14 @@ pub fn eval(e: &E, lookup: &impl Fn(&str) -> Option<Lit>) -> Res<Lit> {
     let sub = |x: &E| eval(x, lookup);
     Ok(match &e.1 {
         X::Num(n) => Int(*n),
+        X::Decimal(n) => Decimal(*n),
         X::Text(t) => Text(t.as_str().into()),
         X::Char(c) => Char(*c),
         X::Bool(x) => Bool(*x),
         X::Name(n) => lookup(n).ok_or_else(bad)?,
         X::Unary("-", x) => match sub(x)? {
             Int(v) => Int(v.checked_neg().ok_or_else(bad)?),
+            Decimal(v) => Decimal(v.checked_neg().ok_or_else(bad)?),
             _ => return Err(bad()),
         },
         X::Unary("!", x) => match sub(x)? {
@@ -47,6 +49,21 @@ pub fn eval(e: &E, lookup: &impl Fn(&str) -> Option<Lit>) -> Res<Lit> {
                     }
                     .ok_or_else(bad)?),
                 },
+                (Decimal(a), Decimal(b), o) => match o {
+                    "<" => Bool(a < b),
+                    ">" => Bool(a > b),
+                    "<=" => Bool(a <= b),
+                    ">=" => Bool(a >= b),
+                    "==" => Bool(a == b),
+                    "!=" => Bool(a != b),
+                    "+" | "-" | "*" | "/" | "%" => {
+                        Decimal(jaba_decimal::calculate(o.as_bytes()[0], a, b).map_err(|_| bad())?)
+                    }
+                    _ => return Err(bad()),
+                },
+                (Decimal(a), Int(b), "**") => {
+                    Decimal(jaba_decimal::calculate(b'^', a, b).map_err(|_| bad())?)
+                }
                 (Bool(a), Bool(b), "&&") => Bool(a && b),
                 (Bool(a), Bool(b), "||") => Bool(a || b),
                 (a, b, o @ ("==" | "!=")) if a.ty() == b.ty() => Bool((a == b) == (o == "==")),

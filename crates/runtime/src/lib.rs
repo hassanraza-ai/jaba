@@ -1,11 +1,13 @@
 //! Single-threaded preview runtime. No Rust pointer is exposed as a Jaba
 //! integer. A frame releases its opaque slots on every exit edge.
 mod input;
+mod numeric;
 use std::{cell::RefCell, io::Write, rc::Rc};
 use unicode_segmentation::UnicodeSegmentation;
 #[derive(Clone, Debug, PartialEq)]
 enum Data {
     Int(i64),
+    Decimal(i64),
     Bool(bool),
     Char(char),
     Text(Rc<str>),
@@ -16,6 +18,7 @@ impl Data {
     fn render(&self) -> String {
         match self {
             Self::Int(n) => n.to_string(),
+            Self::Decimal(n) => jaba_decimal::display(*n),
             Self::Bool(b) => if *b { "سم" } else { "ناسم" }.to_string(),
             Self::Char(c) => c.to_string(),
             Self::Text(s) => s.to_string(),
@@ -42,6 +45,7 @@ thread_local! {static HEAP:RefCell<Store>=RefCell::default();}
 fn read(v: V) -> Option<Data> {
     match v.tag {
         1 => Some(Data::Int(v.n)),
+        8 => Some(Data::Decimal(v.n)),
         2 => Some(Data::Bool(v.n != 0)),
         3 => char::from_u32(v.n as u32).map(Data::Char),
         4 | 5 | 7 => HEAP.with_borrow(|h| h.values.get(v.n as usize)?.clone()),
@@ -51,6 +55,7 @@ fn read(v: V) -> Option<Data> {
 fn put(value: Data) -> V {
     match value {
         Data::Int(n) => V { tag: 1, n },
+        Data::Decimal(n) => V { tag: 8, n },
         Data::Bool(b) => V {
             tag: 2,
             n: b as i64,
@@ -161,14 +166,26 @@ pub extern "C" fn jb_sum(v: V) -> V {
         return fault(9);
     };
     let mut n = 0i64;
+    let mut decimal = false;
     for x in a.iter() {
-        let Data::Int(b) = x else { return fault(9) };
-        let Some(next) = n.checked_add(*b) else {
+        let term = match x {
+            Data::Int(i) => *i,
+            Data::Decimal(i) => {
+                decimal = true;
+                *i
+            }
+            _ => return fault(9),
+        };
+        let Some(next) = n.checked_add(term) else {
             return fault(1);
         };
-        n = next
+        n = next;
     }
-    put(Data::Int(n))
+    put(if decimal {
+        Data::Decimal(n)
+    } else {
+        Data::Int(n)
+    })
 }
 #[unsafe(no_mangle)]
 pub extern "C" fn jb_count(v: V, w: V) -> V {

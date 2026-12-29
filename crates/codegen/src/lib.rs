@@ -21,11 +21,14 @@ fn op(
     slot: &impl Fn(Id) -> String,
     prelude: &mut String,
     literals: &HashMap<*const u8, usize>,
+    ty: Ty,
 ) -> String {
     let r = slot;
     match x {
         Op::Literal(l) => match l {
             Lit::Unit => "ZERO".into(),
+            Lit::Decimal(i64::MIN) => "(V){8,INT64_MIN}".into(),
+            Lit::Decimal(n) => format!("(V){{8,{n}LL}}"),
             Lit::Int(i64::MIN) => "NUM(INT64_MIN)".into(),
             Lit::Int(n) => format!("NUM({n}LL)"),
             Lit::Bool(b) => format!("BOOL({})", *b as i32),
@@ -40,17 +43,18 @@ fn op(
             }
         }
         Op::Unary("!", a) => format!("BOOL(!{}.n)", r(*a)),
-        Op::Unary(_, a) => format!("calc('-',0,{}.n)", r(*a)),
+        Op::Unary(_, a) => format!("numeric('-',(V){{{}.tag,0}},{})", r(*a), r(*a)),
         Op::Binary(o, a, b) => {
             let (a, b) = (r(*a), r(*b));
             match *o {
                 "==" => format!("BOOL(jb_equal({a},{b}))"),
                 "!=" => format!("BOOL(!jb_equal({a},{b}))"),
                 "<" | ">" | "<=" | ">=" => format!("BOOL({a}.n{o}{b}.n)"),
-                _ => format!("calc('{}',{a}.n,{b}.n)", if *o == "**" { "^" } else { o }),
+                _ => format!("numeric('{}',{a},{b})", if *o == "**" { "^" } else { o }),
             }
         }
         Op::Index(a, i) => format!("jb_index({},{})", r(*a), r(*i)),
+        Op::Builtin("sum", args) if ty == DECIMAL => format!("decimal_sum({})", r(args[0])),
         Op::Builtin(f, args) => format!(
             "jb_{f}({})",
             args.iter().map(|&i| r(i)).collect::<Vec<_>>().join(",")
@@ -153,7 +157,7 @@ pub fn emit(pr: &Program, src: &str, path: &str) -> io::Result<String> {
                     let (l, c) = positions.get(p).copied().unwrap_or((1, 1));
                     format!(
                         "replace(&{v},{}); if({v}.tag==6){{if(!fault_line){{fault_line={l};fault_col={c};}}out={v};goto cleanup;}}",
-                        op(x, &r, &mut s, &literals)
+                        op(x, &r, &mut s, &literals, pr.types[*dst])
                     )
                 }
                 Drop(a) => format!("replace(&{},ZERO);", r(*a)),

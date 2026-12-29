@@ -189,6 +189,12 @@ fn lower<'a>(ast: &'a Ast, w: &mut World<'a>) -> Res<jaba_ir::Program> {
             }
         }
     }
+    // Preserve integer inference for unconstrained arithmetic in v0.1 code.
+    for id in 0..w.types.domain.len() {
+        if w.types.domain[id] == NUMBER {
+            w.types.require(id, INT, w.types.at[id])?;
+        }
+    }
     for (i, t) in w.types.domain.iter().enumerate() {
         if !t.is_power_of_two() {
             return Err(err(w.types.at[i], 2006, "قسم معلوم نه شو")
@@ -312,6 +318,7 @@ impl<'w, 'a> Lower<'w, 'a> {
         let p = e.0;
         let r = match &e.1 {
             X::Num(x) => self.lit(p, Lit::Int(*x)),
+            X::Decimal(x) => self.lit(p, Lit::Decimal(*x)),
             X::Char(x) => self.lit(p, Lit::Char(*x)),
             X::Bool(x) => self.lit(p, Lit::Bool(*x)),
             X::Text(x) => self.lit(p, Lit::Text(x.as_str().into())),
@@ -364,9 +371,11 @@ impl<'w, 'a> Lower<'w, 'a> {
             }
             X::Unary(op, x) => {
                 let a = self.expr(x, false)?;
-                let t = if *op == "!" { BOOL } else { INT };
+                let t = if *op == "!" { BOOL } else { NUMBER };
                 self.req(a, t, p)?;
-                self.set(p, t, Op::Unary(op, a))
+                let r = self.set(p, t, Op::Unary(op, a));
+                self.same(a, r, p)?;
+                r
             }
             X::Binary(op, x, y) => {
                 let a = self.expr(x, false)?;
@@ -392,15 +401,23 @@ impl<'w, 'a> Lower<'w, 'a> {
                         self.same(a, b, p)?;
                         BOOL
                     } else {
-                        self.req(a, INT, p)?;
-                        self.req(b, INT, p)?;
+                        self.req(a, NUMBER, p)?;
+                        if *op == "**" {
+                            self.req(b, INT, p)?;
+                        } else {
+                            self.same(a, b, p)?;
+                        }
                         if matches!(*op, "<" | ">" | "<=" | ">=") {
                             BOOL
                         } else {
-                            INT
+                            NUMBER
                         }
                     };
-                    self.set(p, typ, Op::Binary(op, a, b))
+                    let r = self.set(p, typ, Op::Binary(op, a, b));
+                    if typ == NUMBER {
+                        self.same(a, r, p)?
+                    }
+                    r
                 }
             }
             X::Format(v) | X::Array(v) => {
@@ -500,6 +517,28 @@ impl<'w, 'a> Lower<'w, 'a> {
             self.same(self.w.sigs[k].result, r, p)?;
             return Ok(r);
         }
+        let numeric: Option<(&str, Ty, &[Ty])> = match n {
+            "اعشاري_کړه" => Some(("decimal", DECIMAL, &[INT])),
+            "پوره_کړه" => Some(("integer", INT, &[DECIMAL, TEXT])),
+            "ګرد_کړه" => Some(("round", DECIMAL, &[DECIMAL, INT, TEXT])),
+            "اعشاري_تقسيم" => Some(("divide", DECIMAL, &[DECIMAL, DECIMAL, INT, TEXT])),
+            _ => None,
+        };
+        if let Some((fun, ty, params)) = numeric {
+            if args.len() != params.len() {
+                return Err(bad());
+            }
+            let mut ids = Vec::new();
+            for ((key, e), &t) in args.iter().zip(params) {
+                if key.is_some() {
+                    return Err(bad());
+                }
+                let r = self.expr(e, false)?;
+                self.req(r, t, e.0)?;
+                ids.push(r);
+            }
+            return Ok(self.set(p, ty, Op::Builtin(fun, ids)));
+        }
         if n == "ولوله" {
             if !args.is_empty() {
                 return Err(bad());
@@ -514,12 +553,12 @@ impl<'w, 'a> Lower<'w, 'a> {
                 self.w.registry.wrapper(p, TEXT, Some(TEXT))?,
                 TEXT,
             ),
-            "کرښې" => ("lines", TEXT << 4, TEXT),
+            "کرښې" => ("lines", TEXT << ELEMENT_SHIFT, TEXT),
             "ولټوه" => ("find", self.w.registry.wrapper(p, INT, None)?, ARRAY),
             "وليکه" => ("print", UNIT, SCALAR),
             "اوږدوالے" => ("len", INT, TEXT | ARRAY),
             "شمېر" => ("count", INT, ARRAY),
-            "مجموعه" => ("sum", INT, INT << 4),
+            "مجموعه" => ("sum", NUMBER, NUMBER << ELEMENT_SHIFT),
             _ => return Err(err(p, 1001, format!("«{n}» کار نشته"))),
         };
         if args.len()
@@ -540,7 +579,11 @@ impl<'w, 'a> Lower<'w, 'a> {
             self.w.types.element(a, b, p)?;
             ids.push(b)
         }
-        Ok(self.set(p, ty, Op::Builtin(fun, ids)))
+        let r = self.set(p, ty, Op::Builtin(fun, ids));
+        if fun == "sum" {
+            self.w.types.element(a, r, p)?;
+        }
+        Ok(r)
     }
     fn finish(&mut self, body: &Block, function: bool) -> Res<()> {
         let ends = self.block(body, function)?;

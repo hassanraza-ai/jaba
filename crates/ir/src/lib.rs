@@ -8,18 +8,22 @@ pub const INT: Ty = 1;
 pub const BOOL: Ty = 2;
 pub const CHAR: Ty = 4;
 pub const TEXT: Ty = 8;
-pub const SCALAR: Ty = 15;
-pub const ARRAY: Ty = SCALAR << 4;
+pub const DECIMAL: Ty = 16;
+pub const NUMBER: Ty = INT | DECIMAL;
+pub const SCALAR: Ty = 31;
+pub const ELEMENT_SHIFT: i8 = 5;
+pub const ARRAY: Ty = SCALAR << ELEMENT_SHIFT;
 // Keep the low bits for scalar and array constraints. Remaining bits
 // identify nominal types within one compilation, never in the ABI.
 pub const NOMINAL: Ty = Ty::MAX << 16;
 pub const VALUE: Ty = SCALAR | ARRAY | NOMINAL;
-pub const UNIT: Ty = 256;
+pub const UNIT: Ty = 1024;
 pub const ANY: Ty = VALUE | UNIT;
 pub const OWNED: Ty = TEXT | ARRAY | NOMINAL;
 #[derive(Debug, Clone, PartialEq)]
 pub enum Lit {
     Int(i64),
+    Decimal(i64),
     Bool(bool),
     Char(char),
     Text(std::sync::Arc<str>),
@@ -29,6 +33,7 @@ impl Lit {
     pub fn ty(&self) -> Ty {
         match self {
             Self::Int(_) => INT,
+            Self::Decimal(_) => DECIMAL,
             Self::Bool(_) => BOOL,
             Self::Text(_) => TEXT,
             Self::Char(_) => CHAR,

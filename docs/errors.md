@@ -55,3 +55,7 @@ J2021 reports the wrong set of constructor arguments. J2025 points to a private 
 ## Development build · results and options
 
 J2031 asks for the missing type of a failure or an absence. J2032 reports that an option was used where a result was expected, or the reverse. J2033 means an early return cannot pass the failure to the enclosing function. Check the error type in its return annotation or use a complete match. J2034 means an outcome may be dropped without handling. Check every branch that reaches the end of its scope.
+
+## Development build · decimals
+
+J2035 means a decimal literal has more than six fractional digits. J5006 means an operation needs rounding, the precision is outside 0–6, or the rounding name is invalid. Try `اعشاري_تقسيم(1.0، 3.0، 2، "نږدې")` for a two-place quotient. Invalid constant arithmetic is diagnosed at compile time with J2010.

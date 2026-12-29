@@ -9,6 +9,7 @@ pub struct E(pub usize, pub X);
 #[derive(Debug, Clone)]
 pub enum X {
     Num(i64),
+    Decimal(i64),
     Bool(bool),
     Char(char),
     Text(String),
@@ -174,6 +175,10 @@ impl Parser {
             "پوره" => {
                 self.need("شمېره")?;
                 Ok("int".into())
+            }
+            "اعشاري" => {
+                self.need("شمېره")?;
+                Ok("decimal".into())
             }
             "ليک" => Ok("text".into()),
             "حرف" => Ok("char".into()),
@@ -387,7 +392,14 @@ impl Parser {
         let mut a = if min <= 3 && self.eat("نه") {
             E(p, X::Unary("!", Box::new(self.bin(3)?)))
         } else if self.eat("-") || self.eat("منفي") {
-            if self.s() == "9223372036854775808" && !matches!(self.next(), "**" | "طاقت") {
+            if self.s().contains('.')
+                && jaba_decimal::magnitude(self.s()) == Ok(1 << 63)
+                && !matches!(self.next(), "**" | "طاقت")
+            {
+                self.take();
+                E(p, X::Decimal(i64::MIN))
+            } else if self.s() == "9223372036854775808" && !matches!(self.next(), "**" | "طاقت")
+            {
                 self.take();
                 E(p, X::Num(i64::MIN))
             } else {
@@ -533,16 +545,29 @@ impl Parser {
             "ناسم" | "غلط" | "دروغ" => E(p, X::Bool(false)),
             _ if s.starts_with(['\'', '"']) => literal(p, &s)?,
             _ if s.as_bytes()[0].is_ascii_digit() => {
-                if self.s() == "." {
-                    return Err(err(p, 4002, "اعشاري شمېره په دې نسخه کښې نشته"));
+                if s.contains('.') {
+                    let value = jaba_decimal::magnitude(&s).map_err(|e| match e {
+                        jaba_decimal::Fault::Precision => {
+                            err(p, 2035, "د ټکي نه پس تر شپږو پورې شمېرې وليکه")
+                        }
+                        _ => err(p, 2002, "شمېره د حد نه زياته ده"),
+                    })?;
+                    E(
+                        p,
+                        X::Decimal(
+                            i64::try_from(value)
+                                .map_err(|_| err(p, 2002, "شمېره د حد نه زياته ده"))?,
+                        ),
+                    )
+                } else {
+                    E(
+                        p,
+                        X::Num(
+                            s.parse()
+                                .map_err(|_| err(p, 2002, "شمېره د حد نه زياته ده"))?,
+                        ),
+                    )
                 }
-                E(
-                    p,
-                    X::Num(
-                        s.parse()
-                            .map_err(|_| err(p, 2002, "شمېره د حد نه زياته ده"))?,
-                    ),
-                )
             }
             _ if name(&s) => E(p, X::Name(s)),
             _ => return Err(err(p, 106, "دلته يو قيمت يا نوم پکار دے")),

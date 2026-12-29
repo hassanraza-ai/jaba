@@ -47,7 +47,7 @@ Use two comparisons with `او` for a range. Inclusive word forms take a single 
 
 ## Built-in library
 
-All four functions borrow their inputs. Supply positional arguments. Use either `,` or `،` as a separator.
+These four original functions borrow their inputs. Supply positional arguments. Use either `,` or `،` as a separator.
 
 | Call | Result | Failure |
 | --- | --- | --- |
@@ -58,7 +58,7 @@ All four functions borrow their inputs. Supply positional arguments. Use either 
 
 ## Preview limits
 
-The compiler targets Ubuntu 24.04 x86-64. Complex expressions and nesting have a depth limit of 256. Generated programs limit nested calls to 512 including the entry frame. Decimal arithmetic, user-defined types, imports, packages, concurrent tasks and foreign calls are planned separately.
+The compiler targets Ubuntu 24.04 x86-64. Complex expressions and nesting have a depth limit of 256. Generated programs limit nested calls to 512 including the entry frame. Imports, packages, concurrent tasks and foreign calls are planned separately.
 
 ## Structures and alternatives in v0.2
 
@@ -82,3 +82,18 @@ Use `نتيجه[T، E]` for successful data or an error. `نتيجه[T]` default
 | `ولټوه(items، x)` | Borrow an array and matching element. Return the first zero-based position as `امکان[پوره شمېره]` |
 
 The file and terminal readers limit each input to 16 MiB. Invalid UTF-8 reports the first bad byte. Terminal input strips one line ending. Reading a file preserves the original line endings.
+
+## Decimal arithmetic in v0.2
+
+An `اعشاري شمېره` stores millionths in a signed 64-bit integer. The range is −9223372036854.775808 through 9223372036854.775807. Write at least one digit on each side of the ASCII dot, with at most six fractional digits. Use a single digit family. Display uses ASCII and keeps one digit after the point for whole values.
+
+Use two decimals for arithmetic, equality and ordering. Power takes a decimal base and a nonnegative integer exponent. All operations check representability, including intermediate multiplications in exponentiation by squaring. Use an explicit rounding operation to accept loss of precision.
+
+| Function | Example | Result |
+| --- | --- | --- |
+| Convert a whole number | `اعشاري_کړه(2)` | 2.0 |
+| Round to 0–6 places | `ګرد_کړه(2.555، 2، "نږدې")` | 2.56 |
+| Divide and round once | `اعشاري_تقسيم(1.0، 3.0، 2، "نږدې")` | 0.33 |
+| Convert to a whole number | `پوره_کړه(-2.8، "پرېکول")` | −2 |
+
+Use `"نږدې"` for nearest with ties to even or `"پرېکول"` for truncation toward zero. Plain division of 1.0 by 3.0 fails because the exact answer needs more than six places.

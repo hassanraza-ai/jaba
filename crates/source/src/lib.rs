@@ -284,7 +284,17 @@ pub fn scan(src: &str) -> Result<(Vec<Token>, Vec<Error>), Vec<Error>> {
                 line[start..i].into()
             } else if let Some((family, d)) = digit(x) {
                 let mut s = d.to_string();
+                let mut fractional = false;
                 for y in line[i..].chars() {
+                    if y == '.'
+                        && !fractional
+                        && line[i + 1..].chars().next().and_then(digit).is_some()
+                    {
+                        fractional = true;
+                        s.push('.');
+                        i += 1;
+                        continue;
+                    }
                     if let Some((other, d)) = digit(y) {
                         if family != other && ds.len() < 20 {
                             ds.push(err(at + i, 6, "شمېرې په يو ډول وليکه").hint("18 يا ۱۸"))

@@ -312,10 +312,13 @@ impl Registry {
     fn key(&self, p: usize, t: Ty) -> Res<String> {
         Ok(match t {
             INT => "int".into(),
+            DECIMAL => "decimal".into(),
             TEXT => "text".into(),
             BOOL => "bool".into(),
             CHAR => "char".into(),
-            t if t.is_power_of_two() && t & ARRAY != 0 => format!("[{}]", self.key(p, t >> 4)?),
+            t if t.is_power_of_two() && t & ARRAY != 0 => {
+                format!("[{}]", self.key(p, t >> ELEMENT_SHIFT)?)
+            }
             _ => format!("@{}", self.definition(p, t)?.name),
         })
     }

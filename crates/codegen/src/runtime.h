@@ -6,6 +6,7 @@
 typedef struct {int64_t tag,n;} V;
 _Static_assert(sizeof(V)==16, "runtime ABI");
 extern V jb_copy(V),jb_text(const unsigned char*,size_t),jb_list(const V*,size_t,int32_t);
+extern V jb_decimal(V),jb_integer(V,V),jb_round(V,V,V),jb_divide(V,V,V,V),jb_scaled(uint8_t,int64_t,int64_t);
 extern V jb_input(void),jb_read_file(V),jb_lines(V),jb_find(V,V);
 extern V jb_record(const V*,size_t,int64_t),jb_tag(V),jb_field(V,V);
 extern V jb_index(V,V),jb_len(V),jb_sum(V),jb_count(V,V),jb_print(V);
@@ -16,6 +17,8 @@ extern size_t jb_live(void);
 #define NUM(n) ((V){1,(n)})
 #define BOOL(n) ((V){2,(n)})
 #define FAIL(n) ((V){6,(n)})
+// Empty arrays carry no runtime element tag. Use the checked result type.
+static V decimal_sum(V v){V n=jb_sum(v);if(n.tag==1)n.tag=8;return n;}
 static int depth;
 static int fault_line, fault_col;
 static V move_out(V *s){V v=*s; *s=ZERO; return v;}
@@ -42,6 +45,9 @@ static V calc(char op,int64_t a,int64_t b){
     }
     return FAIL(9);
 }
+static V numeric(unsigned char op,V a,V b){
+    return a.tag==8?jb_scaled(op,a.n,b.n):calc(op,a.n,b.n);
+}
 static const char *message(int n){
  switch(n){
  case 1:return "شمېره د حد نه زياته ده";
@@ -49,6 +55,7 @@ static const char *message(int n){
  case 3:return "منفي طاقت نه شي کارېدے";
  case 4:return "دا ځای په لړۍ کښې نشته";
  case 5:return "ليکل ناکام شول";
+ case 6:return "اعشاري قيمت سم نه دے، د ګردولو طريقه او د شمېرو شمېر وګوره";
  case 7:return "حافظه کمه ده";
  case 8:return "کار ډېر ځله تکرار شو";
  default:return "دننه غلطي";

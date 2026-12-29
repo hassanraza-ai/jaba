@@ -2,7 +2,7 @@
 
 [Plan](../PLAN.md) · [Variables](variables.md) · [Boolean values](keywords.md)
 
-**Selected names.** The table includes both the first preview and the next library milestones. `قسم` is the general type term. The decimal and absence rows are for later releases.
+**Selected names.** The table includes both the first preview and the next library milestones. `قسم` is the general type term. Decimals and absence are implemented in the [v0.2 development build](v0.2.md).
 
 | Concept | Name | Example or teaching cue |
 | --- | --- | --- |

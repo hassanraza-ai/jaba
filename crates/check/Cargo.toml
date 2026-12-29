@@ -5,6 +5,7 @@ edition.workspace=true
 publish.workspace=true
 
 [dependencies]
+jaba-decimal = { path = "../decimal" }
 jaba-syntax = { path = "../syntax" }
 jaba-source = { path = "../source" }
 jaba-ir = { path = "../ir" }

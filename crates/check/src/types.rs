@@ -12,17 +12,20 @@ pub struct Types {
 pub fn named(t: &str) -> Ty {
     match t {
         "int" => INT,
+        "decimal" => DECIMAL,
         "char" => CHAR,
         "text" => TEXT,
         "bool" => BOOL,
         "unit" => UNIT,
-        s if s.starts_with('[') => named(&s[1..s.len() - 1]) << 4,
+        s if s.starts_with('[') => named(&s[1..s.len() - 1]) << ELEMENT_SHIFT,
         _ => 0,
     }
 }
 fn show(t: Ty) -> &'static str {
     match t {
         INT => "پوره شمېره",
+        DECIMAL => "اعشاري شمېره",
+        NUMBER => "شمېره",
         BOOL => "هو_نه",
         CHAR => "حرف",
         TEXT => "ليک",
@@ -46,7 +49,7 @@ impl Types {
     pub fn element(&mut self, a: Id, elem: Id, p: usize) -> Res<()> {
         self.require(a, ARRAY, p)?;
         self.require(elem, SCALAR, p)?;
-        self.link(a, elem, -4, p)
+        self.link(a, elem, -ELEMENT_SHIFT, p)
     }
     fn link(&mut self, a: Id, b: Id, k: i8, p: usize) -> Res<()> {
         self.edges[a].push((b, k));
@@ -86,9 +89,9 @@ impl Types {
         while let Some(i) = q.pop_front() {
             for &(j, k) in &self.edges[i] {
                 let allowed = if k < 0 {
-                    self.domain[i] >> 4
+                    self.domain[i] >> ELEMENT_SHIFT
                 } else if k > 0 {
-                    self.domain[i] << 4
+                    self.domain[i] << ELEMENT_SHIFT
                 } else {
                     self.domain[i]
                 };
