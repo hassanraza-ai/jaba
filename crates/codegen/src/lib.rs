@@ -36,7 +36,7 @@ fn op(
             Lit::Text(s) => format!("jb_text(t{},{})", literals[&s.as_ptr()], s.len()),
         },
         Op::Read(a, m) => {
-            if *m {
+            if *m && ty & OWNED != 0 {
                 format!("move_out(&{})", r(*a))
             } else {
                 format!("jb_copy({})", r(*a))
@@ -160,6 +160,7 @@ pub fn emit(pr: &Program, src: &str, path: &str) -> io::Result<String> {
                         op(x, &r, &mut s, &literals, pr.types[*dst])
                     )
                 }
+                Loan { .. } | Through(_) => continue,
                 Drop(a) => format!("replace(&{},ZERO);", r(*a)),
                 Label(l) => format!("L{l}: ;"),
                 Jump(l) => format!("goto L{l};"),

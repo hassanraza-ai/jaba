@@ -159,3 +159,27 @@ Jaba stores six digits after the decimal point. A price of 12.50 multiplied by t
 ```
 
 Expect 37.5, 0.3, 5.36, 2.34 and −2 on separate lines. In the fourth line of output, 2.345 lies exactly between 2.34 and 2.35. The final digit of 2.34 is even, so the tie goes to 2.34.
+
+## Borrow, change and copy a name
+
+A text value has one owner. Give a reader temporary access with `قرض`. If you need a second, independent value, use `نقل`. An exclusive reference lets you update the original. Finish using the reader before taking exclusive access.
+
+```jaba
+کار_وکړه واخلئ(مالک متن: ليک) -> ليک
+    متن
+
+بدلېدونکی نوم = "حسن"
+مخکې = قرض(نوم)
+خوندي = نقل(مخکې)
+وليکه(مخکې)
+بدلېدونکی سمون = حواله(نوم)
+سمون = "عمر"
+وليکه(نوم)
+وروسته = واخلئ(انتقال(نوم))
+وليکه(وروسته)
+وليکه(خوندي)
+```
+
+The program prints حسن, عمر, عمر and حسن on separate lines. The final line still has the old name because the copy owns its text. The parameter marked `مالک` receives ownership. Reading `نوم` after the transfer would cause J3001.
+
+Move the first print below the change to see J3006. Finish reading the reference before replacing the original to fix it. Integers, decimals, characters and Boolean values copy automatically.

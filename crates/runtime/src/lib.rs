@@ -245,3 +245,18 @@ pub extern "C" fn jb_field(v: V, index: V) -> V {
         fault(9)
     }
 }
+
+impl Data {
+    fn duplicate(&self) -> Self {
+        match self {
+            Self::Text(s) => Self::Text(Rc::from(s.as_ref())),
+            Self::Array(xs) => Self::Array(xs.iter().map(Self::duplicate).collect()),
+            Self::Record(tag, xs) => Self::Record(*tag, xs.iter().map(Self::duplicate).collect()),
+            _ => self.clone(),
+        }
+    }
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn jb_duplicate(v: V) -> V {
+    read(v).map_or(fault(9), |x| put(x.duplicate()))
+}

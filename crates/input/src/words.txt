@@ -100,3 +100,8 @@ gard_kra ګرد_کړه
 ashari_taqseem اعشاري_تقسيم
 nazde نږدې
 prekol پرېکول
+malik مالک
+qarz قرض
+intiqal انتقال
+naqal نقل
+hawala حواله

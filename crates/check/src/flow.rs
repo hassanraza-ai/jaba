@@ -34,7 +34,7 @@ pub fn moves(b: &Body, types: &[Ty]) -> Res<()> {
                 continue;
             };
             match op {
-                Set(_, Op::Read(r, _)) if r == a => {
+                Loan { root: r, .. } | Set(_, Op::Read(r, _)) if r == a => {
                     return Err(err(*at, 3001, "دا قيمت مخکې انتقال شوے دے")
                         .related(*p)
                         .hint("نوے مالک وکاروه"));
@@ -113,6 +113,80 @@ pub(super) fn outcomes(b: &Body, w: &super::World<'_>) -> Res<()> {
                 _ => {}
             }
             todo.push(pc + 1);
+        }
+    }
+    Ok(())
+}
+
+/// Visit both clean and invalidated paths. An intervening conflict matters
+/// only when a later use of this reference is reachable before scope exit.
+/// A new loop iteration may create a fresh loan at the same instruction.
+pub(super) fn loans(b: &Body, types: &[Ty]) -> Res<()> {
+    use Inst::*;
+    let labels: HashMap<_, _> = b
+        .code
+        .iter()
+        .enumerate()
+        .filter_map(|(pc, (_, op))| {
+            if let Label(l) = op {
+                Some((*l, pc))
+            } else {
+                None
+            }
+        })
+        .collect();
+    for (i, (origin, op)) in b.code.iter().enumerate() {
+        let Loan {
+            root,
+            alias,
+            exclusive,
+        } = op
+        else {
+            continue;
+        };
+        let mut seen = HashSet::new();
+        let mut todo = vec![(i + 1, None)];
+        while let Some((pc, mut conflict)) = todo.pop() {
+            if !seen.insert((pc, conflict.is_some())) {
+                continue;
+            }
+            let Some((pos, inst)) = b.code.get(pc) else {
+                continue;
+            };
+            if matches!(inst,Through(a) if a==alias) {
+                if let Some(at) = conflict {
+                    return Err(err(at, 3006, "حواله لا استعمالېږي")
+                        .related(*origin)
+                        .hint("اول د حوالې کار ختم کړه، بيا مالک بدل کړه"));
+                }
+            }
+            let own = pc > 0 && matches!(b.code[pc-1].1,Through(a) if a==*alias);
+            match inst {
+                Loan { alias: a, .. } | Drop(a) if a == alias => continue,
+                Set(r, _) | Drop(r) if !own && r == root => {
+                    conflict.get_or_insert(*pos);
+                }
+                Set(_, Op::Read(r, take))
+                    if !own && r == root && (*exclusive || *take && types[*r] & OWNED != 0) =>
+                {
+                    conflict.get_or_insert(*pos);
+                }
+                Loan {
+                    root: r,
+                    exclusive: other,
+                    ..
+                } if r == root && (*other || *exclusive) => {
+                    conflict.get_or_insert(*pos);
+                }
+                Return(_) => continue,
+                Jump(l) => {
+                    todo.push((labels[l], conflict));
+                    continue;
+                }
+                False(_, l) | Supplied(_, l) => todo.push((labels[l], conflict)),
+                _ => {}
+            }
+            todo.push((pc + 1, conflict));
         }
     }
     Ok(())

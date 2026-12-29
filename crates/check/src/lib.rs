@@ -14,6 +14,7 @@ struct Binding {
     id: Id,
     mutable: bool,
     borrowed: bool,
+    root: Option<Id>,
 }
 struct Sig<'a> {
     f: &'a Function,
@@ -153,12 +154,12 @@ fn lower<'a>(ast: &'a Ast, w: &mut World<'a>) -> Res<jaba_ir::Program> {
             if let Some(e) = &a.default {
                 let label = l.label();
                 l.emit(a.p, Supplied(idx, label));
-                let v = l.expr_as(e, false, l.w.types.domain[r])?;
+                let v = l.expr_as(e, a.owns, l.w.types.domain[r])?;
                 l.assign(a.p, r, v)?;
                 l.flush(0);
                 l.emit(a.p, Label(label));
             }
-            l.bind(a.p, &a.name, r, false, true)?;
+            l.bind(a.p, &a.name, r, false, !a.owns)?;
         }
         l.finish(&f.body, true)?;
         visible = std::mem::take(&mut l.scopes[0].constants);
@@ -221,7 +222,8 @@ fn lower<'a>(ast: &'a Ast, w: &mut World<'a>) -> Res<jaba_ir::Program> {
     };
     prog.verify()?;
     for b in &prog.bodies {
-        flow::moves(b, &prog.types)?
+        flow::moves(b, &prog.types)?;
+        flow::loans(b, &prog.types)?
     }
     Ok(prog)
 }
@@ -278,6 +280,7 @@ impl<'w, 'a> Lower<'w, 'a> {
                         id,
                         mutable,
                         borrowed,
+                        root: None,
                     },
                 )
                 .is_some()
@@ -328,14 +331,18 @@ impl<'w, 'a> Lower<'w, 'a> {
                         return Ok(self.lit(p, v.clone()));
                     }
                     if let Some(b) = s.locals.get(n).cloned() {
-                        if take && (b.borrowed || self.held.contains(&b.id)) {
+                        let root = b.root.unwrap_or(b.id);
+                        if take && (b.borrowed || self.held.contains(&root)) {
                             self.protect(b.id, p)
                         }
                         if !take {
-                            self.held.push(b.id)
+                            self.held.push(root)
                         }
-                        let r = self.set(p, VALUE, Op::Read(b.id, take));
-                        self.same(b.id, r, p)?;
+                        if b.root.is_some() {
+                            self.emit(p, Through(b.id))
+                        }
+                        let r = self.set(p, VALUE, Op::Read(root, take));
+                        self.same(root, r, p)?;
                         return Ok(r);
                     }
                 }
@@ -502,7 +509,11 @@ impl<'w, 'a> Lower<'w, 'a> {
                 if j >= ordered.len() || ordered[j].is_some() {
                     return Err(bad());
                 }
-                let a = self.expr_as(e, false, self.w.types.domain[self.w.sigs[k].args[j]])?;
+                let a = self.expr_as(
+                    e,
+                    f.params[j].owns,
+                    self.w.types.domain[self.w.sigs[k].args[j]],
+                )?;
                 self.same(self.w.sigs[k].args[j], a, e.0)?;
                 ordered[j] = Some(a)
             }
@@ -516,6 +527,20 @@ impl<'w, 'a> Lower<'w, 'a> {
             let r = self.set(p, ANY, Op::Call(k, ordered));
             self.same(self.w.sigs[k].result, r, p)?;
             return Ok(r);
+        }
+        if matches!(n, "نقل" | "انتقال") {
+            let [(None, x)] = args else { return Err(bad()) };
+            if n == "انتقال" {
+                return self.expr(x, true);
+            }
+            let value = self.expr(x, false)?;
+            self.req(value, VALUE, p)?;
+            let copy = self.set(p, VALUE, Op::Builtin("duplicate", vec![value]));
+            self.same(value, copy, p)?;
+            return Ok(copy);
+        }
+        if matches!(n, "قرض" | "حواله") {
+            return Err(err(p, 3004, "حواله په خپل نوم کښې وساته").hint("view = قرض(x)"));
         }
         let numeric: Option<(&str, Ty, &[Ty])> = match n {
             "اعشاري_کړه" => Some(("decimal", DECIMAL, &[INT])),
@@ -633,6 +658,9 @@ impl<'w, 'a> Lower<'w, 'a> {
                     self.emit(p, Return(v));
                     ends = true
                 }
+                St::Bind(n, k, t, e) if self.is_reference(e) => {
+                    self.reference(p, n, k, t.as_deref(), e)?;
+                }
                 St::Bind(n, k, t, e) => {
                     if k == "ټاکلے" {
                         let v = constant::eval(e, &|key| {
@@ -658,6 +686,7 @@ impl<'w, 'a> Lower<'w, 'a> {
                         }
                     } else {
                         let mut target = None;
+                        let mut via = None;
                         if k.is_empty() && t.is_none() {
                             for scope in self.scopes.iter().rev() {
                                 if scope.constants.contains_key(n) {
@@ -669,13 +698,24 @@ impl<'w, 'a> Lower<'w, 'a> {
                                             .related(self.w.types.at[b.id])
                                             .hint(format!("بدلېدونکی {n} = ...")));
                                     }
-                                    if self.held.contains(&b.id) {
+                                    let root = b.root.unwrap_or(b.id);
+                                    if b.root.is_some() {
+                                        via = Some(b.id)
+                                    }
+                                    if self.held.contains(&root) {
                                         return Err(err(p, 3003, "دا قيمت لا په قرض دے"));
                                     }
-                                    if matches!(&e.1,X::Name(name) if name==n) {
+                                    let mut source = e;
+                                    while let X::Call(fun, args) = &source.1 {
+                                        if fun != "انتقال" || args.len() != 1 {
+                                            break;
+                                        }
+                                        source = &args[0].1;
+                                    }
+                                    if matches!(&source.1,X::Name(name) if name==n) {
                                         self.protect(b.id, p)
                                     }
-                                    target = Some(b.id);
+                                    target = Some(root);
                                     break;
                                 }
                             }
@@ -696,6 +736,9 @@ impl<'w, 'a> Lower<'w, 'a> {
                         };
                         if let Some(t) = t {
                             self.req(r, self.w.registry.resolve(p, t)?, p)?
+                        }
+                        if let Some(alias) = via {
+                            self.emit(p, Through(alias))
                         }
                         self.assign(p, r, v)?;
                     }
@@ -796,5 +839,72 @@ impl<'w, 'a> Lower<'w, 'a> {
         self.cleanup(self.scopes.len() - 1);
         self.scopes.pop();
         Ok(ends)
+    }
+}
+
+impl Lower<'_, '_> {
+    fn is_reference(&self, e: &E) -> bool {
+        matches!(&e.1,X::Call(n,_) if matches!(n.as_str(),"قرض"|"حواله")
+            && !self.w.names.contains_key(n)
+            && !self.scopes.iter().any(|s|s.locals.contains_key(n)||s.constants.contains_key(n)))
+    }
+    fn reference(&mut self, p: usize, n: &str, k: &str, t: Option<&str>, e: &E) -> Res<()> {
+        let invalid = || err(e.0, 3004, "حواله د يو موجود مالک نه واخله").hint("view = قرض(x)");
+        let X::Call(fun, args) = &e.1 else {
+            return Err(invalid());
+        };
+        let [(None, E(pos, X::Name(name)))] = args.as_slice() else {
+            return Err(invalid());
+        };
+        let mut source = None;
+        for s in self.scopes.iter().rev() {
+            if s.constants.contains_key(name) {
+                break;
+            }
+            if let Some(b) = s.locals.get(name) {
+                source = Some(b.clone());
+                break;
+            }
+        }
+        let b = source.ok_or_else(invalid)?;
+        if b.root.is_some() || k == "ټاکلے" || n == name {
+            return Err(invalid());
+        }
+        if k.is_empty()
+            && t.is_none()
+            && self
+                .scopes
+                .iter()
+                .any(|s| s.locals.contains_key(n) || s.constants.contains_key(n))
+        {
+            return Err(err(p, 3004, "حوالې ته نوے نوم ورکړه"));
+        }
+        let exclusive = k == "بدلېدونکی";
+        if exclusive && (fun != "حواله" || !b.mutable || b.borrowed || self.held.contains(&b.id))
+        {
+            return Err(err(*pos, 3005, "د ليکلو حواله بدلېدونکي مالک ته پکار ده")
+                .related(self.w.types.at[b.id])
+                .hint("بدلېدونکی edit = حواله(x)"));
+        }
+        let ty = self.w.registry.annotation(p, t, VALUE)?;
+        let alias = self.reg(p, ty);
+        self.same(b.id, alias, p)?;
+        self.bind(p, n, alias, exclusive, true)?;
+        self.scopes
+            .last_mut()
+            .unwrap()
+            .locals
+            .get_mut(n)
+            .unwrap()
+            .root = Some(b.id);
+        self.emit(
+            p,
+            Loan {
+                root: b.id,
+                alias,
+                exclusive,
+            },
+        );
+        Ok(())
     }
 }

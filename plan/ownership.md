@@ -70,3 +70,9 @@ Release an acquired lock when its protected scope ends, including an early retur
 ```
 
 Reject line 3. Show the transfer on line 2 and suggest using `بل`. The sample message is `غلطي — نوم اوس د بل سره دے. په درېمه کرښه کښې بل وکاروه.` A second call to display the same name without the transfer remains valid.
+
+## v0.2 development build
+
+The [name change](../examples/loans.jaba) exercises a shared local loan, independent copy, exclusive edit and consuming call. Local references borrow an existing binding. A reference cannot be stored in an aggregate as a reference, returned as a reference or used to create a longer-lived reference. Copy owned content with `نقل` before returning it. A mutable reference can replace the entire value. In-place changes to individual fields or array elements remain outside this syntax.
+
+J3004 points to an invalid reference declaration. J3005 requires a mutable owner for exclusive access. J3006 links a conflicting operation to the loan that is still needed. The [flow analysis](../crates/check/src/flow.rs) checks reachable uses on each path, including through loops. The backend clears the source of a transfer only for owned types. This also fixes scalar reads after assignment in the original preview.

@@ -40,6 +40,7 @@ pub enum St {
 }
 #[derive(Debug, Clone)]
 pub struct Param {
+    pub owns: bool,
     pub p: usize,
     pub name: Name,
     pub ty: Option<Name>,
@@ -245,6 +246,10 @@ impl Parser {
         if !self.eat(")") {
             loop {
                 let p = self.p();
+                let owns = self.s() == "مالک" && crate::name(self.next());
+                if owns {
+                    self.take();
+                }
                 let name = self.name()?;
                 let ty = self.ann(":")?;
                 let default = if self.assign()? {
@@ -253,6 +258,7 @@ impl Parser {
                     None
                 };
                 params.push(Param {
+                    owns,
                     p,
                     name,
                     ty,

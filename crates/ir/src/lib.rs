@@ -57,6 +57,14 @@ pub enum Op {
 #[derive(Debug)]
 pub enum Inst {
     Set(Id, Op),
+    // References carry no machine pointer. Through marks the following
+    // load or store as an access via this local reference.
+    Loan {
+        root: Id,
+        alias: Id,
+        exclusive: bool,
+    },
+    Through(Id),
     Drop(Id),
     Label(usize),
     Jump(usize),
@@ -109,7 +117,13 @@ impl Program {
                         regs.contains(a) && self.types[*a] == BOOL && labels.contains(l)
                     }
                     Inst::Supplied(a, l) => *a < b.params.len() && labels.contains(l),
-                    Inst::Drop(a) | Inst::Return(a) => regs.contains(a),
+                    Inst::Loan { root, alias, .. } => {
+                        regs.contains(root)
+                            && regs.contains(alias)
+                            && root != alias
+                            && self.types[*root] == self.types[*alias]
+                    }
+                    Inst::Through(a) | Inst::Drop(a) | Inst::Return(a) => regs.contains(a),
                     Inst::Set(a, op) => {
                         regs.contains(a)
                             && match op {

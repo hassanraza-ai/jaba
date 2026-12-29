@@ -77,7 +77,7 @@ impl Parser {
                 let receiver = method
                     .params
                     .first_mut()
-                    .filter(|x| x.name == "خپل" && x.default.is_none() && x.ty.is_none())
+                    .filter(|x| !x.owns && x.name == "خپل" && x.default.is_none() && x.ty.is_none())
                     .ok_or_else(|| err(pos, 111, "د کار اول قيمت «خپل» وليکه"))?;
                 receiver.ty = Some(format!("@{name}"));
                 method.name = format!("{name}.{}", method.name);

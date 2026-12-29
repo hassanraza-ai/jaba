@@ -9,6 +9,8 @@
 
 [Read the guide](https://hassanraza-ai.github.io/jaba/) · [v0.1.0 release notes](https://github.com/hassanraza-ai/jaba/releases/tag/v0.1.0) · [Verification and known limits](plan/v0.1-review.md)
 
+**Known issue in v0.1.0.** Reading an integer, character or Boolean after copying it can produce J5005. The fix is on main and the [v0.1.1 maintenance branch](https://github.com/hassanraza-ai/jaba/tree/maintenance/v0.1.1). The published archive below still contains the issue.
+
 ## Install the preview
 
 On Ubuntu 24.04 x86-64, install `clang-18` and `build-essential` to build programs. Download the [Linux archive](https://github.com/hassanraza-ai/jaba/releases/download/v0.1.0/jaba-0.1.0-linux-x86_64.tar.gz) and [SHA-256 checksum](https://github.com/hassanraza-ai/jaba/releases/download/v0.1.0/jaba-0.1.0-linux-x86_64.tar.gz.sha256) into the same directory. Run the following commands there.
