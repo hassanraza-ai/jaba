@@ -44,19 +44,16 @@ fn span(src: &str, start: usize, end: usize) -> Value {
     json!({"start":pos(src,start),"end":pos(src,end)})
 }
 fn path(uri: &str) -> Option<PathBuf> {
-    let mut iter = uri.strip_prefix("file://")?.bytes();
-    let mut data = vec![];
-    while let Some(c) = iter.next() {
-        if c == b'%' {
-            let a = (iter.next()? as char).to_digit(16)?;
-            let b = (iter.next()? as char).to_digit(16)?;
-            data.push((a * 16 + b) as u8)
-        } else {
-            data.push(c)
-        }
+    let url = url::Url::parse(uri).ok()?;
+    if url.scheme() != "file" || url.host().is_some() {
+        return None;
     }
-    let path = PathBuf::from(String::from_utf8(data).ok()?);
-    path.is_absolute().then_some(path)
+    let file = url.to_file_path().ok()?;
+    if !file.is_absolute() {
+        return None;
+    }
+    // Match the canonical project root, including Windows verbatim prefixes.
+    Some(file.canonicalize().unwrap_or(file))
 }
 #[derive(Default)]
 struct Server {
@@ -147,14 +144,8 @@ impl Server {
             .collect();
         project.parse(&mut sources, &deps).ok()?;
         let (name, text, at) = sources.definition(&file, p)?;
-        let mut dest = String::from("file://");
-        for x in name.bytes() {
-            if x.is_ascii_alphanumeric() || b"/-_.~".contains(&x) {
-                dest.push(x as char)
-            } else {
-                dest.push_str(&format!("%{x:02X}"))
-            }
-        }
+        let dest = url::Url::from_file_path(name).ok()?;
+        let dest = dest.as_str();
         Some(json!({"uri":dest,"range":span(text,at,end_name(text,at))}))
     }
     fn features(&self, method: &str, params: &Value) -> Value {

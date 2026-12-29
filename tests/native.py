@@ -2,6 +2,7 @@
 from pathlib import Path
 import subprocess as sp
 import sys
+import os
 import tempfile
 
 cli = Path(sys.argv[1]).resolve()
@@ -215,13 +216,13 @@ cases.extend([
 memory_checks = 0
 with tempfile.TemporaryDirectory() as folder:
     path = Path(folder)/"د ژبې مثال.jaba"
-    exe = path.with_suffix("")
+    exe = path.with_suffix(".exe" if os.name=="nt" else "")
     for i,(src,want) in enumerate(cases):
         path.write_text(src)
         for flags in ([],["--release"]):
             p = sp.run([cli,"jor","kra",path,*flags],capture_output=True,text=True,timeout=30)
             assert p.returncode==0, (i,src,p.stderr)
-            run = sp.run([exe],env={'PATH':''},capture_output=True,text=True,timeout=5)
+            run = sp.run([exe],env={'PATH':'', **{k:v for k,v in os.environ.items() if k.lower()=='systemroot'}},capture_output=True,text=True,timeout=5)
             if isinstance(want,int):
                 assert run.returncode==3 and f"J500{want}" in run.stderr,(i,run)
             else:
@@ -232,7 +233,7 @@ with tempfile.TemporaryDirectory() as folder:
                              "--error-exitcode=99", exe], capture_output=True, timeout=40)
                 assert (vg.returncode, vg.stdout) == (run.returncode, run.stdout.encode()), vg
                 memory_checks += 1
-            if i == 0:
+            if i == 0 and sys.platform == "linux":
                 with open("/dev/full", "wb", buffering=0) as full:
                     fault = sp.run([exe], stdout=full, stderr=sp.PIPE,timeout=10)
                     assert fault.returncode == 3 and b"J5005" in fault.stderr

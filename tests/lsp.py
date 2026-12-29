@@ -45,7 +45,7 @@ def close(uri):
     assert not recv()["params"]["diagnostics"]
 
 with tempfile.TemporaryDirectory(prefix="پښتو ") as tmp:
-    project=Path(tmp)/"school"
+    project=Path(tmp).resolve()/"school"
     shutil.copytree(Path(__file__).resolve().parents[1]/"examples/school",project)
     with sp.Popen([cli,"khidmatgar"],cwd=project,stdin=sp.PIPE,stdout=sp.PIPE) as proc:
         try:

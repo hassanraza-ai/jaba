@@ -8,7 +8,8 @@ _root = _Path(__file__).resolve().parent
 _api = _json.loads((_root / "jaba.json").read_text(encoding="utf-8"))
 if _api["abi"] != 1:
     raise ImportError("Unsupported Jaba ABI")
-_lib = _c.CDLL(str(_root / "libjaba.so"))
+_name = {"win32":"jaba.dll", "darwin":"libjaba.dylib"}.get(sys.platform, "libjaba.so")
+_lib = _c.CDLL(str(_root / _name))
 
 
 class _Slot(_c.Structure):

@@ -16,4 +16,9 @@ typedef struct {
     size_t len;
 } JabaValue;
 typedef int32_t (*JabaFunction)(const JabaValue *,size_t,JabaValue *);
-void jaba_v1_release(JabaValue *);
+#if defined(_WIN32) && defined(JABA_BUILD)
+#define JABA_API __declspec(dllexport)
+#else
+#define JABA_API
+#endif
+JABA_API void jaba_v1_release(JabaValue *);

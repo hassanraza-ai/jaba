@@ -49,7 +49,7 @@ unsafe extern "C" {
     );
     let mut symbols = vec![];
     let mut native = translation_unit(pr, files)?;
-    native.push_str("\n#include \"lib/jaba.h\"\n");
+    native.push_str("\n#define JABA_BUILD\n#include \"lib/jaba.h\"\n");
     native.push_str(include_str!("abi.c"));
     for f in &pr.exports {
         let invalid =
@@ -69,7 +69,7 @@ unsafe extern "C" {
             .join(",");
         writeln!(
             header,
-            "int32_t {symbol}(const JabaValue *,size_t,JabaValue *);"
+            "JABA_API int32_t {symbol}(const JabaValue *,size_t,JabaValue *);"
         )
         .unwrap();
         writeln!(
@@ -109,26 +109,6 @@ def __getattr__(name):
     )?;
     let src = dir.path().join("library.c");
     fs::write(&src, native)?;
-    let output = Command::new("clang-18")
-        .env_remove("CFLAGS")
-        .env_remove("LDFLAGS")
-        .args([
-            "-std=c17",
-            "-fPIC",
-            "-shared",
-            "-Wl,--exclude-libs,ALL",
-            "-Wl,--gc-sections",
-            "-Wl,-z,defs",
-            if opt { "-O2" } else { "-O0" },
-        ])
-        .args(opt.then_some("-Wl,--strip-debug"))
-        .arg(src)
-        .arg(archive()?)
-        .args(["-ldl", "-lpthread", "-lm", "-o"])
-        .arg(bundle.join("libjaba.so"))
-        .output()?;
-    if !output.status.success() {
-        return Err(io::Error::other(String::from_utf8_lossy(&output.stderr)));
-    }
+    link::link(&src, &bundle.join(link::LIB), opt, true)?;
     fs::rename(bundle, out)
 }

@@ -280,7 +280,9 @@ pub fn tests(locked: bool, opt: bool, mode: &str) -> Result<i32> {
             .map(|(base, path, src)| (*base, path.as_str(), src.as_str()))
             .collect();
         let code = jaba_codegen::emit_files(&ir, &inputs)?;
-        let exe = tmp.path().join(i.to_string());
+        let exe = tmp
+            .path()
+            .join(format!("{i}{}", std::env::consts::EXE_SUFFIX));
         jaba_codegen::build(&code, &exe, opt)?;
         let output = Command::new(exe).output()?;
         let expected = path.with_extension("stdout");

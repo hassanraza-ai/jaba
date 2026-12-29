@@ -85,7 +85,7 @@ fn files(dir: &Path) -> Result<Vec<String>> {
                         .unwrap()
                         .to_str()
                         .ok_or_else(|| issue("UTF-8"))?
-                        .to_owned(),
+                        .replace(std::path::MAIN_SEPARATOR, "/"),
                 )
             }
         }
@@ -159,14 +159,18 @@ fn safe(s: &str) -> bool {
 fn cache() -> Result<PathBuf> {
     env::var_os("JABA_CACHE")
         .map(PathBuf::from)
-        .or_else(|| env::var_os("HOME").map(|v| PathBuf::from(v).join(".cache/jaba")))
+        .or_else(|| {
+            env::var_os("HOME")
+                .or_else(|| env::var_os("USERPROFILE"))
+                .map(|v| PathBuf::from(v).join(".cache/jaba"))
+        })
         .ok_or_else(|| issue("JABA_CACHE"))
 }
 fn digest_ok(s: &str, len: usize) -> bool {
     s.len() == len && s.bytes().all(|c| c.is_ascii_hexdigit())
 }
 fn transport(args: &[&str]) -> Result<String> {
-    let result = Command::new("python3")
+    let result = Command::new(if cfg!(windows) { "python" } else { "python3" })
         .args(["-I", "-c", include_str!("transport.py")])
         .args(args)
         .output()?;

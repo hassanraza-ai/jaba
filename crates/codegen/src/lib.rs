@@ -9,6 +9,7 @@ use std::{
     process::Command,
 };
 mod bridge;
+mod link;
 pub use bridge::build_library;
 fn bytes(v: &[u8]) -> String {
     let mut s = String::from("(const unsigned char[]){");
@@ -276,18 +277,20 @@ fn digest(p: &Path) -> io::Result<String> {
     }
     Ok(format!("{:x}", sha.finalize()))
 }
-fn archive() -> io::Result<PathBuf> {
-    let exe = std::env::current_exe()?;
-    let dir = exe.parent().unwrap();
-    [
-        dir.join("libjaba_runtime.a"),
-        dir.join("../lib/libjaba_runtime.a"),
-    ]
-    .into_iter()
-    .find(|p| p.is_file())
-    .ok_or_else(|| io::Error::other("libjaba_runtime.a نشته — cargo build --workspace --locked"))
+fn executable(out: &Path) -> PathBuf {
+    if cfg!(windows)
+        && !out
+            .extension()
+            .is_some_and(|x| x.eq_ignore_ascii_case("exe"))
+    {
+        let mut path = out.as_os_str().to_owned();
+        path.push(".exe");
+        return PathBuf::from(path);
+    }
+    out.to_owned()
 }
 pub fn build(source: &str, out: &Path, opt: bool) -> io::Result<()> {
+    let out = executable(out);
     let parent = out
         .parent()
         .filter(|p| !p.as_os_str().is_empty())
@@ -317,27 +320,9 @@ pub fn build(source: &str, out: &Path, opt: bool) -> io::Result<()> {
         .prefix(".jaba-")
         .tempdir_in(&parent)?;
     let input = dir.path().join("native.c");
-    let output = dir.path().join("app");
+    let output = dir.path().join(executable(Path::new("app")));
     fs::write(&input, source)?;
-    let rt = archive()?;
-    let res = Command::new("clang-18")
-        .env_remove("CFLAGS")
-        .env_remove("LDFLAGS")
-        .args([
-            "-std=c17",
-            "-Wl,--gc-sections",
-            if opt { "-O2" } else { "-O0" },
-        ])
-        .args(opt.then_some("-Wl,--strip-debug"))
-        .arg(&input)
-        .arg(rt)
-        .args(["-ldl", "-lpthread", "-lm", "-o"])
-        .arg(&output)
-        .output()
-        .map_err(|e| io::Error::other(format!("clang-18: {e}")))?;
-    if !res.status.success() {
-        return Err(io::Error::other(String::from_utf8_lossy(&res.stderr)));
-    }
+    link::link(&input, &output, opt, false)?;
     let stamp = dir.path().join("stamp");
     fs::write(&stamp, digest(&output)?)?;
     if owned {
@@ -356,5 +341,9 @@ pub fn run(source: &str, opt: bool, args: &[String]) -> io::Result<i32> {
     let dir = tempfile::tempdir()?;
     let out = dir.path().join("prog");
     build(source, &out, opt)?;
-    Ok(Command::new(out).args(args).status()?.code().unwrap_or(3))
+    Ok(Command::new(executable(&out))
+        .args(args)
+        .status()?
+        .code()
+        .unwrap_or(3))
 }
