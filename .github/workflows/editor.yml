@@ -27,4 +27,5 @@ jobs:
           tar -xz -C "$RUNNER_TEMP" -f "$RUNNER_TEMP/code.tar.gz"
           export CODE_BIN="$RUNNER_TEMP/VSCode-linux-x64/code"
           export PATH="$PWD/target/debug:$PATH"
-          timeout 90 xvfb-run -a scripts/editor-test.sh
+          # Only the disposable CI process uses this flag. It opens the fixed fixture above.
+          timeout 90 xvfb-run -a scripts/editor-test.sh dist/jaba.vsix --no-sandbox
