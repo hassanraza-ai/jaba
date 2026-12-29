@@ -1,6 +1,6 @@
 # Jaba · ژبه — design plan
 
-**v0.1.0 development · M3.** In progress — type, scope and ownership checks. Core parser developed. See the [live checklist](plan/v0.1.md), [design review](plan/decisions.md), [engineering contract](plan/engineering.md) and [release matrix](plan/v0.1-tests.md).
+**v0.1.0 development · M4.** In progress — emitting native programs. Static and ownership checks developed. See the [live checklist](plan/v0.1.md), [design review](plan/decisions.md), [engineering contract](plan/engineering.md) and [release matrix](plan/v0.1-tests.md).
 
 The [later release plan](plan/roadmap.md) keeps the broader language goals visible. A feature's presence in a vocabulary list or example does not make it a v0.1.0 promise.
 

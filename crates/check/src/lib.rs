@@ -1,1 +1,641 @@
-
+//! Resolve lexical bindings, constrain types, then check moves on the CFG.
+mod constant;
+mod flow;
+mod types;
+use jaba_ir::{Inst::*, *};
+use jaba_source::{Res, err};
+use jaba_syntax::{Program as Ast, *};
+use std::collections::BTreeMap;
+use types::{Types, named};
+#[derive(Clone)]
+struct Binding {
+    id: Id,
+    mutable: bool,
+    borrowed: bool,
+}
+struct Sig<'a> {
+    f: &'a Function,
+    args: Vec<Id>,
+    result: Id,
+}
+struct World<'a> {
+    types: Types,
+    sigs: Vec<Sig<'a>>,
+    names: BTreeMap<String, usize>,
+    calls: Vec<Vec<usize>>,
+    borrow_checks: Vec<(Id, usize, usize)>,
+}
+#[derive(Default, Clone)]
+struct Scope {
+    locals: BTreeMap<String, Binding>,
+    constants: BTreeMap<String, Lit>,
+}
+struct Lower<'w, 'a> {
+    w: &'w mut World<'a>,
+    body: Body,
+    scopes: Vec<Scope>,
+    fn_id: usize,
+    result: Id,
+    labels: usize,
+    loops: Vec<(usize, usize, usize)>,
+    held: Vec<Id>,
+    temps: Vec<Id>,
+}
+pub fn check(ast: &Ast) -> Res<jaba_ir::Program> {
+    let mut w = World {
+        types: Types::default(),
+        sigs: vec![],
+        names: BTreeMap::new(),
+        calls: vec![vec![]; ast.funcs.len() + 1],
+        borrow_checks: vec![],
+    };
+    for (i, f) in ast.funcs.iter().enumerate() {
+        if w.names.insert(f.name.clone(), i).is_some() {
+            return Err(err(f.p, 1002, "د کار نوم تکرار شوے دے"));
+        }
+        let mut args = vec![];
+        let mut optional = false;
+        for a in &f.params {
+            if optional && a.default.is_none() {
+                return Err(err(a.p, 2004, "ضروري قيمتونه اول وليکه"));
+            }
+            optional = a.default.is_some();
+            let t = a.ty.as_deref().map_or(VALUE, named);
+            if t & VALUE == 0 {
+                return Err(err(a.p, 2005, "ناسم قسم"));
+            }
+            args.push(w.types.new_var(a.p, t))
+        }
+        let result = w.types.new_var(f.p, f.result.as_deref().map_or(ANY, named));
+        w.sigs.push(Sig { f, args, result })
+    }
+    let mut entry = w.names.get("شروع").copied();
+    let first = ast
+        .top
+        .iter()
+        .find(|s| !matches!(&s.1,St::Bind(_,k,_,_) if k=="ټاکلے"));
+    if let Some(i) = entry {
+        let sig = &w.sigs[i];
+        let p = sig.f.p;
+        if !sig.args.is_empty() {
+            return Err(err(p, 2011, "شروع ته قيمت مه ورکوه"));
+        }
+        if let Some(s) = first {
+            return Err(err(s.0, 2012, "د پيل دوه ځايونه دي")
+                .related(p)
+                .hint("دا کرښه شروع ته يوسه"));
+        }
+        w.types.require(sig.result, UNIT, p)?;
+    }
+    let mut globals: BTreeMap<String, (usize, Lit)> = BTreeMap::new();
+    for S(p, st) in &ast.top {
+        if let St::Bind(n, k, t, e) = st {
+            if k == "ټاکلے" {
+                let value = constant::eval(
+                    e,
+                    &globals
+                        .iter()
+                        .map(|(k, (_, v))| (k.clone(), v.clone()))
+                        .collect(),
+                )?;
+                if t.as_ref().is_some_and(|t| named(t) != value.ty())
+                    || globals.insert(n.clone(), (*p, value)).is_some()
+                    || w.names.contains_key(n)
+                {
+                    return Err(err(*p, 2010, "د ثابت نوم يا قسم سم نه دے"));
+                }
+            }
+        }
+    }
+    let mut bodies = vec![];
+    for (i, f) in ast.funcs.iter().enumerate() {
+        let args = w.sigs[i].args.clone();
+        let result = w.sigs[i].result;
+        let mut l = Lower::new(&mut w, i, result);
+        l.scopes[0].constants = globals
+            .iter()
+            .filter(|(_, v)| v.0 < f.p)
+            .map(|(k, v)| (k.clone(), v.1.clone()))
+            .collect();
+        l.scopes.push(Scope::default());
+        for (idx, (a, &r)) in f.params.iter().zip(&args).enumerate() {
+            l.body.regs.push(r);
+            l.body.params.push(r);
+            if let Some(e) = &a.default {
+                let label = l.label();
+                l.emit(a.p, Supplied(idx, label));
+                let v = l.expr(e, false)?;
+                l.assign(a.p, r, v)?;
+                l.flush(0);
+                l.emit(a.p, Label(label));
+            }
+            l.bind(a.p, &a.name, r, false, true)?;
+        }
+        l.finish(&f.body, true)?;
+        bodies.push(l.body);
+    }
+    let main = ast.funcs.len();
+    if first.is_some() {
+        entry = Some(main)
+    }
+    let u = w.types.new_var(0, UNIT);
+    let mut l = Lower::new(&mut w, main, u);
+    l.finish(&ast.top, false)?;
+    bodies.push(l.body);
+    for (i, sig) in w.sigs.iter().enumerate() {
+        if sig.f.result.is_none() || sig.f.params.iter().any(|a| a.ty.is_none()) {
+            let mut stack = w.calls[i].clone();
+            let mut visited = std::collections::HashSet::new();
+            while let Some(j) = stack.pop() {
+                if i == j {
+                    return Err(err(sig.f.p, 2013, "د تکراري کار قسمونه وليکه"));
+                }
+                if visited.insert(j) {
+                    stack.extend(&w.calls[j])
+                }
+            }
+        }
+    }
+    for (i, t) in w.types.domain.iter().enumerate() {
+        if !t.is_power_of_two() {
+            return Err(err(w.types.at[i], 2006, "قسم معلوم نه شو")
+                .hint("قسم وليکه، لکه عمر: پوره شمېره = 18"));
+        }
+    }
+    for (id, p, from) in w.borrow_checks {
+        if w.types.domain[id] & OWNED != 0 {
+            return Err(err(p, 3002, "قرض شوے قيمت انتقال کېدے نه شي").related(from));
+        }
+    }
+    let prog = jaba_ir::Program {
+        types: w.types.domain,
+        bodies,
+        entry,
+    };
+    prog.verify()?;
+    for b in &prog.bodies {
+        flow::moves(b, &prog.types)?
+    }
+    Ok(prog)
+}
+impl<'w, 'a> Lower<'w, 'a> {
+    fn new(w: &'w mut World<'a>, fn_id: usize, result: Id) -> Self {
+        Self {
+            w,
+            fn_id,
+            result,
+            scopes: vec![Scope::default()],
+            body: Body::default(),
+            labels: 0,
+            loops: vec![],
+            held: vec![],
+            temps: vec![],
+        }
+    }
+    fn emit(&mut self, p: usize, i: Inst) {
+        self.body.code.push((p, i))
+    }
+    fn reg(&mut self, p: usize, t: Ty) -> Id {
+        let r = self.w.types.new_var(p, t);
+        self.body.regs.push(r);
+        r
+    }
+    fn set(&mut self, p: usize, t: Ty, op: Op) -> Id {
+        let r = self.reg(p, t);
+        self.temps.push(r);
+        self.emit(p, Set(r, op));
+        r
+    }
+    fn lit(&mut self, p: usize, x: Lit) -> Id {
+        self.set(p, x.ty(), Op::Literal(x))
+    }
+    fn label(&mut self) -> usize {
+        self.labels += 1;
+        self.labels
+    }
+    fn req(&mut self, r: Id, t: Ty, p: usize) -> Res<()> {
+        self.w.types.require(r, t, p)
+    }
+    fn same(&mut self, a: Id, b: Id, p: usize) -> Res<()> {
+        self.w.types.same(a, b, p)
+    }
+    fn bind(&mut self, p: usize, n: &str, id: Id, mutable: bool, borrowed: bool) -> Res<()> {
+        let scope = self.scopes.last_mut().unwrap();
+        if scope.constants.contains_key(n)
+            || scope
+                .locals
+                .insert(
+                    n.into(),
+                    Binding {
+                        id,
+                        mutable,
+                        borrowed,
+                    },
+                )
+                .is_some()
+        {
+            return Err(err(p, 1003, format!("«{n}» مخکې ليکلے شوے دے")));
+        }
+        Ok(())
+    }
+    fn assign(&mut self, p: usize, r: Id, v: Id) -> Res<()> {
+        self.same(r, v, p)?;
+        self.emit(p, Set(r, Op::Read(v, true)));
+        Ok(())
+    }
+    fn flush(&mut self, n: usize) {
+        while self.temps.len() > n {
+            let r = self.temps.pop().unwrap();
+            self.emit(0, Drop(r))
+        }
+    }
+    fn cleanup(&mut self, n: usize) {
+        let v = self.scopes[n..]
+            .iter()
+            .flat_map(|s| s.locals.values().map(|x| x.id))
+            .collect::<Vec<_>>();
+        let mut v = v;
+        v.sort_unstable();
+        for r in v.into_iter().rev() {
+            self.emit(0, Drop(r))
+        }
+    }
+    fn protect(&mut self, r: Id, p: usize) {
+        self.w.borrow_checks.push((r, p, self.w.types.at[r]))
+    }
+    fn expr(&mut self, e: &E, take: bool) -> Res<Id> {
+        let p = e.0;
+        let r = match &e.1 {
+            X::Num(x) => self.lit(p, Lit::Int(*x)),
+            X::Char(x) => self.lit(p, Lit::Char(*x)),
+            X::Bool(x) => self.lit(p, Lit::Bool(*x)),
+            X::Text(x) => self.lit(p, Lit::Text(x.clone())),
+            X::Name(n) => {
+                for s in self.scopes.iter().rev() {
+                    if let Some(v) = s.constants.get(n) {
+                        return Ok(self.lit(p, v.clone()));
+                    }
+                    if let Some(b) = s.locals.get(n).cloned() {
+                        if take && (b.borrowed || self.held.contains(&b.id)) {
+                            self.protect(b.id, p)
+                        }
+                        if !take {
+                            self.held.push(b.id)
+                        }
+                        let r = self.set(p, VALUE, Op::Read(b.id, take));
+                        self.same(b.id, r, p)?;
+                        return Ok(r);
+                    }
+                }
+                let near = self
+                    .scopes
+                    .iter()
+                    .rev()
+                    .flat_map(|s| s.locals.keys())
+                    .find(|k| {
+                        k.chars().count() == n.chars().count()
+                            && k.chars().zip(n.chars()).filter(|(a, b)| a != b).count() == 1
+                    });
+                return Err(err(p, 1001, format!("«{n}» دلته نه پېژندل کېږي.")).hint(
+                    near.map_or("لومړی نوم وليکه".to_owned(), |k| {
+                        format!("ستا مطلب «{k}» دے؟")
+                    }),
+                ));
+            }
+            X::Unary(op, x) => {
+                let a = self.expr(x, false)?;
+                let t = if *op == "!" { BOOL } else { INT };
+                self.req(a, t, p)?;
+                self.set(p, t, Op::Unary(op, a))
+            }
+            X::Binary(op, x, y) => {
+                let a = self.expr(x, false)?;
+                if matches!(*op, "&&" | "||") {
+                    self.req(a, BOOL, p)?;
+                    let end = self.label();
+                    let r = self.set(p, BOOL, Op::Read(a, false));
+                    let test = if *op == "||" {
+                        self.set(p, BOOL, Op::Unary("!", a))
+                    } else {
+                        a
+                    };
+                    self.emit(p, False(test, end));
+                    let b = self.expr(y, false)?;
+                    self.req(b, BOOL, p)?;
+                    self.assign(p, r, b)?;
+                    self.emit(p, Label(end));
+                    r
+                } else {
+                    let b = self.expr(y, false)?;
+                    let typ = if matches!(*op, "==" | "!=") {
+                        self.req(a, SCALAR, p)?;
+                        self.same(a, b, p)?;
+                        BOOL
+                    } else {
+                        self.req(a, INT, p)?;
+                        self.req(b, INT, p)?;
+                        if matches!(*op, "<" | ">" | "<=" | ">=") {
+                            BOOL
+                        } else {
+                            INT
+                        }
+                    };
+                    self.set(p, typ, Op::Binary(op, a, b))
+                }
+            }
+            X::Format(v) | X::Array(v) => {
+                let fmt = matches!(e.1, X::Format(_));
+                let mut ids = vec![];
+                for x in v {
+                    let a = self.expr(x, !fmt)?;
+                    self.req(a, SCALAR, x.0)?;
+                    ids.push(a)
+                }
+                if fmt {
+                    self.set(p, TEXT, Op::Format(ids))
+                } else {
+                    let r = self.set(p, ARRAY, Op::Array(ids.clone()));
+                    for x in ids {
+                        self.w.types.element(r, x, p)?
+                    }
+                    r
+                }
+            }
+            X::Index(a, b) => {
+                let a = self.expr(a, false)?;
+                let b = self.expr(b, false)?;
+                self.req(b, INT, p)?;
+                let r = self.set(p, SCALAR, Op::Index(a, b));
+                self.w.types.element(a, r, p)?;
+                if take {
+                    self.protect(r, p)
+                }
+                r
+            }
+            X::Call(n, args) => {
+                if self
+                    .scopes
+                    .iter()
+                    .any(|s| s.locals.contains_key(n) || s.constants.contains_key(n))
+                {
+                    return Err(err(p, 2007, "دا نوم کار نه دے").hint("بل نوم ورکړه"));
+                }
+                let h = self.held.len();
+                let r = self.call(p, n, args)?;
+                self.held.truncate(h);
+                r
+            }
+        };
+        Ok(r)
+    }
+    fn call(&mut self, p: usize, n: &str, args: &[(Option<String>, E)]) -> Res<Id> {
+        let bad = || err(p, 2008, format!("د «{n}» قيمتونه سم نه دي")).hint("نومونه او شمېر وګوره");
+        if let Some(&k) = self.w.names.get(n) {
+            self.w.calls[self.fn_id].push(k);
+            let f = self.w.sigs[k].f;
+            let mut ordered = vec![None; f.params.len()];
+            let mut named_seen = false;
+            for (i, (key, e)) in args.iter().enumerate() {
+                let j = if let Some(label) = key {
+                    named_seen = true;
+                    f.params
+                        .iter()
+                        .position(|a| a.name == *label)
+                        .ok_or_else(bad)?
+                } else if named_seen {
+                    return Err(bad());
+                } else {
+                    i
+                };
+                if j >= ordered.len() || ordered[j].is_some() {
+                    return Err(bad());
+                }
+                let a = self.expr(e, false)?;
+                self.same(self.w.sigs[k].args[j], a, e.0)?;
+                ordered[j] = Some(a)
+            }
+            if ordered
+                .iter()
+                .zip(&f.params)
+                .any(|(v, a)| v.is_none() && a.default.is_none())
+            {
+                return Err(bad());
+            }
+            let r = self.set(p, ANY, Op::Call(k, ordered));
+            self.same(self.w.sigs[k].result, r, p)?;
+            return Ok(r);
+        }
+        let (fun, ty, want) = match n {
+            "وليکه" => ("print", UNIT, SCALAR),
+            "اوږدوالے" => ("len", INT, TEXT | ARRAY),
+            "شمېر" => ("count", INT, ARRAY),
+            "مجموعه" => ("sum", INT, INT << 4),
+            _ => return Err(err(p, 1001, format!("«{n}» کار نشته"))),
+        };
+        if args.len() != if fun == "count" { 2 } else { 1 } || args.iter().any(|a| a.0.is_some()) {
+            return Err(bad());
+        }
+        let a = self.expr(&args[0].1, false)?;
+        self.req(a, want, p)?;
+        let mut ids = vec![a];
+        if fun == "count" {
+            let b = self.expr(&args[1].1, false)?;
+            self.w.types.element(a, b, p)?;
+            ids.push(b)
+        }
+        Ok(self.set(p, ty, Op::Builtin(fun, ids)))
+    }
+    fn finish(&mut self, body: &Block, function: bool) -> Res<()> {
+        let ends = self.block(body, function)?;
+        if !ends {
+            let p = body.last().map_or(0, |s| s.0);
+            self.req(self.result, UNIT, p)?;
+            let u = self.lit(p, Lit::Unit);
+            self.emit(p, Return(u))
+        }
+        Ok(())
+    }
+    fn block(&mut self, body: &Block, tail: bool) -> Res<bool> {
+        let mut ends = false;
+        for (idx, S(p, s)) in body.iter().enumerate() {
+            let p = *p;
+            let start = self.temps.len();
+            let h = self.held.len();
+            match s {
+                St::Expr(e) if !tail || idx + 1 != body.len() => {
+                    self.expr(e, false)?;
+                }
+                St::Expr(e) | St::Ret(Some(e)) => {
+                    if self.fn_id == self.w.sigs.len() {
+                        return Err(err(p, 2014, "واپس ورکړه د کار دننه وليکه"));
+                    }
+                    let v = self.expr(e, true)?;
+                    self.same(self.result, v, p)?;
+                    self.emit(p, Return(v));
+                    ends = true
+                }
+                St::Ret(None) => {
+                    if self.fn_id == self.w.sigs.len() {
+                        return Err(err(p, 2014, "واپس ورکړه د کار دننه وليکه"));
+                    }
+                    self.req(self.result, UNIT, p)?;
+                    let v = self.lit(p, Lit::Unit);
+                    self.emit(p, Return(v));
+                    ends = true
+                }
+                St::Bind(n, k, t, e) => {
+                    if k == "ټاکلے" {
+                        let mut map = BTreeMap::new();
+                        for scope in &self.scopes {
+                            for n in scope.locals.keys() {
+                                map.remove(n);
+                            }
+                            map.extend(scope.constants.clone())
+                        }
+                        let v = constant::eval(e, &map)?;
+                        let r = self.expr(e, false)?;
+                        self.req(r, v.ty(), p)?;
+                        if let Some(t) = t {
+                            self.req(r, named(t), p)?
+                        }
+                        let sc = self.scopes.last_mut().unwrap();
+                        if sc.locals.contains_key(n) || sc.constants.insert(n.clone(), v).is_some()
+                        {
+                            return Err(err(p, 1003, "تکراري نوم"));
+                        }
+                    } else {
+                        let mut target = None;
+                        if k.is_empty() && t.is_none() {
+                            for scope in self.scopes.iter().rev() {
+                                if scope.constants.contains_key(n) {
+                                    return Err(err(p, 2009, "ثابت قيمت نه بدلېږي"));
+                                }
+                                if let Some(b) = scope.locals.get(n).cloned() {
+                                    if !b.mutable {
+                                        return Err(err(p, 2009, format!("«{n}» نه بدلېږي"))
+                                            .related(self.w.types.at[b.id])
+                                            .hint(format!("بدلېدونکی {n} = ...")));
+                                    }
+                                    if self.held.contains(&b.id) {
+                                        return Err(err(p, 3003, "دا قيمت لا په قرض دے"));
+                                    }
+                                    if matches!(&e.1,X::Name(name) if name==n) {
+                                        self.protect(b.id, p)
+                                    }
+                                    target = Some(b.id);
+                                    break;
+                                }
+                            }
+                        }
+                        let v = self.expr(e, true)?;
+                        self.req(v, VALUE, p)?;
+                        let r = if let Some(r) = target {
+                            r
+                        } else {
+                            let r = self.reg(p, VALUE);
+                            self.bind(p, n, r, k == "بدلېدونکی", false)?;
+                            r
+                        };
+                        if let Some(t) = t {
+                            self.req(r, named(t), p)?
+                        }
+                        self.assign(p, r, v)?;
+                    }
+                }
+                St::If(test, yes, no) => {
+                    let alt = self.label();
+                    let done = self.label();
+                    let c = self.expr(test, false)?;
+                    self.req(c, BOOL, p)?;
+                    self.emit(p, False(c, alt));
+                    self.held.truncate(h);
+                    let y = self.nested(yes)?;
+                    self.emit(p, Jump(done));
+                    self.emit(p, Label(alt));
+                    let n = self.nested(no)?;
+                    self.emit(p, Label(done));
+                    ends |= y && n
+                }
+                St::Break | St::Continue => {
+                    let &(d, step, end) = self
+                        .loops
+                        .last()
+                        .ok_or_else(|| err(p, 2015, "دا يوازې په لوپ کښې چلېږي"))?;
+                    self.cleanup(d);
+                    self.emit(p, Jump(if matches!(s, St::Break) { end } else { step }));
+                    ends = true
+                }
+                St::While(test, b) => {
+                    let head = self.label();
+                    let end = self.label();
+                    self.emit(p, Label(head));
+                    let c = self.expr(test, false)?;
+                    self.req(c, BOOL, p)?;
+                    self.emit(p, False(c, end));
+                    self.held.truncate(h);
+                    self.loops.push((self.scopes.len(), head, end));
+                    self.nested(b)?;
+                    self.loops.pop();
+                    self.emit(p, Jump(head));
+                    self.emit(p, Label(end));
+                }
+                St::Range(_, _, body) | St::For(_, _, body) => {
+                    let head = self.label();
+                    let step = self.label();
+                    let end = self.label();
+                    let (i, max, each) = if let St::Range(a, b, _) = s {
+                        let i = self.expr(a, false)?;
+                        let max = self.expr(b, false)?;
+                        self.req(i, INT, p)?;
+                        self.req(max, INT, p)?;
+                        (i, max, None)
+                    } else if let St::For(n, e, _) = s {
+                        let arr = self.expr(e, false)?;
+                        self.req(arr, ARRAY, p)?;
+                        let len = self.set(p, INT, Op::Builtin("len", vec![arr]));
+                        (self.lit(p, Lit::Int(0)), len, Some((n, arr)))
+                    } else {
+                        unreachable!()
+                    };
+                    self.emit(p, Label(head));
+                    let c = self.set(
+                        p,
+                        BOOL,
+                        Op::Binary(if each.is_some() { "<" } else { "<=" }, i, max),
+                    );
+                    self.emit(p, False(c, end));
+                    self.loops.push((self.scopes.len(), step, end));
+                    self.scopes.push(Scope::default());
+                    if let Some((n, arr)) = each {
+                        let r = self.reg(p, SCALAR);
+                        self.w.types.element(arr, r, p)?;
+                        self.emit(p, Set(r, Op::Index(arr, i)));
+                        self.bind(p, n, r, false, true)?
+                    }
+                    self.block(body, false)?;
+                    self.cleanup(self.scopes.len() - 1);
+                    self.scopes.pop();
+                    self.loops.pop();
+                    self.emit(p, Label(step));
+                    let lt = self.set(p, BOOL, Op::Binary("<", i, max));
+                    self.emit(p, False(lt, end));
+                    let one = self.lit(p, Lit::Int(1));
+                    let next = self.set(p, INT, Op::Binary("+", i, one));
+                    self.assign(p, i, next)?;
+                    self.emit(p, Jump(head));
+                    self.emit(p, Label(end))
+                }
+            }
+            self.flush(start);
+            self.held.truncate(h);
+        }
+        Ok(ends)
+    }
+    fn nested(&mut self, b: &Block) -> Res<bool> {
+        self.scopes.push(Scope::default());
+        let ends = self.block(b, false)?;
+        self.cleanup(self.scopes.len() - 1);
+        self.scopes.pop();
+        Ok(ends)
+    }
+}
