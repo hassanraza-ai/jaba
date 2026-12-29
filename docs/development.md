@@ -160,3 +160,31 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory dist/playground
 Open the loopback address shown in the terminal. Choose an example, edit it and press Ctrl+Enter. Download the source as `lesson.jaba` and run `jaba wachalawa lesson.jaba` locally. Your edits stay in the browser. The page needs an HTTP server only to load its static files.
 
 The browser shares Jaba's scanner, parser, type checker and ownership checks. A fresh WebAssembly worker interprets the checked instructions for each run. It supports the four lessons, scalar arithmetic, text, arrays, control flow and ordinary functions. J6502 means an operation needs native Jaba, including file or network access, tasks and foreign calls. J6501 indicates that the exercise exceeded its limits or the worker stopped. The page allows up to 64 KiB of source and output each, 64 MiB of WebAssembly memory, a 200,000-step budget, 96 call frames and three seconds per run.
+
+## Optional library lab
+
+Use a writable copy of `examples/lab`. These examples were tested on Linux x86-64 with CPython 3.12. From the repository root, run the following with the development compiler on PATH. Use the Ubuntu package `fonts-noto-core` for the report. Set `JABA_REPORT_FONT` to a Naskh font file to change the typeface.
+
+```sh
+python3 -m venv /tmp/jaba-providers
+. /tmp/jaba-providers/bin/activate
+pip install -r examples/lab/requirements.txt
+cd examples/lab
+jaba jor kra --release
+./lab matrix
+./lab model
+./lab report
+```
+
+Keep the provider files in place. The binary records the adapter path. A Python worker imports only the dependencies for your selected command. To install offline, prepare wheels in advance and use `pip install --no-index --find-links /path/to/wheels -r requirements.txt` in the lab directory.
+
+| Command | Expected behavior |
+| --- | --- |
+| `./lab hmac` | Computes the public HMAC-SHA-256 test case from [RFC 4231 §4.2](https://www.rfc-editor.org/rfc/rfc4231.html#section-4.2) with the standard Python provider. The embedded key is public test data. |
+| `./lab matrix` | Prints 11 · 11 · 4. Native vector arithmetic and the first cell of a NumPy matrix product agree. Try `./lab mismatch` to see the dimension error. |
+| `./lab report` | Creates a new `report` directory with a raster PDF and a right-to-left workbook with a sum of 39. Refuses an existing directory. |
+| `./lab image input.png` | Prints dimensions and color mode and creates `gray.png`. Use a local PNG or JPEG of at most 16 million pixels. |
+| `./lab model` | Loads the included two-input ONNX regression and prints 13.5. Try `./lab shape` to see both expected and supplied dimensions. |
+| `./lab web 8123` | Opens a short-lived demonstration on the loopback interface. Visit the root page and submit a Pashto name or run `./lab send 8123 حسن` in another terminal. One submission ends the example. |
+
+Use the separate [window example](reference.md#optional-windows-and-audio-devices) to practice Latin-keyboard completion. See the [provider review](https://github.com/hassanraza-ai/jaba/blob/main/plan/extensions.md) for dependencies and limits.

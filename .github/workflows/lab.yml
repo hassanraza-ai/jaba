@@ -1,0 +1,27 @@
+name: Optional library review
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['examples/lab/**', 'tests/lab.py', 'scripts/lab.sh', '.github/workflows/lab.yml']
+permissions:
+  contents: read
+jobs:
+  lab:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Prepare providers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-18 python3-venv poppler-utils fonts-noto-core
+          python3 -m venv "$RUNNER_TEMP/providers"
+          "$RUNNER_TEMP/providers/bin/pip" install -r examples/lab/requirements.txt openpyxl==3.1.5
+          cargo build --release --workspace --locked
+      - name: Compile and exercise the optional providers
+        run: |
+          export PATH="$RUNNER_TEMP/providers/bin:$PATH"
+          scripts/lab.sh

@@ -1,0 +1,53 @@
+[package]
+name = "lab"
+version = "0.1.0"
+compiler = "0.6.0-dev"
+entry = "src/main.jaba"
+
+[foreign."لاسليک"]
+library = "providers.py"
+python = "python3"
+symbol = "authenticate"
+params = ["text", "text"]
+result = "text"
+timeout_ms = 20000
+
+[foreign."ضرب_کړه"]
+library = "providers.py"
+python = "python3"
+symbol = "matrix"
+params = ["ints", "ints", "int"]
+result = "ints"
+timeout_ms = 20000
+
+[foreign."راپور"]
+library = "providers.py"
+python = "python3"
+symbol = "report"
+params = ["ints"]
+result = "int"
+timeout_ms = 20000
+
+[foreign."انځور_وګوره"]
+library = "providers.py"
+python = "python3"
+symbol = "inspect_image"
+params = ["text"]
+result = "text"
+timeout_ms = 20000
+
+[foreign."اټکل"]
+library = "providers.py"
+python = "python3"
+symbol = "predict"
+params = ["ints"]
+result = "decimal"
+timeout_ms = 20000
+
+[foreign."خدمت"]
+library = "providers.py"
+python = "python3"
+symbol = "serve"
+params = ["int"]
+result = "int"
+timeout_ms = 20000
