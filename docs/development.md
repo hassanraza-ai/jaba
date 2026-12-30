@@ -22,7 +22,7 @@ Build the guide first. Run `scripts/package.sh` on a clean checkout with a popul
 
 ## Scope
 
-The Rust scanner, parser and type checker produce typed control flow. The backend emits private C17 source and links a Rust static runtime. Text and array handles share immutable backing storage using reference counts. Compiler checks control moves and arrange cleanup. The development build supports a versioned foreign interface. Its first Linux implementation remains experimental. Runtime limits and diagnostics remain under review.
+The Rust scanner, parser and type checker produce typed control flow. The backend emits private C17 source and links a Rust static runtime. Text and array handles share immutable backing storage using reference counts. Compiler checks control moves and arrange cleanup. Jaba v0.6.0 supports a versioned foreign interface. Its first Linux implementation remains experimental. Runtime limits and diagnostics remain under review.
 
 ## Add a library to your project
 
@@ -32,7 +32,7 @@ Inside a new project, create `vendor/math/src`. Save the following as `vendor/ma
 [package]
 name = "math"
 version = "1.0.0"
-compiler = "0.6.0-dev"
+compiler = "0.6.0"
 entry = "src/lib.jaba"
 ```
 
@@ -67,7 +67,7 @@ J6025 means the lock is missing or stale. J6026 identifies a missing cached pack
 
 ## A terminal workflow without an editor plugin
 
-Try the following inside `examples/school` from the development archive or checkout.
+Try the following inside `examples/school` from the release archive or checkout.
 
 ```sh
 jaba singar_ka --check
@@ -163,7 +163,7 @@ The browser shares Jaba's scanner, parser, type checker and ownership checks. A 
 
 ## Optional library lab
 
-Use a writable copy of `examples/lab`. These examples were tested on Linux x86-64 with CPython 3.12. From the repository root, run the following with the development compiler on PATH. Use the Ubuntu package `fonts-noto-core` for the report. Set `JABA_REPORT_FONT` to a Naskh font file to change the typeface.
+Use a writable copy of `examples/lab`. These examples were tested on Linux x86-64 with CPython 3.12. From the repository root, run the following with the v0.6.0 compiler on PATH. Use the Ubuntu package `fonts-noto-core` for the report. Set `JABA_REPORT_FONT` to a Naskh font file to change the typeface.
 
 ```sh
 python3 -m venv /tmp/jaba-providers

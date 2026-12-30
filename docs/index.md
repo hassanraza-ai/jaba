@@ -4,21 +4,21 @@
 
 A program is a list of instructions. In this lesson you will write one line, check it and turn it into a program that runs by itself.
 
-## Install the preview
+## Install Jaba v0.6.0
 
 Use Ubuntu 24.04 on an x86-64 computer. Install `clang-18` and `build-essential` before working offline. Checking and composing need no linker. The interactive terminal uses `stty` from coreutils.
 
-If you have the candidate archive, compare its hash with the trusted review record. From the directory with the archive and checksum, run the following in a terminal.
+Download the Linux archive and its SHA-256 file from the Jaba v0.6.0 release on GitHub. From the directory with the archive and checksum, run the following in a terminal.
 
 ```sh
-sha256sum -c jaba-0.6.0-dev-linux-x86_64.tar.gz.sha256
-mkdir -p "$HOME/.local/opt"
-tar -xzf jaba-0.6.0-dev-linux-x86_64.tar.gz -C "$HOME/.local/opt"
-export PATH="$HOME/.local/opt/jaba-0.6.0-dev-linux-x86_64/bin:$PATH"
+sha256sum -c jaba-0.6.0-linux-x86_64.tar.gz.sha256 &&
+mkdir -p "$HOME/.local/opt" &&
+tar -xzf jaba-0.6.0-linux-x86_64.tar.gz -C "$HOME/.local/opt" &&
+export PATH="$HOME/.local/opt/jaba-0.6.0-linux-x86_64/bin:$PATH" &&
 jaba --version
 ```
 
-You should see `Jaba 0.6.0-dev`. Keep the entire extracted directory together. For a source checkout, use the [build instructions](development.md). You can keep multiple versions in separate directories and return to an earlier one by restoring your old PATH.
+You should see `Jaba 0.6.0`. Keep the entire extracted directory together. For a source checkout, use the [build instructions](development.md). You can keep multiple versions in separate directories and return to an earlier one by restoring your old PATH.
 
 ## وليکه · Write
 
@@ -53,7 +53,7 @@ The first command creates a native executable. The second runs it. Look for this
 
 Replace the greeting with your own name. Run `jaba wachalawa salam.jaba` to build and run once in a temporary directory. Run the build command again to update `./salam`. [Next lesson — a classroom score](learn.md).
 
-## Start a project in the development build
+## Start a project
 
 Run these commands in a directory where you have permission to create a new folder.
 

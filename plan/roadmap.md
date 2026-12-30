@@ -2,7 +2,7 @@
 
 [Plan](../PLAN.md) · [First release](v0.1.md) · [Release checks](v0.1-tests.md)
 
-**Development and evaluations complete for this sequence.** The [first native preview](https://github.com/hassanraza-ai/jaba/releases/tag/v0.1.0) and [published guide](https://hassanraza-ai.github.io/jaba/) remain at v0.1.0. The [v0.6 development build](v0.6.md) includes the subsequent milestones. Publishing a new version requires separate approval.
+**v0.6.0 approved for publication.** See the [ecosystem review](v0.6.md) for the scope of the Linux archive, optional integrations and platform limits.
 
 | Order | Outcome | Evidence to advance |
 | --- | --- | --- |

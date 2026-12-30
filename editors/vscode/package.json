@@ -2,7 +2,7 @@
   "name": "jaba-pashto",
   "displayName": "Jaba · ژبه",
   "description": "Use the local Jaba toolchain for Pakistani Pashto programs.",
-  "version": "0.6.0-dev",
+  "version": "0.6.0",
   "publisher": "hassanraza-ai",
   "private": true,
   "repository": {"type":"git", "url":"https://github.com/hassanraza-ai/jaba.git"},

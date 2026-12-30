@@ -13,7 +13,7 @@ memory = ["valgrind", "--quiet", "--error-exitcode=99", "--leak-check=full",
 manifest = '''[package]
 name = "classroom"
 version = "1.0.0"
-compiler = "0.6.0-dev"
+compiler = "0.6.0"
 entry = "src/main.jaba"
 
 [foreign."اوسط"]

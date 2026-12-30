@@ -1,6 +1,6 @@
 # Calling across languages
 
-A teacher has three scores, 12, 15 and 12. The examples in `examples/bridge` use the same arithmetic mean, 13, in Jaba, C and Rust. These instructions target the Linux x86-64 development build with Clang 18 and Rust 1.88.
+A teacher has three scores, 12, 15 and 12. The examples in `examples/bridge` use the same arithmetic mean, 13, in Jaba, C and Rust. These instructions target the Linux x86-64 v0.6.0 build with Clang 18 and Rust 1.88.
 
 ## Call Jaba from C or Rust
 

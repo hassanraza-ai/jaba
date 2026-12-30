@@ -260,7 +260,7 @@ checksum = "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4"
 
 [[package]]
 name = "jaba-backend-study"
-version = "0.6.0-dev"
+version = "0.6.0"
 dependencies = [
  "cranelift-codegen",
  "cranelift-frontend",
@@ -275,11 +275,11 @@ dependencies = [
 
 [[package]]
 name = "jaba-catalog"
-version = "0.6.0-dev"
+version = "0.6.0"
 
 [[package]]
 name = "jaba-check"
-version = "0.6.0-dev"
+version = "0.6.0"
 dependencies = [
  "jaba-catalog",
  "jaba-decimal",
@@ -290,11 +290,11 @@ dependencies = [
 
 [[package]]
 name = "jaba-decimal"
-version = "0.6.0-dev"
+version = "0.6.0"
 
 [[package]]
 name = "jaba-ir"
-version = "0.6.0-dev"
+version = "0.6.0"
 dependencies = [
  "jaba-catalog",
  "jaba-source",
@@ -302,7 +302,7 @@ dependencies = [
 
 [[package]]
 name = "jaba-source"
-version = "0.6.0-dev"
+version = "0.6.0"
 dependencies = [
  "serde_json",
  "unicode-ident",
@@ -311,7 +311,7 @@ dependencies = [
 
 [[package]]
 name = "jaba-syntax"
-version = "0.6.0-dev"
+version = "0.6.0"
 dependencies = [
  "jaba-catalog",
  "jaba-decimal",

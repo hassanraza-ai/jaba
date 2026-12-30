@@ -1,5 +1,5 @@
 [package]
 name = "classroom"
 version = "0.1.0"
-compiler = "0.6.0-dev"
+compiler = "0.6.0"
 entry = "src/main.jaba"

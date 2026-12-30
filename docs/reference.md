@@ -56,9 +56,9 @@ These four original functions borrow their inputs. Supply positional arguments. 
 | `شمېر([1,2,1], 1)` | Integer 2. Counts exact matches | Element type must match |
 | `مجموعه([1,2])` | Integer 3. Empty integer arrays sum to zero | J5001 on overflow |
 
-## Preview limits
+## Compiler limits
 
-The compiler targets Ubuntu 24.04 x86-64. Complex expressions and nesting have a depth limit of 256. Generated programs limit nested calls to 512 including the entry frame. Imports, packages, concurrent tasks and foreign calls are planned separately.
+The compiler targets Ubuntu 24.04 x86-64. Complex expressions and nesting have a depth limit of 256. Generated programs limit nested calls to 512 including the entry frame. See the [project guide](development.md) and [foreign calls](interop.md) for working examples.
 
 ## Structures and alternatives in v0.2
 
@@ -258,7 +258,7 @@ Run `jaba wachalawa` from `examples/chart` in a writable copy. It prints three n
 
 ## Structured tasks
 
-The [development build](development.md) supports a named call inside `بې_انتظاره`. In `examples/tasks.jaba`, two children double 12 and 15. The parent awaits both and prints 54. Run the same file with `JABA_WORKERS=1 jaba wachalawa examples/tasks.jaba` to exercise cooperative scheduling on one worker.
+The [v0.6.0 compiler](development.md) supports a named call inside `بې_انتظاره`. In `examples/tasks.jaba`, two children double 12 and 15. The parent awaits both and prints 54. Run the same file with `JABA_WORKERS=1 jaba wachalawa examples/tasks.jaba` to exercise cooperative scheduling on one worker.
 
 - `بې_انتظاره(double(12))` schedules a child. Use a named function returning a whole number. Scalars, text and one-dimensional arrays are copied into independent worker storage. Ordinary ownership rules still apply to parameters marked as owned.
 - `انتظار(task)` consumes the handle and returns a checked integer. Supply a second argument for a deadline in milliseconds. The deadline requests cancellation on expiry. A child fault becomes an error with its Jaba code.

@@ -68,7 +68,7 @@ The first print reads the text. The assignment transfers ownership. Both lines p
 
 ## Give a traffic light a type
 
-This example requires the v0.2 development build. An enumeration gives a name to a set of alternatives. A structure stores the current color and a method reads it.
+An enumeration gives a name to a set of alternatives. A structure stores the current color and a method reads it.
 
 ```jaba
 انتخاب رنګ
@@ -220,7 +220,7 @@ For a function with two independent type parameters, write `f[T, U]` at the decl
 
 ## Split a project into modules
 
-Open `examples/school` in the development checkout or archive. Run `jaba wachalawa` there. A student can earn two extra points, up to a maximum of 20. You should see 18 and 20.
+Open `examples/school` in the source checkout or archive. Run `jaba wachalawa` there. A student can earn two extra points, up to a maximum of 20. You should see 18 and 20.
 
 The first line of `src/حساب.jaba` is `ښکاره برخه حساب`. It declares the public module. Its helper `حد` knows the maximum score and stays private. The function `جمع` is marked `ښکاره` so other files can call it.
 
@@ -277,7 +277,7 @@ Save these rows in `scores.csv` in the folder where you will run the command.
 عمر,17
 ```
 
-Run `jaba wachalawa examples/report.jaba` from the development checkout. The report reads a simple two-column file. A name cannot contain a comma. If the file is unreadable, the program prints a notice and accepts lines from the terminal until EOF. On Linux, use Ctrl+D on a new line to end input.
+Run `jaba wachalawa examples/report.jaba` from the source checkout. The report reads a simple two-column file. A name cannot contain a comma. If the file is unreadable, the program prints a notice and accepts lines from the terminal until EOF. On Linux, use Ctrl+D on a new line to end input.
 
 The program identifies the bad row, keeps both entries for عمر and preserves the input order of the two equal scores. The final lines show the total and the median.
 

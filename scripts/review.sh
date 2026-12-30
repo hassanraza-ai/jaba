@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
-name=jaba-0.6.0-dev-linux-x86_64
+name=jaba-0.6.0-linux-x86_64
 (cd dist && sha256sum -c "$name.tar.gz.sha256")
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
