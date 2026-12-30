@@ -13,7 +13,7 @@
 
 ## Install Jaba v0.6.0
 
-On Ubuntu 24.04 x86-64, install `clang-18` and `build-essential` to build programs. Download the [Linux archive](https://github.com/hassanraza-ai/jaba/releases/download/v0.6.0/jaba-0.6.0-linux-x86_64.tar.gz) and [SHA-256 checksum](https://github.com/hassanraza-ai/jaba/releases/download/v0.6.0/jaba-0.6.0-linux-x86_64.tar.gz.sha256) into the same directory. Run the following commands there.
+On Ubuntu 24.04 x86-64, install `clang-18` and `build-essential` to build programs. Download the [Linux archive](https://hassanraza-ai.github.io/jaba/downloads/jaba-0.6.0-linux-x86_64.tar.gz) and [SHA-256 checksum](https://hassanraza-ai.github.io/jaba/downloads/jaba-0.6.0-linux-x86_64.tar.gz.sha256) into the same directory. Run the following commands there.
 
 ```sh
 sha256sum -c jaba-0.6.0-linux-x86_64.tar.gz.sha256 &&
