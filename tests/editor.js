@@ -63,6 +63,50 @@ exports.run = async function () {
     "welcome",
   ])
     assert.ok(commands.includes("jaba." + name));
+  // Register before launching so even a very fast failure is observed.
+  async function task(action, stop = false) {
+    const events = [];
+    let finish;
+    const ended = new Promise((resolve) => (finish = resolve));
+    const listener = vscode.tasks.onDidEndTaskProcess((event) => {
+      if (event.execution.task.definition.action === action) finish(event);
+    });
+    const started = vscode.tasks.onDidStartTaskProcess((event) => {
+      if (event.execution.task.definition.action === action) events.push(event);
+    });
+    let timer;
+    try {
+      await vscode.commands.executeCommand("jaba." + action);
+      if (stop) {
+        for (let n = 0; n < 100 && !events.length; n++)
+          await new Promise((resolve) => setTimeout(resolve, 50));
+        assert.equal(events.length, 1);
+        assert.ok(
+          vscode.tasks.taskExecutions.some(
+            (t) => t.task.definition.action === action,
+          ),
+        );
+        await vscode.commands.executeCommand("jaba.stop");
+      }
+      const event = await Promise.race([
+        ended,
+        new Promise((_, reject) => {
+          timer = setTimeout(
+            () => reject(Error(action + " did not exit")),
+            12000,
+          );
+        }),
+      ]);
+      assert.equal(events.length, 1);
+      return event.exitCode;
+    } finally {
+      clearTimeout(timer);
+      listener.dispose();
+      started.dispose();
+    }
+  }
+  assert.ok((await task("check")) > 0);
+  await vscode.window.showTextDocument(doc);
   const original = doc.getText();
   const ed = vscode.window.activeTextEditor;
   const replace = async (s) =>
@@ -109,7 +153,10 @@ exports.run = async function () {
   await vscode.commands.executeCommand("jaba.restart");
   assert.equal(fs.readFileSync(uri.fsPath, "utf8"), mixed);
   assert.notEqual(original, mixed);
+  assert.equal(await task("check"), 0);
+  await vscode.window.showTextDocument(reopened);
+  await task("repl", true);
   console.log(
-    "Jaba VSIX activation, J1001, completion, formatting and six commands passed",
+    "Jaba VSIX activation, J1001, completion, formatting, check exit codes and REPL stop passed",
   );
 };

@@ -47,6 +47,11 @@ def close(uri):
 with tempfile.TemporaryDirectory(prefix="پښتو ") as tmp:
     project=Path(tmp).resolve()/"school"
     shutil.copytree(Path(__file__).resolve().parents[1]/"examples/school",project)
+    broken=project/"بل کور"
+    (broken/"src").mkdir(parents=True)
+    (broken/"jaba.toml").write_text("invalid manifest")
+    other=broken/"src/main.jaba"
+    other.write_text("x = 1")
     with sp.Popen([cli,"khidmatgar"],cwd=project,stdin=sp.PIPE,stdout=sp.PIPE) as proc:
         try:
             init=send("initialize",{"rootUri":project.as_uri(),"capabilities":{"textDocument":{"synchronization":{},"publishDiagnostics":{"relatedInformation":True}}}},True)
@@ -121,9 +126,11 @@ with tempfile.TemporaryDirectory(prefix="پښتو ") as tmp:
             close(uri)
             src=project/"src/main.jaba"
             assert show(src.read_text(),src.as_uri())==[]
+            assert show(other.read_text(),other.as_uri())
             call=next(i for i,line in enumerate(src.read_text().splitlines()) if line.startswith("وليکه"))
             target=send("textDocument/definition",{"textDocument":{"uri":src.as_uri()},"position":{"line":call,"character":7}},True)
             assert target["uri"]==(project/"src/حساب.jaba").as_uri(),target
+            close(other.as_uri())
             symbols=send("workspace/symbol",{"query":"جمع"},True)
             assert any(x["location"]["uri"].endswith(".jaba") and x["name"]=="جمع" for x in symbols),symbols
             callsite={"textDocument":{"uri":src.as_uri()},"position":{"line":call,"character":7}}
@@ -136,8 +143,16 @@ with tempfile.TemporaryDirectory(prefix="پښتو ") as tmp:
             assert sum(len(d["edits"]) for d in changed["documentChanges"])==2
             assert send("textDocument/rename",{**callsite,"newName":"f"},True) is None
             assert show("راوړه حساب\nوليکه(حساب.حد())",src.as_uri(),True)[0]["code"]=="J6018"
-            close(src.as_uri())
             lib=project/"src/حساب.jaba"
+            assert not show(src.read_text(),src.as_uri(),True)
+            send("textDocument/didOpen",{"textDocument":{"uri":lib.as_uri(),"version":1,"languageId":"jaba","text":lib.read_text().replace("a + b","missing + b")}})
+            batch=[recv()["params"] for _ in range(2)]
+            by_uri={d["uri"]:d["diagnostics"] for d in batch}
+            assert by_uri[lib.as_uri()][0]["code"]=="J1001" and not by_uri[src.as_uri()],batch
+            close(lib.as_uri())
+            restored=recv()["params"]
+            assert restored["uri"]==src.as_uri() and not restored["diagnostics"],restored
+            close(src.as_uri())
             module=lib.read_text().replace("    20","    cap = 20\n    cap")
             assert not show(module,lib.as_uri())
             localp={"textDocument":{"uri":lib.as_uri()},"position":{"line":4,"character":5}}

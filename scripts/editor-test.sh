@@ -5,7 +5,9 @@ cd "$(dirname "$0")/.."
 work=$(mktemp -d)
 trap 'sleep 1; rm -rf "$work"' EXIT
 unzip -q "${1:-dist/jaba.vsix}" -d "$work/pkg"
-mkdir "$work/lesson"
+mkdir -p "$work/lesson/.vscode"
+# A workspace cannot choose the binary. The user PATH must still win.
+printf '{"jaba.compilerPath":"/missing/workspace-override"}' > "$work/lesson/.vscode/settings.json"
 printf 'نوم="حسن"\nوليکه(نام)\n' > "$work/lesson/زده کړه.jaba"
 jaba wagora "$work/lesson/زده کړه.jaba" 2>"$work/diagnostic" && exit 1
 grep -q J1001 "$work/diagnostic"

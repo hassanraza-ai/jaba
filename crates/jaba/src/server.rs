@@ -65,54 +65,82 @@ struct Server {
     related: bool,
     stopped: bool,
 }
+// One compiler pass per affected root and notification. Keep snapshots local
+// to a publication batch so quick fixes and disk changes never reuse stale data.
+struct Analysis {
+    files: BTreeMap<PathBuf, usize>,
+    errors: Vec<Error>,
+}
+type ProjectReport = Result<Analysis, Error>;
 impl Server {
+    fn analyze_root(&self, root: &Path, overlay: Option<(&Path, &str)>) -> ProjectReport {
+        jaba_project::Project::open(root)
+            .and_then(|project| {
+                let deps = project.packages(false)?;
+                let mut sources = jaba_project::Sources::default();
+                for (key, value) in &self.docs {
+                    if let Some(p) = path(key).filter(|p| p.starts_with(root)) {
+                        sources.overlays.insert(p, value.clone());
+                    }
+                }
+                if let Some((file, text)) = overlay {
+                    sources.overlays.insert(file.into(), text.to_owned());
+                }
+                let outcome = project
+                    .parse(&mut sources, &deps)
+                    .and_then(|ast| jaba_check::check_all(&ast));
+                let files = sources
+                    .files
+                    .into_iter()
+                    .map(|(base, name, _)| (PathBuf::from(name), base))
+                    .collect();
+                let mut errors = sources.warnings;
+                errors.extend(outcome.err().unwrap_or_default());
+                Ok(Analysis { files, errors })
+            })
+            .map_err(|e| {
+                let msg = e.to_string();
+                let code = msg
+                    .strip_prefix('J')
+                    .and_then(|s| s.get(..4))
+                    .and_then(|s| s.parse().ok())
+                    .unwrap_or(6000);
+                err(0, code, msg)
+            })
+    }
     fn diagnostics(&self, uri: &str, src: &str) -> Vec<Value> {
+        let report = self
+            .project_root(uri)
+            .zip(path(uri))
+            .filter(|(r, p)| p.starts_with(r.join("src")))
+            .map(|(root, file)| self.analyze_root(&root, Some((&file, src))));
+        self.report(uri, src, report.as_ref())
+    }
+    fn report(&self, uri: &str, src: &str, report: Option<&ProjectReport>) -> Vec<Value> {
         let mut errors = vec![];
         let mut in_project = false;
-        if let (Some(root), Some(file)) = (self.project_root(uri), path(uri)) {
-            if file.starts_with(root.join("src")) && root.join("jaba.toml").is_file() {
-                let result = jaba_project::Project::open(&root).and_then(|project| {
-                    let deps = project.packages(false)?;
-                    let mut sources = jaba_project::Sources::default();
-                    for (key, value) in &self.docs {
-                        if let Some(p) = path(key) {
-                            sources.overlays.insert(p, value.clone());
-                        }
-                    }
-                    sources.overlays.insert(file.clone(), src.to_owned());
-                    let outcome = project
-                        .parse(&mut sources, &deps)
-                        .and_then(|ast| jaba_check::check_all(&ast));
-                    if let Some((base, _, _)) = sources
-                        .files
-                        .iter()
-                        .find(|(_, name, _)| Path::new(name) == file)
-                    {
-                        in_project = true;
-                        let range = *base..=base + src.len();
-                        let ds = sources
-                            .warnings
-                            .into_iter()
-                            .chain(outcome.err().unwrap_or_default());
-                        for mut d in ds.filter(|d| range.contains(&d.p)) {
-                            d.p -= base;
-                            d.related = d.related.filter(|r| range.contains(r)).map(|r| r - base);
-                            errors.push(d)
-                        }
-                    }
-                    Ok(())
-                });
-                if let Err(e) = result {
+        match report {
+            Some(Err(e)) => {
+                in_project = true;
+                errors.push(e.clone())
+            }
+            Some(Ok(check)) => {
+                if let Some(&base) = path(uri).and_then(|p| check.files.get(&p)) {
                     in_project = true;
-                    let msg = e.to_string();
-                    let code = msg
-                        .strip_prefix('J')
-                        .and_then(|s| s.get(..4))
-                        .and_then(|s| s.parse().ok())
-                        .unwrap_or(6000);
-                    errors.push(err(0, code, msg))
+                    let range = base..=base + src.len();
+                    for mut d in check
+                        .errors
+                        .iter()
+                        .filter(|d| range.contains(&d.p))
+                        .cloned()
+                    {
+                        d.p -= base;
+                        d.related = d.related.filter(|r| range.contains(r)).map(|r| r - base);
+                        errors.push(d);
+                    }
                 }
             }
+            None => (),
         }
         if !in_project {
             let outcome = jaba_source::scan(src)
@@ -442,11 +470,16 @@ pub fn run() -> io::Result<i32> {
                     }
                 }
                 let root = server.project_root(uri);
+                let mut report = None;
                 for (u, src) in &server.docs {
                     if u != uri && (root.is_none() || root != server.project_root(u)) {
                         continue;
                     }
-                    publish(u, server.versions.get(u), server.diagnostics(u, src))?
+                    let batch = root
+                        .as_ref()
+                        .filter(|r| path(u).is_some_and(|p| p.starts_with(r.join("src"))))
+                        .map(|r| &*report.get_or_insert_with(|| server.analyze_root(r, None)));
+                    publish(u, server.versions.get(u), server.report(u, src, batch))?
                 }
                 continue;
             }
