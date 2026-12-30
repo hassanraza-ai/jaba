@@ -1,0 +1,13 @@
+%YAML 1.2
+---
+name: Jaba
+file_extensions: [jaba]
+scope: source.jaba
+contexts:
+  main:
+    - match: '#.*$'
+      scope: comment.line.number-sign.jaba
+    - match: '"(?:[^"\\]|\\.)*"'
+      scope: string.quoted.double.jaba
+    - match: '\b(که|نو|ګنې|کار_وکړه|جوړ_کړه|وګوره|راوړه|انتخاب)\b'
+      scope: keyword.control.jaba

@@ -1,0 +1,30 @@
+# Choose your editor
+
+Build the current compiler and runtime together from main. Put their directory on PATH and check `jaba --version`. The v0.6 release provides basic language services. The new local rename, signature help and graphical debugger need this development build. Open only trusted workspaces with these adapters. Review changes and merge the examples with your personal configuration.
+
+| Client | Setup and first check | Removal |
+| --- | --- | --- |
+| VS Code or VSCodium | Follow the [VSIX walkthrough](vscode/README.md). Check the version and diagnostics. | Disable the extension and remove its settings. |
+| Neovim 0.11 | Load [jaba.lua](neovim/jaba.lua) from your init.lua with `dofile('/absolute/path/to/jaba.lua')`. Type walika and press Ctrl-X Ctrl-O. Use gd and leader jf for navigation and formatting. | Remove the dofile line and restart. |
+| Helix | Merge [languages.toml](helix/languages.toml) into your user languages.toml. Run `hx --health jaba`. Try Ctrl-X for completion, gd and :format. | Remove both Jaba tables and restart. |
+| Emacs 29+ | Load [jaba-mode.el](emacs/jaba-mode.el) with M-x load-file. Open a source file and use M-x eglot, completion-at-point and eglot-format-buffer. | Use eglot-shutdown and remove any startup load line. |
+| Sublime Text | Copy [the syntax](sublime/Jaba.sublime-syntax) to Packages/User. With the LSP package installed, merge the [client entry](sublime/LSP.sublime-settings) into LSP settings. Open a file and check the LSP log. | Remove the syntax and client entry. |
+| Vim | Add the absolute [vim directory](vim) to runtimepath, enable filetype plugin on and syntax on. Use :make on a saved file and :copen. | Remove the runtimepath entry. |
+| Zed | Build [the adapter](zed) with Rust and wasm32-wasip1. Use Install Dev Extension on that folder. Check the language server log for Jaba. | Uninstall the development extension. |
+| JetBrains | In a trusted project associate *.jaba with text files. Add External Tools with an absolute Jaba executable, arguments `wagora "$FilePath$"` and `wachalawa "$FilePath$"`, working directory `$FileDir$`. Save before invoking. | Remove the two tools and association. |
+| Plain editor | Save UTF-8 with four spaces, run `jaba wagora salam.jaba` and then `jaba wachalawa salam.jaba`. Use `jaba walika` for input. | No editor package required. |
+
+For a portable check, save the following two lines. J1001 should point at نام. Replace it with نوم. The result is حسن.
+
+```text
+نوم = "حسن"
+وليکه(نام)
+```
+
+If completion is missing, confirm that the GUI inherits PATH, restart the client and check the file type. A compatible LSP client launches `jaba khidmatgar` over stdio. Use the nearest trusted jaba.toml directory as root. Rust compiler updates require restarting the server. For broken glyphs choose an Arabic-script font and inspect source in logical order before editing punctuation.
+
+## Coverage
+
+Neovim 0.11.5 has a headless diagnosis, repair and formatting test. Helix 25.07.1 has a detection check. Run `sh tests/clients.sh` after building target/debug/jaba. Zed's [language extension](https://zed.dev/docs/extensions/languages) is a build-tested prototype. JetBrains support uses external tools while a native plugin requires a product-specific [LSP API review](https://plugins.jetbrains.com/docs/intellij/api-notable-list-2025.html). See the [verification record](../plan/editor-experience.md) for untested combinations.
+
+The [Tree-sitter experiment](tree-sitter-jaba) groups bracketed expressions and highlights lexical categories. In a disposable copy of that directory use Tree-sitter CLI 0.25.10 to run `tree-sitter generate --abi 14`, then `tree-sitter parse example.jaba` and `tree-sitter query queries/highlights.scm example.jaba`. The compiler remains responsible for indentation and semantics.

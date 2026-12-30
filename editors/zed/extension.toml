@@ -1,0 +1,11 @@
+id = "jaba"
+name = "Jaba"
+version = "0.1.0"
+schema_version = 1
+authors = ["hassanraza-ai"]
+description = "Pakistani Pashto programming with the installed Jaba compiler"
+repository = "https://github.com/hassanraza-ai/jaba"
+
+[language_servers.jaba]
+name = "Jaba"
+languages = ["Jaba"]

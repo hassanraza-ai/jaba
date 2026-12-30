@@ -8,3 +8,4 @@ node_modules/
 *.vsix
 /playground/engine/target/
 /evaluation/backends/target/
+/editors/zed/target/

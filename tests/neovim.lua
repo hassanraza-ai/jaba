@@ -1,0 +1,12 @@
+local ok, err = pcall(function()
+  assert(vim.bo.filetype=='jaba' and vim.bo.shiftwidth==4)
+  assert(vim.wait(8000,function() return #vim.diagnostic.get(0)>0 end),'no diagnostics')
+  assert(vim.diagnostic.get(0)[1].code=='J1001')
+  vim.api.nvim_buf_set_lines(0,1,2,false,{'وليکه(نوم)'})
+  assert(vim.wait(5000,function() return #vim.diagnostic.get(0)==0 end),'stale diagnostics')
+  vim.lsp.buf.format({timeout_ms=4000})
+  assert(vim.api.nvim_buf_get_lines(0,0,1,false)[1]=='نوم = "حسن"')
+end)
+if not ok then print(err); vim.cmd('cquit') end
+print('Neovim diagnostics, repair and formatting passed')
+vim.cmd('qa!')

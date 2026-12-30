@@ -1,0 +1,13 @@
+[language-server.jaba]
+command = "jaba"
+args = ["khidmatgar"]
+
+[[language]]
+name = "jaba"
+scope = "source.jaba"
+file-types = ["jaba"]
+roots = ["jaba.toml"]
+comment-token = "#"
+indent = { tab-width = 4, unit = "    " }
+language-servers = ["jaba"]
+auto-format = false

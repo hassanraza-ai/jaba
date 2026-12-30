@@ -1,0 +1,12 @@
+(require 'ert)
+(ert-deftest jaba-setup ()
+  (with-temp-buffer
+    (setq buffer-file-name "/tmp/زده کړه.jaba")
+    (set-auto-mode)
+    (should (eq major-mode 'jaba-mode))
+    (should (= tab-width 4))
+    (should-not indent-tabs-mode)
+    (should (equal (alist-get 'jaba-mode eglot-server-programs) '("jaba" "khidmatgar")))
+    (insert "نوم = \"👋\"\nوليکه(نوم)")
+    (should (string= (buffer-string) "نوم = \"👋\"\nوليکه(نوم)"))))
+(ert-run-tests-batch-and-exit)

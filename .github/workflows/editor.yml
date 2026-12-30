@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['editors/vscode/**', 'crates/jaba/src/server.rs', 'scripts/editor-test.sh', 'tests/editor.js', '.github/workflows/editor.yml']
+    paths: ['editors/**', 'scripts/editor_assets.py', 'tests/emacs.el', 'crates/jaba/src/server.rs', 'scripts/editor-test.sh', 'tests/editor.js', '.github/workflows/editor.yml']
 permissions:
   contents: read
 jobs:
@@ -29,3 +29,19 @@ jobs:
           export PATH="$PWD/target/debug:$PATH"
           # Only the disposable CI process uses this flag. It opens the fixed fixture above.
           timeout 90 xvfb-run -a scripts/editor-test.sh dist/jaba.vsix --no-sandbox
+  clients:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y emacs-nox
+          emacs --batch -Q -l editors/emacs/jaba-mode.el -l tests/emacs.el
+          node tests/editor-paths.js
+          cargo build -p jaba --locked
+          python3 scripts/editor_assets.py --check --cli target/debug/jaba
+          rustup target add wasm32-wasip1
+          cargo build --locked --manifest-path editors/zed/Cargo.toml --target wasm32-wasip1 --release

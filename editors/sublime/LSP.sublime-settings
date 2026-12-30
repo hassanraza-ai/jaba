@@ -1,0 +1,9 @@
+{
+  "clients": {
+    "jaba": {
+      "enabled": true,
+      "command": ["jaba", "khidmatgar"],
+      "selector": "source.jaba"
+    }
+  }
+}
