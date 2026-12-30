@@ -1,0 +1,49 @@
+"""Run the offline setup doctor and check alias coverage without a GUI."""
+
+import json
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+cli = Path(sys.argv[1]).resolve()
+
+
+def doctor(folder, binary, paths=False):
+    args = [
+        sys.executable,
+        "scripts/editor_doctor.py",
+        str(folder),
+        "--compiler",
+        str(binary),
+    ]
+    if paths:
+        args.append("--show-paths")
+    result = subprocess.run(
+        args, stdout=subprocess.PIPE, check=False, text=True, timeout=15
+    )
+    info = json.loads(result.stdout)
+    assert bool(result.returncode) != info["ok"]
+    return info
+
+
+with tempfile.TemporaryDirectory(prefix="بل کور ") as tmp:
+    root = Path(tmp).resolve()
+    assert doctor(root, cli)["mode"] == "single file"
+    (root / "jaba.toml").write_text("deliberately invalid")
+    info = doctor(root, cli)
+    assert info["ok"] and "renameProvider" in info["capabilities"]
+    assert "root" not in info and "compiler" not in info
+    assert Path(doctor(root, cli, True)["root"]) == root
+    assert not doctor(root, root / "missing")["ok"]
+    assert not doctor(root, "relative")["ok"]
+
+data = json.loads(Path("editors/vscode/words.json").read_text())
+dictionary = {tuple(row[:2]) for row in data if row[2]}
+words = Path("crates/input/src/words.txt").read_text().splitlines()
+assert all(tuple(pair.split()) in dictionary for pair in words)
+print(
+    "Offline doctor, redaction, missing compiler and all",
+    len(words),
+    "dictionary rows passed",
+)

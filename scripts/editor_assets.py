@@ -54,16 +54,25 @@ grammar = {
         {"name": "constant.numeric.jaba", "match": r"\b\p{Nd}+(?:\.\p{Nd}+)?\b"},
     ],
 }
+lookup = dict(pairs)
+
+
+def pashto(keys):
+    return [lookup[k] for k in keys.split()]
+
+
 for kind, words in [
-    ("constant.language", "سم ناسم غلط صحيح رښتيا دروغ".split()),
-    ("storage.type", "ليک شمېره حرف لړۍ هو_نه قسم امکان نتيجه".split()),
+    ("constant.language", pashto("sam nasam ghalat sahi rishtya darogh")),
+    ("storage.type", pashto("leek shmera harf lar ho_na qism imkan natija")),
     (
         "keyword.control",
-        "کار_وکړه که نو ګنې د هر په کښې تر څو نه پورې واپس ورکړه دوام ودرېږه وګوره جوړ_کړه انتخاب راوړه برخه ښکاره پټ خاصيت عملي_کړه بدلېدونکی ټاکلے".split(),
+        pashto(
+            "kar_oka ka no gani da har pa ke tar so na pore wapas warka dawam wadrega wagora jorka intikhab rawra barkha khkara pat khasiyat amali_kra badledunkay takalay"
+        ),
     ),
     (
         "support.function",
-        names + "وليکه ولوله مجموعه اوږدوالے شمېر نقل قرض حواله انتقال".split(),
+        names + pashto("walika walola majmoa ogdwalay shmer naqal qarz hawala intiqal"),
     ),
 ]:
     grammar["patterns"].append(

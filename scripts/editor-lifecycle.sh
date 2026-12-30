@@ -3,8 +3,12 @@
 set -eu
 work=$(mktemp -d)
 trap 'rm -r "$work"' EXIT
+# Use the packaged Node CLI for installation. The GUI executable is
+# appropriate only for launching the extension host in editor-test.sh.
+cli="$(dirname "$CODE_BIN")/bin/$(basename "$CODE_BIN")"
+test -x "$cli"
 client() {
-  "$CODE_BIN" --no-sandbox --disable-telemetry --disable-updates \
+  "$cli" --no-sandbox --disable-telemetry --disable-updates \
     --user-data-dir="$work/profile" --extensions-dir="$work/extensions" "$@"
 }
 vsix=$(realpath "$1")

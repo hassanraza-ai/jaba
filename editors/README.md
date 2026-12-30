@@ -28,3 +28,11 @@ If completion is missing, confirm that the GUI inherits PATH, restart the client
 Neovim 0.11.5 has a headless diagnosis, repair and formatting test. Helix 25.07.1 has a real terminal test for diagnostics, formatting and saving. Run `sh tests/clients.sh` after building target/debug/jaba. Zed's [language extension](https://zed.dev/docs/extensions/languages) is a build-tested prototype. JetBrains support uses external tools while a native plugin requires a product-specific [LSP API review](https://plugins.jetbrains.com/docs/intellij/api-notable-list-2025.html). See the [verification record](../plan/editor-experience.md) for untested combinations.
 
 The [Tree-sitter experiment](tree-sitter-jaba) groups bracketed expressions and highlights lexical categories. In a disposable copy of that directory use Tree-sitter CLI 0.25.10 to run `tree-sitter generate --abi 14`, then `tree-sitter parse example.jaba` and `tree-sitter query queries/highlights.scm example.jaba`. The compiler remains responsible for indentation and semantics.
+
+## Diagnose a setup offline
+
+From the repository root run `python3 scripts/editor_doctor.py examples/school/src`. The [diagnostic tool](../scripts/editor_doctor.py) starts the installed compiler in an empty directory, asks the language server for its capabilities and exits. It leaves project code untouched. Add `--compiler /absolute/path/to/jaba` to select a specific executable and `--show-paths` to inspect your local compiler and nearest project root. The default JSON excludes those paths and source content. Review it before sharing. A failed check exits with status 1.
+
+## JetBrains compatibility decision
+
+Use the external-tool recipes above as the common baseline. For future native integration, target the vendor LSP module on IntelliJ IDEA distributions that include it, unified PyCharm from 2025.1, and commercial IDEs such as WebStorm, CLion and RustRover. Android Studio and open-source IntelliJ builds require a different adapter or the terminal. The vendor documents these boundaries in [Supported IDEs](https://plugins.jetbrains.com/docs/intellij/language-server-protocol.html) and [IntelliJ licensing changes](https://plugins.jetbrains.com/docs/intellij/api-notable-list-2025.html). No JetBrains plugin is distributed with this preview.

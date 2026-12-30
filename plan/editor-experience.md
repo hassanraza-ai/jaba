@@ -18,7 +18,7 @@
 
 | Stage | Status | Evidence and remaining checks |
 | --- | --- | --- |
-| E1 | In progress | [Setup cards](../editors/vscode/README.md), [path checks](../tests/editor-paths.js) and [generated assets](../scripts/editor_assets.py). Nested roots, spaces and missing executables tested on Linux. Tree-sitter lexical and bracket grouping tested. Richer structural parsing remains experimental. |
+| E1 | Developed, verification ongoing | [Setup cards](../editors/vscode/README.md), [path checks](../tests/editor-paths.js) and [generated assets](../scripts/editor_assets.py). Nested roots, spaces and missing executables tested on Linux. Tree-sitter lexical and bracket grouping tested. Richer structural parsing remains experimental. The [offline doctor](../scripts/editor_doctor.py) passed redaction, path and startup checks. |
 | E2 | In progress | First-run keyboard guide, searchable dictionary with offline meanings, logical character order and seven snippets. All defaults checked by the compiler. Test IMEs, accessibility and other clients separately. |
 | E3 | In progress | [41 LSP interactions](../tests/lsp.py) passed locally. The compiler tracks local bindings, reads and ordinary assignments. The server supports versioned changes, local references, inferred scalar types, checked local and cross-module rename with explicit aliases preserved, signature hints, symbols in open and imported files, semantic declarations, selection formatting and validated J1001 fixes. Versioned diagnostics, cancellation of queued or superseded responses, related locations and parameter hints are implemented. Long-running compiler calls finish internally before discarding a cancelled result. Full generic and ownership help remains open. |
 | E4 | In progress | Private VSIX built locally. [VS Code and VSCodium](https://github.com/hassanraza-ai/jaba/actions/runs/52758533272) passed the initial editor fixture. [VS Code 1.102.3 on Ubuntu](https://github.com/hassanraza-ai/jaba/actions/runs/52757068897) passed activation, diagnostics, completion and formatting. [Client recipes](../editors/README.md) available. Neovim 0.11.5 passed diagnosis, repair and formatting. [Helix 25.07.1](../tests/helix.py) displayed J1001 and formatted and saved the file. [Emacs mode setup and Zed build](https://github.com/hassanraza-ai/jaba/actions/runs/52757800945) passed on Ubuntu. Tree-sitter 0.25.10 parsed the top-level examples. Interactive testing remains open for other clients. |
@@ -48,7 +48,7 @@ The [expanded VS Code and VSCodium fixture](https://github.com/hassanraza-ai/jab
 ## E1 · A common editing contract
 
 - [x] Publish a short setup card for a loose file and a project. Check `jaba --version`, choose an explicit trusted compiler path or the installed one on PATH, and show the resolved path. Offer a copyable terminal command if detection fails. Keep editing available without the server.
-- [ ] Use the settings below as the common contract. Map them to each client's native settings and provide a command to inspect the selected root, server version, capabilities and last error. Send logs to stderr. Strip source and user paths from diagnostic bundles by default.
+- [x] Use the settings below as the common contract. Map them to each client's native settings and provide a command to inspect the selected root, server version, capabilities and last error. Send logs to stderr. Strip source and user paths from diagnostic bundles by default.
 
 | Setting | Value |
 | --- | --- |
@@ -58,7 +58,7 @@ The [expanded VS Code and VSCodium fixture](https://github.com/hassanraza-ai/jab
 | Editing | UTF-8, four spaces per block, preserve CRLF or LF, no implicit transliteration on save |
 | Defaults | Diagnostics on edit, formatting on request, explicit run and test actions, no automatic dependency fetch |
 
-- [ ] Derive keyword, type and builtin lists from compiler definitions and the [Roman dictionary](../crates/input/src/words.txt). Generate a TextMate grammar and shared snippet fixtures. Test a Tree-sitter grammar for editors that need structural selection and folding. Keep incomplete files readable during typing. Use the compiler to decide validity.
+- [x] Derive keyword, type and builtin lists from compiler definitions and the [Roman dictionary](../crates/input/src/words.txt). Generate a TextMate grammar and shared snippet fixtures. Test a Tree-sitter grammar for editors that need structural selection and folding. Keep incomplete files readable during typing. Use the compiler to decide validity.
 - [ ] Test opening, saving and reopening files in paths with spaces and Pashto names. Check folders with two manifests, no manifest, a missing executable, an incompatible version and a server restart. One broken project must leave the other usable.
 
 **Exit test** — A clean machine can complete the first session offline after installation. No opening, checking or formatting action runs project code, installs a package or contacts a service.

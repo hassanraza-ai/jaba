@@ -54,5 +54,6 @@ jobs:
           node tests/editor-paths.js
           cargo build -p jaba --locked
           python3 scripts/editor_assets.py --check --cli target/debug/jaba
+          python3 tests/editor-contract.py target/debug/jaba
           rustup target add wasm32-wasip1
           cargo build --locked --manifest-path editors/zed/Cargo.toml --target wasm32-wasip1 --release
