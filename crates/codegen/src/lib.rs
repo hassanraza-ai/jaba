@@ -155,7 +155,7 @@ fn translation_unit(
         .filter_map(|(p, inst)| matches!(inst, Set(..)).then_some((*p, (1, 1, 0))))
         .collect();
     if debug {
-        s.push_str("typedef struct {size_t index;const unsigned char *name;} Local;\nextern int32_t jb_debug(const unsigned char*,size_t,const V*,const Local*,size_t);\n");
+        s.push_str("typedef struct {size_t index;const unsigned char *name;} Local;\nextern int32_t jb_debug(const unsigned char*,size_t,const V*,const Local*,size_t,size_t);\n");
         for b in &pr.bodies {
             for &(_, p) in &b.statements {
                 positions.insert(p, (1, 1, 0));
@@ -261,7 +261,7 @@ fn translation_unit(
             if debug {
                 while let Some(&(_, at)) = points.next_if(|&&(i, _)| i == pc) {
                     let (line, _, file) = positions[&at];
-                    writeln!(s,"if(jb_debug(file{file},{line},r,vars+1,{})){{out=FAIL(1000);goto cleanup;}}",b.locals.len()).unwrap()
+                    writeln!(s,"if(jb_debug(file{file},{line},r,vars+1,{},depth)){{out=FAIL(1000);goto cleanup;}}",b.locals.len()).unwrap()
                 }
             }
             let st = match inst {

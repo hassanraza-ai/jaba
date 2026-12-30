@@ -28,6 +28,10 @@ jobs:
         run: '"$RUNNER_TEMP/guide/bin/mkdocs" build --strict'
       - name: Run compiler and native tests
         run: scripts/check.sh
+      - name: Exercise debugger on a file and an imported module
+        run: |
+          node tests/debug-adapter.js "$PWD/target/release/jaba"
+          node tests/debug-adapter.js "$PWD/target/release/jaba" --project
       - name: Exercise optional GTK and SDL providers on virtual devices
         run: scripts/devices.sh
       - name: Inspect a local candidate

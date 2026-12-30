@@ -17,7 +17,8 @@
   ],
   "main": "./extension.js",
   "activationEvents": [
-    "onLanguage:jaba"
+    "onLanguage:jaba",
+    "onDebug:jaba"
   ],
   "capabilities": {
     "untrustedWorkspaces": {
@@ -135,7 +136,51 @@
         "editor.detectIndentation": false,
         "editor.renderControlCharacters": true
       }
-    }
+    },
+    "breakpoints": [
+      {
+        "language": "jaba"
+      }
+    ],
+    "debuggers": [
+      {
+        "type": "jaba",
+        "label": "Jaba",
+        "languages": [
+          "jaba"
+        ],
+        "configurationAttributes": {
+          "launch": {
+            "required": [
+              "program"
+            ],
+            "properties": {
+              "program": {
+                "type": "string",
+                "default": "${file}"
+              },
+              "stopOnEntry": {
+                "type": "boolean",
+                "default": true
+              },
+              "projectRoot": {
+                "type": "string",
+                "description": "Optional folder containing jaba.toml for project debugging."
+              }
+            }
+          }
+        },
+        "initialConfigurations": [
+          {
+            "name": "Jaba · پلټنه",
+            "type": "jaba",
+            "request": "launch",
+            "program": "${file}",
+            "stopOnEntry": true
+          }
+        ]
+      }
+    ]
   },
   "dependencies": {
     "vscode-languageclient": "9.0.1"

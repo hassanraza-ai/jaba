@@ -179,6 +179,44 @@ async function activate(ctx) {
     );
     order.show(true);
   });
+  ctx.subscriptions.push(
+    vscode.debug.registerDebugAdapterDescriptorFactory("jaba", {
+      createDebugAdapterDescriptor() {
+        if (!ws.isTrusted || !binary)
+          throw new Error("Set a trusted compiler first");
+        const events = new vscode.EventEmitter();
+        const adapter = new (require("./debug"))(binary, (m) => events.fire(m));
+        adapter.onDidSendMessage = events.event;
+        return new vscode.DebugAdapterInlineImplementation(adapter);
+      },
+    }),
+  );
+  ctx.subscriptions.push(
+    vscode.debug.registerDebugConfigurationProvider("jaba", {
+      async resolveDebugConfigurationWithSubstitutedVariables(folder, config) {
+        if (!config.program || !ws.isTrusted) return;
+        const dirty = ws.textDocuments.filter(
+          (d) =>
+            d.isDirty &&
+            (d.fileName === config.program ||
+              (config.projectRoot &&
+                d.fileName.startsWith(config.projectRoot + path.sep) &&
+                d.languageId === "jaba")),
+        );
+        if (
+          dirty.length &&
+          (await win.showWarningMessage(
+            "Save edited Jaba files before debugging?",
+            { modal: true },
+            "Save and debug",
+          )) !== "Save and debug"
+        )
+          return;
+        for (const d of dirty) if (!(await d.save())) return;
+        return config;
+      },
+    }),
+  );
   await start();
 }
 async function deactivate() {

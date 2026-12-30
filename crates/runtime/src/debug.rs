@@ -108,6 +108,7 @@ pub unsafe extern "C" fn jb_debug(
     registers: *const V,
     locals: *const Local,
     count: usize,
+    depth: usize,
 ) -> i32 {
     if tasks::jb_worker().n != 0 {
         return 0;
@@ -131,6 +132,30 @@ pub unsafe extern "C" fn jb_debug(
             }
         })
     };
+    if std::env::var_os("JABA_DEBUG_PROTOCOL").as_deref() == Some(std::ffi::OsStr::new("1")) {
+        return ADAPTER.with_borrow_mut(|state| {
+            state
+                .probe(&file, line, depth, || {
+                    let mut vars = std::collections::BTreeMap::new();
+                    for local in locals.iter().rev().take(128) {
+                        // SAFETY: the same frame and static names as the terminal lookup.
+                        let (name, data) = unsafe {
+                            (
+                                CStr::from_ptr(local.name.cast()).to_string_lossy(),
+                                read(*registers.add(local.index)),
+                            )
+                        };
+                        if let Some(value) = data {
+                            vars.entry(name.to_string()).or_insert_with(|| {
+                                show(value).chars().take(512).collect::<String>()
+                            });
+                        }
+                    }
+                    serde_json::json!(vars)
+                })
+                .unwrap_or(1)
+        });
+    }
     DEBUGGER.with_borrow_mut(|d| d.command(&file, line, lookup).unwrap_or(1))
 }
 
@@ -172,4 +197,56 @@ pub extern "C" fn jb_snapshot(path: V, value: V) -> V {
         return fault(5);
     }
     EMPTY
+}
+
+// Private line protocol for an explicitly launched debug session. Frames
+// contain owned display values, never addresses into the generated program.
+#[derive(Default)]
+struct Adapter {
+    frames: Vec<serde_json::Value>,
+    max_depth: Option<usize>,
+    breaks: Vec<(String, usize)>,
+}
+thread_local! {static ADAPTER:RefCell<Adapter>=RefCell::new(Adapter::default());}
+impl Adapter {
+    fn probe(
+        &mut self,
+        file: &str,
+        line: usize,
+        depth: usize,
+        locals: impl FnOnce() -> serde_json::Value,
+    ) -> io::Result<i32> {
+        use serde_json::{Value, json};
+        let initial = self.frames.is_empty();
+        self.frames.resize(depth, Value::Null);
+        self.frames[depth - 1] = json!({"file":file,"line":line,"locals":locals()});
+        let hit = self.breaks.iter().any(|(path, n)| {
+            *n == line
+                && (std::path::Path::new(path).ends_with(file)
+                    || std::path::Path::new(file).ends_with(path))
+        });
+        if !initial && !hit && self.max_depth.is_none_or(|n| depth > n) {
+            return Ok(0);
+        }
+        let reason = if initial {
+            "entry"
+        } else if hit {
+            "breakpoint"
+        } else {
+            "step"
+        };
+        eprintln!("@jaba {}", json!({"reason":reason,"frames":self.frames}));
+        let mut input = String::new();
+        io::stdin().read_line(&mut input)?;
+        let req: Value = serde_json::from_str(&input)?;
+        self.breaks = serde_json::from_value(req["breaks"].clone())?;
+        self.max_depth = match req["command"].as_str() {
+            Some("continue") => None,
+            Some("next") => Some(depth),
+            Some("stepIn") => Some(usize::MAX),
+            Some("stepOut") => Some(depth - 1),
+            _ => return Ok(1),
+        };
+        Ok(0)
+    }
 }
