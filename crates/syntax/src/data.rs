@@ -15,6 +15,7 @@ pub enum Kind {
 }
 #[derive(Clone, Debug)]
 pub struct Field {
+    pub name_at: usize,
     pub name: Name,
     pub ty: String,
     pub p: usize,
@@ -90,11 +91,13 @@ impl Parser {
                 if !public {
                     self.eat("پټ");
                 }
+                let name_at = self.p();
                 let field = self.name()?;
                 self.need(":")?;
                 let ty = self.ty()?;
                 self.need("<nl>")?;
                 fields.push(Field {
+                    name_at,
                     p: pos,
                     name: field,
                     public,

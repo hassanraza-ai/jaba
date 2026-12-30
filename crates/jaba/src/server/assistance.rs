@@ -319,6 +319,66 @@ pub(super) fn format_range(src: &str, ts: &[Token], r: &Value) -> Value {
     }
     json!(edits)
 }
+struct Member {
+    declaration: usize,
+    sites: Vec<usize>,
+    label: String,
+    field: bool,
+}
+
+// Generic parameters are scoped by the parser, fields by the receiver type.
+// A generic body can have multiple specializations at the same byte position.
+fn member(
+    ast: &jaba_syntax::Program,
+    index: &jaba_check::EditorIndex,
+    at: usize,
+    name: &str,
+) -> Option<Member> {
+    for f in &ast.funcs {
+        for g in &f.generics {
+            if g.name == name && (g.p == at || g.uses.contains(&at)) {
+                return Some(Member {
+                    declaration: g.p,
+                    sites: std::iter::once(g.p).chain(g.uses.iter().copied()).collect(),
+                    label: format!(
+                        "{} · {} · Type parameter{}",
+                        g.name,
+                        f.name,
+                        g.bound
+                            .as_ref()
+                            .map(|b| format!(" · {b}"))
+                            .unwrap_or_default()
+                    ),
+                    field: false,
+                });
+            }
+        }
+    }
+    let mut found = None;
+    for d in &ast.defs {
+        let jaba_syntax::Kind::Record(fields) = &d.kind else {
+            continue;
+        };
+        for field in fields.iter().filter(|f| f.name == name) {
+            let uses = index.fields.get(&field.name_at);
+            if field.name_at != at && !uses.is_some_and(|s| s.contains(&at)) {
+                continue;
+            }
+            if found.is_some() {
+                return None;
+            }
+            found = Some(Member {
+                declaration: field.name_at,
+                sites: std::iter::once(field.name_at)
+                    .chain(uses.into_iter().flatten().copied())
+                    .collect(),
+                label: format!("{}.{} · {}", d.name, field.name, field.ty),
+                field: true,
+            });
+        }
+    }
+    found
+}
 impl Server {
     pub(super) fn project_root(&self, uri: &str) -> Option<PathBuf> {
         let file = path(uri)?;
@@ -422,6 +482,16 @@ impl Server {
         }
         json!(actions)
     }
+    fn document_uri(&self, file: &str, fallback: &str) -> Option<String> {
+        if file.is_empty() {
+            return Some(fallback.to_owned());
+        }
+        let dest = Path::new(file);
+        if let Some(key) = self.docs.keys().find(|k| path(k).as_deref() == Some(dest)) {
+            return Some(key.clone());
+        }
+        Some(url::Url::from_file_path(dest).ok()?.to_string())
+    }
     pub(super) fn local(
         &self,
         method: &str,
@@ -436,7 +506,7 @@ impl Server {
         let project = self
             .project_root(uri)
             .filter(|r| path(uri).is_some_and(|p| p.starts_with(r.join("src"))));
-        let analyze = |text: &str| -> Option<(jaba_syntax::Program, usize)> {
+        let analyze = |mut overlays: BTreeMap<PathBuf,String>| -> Option<(jaba_syntax::Program, usize,jaba_project::Sources)> {
             if let Some(root) = &project {
                 let project = jaba_project::Project::open(root).ok()?;
                 let deps = project.packages(false).ok()?;
@@ -447,26 +517,136 @@ impl Server {
                         sources.overlays.insert(p, value.clone());
                     }
                 }
-                sources.overlays.insert(file.clone(), text.into());
+                sources.overlays.append(&mut overlays);
                 let ast = project.parse(&mut sources, &deps).ok()?;
                 let base = sources
                     .files
                     .iter()
                     .find(|(_, name, _)| Path::new(name) == file)?
                     .0;
-                Some((ast, base))
+                Some((ast, base,sources))
             } else {
+                let text=overlays.remove(Path::new("")).unwrap_or_else(||src.into());
                 let tokens = if text == src {
                     ts.to_vec()
                 } else {
-                    jaba_source::scan(text).ok()?.0
+                    jaba_source::scan(&text).ok()?.0
                 };
-                Some((jaba_syntax::parse(tokens).ok()?, 0))
+                let mut sources=jaba_project::Sources::default();
+                sources.files.push((0,String::new(),text));
+                Some((jaba_syntax::parse(tokens).ok()?, 0,sources))
             }
         };
-        let (ast, base) = analyze(src)?;
+        let (ast, base, sources) = analyze(BTreeMap::new())?;
         let (ir, index) = jaba_check::check_index(&ast).ok()?;
-        for (id, uses) in index {
+        if let Some(group) = member(&ast, &index, base + word.p, &word.s) {
+            let mut locations = vec![];
+            let mut files = BTreeMap::<usize, Vec<usize>>::new();
+            for &at in &group.sites {
+                let i = sources
+                    .files
+                    .partition_point(|(start, _, _)| *start <= at)
+                    .checked_sub(1)?;
+                let (start, file, text) = &sources.files[i];
+                let p = at - start;
+                if !text.is_char_boundary(p)
+                    || jaba_source::canonical(&text[p..end_name(text, p)]) != word.s
+                {
+                    return Some(Value::Null);
+                }
+                let key = self.document_uri(file, uri)?;
+                let loc = json!({"uri":key,"range":span(text,p,end_name(text,p))});
+                if at == group.declaration && method == "textDocument/definition" {
+                    return Some(loc);
+                }
+                if at != group.declaration || params["context"]["includeDeclaration"] == true {
+                    locations.push(loc)
+                }
+                files.entry(i).or_default().push(p);
+            }
+            match method {
+                "textDocument/hover" => {
+                    return Some(
+                        json!({"contents":group.label,"range":span(src,word.p,end_name(src,word.p))}),
+                    );
+                }
+                "textDocument/references" => return Some(json!(locations)),
+                "textDocument/rename" => (),
+                _ => return Some(Value::Null),
+            }
+            let new = params["newName"].as_str()?;
+            let canonical = jaba_source::canonical(new);
+            if !ident(new) || group.sites.len()>2048 || jaba_input::vocabulary().any(|(_,w)|w==canonical)
+                // An uninstantiated generic body may have additional reads.
+                || (group.field && ast.funcs.iter().any(|f|!f.generics.is_empty()))
+            {
+                return Some(Value::Null);
+            }
+            let mut overlays = BTreeMap::new();
+            let mut expected = vec![];
+            let mut changes = vec![];
+            let mut declaration = None;
+            for (i, mut sites) in files {
+                let (start, file, text) = &sources.files[i];
+                let key = self.document_uri(file, uri)?;
+                if let Some(root) = &project
+                    && !Path::new(file)
+                        .canonicalize()
+                        .ok()?
+                        .starts_with(root.join("src"))
+                {
+                    return Some(Value::Null);
+                }
+                if jaba_source::scan(text)
+                    .ok()?
+                    .0
+                    .iter()
+                    .any(|t| t.s == canonical)
+                {
+                    return Some(Value::Null);
+                }
+                sites.sort_unstable();
+                sites.dedup();
+                let mut candidate = String::new();
+                let mut old = 0;
+                let mut edits = vec![];
+                for p in sites {
+                    candidate.push_str(&text[old..p]);
+                    expected.push((i, candidate.len()));
+                    if start + p == group.declaration {
+                        declaration = Some((i, candidate.len()))
+                    }
+                    candidate.push_str(new);
+                    old = end_name(text, p);
+                    edits.push(json!({"range":span(text,p,old),"newText":new}));
+                }
+                candidate.push_str(&text[old..]);
+                overlays.insert(PathBuf::from(file), candidate);
+                changes.push(json!({"textDocument":{"uri":key,"version":self.versions.get(&key)},"edits":edits}));
+            }
+            let (updated, _, revised) = analyze(overlays)?;
+            let (_, verified) = jaba_check::check_index(&updated).ok()?;
+            let (i, p) = declaration?;
+            let decl = revised.files.get(i)?.0 + p;
+            let again = member(&updated, &verified, decl, &canonical)?;
+            let mut actual = again.sites;
+            actual.sort_unstable();
+            actual.dedup();
+            if again.declaration != decl
+                || again.field != group.field
+                || actual.len() != expected.len()
+            {
+                return Some(Value::Null);
+            }
+            for (at, (i, p)) in actual.into_iter().zip(expected) {
+                let (start, file, _) = revised.files.get(i)?;
+                if file != &sources.files[i].1 || at != start + p {
+                    return Some(Value::Null);
+                }
+            }
+            return Some(json!({"documentChanges":changes}));
+        }
+        for (id, uses) in index.locals {
             if uses
                 .first()
                 .is_none_or(|(at, name)| name != &word.s || !(base..base + src.len()).contains(at))
@@ -548,9 +728,14 @@ impl Server {
                         candidate.replace_range(p..end_name(src, p), name);
                         edits.push(json!({"range":range(p),"newText":name}));
                     }
-                    let (updated, _) = analyze(&candidate)?;
+                    let file = if project.is_some() {
+                        path(uri)?
+                    } else {
+                        PathBuf::new()
+                    };
+                    let (updated, _, _) = analyze(BTreeMap::from([(file, candidate)]))?;
                     let (_, rechecked) = jaba_check::check_index(&updated).ok()?;
-                    if !rechecked.get(&id).is_some_and(|group| {
+                    if !rechecked.locals.get(&id).is_some_and(|group| {
                         group.len() == sites.len() && group.iter().all(|(_, s)| s == name)
                     }) {
                         return None;

@@ -32,13 +32,20 @@ pub struct Session {
 }
 /// Source offsets grouped by the resolved local binding, only during editor analysis.
 pub type LocalIndex = BTreeMap<Id, Vec<(usize, String)>>;
-pub fn check_index(ast: &Ast) -> Result<(jaba_ir::Program, LocalIndex), Vec<Error>> {
-    let mut index = LocalIndex::new();
+#[derive(Default)]
+pub struct EditorIndex {
+    pub locals: LocalIndex,
+    /// Field declaration offset to resolved reads and named constructor labels.
+    pub fields: BTreeMap<usize, std::collections::BTreeSet<usize>>,
+}
+pub fn check_index(ast: &Ast) -> Result<(jaba_ir::Program, EditorIndex), Vec<Error>> {
+    let mut index = EditorIndex::default();
     let (ir, _) = check_internal(ast, None, Some(&mut index))?;
     Ok((ir, index))
 }
 struct World<'a> {
-    index: Option<&'a mut LocalIndex>,
+    index: Option<&'a mut EditorIndex>,
+    labels: &'a BTreeMap<usize, usize>,
     session: Option<Session>,
     foreign: &'a [jaba_catalog::Foreign],
     starts: &'a [usize],
@@ -87,8 +94,9 @@ pub fn check_session(ast: &Ast, path: String) -> Result<(jaba_ir::Program, Sessi
 fn check_internal(
     ast: &Ast,
     session: Option<Session>,
-    mut index: Option<&mut LocalIndex>,
+    mut index: Option<&mut EditorIndex>,
 ) -> Result<(jaba_ir::Program, Session), Vec<Error>> {
+    let labels = &ast.argument_labels;
     let expanded;
     let ast = if ast.traits.is_empty()
         && ast.implementations.is_empty()
@@ -101,6 +109,7 @@ fn check_internal(
     };
     let mut w = World {
         index: index.take(),
+        labels,
         session,
         starts: &ast.source_starts,
         foreign: &ast.foreign,
@@ -363,7 +372,7 @@ impl<'w, 'a> Lower<'w, 'a> {
     }
     fn bind(&mut self, p: usize, n: &str, id: Id, mutable: bool, borrowed: bool) -> Res<()> {
         if let Some(ix) = &mut self.w.index {
-            ix.entry(id).or_default().push((p, n.to_owned()));
+            ix.locals.entry(id).or_default().push((p, n.to_owned()));
         }
         self.w.bindings.insert(id);
         self.body.locals.push((id, n.to_owned()));
@@ -429,7 +438,7 @@ impl<'w, 'a> Lower<'w, 'a> {
                     }
                     if let Some(b) = s.locals.get(n).cloned() {
                         if let Some(ix) = &mut self.w.index {
-                            ix.entry(b.id).or_default().push((p, n.to_owned()));
+                            ix.locals.entry(b.id).or_default().push((p, n.to_owned()));
                         }
                         if self.w.types.domain[b.id] == GUARD {
                             return Err(err(p, 3104, "د تالا ساتونکے د دې ځاے نه بهر مه وړئ")
@@ -882,7 +891,7 @@ impl<'w, 'a> Lower<'w, 'a> {
                                 }
                                 if let Some(b) = scope.locals.get(n).cloned() {
                                     if let Some(ix) = &mut self.w.index {
-                                        ix.entry(b.id).or_default().push((p, n.to_owned()));
+                                        ix.locals.entry(b.id).or_default().push((p, n.to_owned()));
                                     }
                                     if !b.mutable {
                                         return Err(err(p, 2009, format!("«{n}» نه بدلېږي"))
@@ -1070,7 +1079,11 @@ impl Lower<'_, '_> {
         }
         let b = source.ok_or_else(invalid)?;
         if let Some(index) = &mut self.w.index {
-            index.entry(b.id).or_default().push((*pos, name.clone()));
+            index
+                .locals
+                .entry(b.id)
+                .or_default()
+                .push((*pos, name.clone()));
         }
         if self.w.types.domain[b.id] == GUARD {
             return Err(

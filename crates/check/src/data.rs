@@ -142,6 +142,12 @@ impl Lower<'_, '_> {
                     }
                     let r = self.expr(e, true)?;
                     let f = &fields[idx];
+                    if key.is_some()
+                        && let Some(index) = &mut self.w.index
+                        && let Some(&at) = self.w.labels.get(&e.0)
+                    {
+                        index.fields.entry(f.name_at).or_default().insert(at);
+                    }
                     self.req(r, self.w.registry.resolve(f.p, &f.ty)?, e.0)?;
                     ids[idx] = Some(r);
                 }
@@ -227,6 +233,9 @@ impl Lower<'_, '_> {
             return Err(err(p, 2025, format!("«{name}» پټ دے"))
                 .related(f.p)
                 .hint("د جوړښت کار وکاروه يا «ښکاره» ورسره وليکه"));
+        }
+        if let Some(index) = &mut self.w.index {
+            index.fields.entry(f.name_at).or_default().insert(p);
         }
         let ty = self.w.registry.resolve(f.p, &f.ty)?;
         let value = self.field(p, r, idx, ty);

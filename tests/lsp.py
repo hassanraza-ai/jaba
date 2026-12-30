@@ -121,6 +121,18 @@ with tempfile.TemporaryDirectory(prefix="پښتو ") as tmp:
             for row,col,expected in [(0,generic.index("T"),"Type parameter"),(2,7,"copy[T](x: T)")]:
                 tip=send("textDocument/hover",{**td,"position":{"line":row,"character":col}},True)
                 assert expected in tip["contents"],tip
+            generic_site={**td,"position":{"line":0,"character":generic.index("T")}}
+            assert len(send("textDocument/references",{**generic_site,"context":{"includeDeclaration":False}},True))==2
+            changed=send("textDocument/rename",{**generic_site,"newName":"ډول"},True)
+            assert len(changed["documentChanges"][0]["edits"])==3,changed
+            assert send("textDocument/rename",{**generic_site,"newName":"ليک"},True) is None
+            records='جوړ_کړه A\n    ښکاره n: پوره شمېره\nجوړ_کړه B\n    ښکاره n: پوره شمېره\na = A(n = 1)\nb = B(n = 2)\nوليکه(a.n + b.n) # n'
+            assert not show(records,uri,True)
+            site={**td,"position":{"line":6,"character":8}}
+            assert send("textDocument/definition",site,True)["range"]["start"]["line"]==1
+            assert "A.n" in send("textDocument/hover",site,True)["contents"]
+            renamed=send("textDocument/rename",{**site,"newName":"ټولټال"},True)
+            assert [(e["range"]["start"]["line"],e["range"]["start"]["character"]) for e in renamed["documentChanges"][0]["edits"]]==[(1,10),(4,6),(6,8)],renamed
             conflict=show('بدلېدونکی x = "a"\nr = قرض(x)\nx = "b"\nوليکه(r)',uri,True)[0]
             assert conflict["code"]=="J3006" and conflict["range"]["start"]["line"]==2,conflict
             assert [d["location"]["range"]["start"]["line"] for d in conflict["relatedInformation"]]==[1,3],conflict
@@ -179,6 +191,21 @@ with tempfile.TemporaryDirectory(prefix="پښتو ") as tmp:
             close(lib.as_uri())
             assert show(lib.read_text().replace('a + b','missing + b'),lib.as_uri())[0]["code"]=="J1001"
             close(lib.as_uri())
+            public_record=lib.read_text()+'\nښکاره جوړ_کړه Score\n    ښکاره value: پوره شمېره\n'
+            assert not show(public_record,lib.as_uri())
+            client='د حساب نه راوړه Score\na = Score(value = 5)\nوليکه(a.value)'
+            send("textDocument/didOpen",{"textDocument":{"uri":src.as_uri(),"version":1,"languageId":"jaba","text":client}})
+            for _ in range(2):
+                msg=recv()["params"]
+                assert not msg["diagnostics"],msg
+            read={"textDocument":{"uri":src.as_uri()},"position":{"line":2,"character":8}}
+            assert send("textDocument/definition",read,True)["uri"]==lib.as_uri()
+            refs=send("textDocument/references",{**read,"context":{"includeDeclaration":True}},True)
+            assert len(refs)==3,refs
+            edits=send("textDocument/rename",{**read,"newName":"marks"},True)["documentChanges"]
+            assert {d["textDocument"]["uri"]:len(d["edits"]) for d in edits}=={lib.as_uri():1,src.as_uri():2},edits
+            assert all(d["textDocument"]["version"] is not None for d in edits)
+            assert "Score" not in src.read_text()+lib.read_text()
             send("shutdown",request=True)
             send("exit")
             assert proc.wait(timeout=4)==0

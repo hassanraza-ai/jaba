@@ -5,6 +5,7 @@ pub struct TypeParam {
     pub p: usize,
     pub name: String,
     pub bound: Option<String>,
+    pub uses: Vec<usize>,
 }
 #[derive(Clone, Debug)]
 pub struct Trait {

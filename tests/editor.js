@@ -3,6 +3,71 @@
 const vscode = require("vscode");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+// Exercise the real inline debug adapter through the host's DAP transport.
+async function debugSchool(folder, root, program) {
+  const output = [];
+  const stopped = [];
+  let finish, fail, timer;
+  const done = new Promise((resolve, reject) => {
+    finish = resolve;
+    fail = reject;
+  });
+  const tracker = vscode.debug.registerDebugAdapterTrackerFactory("jaba", {
+    createDebugAdapterTracker(session) {
+      return {
+        onDidSendMessage(m) {
+          if (m.type !== "event") return;
+          if (m.event === "output") output.push(m.body.output);
+          if (m.event === "terminated") finish();
+          if (m.event === "stopped") {
+            (async () => {
+              const { stackFrames } = await session.customRequest(
+                "stackTrace",
+                { threadId: 1 },
+              );
+              stopped.push(stackFrames[0].line);
+              if (stopped.length === 2) {
+                assert.equal(
+                  stackFrames[0].source.path,
+                  vscode.Uri.joinPath(root, "src", "حساب.jaba").fsPath,
+                );
+                const { variables } = await session.customRequest("variables", {
+                  variablesReference: 1,
+                });
+                assert.equal(variables[0].value, "16");
+              }
+              await session.customRequest(
+                stopped.length === 1 ? "stepIn" : "continue",
+                { threadId: 1 },
+              );
+            })().catch(fail);
+          }
+        },
+      };
+    },
+  });
+  try {
+    timer = setTimeout(
+      () => fail(Error("School debug timeout " + output.join(""))),
+      25000,
+    );
+    const launched = await vscode.debug.startDebugging(folder, {
+      name: "Jaba school",
+      type: "jaba",
+      request: "launch",
+      program: program.fsPath,
+      projectRoot: root.fsPath,
+      stopOnEntry: true,
+    });
+    assert.ok(launched);
+    await done;
+    assert.deepEqual(stopped, [3, 8]);
+    assert.equal(output.join("").trim(), "18\n20");
+  } finally {
+    clearTimeout(timer);
+    tracker.dispose();
+  }
+}
 exports.run = async function () {
   const uri = vscode.Uri.joinPath(
     vscode.workspace.workspaceFolders[0].uri,
@@ -107,6 +172,20 @@ exports.run = async function () {
   }
   assert.ok((await task("check")) > 0);
   await vscode.window.showTextDocument(doc);
+  assert.ok((await task("build")) > 0);
+  const buildProblem = () =>
+    vscode.languages
+      .getDiagnostics(uri)
+      .find((d) => d.source === "Jaba" && d.code === "J1001");
+  for (let n = 0; n < 50 && !buildProblem(); n++)
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  assert.equal(
+    buildProblem()?.range.start.line,
+    1,
+    JSON.stringify(vscode.languages.getDiagnostics(uri)),
+  );
+  assert.equal(buildProblem().range.start.character, 6);
+  await vscode.window.showTextDocument(doc);
   const original = doc.getText();
   const ed = vscode.window.activeTextEditor;
   const replace = async (s) =>
@@ -156,6 +235,14 @@ exports.run = async function () {
   assert.equal(await task("check"), 0);
   await vscode.window.showTextDocument(reopened);
   await task("repl", true);
+  const folder = vscode.workspace.workspaceFolders[0];
+  const school = vscode.Uri.joinPath(folder.uri, "زده کړه");
+  const main = vscode.Uri.joinPath(school, "src", "main.jaba");
+  await vscode.window.showTextDocument(
+    await vscode.workspace.openTextDocument(main),
+  );
+  assert.equal(await task("project"), 0);
+  await debugSchool(folder, school, main);
   console.log(
     "Jaba VSIX activation, J1001, completion, formatting, check exit codes and REPL stop passed",
   );

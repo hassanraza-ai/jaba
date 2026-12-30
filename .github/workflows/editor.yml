@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['editors/**', 'scripts/editor_assets.py', 'tests/emacs.el', 'crates/jaba/src/server.rs', 'crates/jaba/src/server/**', 'scripts/editor-lifecycle.sh', 'scripts/editor_doctor.py', 'tests/editor-contract.py', 'scripts/editor-test.sh', 'tests/editor.js', '.github/workflows/editor.yml']
+    paths: ['editors/**', 'scripts/editor_assets.py', 'tests/emacs.el', 'crates/jaba/src/server.rs', 'crates/jaba/src/server/**', 'scripts/editor-lifecycle.sh', 'scripts/editor-offline.sh', 'scripts/editor_doctor.py', 'tests/editor-contract.py', 'scripts/editor-test.sh', 'tests/editor.js', '.github/workflows/editor.yml']
 permissions:
   contents: read
 jobs:
@@ -23,7 +23,11 @@ jobs:
           sparse-checkout: editors/vscode
       - name: Build the CLI and a private VSIX
         run: |
-          cargo build -p jaba --locked
+          if ! command -v clang-18 >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y clang-18
+          fi
+          cargo build --workspace --locked
           mkdir dist
           (cd previous/editors/vscode
            npm ci --ignore-scripts
@@ -38,8 +42,7 @@ jobs:
           export CODE_BIN="$RUNNER_TEMP/VSCode-linux-x64/code"
           export PATH="$PWD/target/debug:$PATH"
           # Only the disposable CI process uses this flag. It opens the fixed fixture above.
-          timeout 90 xvfb-run -a scripts/editor-test.sh dist/jaba.vsix --no-sandbox
-          timeout 90 xvfb-run -a bash scripts/editor-lifecycle.sh dist/jaba.vsix dist/previous.vsix
+          timeout 180 bash scripts/editor-offline.sh
       - name: Run the same fixture in a clean VSCodium profile
         run: |
           curl -fsSL --retry 2 'https://github.com/VSCodium/vscodium/releases/download/1.143.17232/VSCodium-linux-x64-1.143.17232.tar.gz' -o "$RUNNER_TEMP/codium.tar.gz"
@@ -48,8 +51,7 @@ jobs:
           tar -xzf "$RUNNER_TEMP/codium.tar.gz" -C "$RUNNER_TEMP/codium"
           export CODE_BIN="$RUNNER_TEMP/codium/codium"
           export PATH="$PWD/target/debug:$PATH"
-          timeout 90 xvfb-run -a scripts/editor-test.sh dist/jaba.vsix --no-sandbox
-          timeout 90 xvfb-run -a bash scripts/editor-lifecycle.sh dist/jaba.vsix dist/previous.vsix
+          timeout 180 bash scripts/editor-offline.sh
   clients:
     runs-on: ubuntu-24.04
     timeout-minutes: 15

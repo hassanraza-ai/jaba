@@ -66,6 +66,8 @@ pub struct Program {
     pub foreign: Vec<jaba_catalog::Foreign>,
     /// First global byte of each source file, in load order.
     pub source_starts: Vec<usize>,
+    /// Expression offset to the corresponding named argument label.
+    pub argument_labels: std::collections::BTreeMap<usize, usize>,
     pub traits: Vec<Trait>,
     pub implementations: Vec<Implementation>,
     pub funcs: Vec<Function>,
@@ -80,6 +82,8 @@ struct Parser {
     i: usize,
     depth: usize,
     faults: Vec<Error>,
+    type_sites: std::collections::BTreeMap<String, Vec<usize>>,
+    argument_labels: std::collections::BTreeMap<usize, usize>,
     wrappers: std::collections::BTreeMap<String, Definition>,
 }
 pub fn parse(tokens: Vec<Token>) -> Result<Program, Vec<Error>> {
@@ -88,6 +92,8 @@ pub fn parse(tokens: Vec<Token>) -> Result<Program, Vec<Error>> {
         i: 0,
         depth: 0,
         faults: vec![],
+        type_sites: Default::default(),
+        argument_labels: Default::default(),
         wrappers: Default::default(),
     };
     let mut prog = Program::default();
@@ -118,6 +124,7 @@ pub fn parse(tokens: Vec<Token>) -> Result<Program, Vec<Error>> {
         }
     }
     if a.faults.is_empty() {
+        prog.argument_labels = a.argument_labels;
         prog.defs.extend(a.wrappers.into_values());
         Ok(prog)
     } else {
@@ -231,7 +238,12 @@ impl Parser {
                 self.need("]")?;
                 Ok(format!("[{t}]"))
             }
-            _ if name(&s) => Ok(format!("@{s}")),
+            _ if name(&s) => {
+                if let Some(uses) = self.type_sites.get_mut(&s) {
+                    uses.push(p)
+                }
+                Ok(format!("@{s}"))
+            }
             _ => Err(err(p, 2001, format!("ناپېژندلے قسم «{s}»"))),
         }
     }
@@ -266,7 +278,13 @@ impl Parser {
                 } else {
                     None
                 };
-                generics.push(TypeParam { p, name, bound });
+                self.type_sites.insert(name.clone(), vec![]);
+                generics.push(TypeParam {
+                    p,
+                    name,
+                    bound,
+                    uses: vec![],
+                });
                 if self.eat("]") {
                     break;
                 }
@@ -309,6 +327,9 @@ impl Parser {
         } else {
             self.suite()?
         };
+        for param in &mut generics {
+            param.uses = self.type_sites.remove(&param.name).unwrap_or_default();
+        }
         Ok(Function {
             generics,
             p,
@@ -669,6 +690,7 @@ impl Parser {
         let mut args = vec![];
         if !self.eat(")") {
             loop {
+                let label = self.p();
                 let key = if name(self.s()) && matches!(self.next(), "=" | "برابر") {
                     let k = self.take();
                     self.assign()?;
@@ -676,7 +698,11 @@ impl Parser {
                 } else {
                     None
                 };
-                args.push((key, self.expr()?));
+                let value = self.expr()?;
+                if key.is_some() {
+                    self.argument_labels.insert(value.0, label);
+                }
+                args.push((key, value));
                 if self.eat(")") {
                     break;
                 }
