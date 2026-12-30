@@ -20,8 +20,8 @@
 | --- | --- | --- |
 | E1 | In progress | [Setup cards](../editors/vscode/README.md), [path checks](../tests/editor-paths.js) and [generated assets](../scripts/editor_assets.py). Nested roots, spaces and missing executables tested on Linux. Structural grammar and broader client checks remain. |
 | E2 | In progress | Searchable dictionary, logical character order and seven snippets. All defaults checked by the compiler. Test IMEs, accessibility and other clients separately. |
-| E3 | In progress | Server work follows the input baseline. |
-| E4 | In progress | Private VSIX built locally. Additional clients need integration and verification. |
+| E3 | In progress | [35 LSP interactions](../tests/lsp.py) passed locally. The compiler tracks local bindings, reads and ordinary assignments. The server supports versioned changes, local references, inferred scalar types, conservative single-file rename, signature hints, symbols in open files, semantic declarations, selection formatting and validated J1001 fixes. Rename of project symbols, indexing unopened files, cancellation and full generic and ownership help remain open. |
+| E4 | In progress | Private VSIX built locally. [VS Code 1.102.3 on Ubuntu](https://github.com/hassanraza-ai/jaba/actions/runs/52757068897) passed activation, diagnostics, completion and formatting. Additional clients need integration and verification. |
 | E5 | In progress | Explicit save prompt, build, documentation and task termination commands added. Debug bridge pending. |
 
 Run `node tests/editor-paths.js` and `python3 scripts/editor_assets.py --check --cli /absolute/path/to/jaba` from the repository root.
@@ -69,6 +69,9 @@ Run `node tests/editor-paths.js` and `python3 scripts/editor_assets.py --check -
 **Exit test** — A common input fixture suite passes in the terminal, browser and each supported editor, with differences in explicit conversion inside quotes documented. The 160 dictionary rows are checked automatically for drift. Each snippet compiles after filling its placeholders.
 
 ## E3 · Understand and correct code
+
+**Verification** — The shadowing fixture changes the two inner occurrences and leaves the outer name and comment alone. The server rejects a name collision, suppresses suggestions in strings and comments and ignores stale changes. Incremental updates use UTF-16. The compiler checks a candidate fix before it is offered. Review edits before applying them. For large edits, full-document updates remain supported.
+
 
 - [ ] Build a compiler-backed index of definitions, references, scopes, signatures and inferred types. Preserve stable locations for unsaved buffers. Resolve shadowing, module aliases, generic parameters, fields and visibility before offering rename. Invalidate only affected imports after edits.
 - [ ] Convert compiler byte spans to negotiated LSP positions, defaulting to UTF-16. Track document versions and cancel superseded requests. Reject edits for stale documents. Check malformed files incrementally and fall back to full synchronization for older clients.

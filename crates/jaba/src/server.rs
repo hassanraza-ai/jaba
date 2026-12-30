@@ -9,6 +9,7 @@ use std::{
     path::Path,
 };
 
+mod assistance;
 fn pos(src: &str, p: usize) -> Value {
     let prefix = &src[..p];
     let line = prefix.bytes().filter(|c| *c == b'\n').count();
@@ -59,15 +60,17 @@ fn path(uri: &str) -> Option<PathBuf> {
 struct Server {
     docs: BTreeMap<String, String>,
     root: Option<PathBuf>,
+    roots: Vec<PathBuf>,
+    versions: BTreeMap<String, i64>,
     stopped: bool,
 }
 impl Server {
     fn diagnostics(&self, uri: &str, src: &str) -> Vec<Value> {
         let mut errors = vec![];
         let mut in_project = false;
-        if let (Some(root), Some(file)) = (&self.root, path(uri)) {
+        if let (Some(root), Some(file)) = (self.project_root(uri), path(uri)) {
             if file.starts_with(root.join("src")) && root.join("jaba.toml").is_file() {
-                let result = jaba_project::Project::open(root).and_then(|project| {
+                let result = jaba_project::Project::open(&root).and_then(|project| {
                     let deps = project.packages(false)?;
                     let mut sources = jaba_project::Sources::default();
                     for (key, value) in &self.docs {
@@ -75,6 +78,7 @@ impl Server {
                             sources.overlays.insert(p, value.clone());
                         }
                     }
+                    sources.overlays.insert(file.clone(), src.to_owned());
                     let outcome = project
                         .parse(&mut sources, &deps)
                         .and_then(|ast| jaba_check::check_all(&ast));
@@ -129,12 +133,12 @@ impl Server {
         }).collect()
     }
     fn definition(&self, uri: &str, p: usize) -> Option<Value> {
-        let root = self.root.as_ref()?;
+        let root = self.project_root(uri)?;
         let file = path(uri)?;
         if !file.starts_with(root.join("src")) {
             return None;
         }
-        let project = jaba_project::Project::open(root).ok()?;
+        let project = jaba_project::Project::open(&root).ok()?;
         let deps = project.packages(false).ok()?;
         let mut sources = jaba_project::Sources::default();
         sources.overlays = self
@@ -156,21 +160,42 @@ impl Server {
             return Value::Null;
         };
         let tokens = jaba_source::scan(src).map(|v| v.0).unwrap_or_default();
-        if method == "textDocument/formatting" {
+        if method == "textDocument/formatting" || method == "textDocument/rangeFormatting" {
+            if tokens.is_empty() {
+                return json!([]);
+            }
+            if method.ends_with("rangeFormatting") {
+                return assistance::format_range(src, &tokens, &params["range"]);
+            }
             return match tooling::formatted(src, &tokens) {
                 Ok(text) if text != *src => json!([{"range":span(src,0,src.len()),"newText":text}]),
                 _ => json!([]),
             };
         }
+        if method == "textDocument/documentSymbol" {
+            return json!(assistance::symbols(src, &tokens, uri, ""));
+        }
+        if method == "textDocument/codeAction" {
+            return self.fixes(uri, src, params);
+        }
+        if method == "textDocument/semanticTokens/full" {
+            return assistance::semantic(src, &tokens);
+        }
         let Some(p) = offset(src, &params["position"]) else {
             return Value::Null;
         };
         if method == "textDocument/completion" {
-            let mut items:Vec<_>=jaba_input::vocabulary().map(|(key,word)|json!({"label":word,"detail":key,"filterText":format!("{key} {word}"),"insertText":word,"kind":14})).collect();
+            let Some(prefix) = assistance::prefix(src, p) else {
+                return json!([]);
+            };
+            let mut items:Vec<_>=jaba_input::vocabulary().map(|(key,word)|json!({"label":word,"detail":key,"filterText":format!("{key} {word}"),"insertText":word,"kind":14,"sortText":format!("{}{}",if key==prefix{"0"}else{"2"},key),"documentation":assistance::help(word)})).collect();
             for t in declarations(&tokens).filter(|t| t.p < p).take(512) {
-                items.push(json!({"label":t.s,"kind":6}))
+                items.push(json!({"label":t.s,"kind":6,"sortText":format!("1{}",t.s)}))
             }
             return json!(items);
+        }
+        if method == "textDocument/signatureHelp" {
+            return assistance::signature(src, p);
         }
         let Some(word) = tokens
             .iter()
@@ -178,6 +203,15 @@ impl Server {
         else {
             return Value::Null;
         };
+        if let Some(answer) = self.local(method, params, uri, src, &tokens, word) {
+            return answer;
+        }
+        if method == "textDocument/hover" {
+            return json!({"contents":assistance::help(&word.s)});
+        }
+        if method != "textDocument/definition" {
+            return Value::Null;
+        }
         if let Some(target) = self.definition(uri, word.p) {
             return target;
         }
@@ -250,6 +284,26 @@ fn read(input: &mut impl BufRead) -> io::Result<Option<Value>> {
         .map(Some)
         .map_err(io::Error::other)
 }
+fn changed(old: &str, changes: &Value) -> Option<String> {
+    let mut text = old.to_owned();
+    for change in changes.as_array()? {
+        let new = change["text"].as_str()?;
+        if let Some(r) = change.get("range") {
+            let a = offset(&text, &r["start"])?;
+            let b = offset(&text, &r["end"])?;
+            if b < a {
+                return None;
+            }
+            text.replace_range(a..b, new);
+        } else {
+            text = new.into()
+        }
+        if text.len() > 4194304 {
+            return None;
+        }
+    }
+    Some(text)
+}
 fn publish(uri: &str, ds: Vec<Value>) -> io::Result<()> {
     send(
         json!({"jsonrpc":"2.0","method":"textDocument/publishDiagnostics","params":{"uri":uri,"diagnostics":ds}}),
@@ -266,11 +320,17 @@ pub fn run() -> io::Result<i32> {
         let uri = td["uri"].as_str().unwrap_or("");
         let result = match method {
             "initialize" => {
+                server.roots = params["workspaceFolders"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .filter_map(|f| path(f["uri"].as_str()?))
+                    .collect();
                 server.root = params["rootUri"]
                     .as_str()
                     .and_then(path)
                     .and_then(|p| p.canonicalize().ok());
-                json!({"capabilities":{"positionEncoding":"utf-16","textDocumentSync":1,"completionProvider":{},"definitionProvider":true,"documentFormattingProvider":true},"serverInfo":{"name":"Jaba","version":env!("CARGO_PKG_VERSION")}})
+                json!({"capabilities":{"positionEncoding":"utf-16","textDocumentSync":if params["capabilities"]["textDocument"]["synchronization"].is_object(){2}else{1},"completionProvider":{},"referencesProvider":true,"hoverProvider":true,"renameProvider":true,"codeActionProvider":true,"documentRangeFormattingProvider":true,"documentSymbolProvider":true,"workspaceSymbolProvider":true,"signatureHelpProvider":{"triggerCharacters":["(",",","،"]},"semanticTokensProvider":{"legend":{"tokenTypes":["variable","function","type"],"tokenModifiers":[]},"full":true},"definitionProvider":true,"documentFormattingProvider":true},"serverInfo":{"name":"Jaba","version":env!("CARGO_PKG_VERSION")}})
             }
             "exit" => return Ok(i32::from(!server.stopped)),
             "shutdown" => {
@@ -280,30 +340,55 @@ pub fn run() -> io::Result<i32> {
             "textDocument/didClose" | "textDocument/didOpen" | "textDocument/didChange" => {
                 if method.ends_with("Close") {
                     server.docs.remove(uri);
+                    server.versions.remove(uri);
                     publish(uri, vec![])?;
                 } else {
                     let data = if method.ends_with("Open") {
-                        &td["text"]
+                        td["text"].as_str().map(str::to_owned)
                     } else {
-                        &params["contentChanges"][0]["text"]
+                        changed(
+                            server.docs.get(uri).map_or("", String::as_str),
+                            &params["contentChanges"],
+                        )
                     };
-                    if let Some(text) = data.as_str() {
+                    if let Some(text) = data {
                         if text.len() > 4194304
                             || (server.docs.len() >= 64 && !server.docs.contains_key(uri))
                         {
                             return Err(io::Error::other("J6201 LSP"));
                         }
-                        server.docs.insert(uri.to_owned(), text.to_owned());
+                        if let Some(v) = td["version"].as_i64() {
+                            if method.ends_with("Change")
+                                && server.versions.get(uri).is_some_and(|old| *old >= v)
+                            {
+                                continue;
+                            }
+                            server.versions.insert(uri.into(), v);
+                        }
+                        server.docs.insert(uri.to_owned(), text);
                     }
                 }
+                let root = server.project_root(uri);
                 for (u, src) in &server.docs {
+                    if u != uri && (root.is_none() || root != server.project_root(u)) {
+                        continue;
+                    }
                     publish(u, server.diagnostics(u, src))?
                 }
                 continue;
             }
-            "textDocument/definition" | "textDocument/completion" | "textDocument/formatting" => {
-                server.features(method, params)
-            }
+            "workspace/symbol" => server.search(params["query"].as_str().unwrap_or_default()),
+            "textDocument/semanticTokens/full"
+            | "textDocument/hover"
+            | "textDocument/documentSymbol"
+            | "textDocument/signatureHelp"
+            | "textDocument/references"
+            | "textDocument/rename"
+            | "textDocument/codeAction"
+            | "textDocument/rangeFormatting"
+            | "textDocument/definition"
+            | "textDocument/completion"
+            | "textDocument/formatting" => server.features(method, params),
             _ => {
                 if !id.is_null() {
                     send(

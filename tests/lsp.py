@@ -63,6 +63,9 @@ with tempfile.TemporaryDirectory(prefix="پښتو ") as tmp:
             start=diag["range"]["start"]
             before=bad.encode()[:d["start"]].decode().splitlines()[-1]
             assert start=={"line":1,"character":len(before.encode("utf-16-le"))//2}
+            td={"textDocument":{"uri":uri}}
+            fixes=send("textDocument/codeAction",{**td,"range":diag["range"]},True)
+            assert fixes[0]["edit"]["documentChanges"][0]["edits"][0]["newText"]=="نوم",fixes
             good=bad.replace("نام","نوم")
             assert show(good,uri,True)==[]
             assert source.read_text()==bad
@@ -74,6 +77,27 @@ with tempfile.TemporaryDirectory(prefix="پښتو ") as tmp:
             assert any(it["label"]=="نوم" for it in choices)
             edits=send("textDocument/formatting",params,True)
             assert 'نوم = "👋"' in edits[0]["newText"]
+            assert "ليک" in send("textDocument/hover",params,True)["contents"]
+            assert len(send("textDocument/references",{**params,"context":{"includeDeclaration":True}},True))==2
+            assert len(send("textDocument/rename",{**params,"newName":"بل"},True)["documentChanges"][0]["edits"])==2
+            assert send("textDocument/rename",{**params,"newName":"x"},True) is None
+            assert send("textDocument/documentSymbol",td,True)[0]["name"]=="نوم"
+            assert send("workspace/symbol",{"query":"نوم"},True)[0]["location"]["uri"]==uri
+            assert send("textDocument/semanticTokens/full",td,True)["data"][:5]==[0,0,3,0,0]
+            assert send("textDocument/rangeFormatting",{**td,"range":{"start":{"line":0,"character":0},"end":{"line":1,"character":0}}},True)[0]["newText"]=='نوم = "👋"'
+            assert show('وليکه("walika") # walika',uri,True)==[]
+            for col in [9,21]:
+                assert send("textDocument/completion",{**td,"position":{"line":0,"character":col}},True)==[]
+            assert show('کار_وکړه f(a، b)\n    a + b\nوليکه(f(1، 2))',uri,True)==[]
+            assert send("textDocument/signatureHelp",{**td,"position":{"line":2,"character":11}},True)["activeParameter"]==1
+            shadow='x = 1\nکه سم نو\n    x: پوره شمېره = 2\n    وليکه(x)\nوليکه(x) # x'
+            assert show(shadow,uri,True)==[]
+            result=send("textDocument/rename",{**td,"position":{"line":3,"character":10},"newName":"y"},True)
+            assert sorted(e["range"]["start"]["line"] for e in result["documentChanges"][0]["edits"])==[2,3],result
+            send("textDocument/didChange",{"textDocument":{"uri":uri,"version":200},"contentChanges":[{"range":{"start":{"line":4,"character":6},"end":{"line":4,"character":7}},"text":"missing"}]})
+            assert recv()["params"]["diagnostics"][0]["code"]=="J1001"
+            send("textDocument/didChange",{"textDocument":{"uri":uri,"version":199},"contentChanges":[{"text":"x = 5"}]})
+            assert send("textDocument/documentSymbol",td,True)[0]["name"]=="x"
             close(uri)
             src=project/"src/main.jaba"
             assert show(src.read_text(),src.as_uri())==[]

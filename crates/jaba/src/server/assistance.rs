@@ -1,0 +1,286 @@
+//! Read-only assistance. Edits are returned to the client with document versions.
+use super::*;
+pub(super) fn prefix(src: &str, p: usize) -> Option<String> {
+    let line = src[..p].rsplit('\n').next()?;
+    let mut quote = None;
+    let mut escape = false;
+    for c in line.chars() {
+        if escape {
+            escape = false;
+            continue;
+        }
+        if let Some(q) = quote {
+            if c == '\\' {
+                escape = true
+            } else if c == q {
+                quote = None
+            }
+        } else if c == '#' {
+            return None;
+        } else if matches!(c, '"' | '\'') {
+            quote = Some(c)
+        }
+    }
+    quote.is_none().then(|| {
+        line.rsplit(|c| !unicode_ident::is_xid_continue(c))
+            .next()
+            .unwrap_or("")
+            .to_lowercase()
+    })
+}
+pub(super) fn help(word: &str) -> String {
+    let hint = jaba_input::vocabulary()
+        .find(|(_, w)| *w == word)
+        .map_or("", |(k, _)| k);
+    let example = match word {
+        "وليکه" => "Print · وليکه(\"سلام\")",
+        "که" => "Condition · که سم نو",
+        "ګنې" => "Fallback branch",
+        "وګوره" => "Match · وګوره ځواب",
+        "کار_وکړه" => "Function · کار_وکړه جمع(a، b)",
+        "جوړ_کړه" => "Record · جوړ_کړه کس",
+        "قرض" => "Borrow a value without moving it",
+        "انتقال" => "Move ownership",
+        _ => "",
+    };
+    format!("{word}  {hint}\n{example}").trim().into()
+}
+pub(super) fn signature(src: &str, p: usize) -> Value {
+    if prefix(src, p).is_none() {
+        return Value::Null;
+    }
+    let mut depth = 0;
+    for (i, c) in src[..p].char_indices().rev() {
+        match c {
+            ')' => depth += 1,
+            '(' if depth > 0 => depth -= 1,
+            '(' => {
+                let Some(name) = prefix(src, i) else { break };
+                let header = format!("کار_وکړه {name}(");
+                if let Some(line) = src.lines().find(|s| s.contains(&header)) {
+                    let label = line.trim();
+                    let count = label
+                        .split_once('(')
+                        .unwrap()
+                        .1
+                        .split(')')
+                        .next()
+                        .unwrap_or("")
+                        .split([',', '،'])
+                        .filter(|x| !x.is_empty())
+                        .map(|x| json!({"label":x.trim()}))
+                        .collect::<Vec<_>>();
+                    let n = src[i + 1..p]
+                        .matches([',', '،'])
+                        .count()
+                        .min(count.len().saturating_sub(1));
+                    return json!({"signatures":[{"label":label,"parameters":count}],"activeSignature":0,"activeParameter":n});
+                }
+                break;
+            }
+            _ => {}
+        }
+    }
+    Value::Null
+}
+pub(super) fn symbols(src: &str, ts: &[Token], uri: &str, q: &str) -> Vec<Value> {
+    declarations(ts).filter(|t|t.s.contains(q)).take(512).map(|t|{
+ let kind=if src[..t.p].ends_with("کار_وکړه "){12}else{13};
+ json!({"name":t.s,"kind":kind,"location":{"uri":uri,"range":span(src,t.p,end_name(src,t.p))}})
+ }).collect()
+}
+pub(super) fn semantic(src: &str, ts: &[Token]) -> Value {
+    let mut data = vec![];
+    let mut last = 0;
+    for t in declarations(ts).take(10000) {
+        let gap = &src[last..t.p];
+        let lines = gap.matches('\n').count();
+        let delta = gap.rsplit('\n').next().unwrap().encode_utf16().count();
+
+        let kind = if gap.ends_with("کار_وکړه ") {
+            1
+        } else if gap.ends_with("جوړ_کړه ") {
+            2
+        } else {
+            0
+        };
+        data.extend([
+            lines,
+            delta,
+            src[t.p..end_name(src, t.p)].encode_utf16().count(),
+            kind,
+            0,
+        ]);
+        last = t.p;
+    }
+
+    json!({"data":data})
+}
+pub(super) fn format_range(src: &str, ts: &[Token], r: &Value) -> Value {
+    let (Some(a), Some(b)) = (offset(src, &r["start"]), offset(src, &r["end"])) else {
+        return json!([]);
+    };
+    if b < a {
+        return json!([]);
+    }
+    let Ok(text) = tooling::formatted(src, ts) else {
+        return json!([]);
+    };
+    if text.lines().count() != src.lines().count() {
+        return json!([]);
+    }
+    let mut at = 0;
+    let mut edits = vec![];
+    for (line, new) in src.split_inclusive('\n').zip(text.lines()) {
+        let old = line.trim_end_matches(['\r', '\n']);
+        if at >= a && at + old.len() <= b && new != old {
+            edits.push(json!({"range":span(src,at,at+old.len()),"newText":new}))
+        }
+        at += line.len();
+    }
+    json!(edits)
+}
+impl Server {
+    pub(super) fn project_root(&self, uri: &str) -> Option<PathBuf> {
+        let file = path(uri)?;
+        let root = self
+            .roots
+            .iter()
+            .chain(self.root.iter())
+            .filter(|r| file.starts_with(r))
+            .max_by_key(|r| r.components().count())?;
+        file.parent()?
+            .ancestors()
+            .take_while(|dir| dir.starts_with(root))
+            .find(|dir| {
+                dir.join("jaba.toml")
+                    .symlink_metadata()
+                    .is_ok_and(|m| m.is_file())
+            })
+            .map(Path::to_owned)
+    }
+    pub(super) fn search(&self, q: &str) -> Value {
+        let mut hits = vec![];
+        for (uri, src) in &self.docs {
+            if let Ok((ts, _)) = jaba_source::scan(src) {
+                hits.extend(symbols(src, &ts, uri, q))
+            }
+            if hits.len() >= 512 {
+                break;
+            }
+        }
+        hits.truncate(512);
+        json!(hits)
+    }
+    fn edit(&self, uri: &str, edits: Vec<Value>) -> Value {
+        json!({"documentChanges":[{"textDocument":{"uri":uri,"version":self.versions.get(uri)},"edits":edits}]})
+    }
+    pub(super) fn fixes(&self, uri: &str, src: &str, params: &Value) -> Value {
+        let mut actions = vec![];
+        for d in self.diagnostics(uri, src) {
+            if d["code"] != "J1001"
+                || d["range"]["start"]["line"] != params["range"]["start"]["line"]
+            {
+                continue;
+            }
+            let Some(word) = d["data"][0]
+                .as_str()
+                .and_then(|s| s.split_once('«'))
+                .and_then(|(_, s)| s.split_once('»'))
+                .map(|(s, _)| s)
+            else {
+                continue;
+            };
+            let r = &d["range"];
+            if let (Some(a), Some(b)) = (offset(src, &r["start"]), offset(src, &r["end"])) {
+                let mut candidate = src.to_owned();
+                candidate.replace_range(a..b, word);
+                if !ident(word) || !self.diagnostics(uri, &candidate).is_empty() {
+                    continue;
+                }
+                let edit = self.edit(uri, vec![json!({"range":r,"newText":word})]);
+                actions.push(json!({"title":format!("سم کړه · {word}"),"kind":"quickfix","diagnostics":[d],"edit":edit}));
+            }
+        }
+        json!(actions)
+    }
+    pub(super) fn local(
+        &self,
+        method: &str,
+        params: &Value,
+        uri: &str,
+        src: &str,
+        ts: &[Token],
+        word: &Token,
+    ) -> Option<Value> {
+        let ast = jaba_syntax::parse(ts.to_vec()).ok()?;
+        let (ir, index) = jaba_check::check_index(&ast).ok()?;
+        for (id, uses) in index {
+            let mut sites = vec![];
+            for (at, name) in uses {
+                if let Some(t) = ts[ts.partition_point(|t| t.p < at)..]
+                    .iter()
+                    .take_while(|t| t.s != "<nl>")
+                    .find(|t| t.s == name)
+                {
+                    sites.push(t.p)
+                }
+            }
+            if !sites.contains(&word.p) {
+                continue;
+            }
+            let range = |p| span(src, p, end_name(src, p));
+            let location = |p| json!({"uri":uri,"range":range(p)});
+            let first = sites[0];
+            sites.sort_unstable();
+            sites.dedup();
+            return Some(match method {
+                "textDocument/definition" => location(first),
+                "textDocument/references" => json!(
+                    sites
+                        .iter()
+                        .filter(|&&p| p != first || params["context"]["includeDeclaration"] == true)
+                        .map(|&p| location(p))
+                        .collect::<Vec<_>>()
+                ),
+                "textDocument/hover" => {
+                    use jaba_ir::*;
+                    let ty = match ir.types[id] {
+                        INT => "پوره شمېره",
+                        BOOL => "هو_نه",
+                        TEXT => "ليک",
+                        CHAR => "حرف",
+                        DECIMAL => "اعشاري شمېره",
+                        t if t & ARRAY != 0 => "لړۍ",
+                        _ => "قسم",
+                    };
+                    json!({"contents":format!("{} · {ty}",word.s),"range":range(word.p)})
+                }
+                "textDocument/rename" => {
+                    let name = params["newName"].as_str()?;
+                    if jaba_input::vocabulary().any(|(_, w)| {
+                        w == name && matches!(w, "سم" | "ناسم" | "غلط" | "رښتيا" | "دروغ" | "صحيح")
+                    }) || !ident(name)
+                        || ts.iter().any(|t| t.s == name)
+                        || src.contains(&format!("{{{}", word.s))
+                        || self.project_root(uri).is_some()
+                    {
+                        return None;
+                    }
+                    let mut candidate = src.to_owned();
+                    let mut edits = vec![];
+                    for &p in sites.iter().rev() {
+                        candidate.replace_range(p..end_name(src, p), name);
+                        edits.push(json!({"range":range(p),"newText":name}));
+                    }
+                    if !self.diagnostics(uri, &candidate).is_empty() {
+                        return None;
+                    }
+                    self.edit(uri, edits)
+                }
+                _ => Value::Null,
+            });
+        }
+        None
+    }
+}
