@@ -667,3 +667,12 @@ dialog pre {
     display: none;
   }
 }
+@media (max-width: 400px) {
+  header .wrap, nav, .tools, .status, .row { flex-wrap: wrap; height: auto; }
+  header .wrap { min-height: 62px; }
+  .tools, .picker, aside, .panel { min-width: 0; }
+  .tools #run, .tools #stop { padding-inline: 7px; }
+  .tools #run svg { display: none; }
+  .tools button { min-width: 60px; }
+  .status { min-height: 40px; }
+}
