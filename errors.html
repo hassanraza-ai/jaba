@@ -4,8 +4,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Errors · Jaba</title>
 <link rel="stylesheet" href="guide.css">
-<header><a href="index.html" class="brand">ژبه &nbsp; Jaba</a><small>0.1.0 &nbsp; / &nbsp; Preview</small></header>
-<nav aria-label="Guide"><a href="index.html">Start</a><a href="input.html">Keyboard</a><a href="learn.html">Lessons</a><a href="reference.html">Reference</a><a href="errors.html" aria-current="page">Errors</a><a href="development.html">Build</a></nav>
+<header><a href="index.html" class="brand">ژبه &nbsp; Jaba</a><small>v0.6.0</small></header>
+<nav aria-label="Guide"><a href="index.html">Start</a><a href="input.html">Keyboard</a><a href="learn.html">Lessons</a><a href="reference.html">Reference</a><a href="interop.html">Interop</a><a href="errors.html" aria-current="page">Errors</a><a href="development.html">Build</a></nav>
 <label for="q">Search · لټون</label>
 <input id="q" type="search" placeholder="J1001, وليکه, walika">
 <ul id="results" aria-live="polite"></ul>
@@ -85,7 +85,7 @@
 </tr>
 <tr>
 <td>J4001, J4002</td>
-<td>Use a one-dimensional array and whole numbers in this preview</td>
+<td>Use a one-dimensional array and whole numbers for indices</td>
 </tr>
 <tr>
 <td>J5001, J5002, J5003</td>
@@ -103,7 +103,24 @@
 </table>
 <h2 id="more-detail">More detail</h2>
 <p>Append <code>--diagnostics=beginner</code> for examples, <code>normal</code> for the default explanation, <code>expert</code> for one line or <code>machine</code> for JSON lines on stderr. Machine schema 1 uses a half-open UTF-8 byte range, one-based line and scalar column, severity, related location and suggestions. A terminal may visually reorder text. Compare logical positions using <code>:tokens</code>.</p>
-<p>Exit status 0 means success, 1 rejected source, 2 a command or system tool problem, 3 a program fault and 4 an internal failure. Missing <code>clang-18</code> prevents building. A missing <code>libjaba_runtime.a</code> means the compiler installation is incomplete. Keep compiler and runtime versions together.</p></main>
+<p>Exit status 0 means success, 1 rejected source, 2 a command or system tool problem, 3 a program fault and 4 an internal failure. Missing <code>clang-18</code> prevents building. A missing <code>libjaba_runtime.a</code> means the compiler installation is incomplete. Keep compiler and runtime versions together.</p>
+<h2 id="development-build-matching-and-fields">Development build · matching and fields</h2>
+<p>J2021 reports the wrong set of constructor arguments. J2025 points to a private field and its declaration. J2028 marks a duplicate arm, J2029 reports the expected number of payload names, and J2030 lists every missing alternative. Match all cases, even if one seems unlikely.</p>
+<h2 id="development-build-results-and-options">Development build · results and options</h2>
+<p>J2031 asks for the missing type of a failure or an absence. J2032 reports that an option was used where a result was expected, or the reverse. J2033 means an early return cannot pass the failure to the enclosing function. Check the error type in its return annotation or use a complete match. J2034 means an outcome may be dropped without handling. Check every branch that reaches the end of its scope.</p>
+<h2 id="development-build-decimals">Development build · decimals</h2>
+<p>J2035 means a decimal literal has more than six fractional digits. J5006 means an operation needs rounding, the precision is outside 0–6, or the rounding name is invalid. Try <code>اعشاري_تقسيم(1.0، 3.0، 2، "نږدې")</code> for a two-place quotient. Invalid constant arithmetic is diagnosed at compile time with J2010.</p>
+<h2 id="development-build-borrowing-and-traits">Development build · borrowing and traits</h2>
+<p>J3004 asks you to bind a reference directly to an existing name. For J3005 check that the original value is mutable. J3006 reports access while another reference is still needed. Finish using that reference before the conflicting operation, or take an independent copy with <code>نقل</code>.</p>
+<p>J2040 marks duplicate type parameters or a naming conflict. J2041 points to an unknown trait. J2042 reports a repeated implementation. For J2043 compare each method's name, parameters, ownership and result with its declaration. J2044 names a missing method. For J2045 compare the number of type arguments in brackets with the generic function declaration. J2046 means the chosen type needs an implementation of the required trait. J4012 limits expansion of generic functions. Check recursive calls for ever-growing type arguments.</p>
+<h2 id="projects-and-modules">Projects and modules</h2>
+<p>J6010 means an import or module name is malformed. Separate names with a single dot. J6011 finds a cycle. Move shared definitions into a third module that both files can import. J6015 asks for an exported module whose full name matches its path. J6016 reports a name collision. Use <code>په_نوم</code> to choose a different name. For J6017 check the exact path and file extension. J6018 reports a missing or private member. J6019 keeps executable statements in the entry file.</p>
+<h2 id="external-code">External code</h2>
+<p>J6300 indicates an invalid foreign table. Check the symbol, interpreter, timeout and manifest types. For J6301, compare the arguments with the declaration. The message includes the Pashto alias and external symbol. J6302 requires a public function in the entry file. J6303 protects an existing output folder. Choose an unused directory after <code>-o</code>. J6304 identifies an unsupported exported type. See the <a href="interop.html">adapter guide</a> for the supported values.</p>
+<h2 id="task-checks">Task checks</h2>
+<p>J3100 requires a named function call inside <code>بې_انتظاره</code>. J3101 requires an integer result. J3102 identifies an unsupported argument crossing the task boundary. J3103 means a task handle would leave the function that owns it. Await the task in that function and return its result. J3001 also catches a second await after the handle was consumed.</p>
+<p>J3104 means a guard would be copied, borrowed or moved outside its protected block. J3105 means a read or write needs the guard from <code>تالا_کړه</code>. Use the name after <code>په_نوم</code>. A guard released with <code>خلاص_کړه</code> cannot be used again (J3001).</p>
+<p>J3106 points to a possible suspension or nested lock while a guard is live. Move that operation after the block or release the guard on every path leading to it. J3108 points to an exclusive reference passed to another task. Pass an independent value, a channel or a <a href="reference.html#shared-counters">protected counter</a>.</p></main>
 <footer>ژبه · <a href="https://github.com/hassanraza-ai/jaba">GitHub</a> &nbsp; / &nbsp; Ubuntu 24.04 x86-64</footer>
 <script src="index-data.js"></script>
 <script src="guide.js"></script>

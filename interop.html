@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interop · Jaba</title>
+<link rel="stylesheet" href="guide.css">
+<header><a href="index.html" class="brand">ژبه &nbsp; Jaba</a><small>v0.6.0</small></header>
+<nav aria-label="Guide"><a href="index.html">Start</a><a href="input.html">Keyboard</a><a href="learn.html">Lessons</a><a href="reference.html">Reference</a><a href="interop.html" aria-current="page">Interop</a><a href="errors.html">Errors</a><a href="development.html">Build</a></nav>
+<label for="q">Search · لټون</label>
+<input id="q" type="search" placeholder="J1001, وليکه, walika">
+<ul id="results" aria-live="polite"></ul>
+<main><h1 id="calling-across-languages">Calling across languages</h1>
+<p>A teacher has three scores, 12, 15 and 12. The examples in <code>examples/bridge</code> use the same arithmetic mean, 13, in Jaba, C and Rust. These instructions target the Linux x86-64 v0.6.0 build with Clang 18 and Rust 1.88.</p>
+<h2 id="call-jaba-from-c-or-rust">Call Jaba from C or Rust</h2>
+<p>From the source or installed package directory, choose an unused destination.</p>
+<pre><code class="language-sh">jaba jor kra examples/bridge/api.jaba --library --release -o classroom
+cat classroom/jaba.json
+clang-18 -std=c17 -Iclassroom examples/bridge/caller.c -Lclassroom -ljaba -Wl,-rpath,&quot;$PWD/classroom&quot; -o caller
+./caller
+JABA_LIB=&quot;$PWD/classroom&quot; rustc --edition=2024 examples/bridge/caller.rs -L native=classroom -o rust-caller
+LD_LIBRARY_PATH=&quot;$PWD/classroom&quot; ./rust-caller
+</code></pre>
+<p>Both programs exit silently when all their assertions pass. Use <code>ښکاره کار_وکړه</code> to export a function from the entry file. The generated <code>jaba.json</code> maps each source name to a numbered symbol. Regenerate clients with the library whenever function order changes. Import declarations from <code>jaba.h</code> or <code>bindings.rs</code>. Keep <code>libjaba.so</code> next to the mapping. Loading the library does not execute top-level statements.</p>
+<h2 id="call-c-or-rust-from-jaba">Call C or Rust from Jaba</h2>
+<p>Create a project with <code>jaba naway school</code>. In the parent directory, build <strong>one</strong> trusted adapter. The C version needs the header from the previous step.</p>
+<pre><code class="language-sh">clang-18 -std=c17 -fPIC -shared -Iclassroom examples/bridge/adapter.c -o school/adapter.so
+</code></pre>
+<p>For the Rust version, use this command instead.</p>
+<pre><code class="language-sh">rustc --edition=2024 --crate-type=cdylib examples/bridge/adapter.rs -o school/adapter.so
+</code></pre>
+<p>Append the declaration to <code>school/jaba.toml</code>. Use a quoted Pashto alias and the actual foreign symbol.</p>
+<pre><code class="language-toml">[foreign.&quot;اوسط&quot;]
+library = &quot;adapter.so&quot;
+symbol = &quot;class_mean&quot;
+params = [&quot;ints&quot;]
+result = &quot;decimal&quot;
+</code></pre>
+<p>Replace <code>school/src/main.jaba</code> with the following program.</p>
+<pre><code class="language-text">وګوره اوسط([12، 15، 12])
+    کامياب(v)
+        وليکه(v)
+    غلطي(e)
+        وليکه(e)
+</code></pre>
+<p>Run <code>cd school</code> and <code>jaba wachalawa</code>. Expect <code>13.0</code>. Change the list to <code>[]</code> and expect a checked failure containing the file position, alias, symbol and library path. Both sample adapters truncate fractional millionths. The C example accepts classroom marks from 0 through 100. The Rust adapter contains arithmetic panics inside its boundary.</p>
+<p>Only declare reviewed native code. It runs with the program's permissions. Checking and compiling leave the adapter unloaded. The compiler resolves the library path relative to the project directory and records its absolute location. Rebuild after moving the project.</p>
+<h2 id="version-1-value-contract">Version 1 value contract</h2>
+<table>
+<thead>
+<tr>
+<th>Manifest</th>
+<th>Tag</th>
+<th>Representation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>int</td>
+<td>1</td>
+<td>Signed 64-bit integer</td>
+</tr>
+<tr>
+<td>bool</td>
+<td>2</td>
+<td>Zero or one</td>
+</tr>
+<tr>
+<td>text</td>
+<td>4</td>
+<td>UTF-8 with a byte count, including any embedded zeros</td>
+</tr>
+<tr>
+<td>ints</td>
+<td>5</td>
+<td>Signed 64-bit elements with an element count</td>
+</tr>
+<tr>
+<td>decimal</td>
+<td>8</td>
+<td>Signed 64-bit count of millionths</td>
+</tr>
+</tbody>
+</table>
+<p>A native caller can also supply raw bytes (tag 9) for an integer list. Tag 0 means no return value. The mapping's wrapper field is 0 for an ordinary result, 1 for a checked result with a text error, or 2 for an option. A call returns status 0 for success, 1 for bad input, 2 for a type error, 3 for invalid UTF-8, 10 for a checked failure, 11 for absence or a 5000-series runtime fault.</p>
+<p>The caller owns and borrows out the arguments for one synchronous call. Provide aligned, initialized memory for the declared range. Only zero-length buffers may use a null data pointer. Limit each buffer to 16 MiB. The recipient copies values. Always return the output slot to the producer's <code>jaba_v1_release</code> exactly once, including on failure. Never release inputs or retain returned pointers after release. Keep handles private to the adapter. Do not unwind, call back into Jaba or share slots between threads.</p>
+<h2 id="call-jaba-from-python">Call Jaba from Python</h2>
+<p>Use Python 3.10 or newer in the 3.x series with its standard <code>ctypes</code> module. The tests run on CPython 3.12. Run Python from the directory containing the generated <code>classroom</code> folder.</p>
+<pre><code class="language-python">import classroom
+
+print(classroom.mean([12, 15, 12]))
+print(classroom.echo(&quot;پښتو&quot;))
+try:
+    classroom.mean([])
+except ValueError as error:
+    print(error)
+</code></pre>
+<p>Expect <code>13.000000</code>, <code>پښتو</code> and <code>empty</code>. Checked failures become <code>ValueError</code>, absence becomes <code>None</code>, and runtime faults raise <code>RuntimeError</code>. For names that collide with Python attributes, use <code>classroom.functions["name"]</code>. Decimal inputs accept an integer or an exact <code>decimal.Decimal</code> with at most six significant fractional places. Use lists of signed integers or bytes for the <code>ints</code> type. The wrapper copies results and releases the native slot even if conversion fails.</p>
+<h2 id="call-python-from-jaba">Call Python from Jaba</h2>
+<p>From the parent directory copy <code>examples/bridge/adapter.py</code> to <code>school/adapter.py</code>. Replace the existing foreign table with this one.</p>
+<pre><code class="language-toml">[foreign.&quot;اوسط&quot;]
+python = &quot;python3&quot;
+library = &quot;adapter.py&quot;
+symbol = &quot;class_mean&quot;
+params = [&quot;ints&quot;]
+result = &quot;decimal&quot;
+timeout_ms = 5000
+</code></pre>
+<p>Run the earlier <code>اوسط</code> example. It prints <code>13.0</code>. Empty input reports <code>ValueError</code> at the Jaba call site. To use a virtual environment, set <code>python = ".venv/bin/python"</code>. Install any dependencies into that environment. Plain executable names use PATH. Paths with a directory are relative to the project. The worker runs with <code>-I -B</code>, loads the specified file and suppresses printed output. Return values explicitly. Require Python only for programs that call this adapter.</p>
+<p>Batch many scores in a single call. Each call starts a new process, so module globals do not persist. Allow 1 through 60000 milliseconds per call, with 5000 as the default. The binary request including framing and the response payload may each occupy up to 16 MiB. The worker reports missing imports, exceptions, timeouts and abnormal exits as checked failures. The deadline covers the direct worker. Use only trusted modules. They have normal user permissions and may start independent processes.</p></main>
+<footer>ژبه · <a href="https://github.com/hassanraza-ai/jaba">GitHub</a> &nbsp; / &nbsp; Ubuntu 24.04 x86-64</footer>
+<script src="index-data.js"></script>
+<script src="guide.js"></script>
+</html>

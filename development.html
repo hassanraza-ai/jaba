@@ -4,13 +4,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Build · Jaba</title>
 <link rel="stylesheet" href="guide.css">
-<header><a href="index.html" class="brand">ژبه &nbsp; Jaba</a><small>0.1.0 &nbsp; / &nbsp; Preview</small></header>
-<nav aria-label="Guide"><a href="index.html">Start</a><a href="input.html">Keyboard</a><a href="learn.html">Lessons</a><a href="reference.html">Reference</a><a href="errors.html">Errors</a><a href="development.html" aria-current="page">Build</a></nav>
+<header><a href="index.html" class="brand">ژبه &nbsp; Jaba</a><small>v0.6.0</small></header>
+<nav aria-label="Guide"><a href="index.html">Start</a><a href="input.html">Keyboard</a><a href="learn.html">Lessons</a><a href="reference.html">Reference</a><a href="interop.html">Interop</a><a href="errors.html">Errors</a><a href="development.html" aria-current="page">Build</a></nav>
 <label for="q">Search · لټون</label>
 <input id="q" type="search" placeholder="J1001, وليکه, walika">
 <ul id="results" aria-live="polite"></ul>
 <main><h1 id="build-and-test">Build and test</h1>
-<p>Use Ubuntu 24.04 x86-64, rustup, Clang 18, build-essential, Python 3 with venv, GNU time and Valgrind. Run the following from the repository root. The first commands download pinned dependencies.</p>
+<p>Use Ubuntu 24.04 x86-64, rustup, Clang 18, build-essential, Python 3 with venv, GNU time, Valgrind, OpenSSL and the fonts-dejavu-core and fonts-noto-core packages. Run the following from the repository root. The first commands download pinned dependencies.</p>
 <pre><code class="language-sh">cargo fetch --locked
 python3 -m venv /tmp/jaba-docs
 . /tmp/jaba-docs/bin/activate
@@ -24,7 +24,225 @@ jaba wachalawa examples/score.jaba
 <h2 id="review-a-candidate">Review a candidate</h2>
 <p>Build the guide first. Run <code>scripts/package.sh</code> on a clean checkout with a populated Cargo cache. Use <code>scripts/review.sh</code> to extract the archive to a fresh directory and rerun the CLI, examples and memory checks. Preserve its checksum alongside the build revision and tool versions. Packaging and review are local operations. Tagging, publication and GitHub Pages deployment require a separate release decision.</p>
 <h2 id="scope">Scope</h2>
-<p>The Rust scanner, parser and type checker produce typed control flow. The backend emits private C17 source and links a Rust static runtime. Text and array handles share immutable backing storage using reference counts. Compiler checks control moves and arrange cleanup. The preview has no general-purpose garbage collector or stable foreign ABI. Runtime limits and diagnostics remain under review.</p></main>
+<p>The Rust scanner, parser and type checker produce typed control flow. The backend emits private C17 source and links a Rust static runtime. Text and array handles share immutable backing storage using reference counts. Compiler checks control moves and arrange cleanup. Jaba v0.6.0 supports a versioned foreign interface. Its first Linux implementation remains experimental. Runtime limits and diagnostics remain under review.</p>
+<h2 id="add-a-library-to-your-project">Add a library to your project</h2>
+<p>Inside a new project, create <code>vendor/math/src</code>. Save the following as <code>vendor/math/jaba.toml</code>.</p>
+<pre><code class="language-toml">[package]
+name = &quot;math&quot;
+version = &quot;1.0.0&quot;
+compiler = &quot;0.6.0&quot;
+entry = &quot;src/lib.jaba&quot;
+</code></pre>
+<p>Save this library in <code>vendor/math/src/lib.jaba</code>.</p>
+<pre><code class="language-text">ښکاره برخه math
+ښکاره کار_وکړه twice(x: پوره شمېره)
+    x + x
+</code></pre>
+<p>Write <code>راوړه math</code> and then <code>وليکه(math.twice(6))</code> on separate lines in the project's <code>src/main.jaba</code>. Run the commands below. The last command prints 12.</p>
+<pre><code class="language-sh">jaba shamil_ka math --path vendor/math --version '^1'
+jaba wagora --locked --offline
+jaba wachalawa --locked --offline
+</code></pre>
+<p>Keep <code>jaba.toml</code>, <code>jaba.lock</code> and the local library in version control. Change the library, then run <code>jaba تازه_کړه --offline</code> to refresh its checksum. Remove the import and call before using <code>jaba لرې_کړه math</code> to remove the dependency.</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Roman input</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>شامل_کړه</code></td>
+<td><code>shamil_ka</code></td>
+<td>Add a named library</td>
+</tr>
+<tr>
+<td><code>لرې_کړه</code></td>
+<td><code>lare_ka</code></td>
+<td>Remove it</td>
+</tr>
+<tr>
+<td><code>تازه_کړه</code></td>
+<td><code>taza_ka</code></td>
+<td>Refresh the lock and cache</td>
+</tr>
+<tr>
+<td><code>خپور_کړه</code></td>
+<td><code>khpor_ka</code></td>
+<td>Preview the files for publication</td>
+</tr>
+</tbody>
+</table>
+<p>For a GitHub package use <code>--github owner/repo --rev main</code> instead of a path. For a registry package set <code>JABA_REGISTRY</code> to a compatible HTTPS registry or local mirror and give the version requirement. Remote operations use Python 3.11 or newer. Jaba has no default hosted registry yet. Cache files live under <code>JABA_CACHE</code> or <code>~/.cache/jaba</code>.</p>
+<p>J6025 means the lock is missing or stale. J6026 identifies a missing cached package. J6028 shows which two requirements conflict. J6029 means the cached source changed. Restore trusted copies of the dependencies before building again. Review lock changes before running third-party code.</p>
+<h2 id="a-terminal-workflow-without-an-editor-plugin">A terminal workflow without an editor plugin</h2>
+<p>Try the following inside <code>examples/school</code> from the release archive or checkout.</p>
+<pre><code class="language-sh">jaba singar_ka --check
+jaba kara_ka
+jaba wazmoya
+jaba sanaduna
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Pashto command</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>سينګار_کړه</code></td>
+<td>Format source in place. Add <code>--check</code> for a read-only check that lists files needing changes</td>
+</tr>
+<tr>
+<td><code>کره_کړه</code></td>
+<td>Lint source. J6101 asks for a documentation comment on a public declaration. J6102 identifies a mutable binding with no apparent update</td>
+</tr>
+<tr>
+<td><code>وازمويه</code></td>
+<td>Run trusted tests in file order using the project's modules and dependencies. An optional <code>.stdout</code> file gives the exact expected output, including the last newline</td>
+</tr>
+<tr>
+<td><code>سندونه</code></td>
+<td>Generate <code>jaba-api/index.html</code> from public signatures and preceding <code>##</code> documentation comments. Open the file locally in any browser</td>
+</tr>
+</tbody>
+</table>
+<p>The formatter adjusts spacing around common operators, trims trailing spaces and adds a final newline. It compares the tokens before writing. It leaves indentation, quoted text and the original digit family intact. Pass a single file to format, lint or document only that file. The linter looks at spellings and later assignments, so it cannot always distinguish variables with the same name in different scopes. Use <code>jaba wagora</code> for full type and ownership checks.</p>
+<p>To test a new case, create <code>tests/bonus.jaba</code> with an import and a call. Put the expected output in <code>tests/bonus.stdout</code>. An unexpected result, compile failure or runtime error fails the suite. The test command executes native code with your permissions. Only run projects you trust.</p>
+<h2 id="use-an-optional-language-server">Use an optional language server</h2>
+<p>Configure a compatible editor to start <code>jaba khidmatgar</code> or <code>jaba خدمتګار</code> over standard input and output. Associate it with UTF-8 files ending in <code>.jaba</code>. Choose the folder containing <code>jaba.toml</code> as the workspace root for project checking. The server reads the existing package lock without fetching dependencies.</p>
+<p>The server checks complete buffers on open and change, including unsaved edits. It reports compiler codes with UTF-16 positions, suggests Roman spellings and Pashto keywords, follows imported declarations and returns formatter edits. The client chooses when to apply edits. Local navigation uses declaration spellings and can choose the wrong declaration when multiple scopes reuse a name. A module outside the entry's import graph receives single-file checking.</p>
+<p>To compare a saved file against the terminal, use <code>jaba wagora file.jaba --diagnostics=machine</code>. For a project, omit the path. An editor line starts at zero. The terminal displays one-based lines and columns and includes the UTF-8 byte range. A character such as 👋 occupies two UTF-16 code units. Compare the highlighted text and diagnostic code.</p>
+<h2 id="debug-a-program-in-the-terminal">Debug a program in the terminal</h2>
+<p>Run <code>jaba palatana examples/score.jaba</code> or <code>jaba پلټنه examples/score.jaba</code>. Omit the path to debug the current project. The compiler checks the source, builds a temporary native executable and stops before the first statement. Try the following commands one at a time.</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What to expect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>b 6</code></td>
+<td>Set a breakpoint on line 6 of the current file. Use <code>b حساب.jaba:8</code> to select another file.</td>
+</tr>
+<tr>
+<td><code>c</code></td>
+<td>Continue to line 6.</td>
+</tr>
+<tr>
+<td><code>p نوم</code></td>
+<td>Inspect the current name. It should be حسن.</td>
+</tr>
+<tr>
+<td><code>s</code></td>
+<td>Step into the calculation on line 3.</td>
+</tr>
+<tr>
+<td><code>p نمرې</code></td>
+<td>Read the parameter value 16.</td>
+</tr>
+<tr>
+<td><code>ګام</code></td>
+<td>Step back to the caller at line 7.</td>
+</tr>
+<tr>
+<td><code>وښيه ټول</code></td>
+<td>Read the computed total 18.</td>
+</tr>
+<tr>
+<td><code>دوام</code></td>
+<td>Continue until the program prints حسن — 18 and exits.</td>
+</tr>
+</tbody>
+</table>
+<p>Use <code>clear</code> or <code>لرې</code> to remove breakpoints, <code>q</code> or <code>بس</code> to quit and <code>?</code> for help. The debugger accepts <code>ودرېږه</code> for <code>b</code>. Breakpoints stop at executable statements on the main thread. Inspect live local values and parameters in the current function. Lists show up to 20 items. Inspection is read-only. Debugger prompts use stderr. Commands and program input share stdin, so enter commands only at the debugger prompt. Debugging executes your code with the same privileges as running it.</p>
+<h2 id="try-expressions">Try expressions</h2>
+<p>Start <code>jaba tamreen</code> or <code>jaba تمرين</code>. Enter each line separately. The second line prints 39 and the last line prints 13.</p>
+<pre><code class="language-text">نمرې = [12، 15، 12]
+مجموعه(نمرې)
+مجموعه(نمرې) / اوږدوالے(نمرې)
+</code></pre>
+<p>Use <code>:begin</code> and <code>:end</code> for an indented block. Enter a function definition separately from calls. For example, enter these lines in the same session to print 17.</p>
+<pre><code class="language-text">:begin
+کار_وکړه زياتول(n: پوره شمېره) -&gt; پوره شمېره
+    n + 2
+:end
+زياتول(15)
+</code></pre>
+<p>Use <code>:reset</code> to clear the session and <code>:quit</code> to exit. The Pashto forms are <code>:پيل</code>, <code>:ختم</code>, <code>:بيا</code> and <code>:بس</code>. Each executable submission compiles to a new native program. Earlier calls run only once. Whole numbers, decimals, text, characters, Booleans and flat lists survive successful submissions up to 16 MiB of encoded state. Moving a value removes the old binding. Errors keep the previous values. Effects outside the session, such as file writes, still happen. Program stdin is closed. Use a source file for interactive input, references across statements in separate submissions, user-defined record state and task handles.</p>
+<h2 id="upgrade-an-older-project">Upgrade an older project</h2>
+<p>Run <code>jaba badlawal</code> or <code>jaba بدلول</code> in its root to see proposed edits without writing. A project with dependencies needs its offline cache and a valid lock. Review the preview and select a rule.</p>
+<ul>
+<li><code>jaba badlawal --apply compiler</code> updates the required compiler version in the manifest and refreshes the existing lock's manifest digest. Package versions stay pinned.</li>
+<li><code>jaba badlawal --apply bool</code> optionally standardizes Boolean literals under <code>src</code> to <code>سم</code> and <code>ناسم</code>. All approved spellings remain valid. Strings and comments are preserved.</li>
+<li><code>jaba badlawal --apply all</code> selects both rules.</li>
+</ul>
+<p>The tool checks the candidate entry and its imports in memory before writing. Keep changes under version control and rerun <code>jaba wazmoya</code> to check project-specific behavior.</p>
+<h2 id="optional-editor-and-browser">Optional editor and browser</h2>
+<p>The VS Code extension starts <code>jaba khidmatgar</code> for completion, diagnostics, formatting and definitions. See <code>editors/vscode/README.md</code> for local packaging. The six command-palette actions launch the same tools used in the terminal.</p>
+<p>To try the classroom playground locally, run these commands from a source checkout.</p>
+<pre><code class="language-sh">rustup target add wasm32-unknown-unknown
+cargo fetch --manifest-path playground/engine/Cargo.toml --locked
+scripts/playground.sh
+python3 -m http.server 8000 --bind 127.0.0.1 --directory dist/playground
+</code></pre>
+<p>Open the loopback address shown in the terminal. Choose an example, edit it and press Ctrl+Enter. Download the source as <code>lesson.jaba</code> and run <code>jaba wachalawa lesson.jaba</code> locally. Your edits stay in the browser. The page needs an HTTP server only to load its static files.</p>
+<p>The browser shares Jaba's scanner, parser, type checker and ownership checks. A fresh WebAssembly worker interprets the checked instructions for each run. It supports the four lessons, scalar arithmetic, text, arrays, control flow and ordinary functions. J6502 means an operation needs native Jaba, including file or network access, tasks and foreign calls. J6501 indicates that the exercise exceeded its limits or the worker stopped. The page allows up to 64 KiB of source and output each, 64 MiB of WebAssembly memory, a 200,000-step budget, 96 call frames and three seconds per run.</p>
+<h2 id="optional-library-lab">Optional library lab</h2>
+<p>Use a writable copy of <code>examples/lab</code>. These examples were tested on Linux x86-64 with CPython 3.12. From the repository root, run the following with the v0.6.0 compiler on PATH. Use the Ubuntu package <code>fonts-noto-core</code> for the report. Set <code>JABA_REPORT_FONT</code> to a Naskh font file to change the typeface.</p>
+<pre><code class="language-sh">python3 -m venv /tmp/jaba-providers
+. /tmp/jaba-providers/bin/activate
+pip install -r examples/lab/requirements.txt
+cd examples/lab
+jaba jor kra --release
+./lab matrix
+./lab model
+./lab report
+</code></pre>
+<p>Keep the provider files in place. The binary records the adapter path. A Python worker imports only the dependencies for your selected command. To install offline, prepare wheels in advance and use <code>pip install --no-index --find-links /path/to/wheels -r requirements.txt</code> in the lab directory.</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Expected behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>./lab hmac</code></td>
+<td>Computes the public HMAC-SHA-256 test case from RFC 4231 §4.2 with the standard Python provider. The embedded key is public test data.</td>
+</tr>
+<tr>
+<td><code>./lab matrix</code></td>
+<td>Prints 11 · 11 · 4. Native vector arithmetic and the first cell of a NumPy matrix product agree. Try <code>./lab mismatch</code> to see the dimension error.</td>
+</tr>
+<tr>
+<td><code>./lab report</code></td>
+<td>Creates a new <code>report</code> directory with a raster PDF and a right-to-left workbook with a sum of 39. Refuses an existing directory.</td>
+</tr>
+<tr>
+<td><code>./lab image input.png</code></td>
+<td>Prints dimensions and color mode and creates <code>gray.png</code>. Use a local PNG or JPEG of at most 16 million pixels.</td>
+</tr>
+<tr>
+<td><code>./lab model</code></td>
+<td>Loads the included two-input ONNX regression and prints 13.5. Try <code>./lab shape</code> to see both expected and supplied dimensions.</td>
+</tr>
+<tr>
+<td><code>./lab web 8123</code></td>
+<td>Opens a short-lived demonstration on the loopback interface. Visit the root page and submit a Pashto name or run <code>./lab send 8123 حسن</code> in another terminal. One submission ends the example.</td>
+</tr>
+</tbody>
+</table>
+<p>Use the separate <a href="reference.html#optional-windows-and-audio-devices">window example</a> to practice Latin-keyboard completion. The project source includes provider comparisons and license notes in <code>plan/extensions.md</code>.</p>
+<h2 id="other-desktop-source-builds">Other desktop source builds</h2>
+<p>The desktop matrix passed on Windows Server 2025 x64 and macOS 15 Intel. Install the pinned Rust toolchain and Python 3.10 or newer for the Python checks. On macOS use Apple Clang from the developer tools. On Windows use the Rust MSVC target and LLVM Clang in the x64 Visual Studio developer prompt with the Windows SDK loaded. Run <code>cargo build --workspace --release --locked</code>. Keep the static runtime next to the compiler. The Windows files are <code>jaba.exe</code> and <code>jaba_runtime.lib</code>. The macOS files are <code>jaba</code> and <code>libjaba_runtime.a</code>.</p>
+<p>Windows builds append <code>.exe</code> to executable paths that lack it. Shared library bundles use <code>jaba.dll</code> and its import library on Windows, <code>libjaba.dylib</code> on macOS and <code>libjaba.so</code> on Linux. Recompile a bundle on its target platform. The Linux archive and optional Linux GTK and SDL helpers have separate checks.</p></main>
 <footer>ژبه · <a href="https://github.com/hassanraza-ai/jaba">GitHub</a> &nbsp; / &nbsp; Ubuntu 24.04 x86-64</footer>
 <script src="index-data.js"></script>
 <script src="guide.js"></script>

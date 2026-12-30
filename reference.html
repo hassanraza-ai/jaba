@@ -4,8 +4,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Reference · Jaba</title>
 <link rel="stylesheet" href="guide.css">
-<header><a href="index.html" class="brand">ژبه &nbsp; Jaba</a><small>0.1.0 &nbsp; / &nbsp; Preview</small></header>
-<nav aria-label="Guide"><a href="index.html">Start</a><a href="input.html">Keyboard</a><a href="learn.html">Lessons</a><a href="reference.html" aria-current="page">Reference</a><a href="errors.html">Errors</a><a href="development.html">Build</a></nav>
+<header><a href="index.html" class="brand">ژبه &nbsp; Jaba</a><small>v0.6.0</small></header>
+<nav aria-label="Guide"><a href="index.html">Start</a><a href="input.html">Keyboard</a><a href="learn.html">Lessons</a><a href="reference.html" aria-current="page">Reference</a><a href="interop.html">Interop</a><a href="errors.html">Errors</a><a href="development.html">Build</a></nav>
 <label for="q">Search · لټون</label>
 <input id="q" type="search" placeholder="J1001, وليکه, walika">
 <ul id="results" aria-live="polite"></ul>
@@ -111,7 +111,7 @@
 </table>
 <p>Use two comparisons with <code>او</code> for a range. Inclusive word forms take a single name or numeral as the threshold.</p>
 <h2 id="built-in-library">Built-in library</h2>
-<p>All four functions borrow their inputs. Supply positional arguments. Use either <code>,</code> or <code>،</code> as a separator.</p>
+<p>These four original functions borrow their inputs. Supply positional arguments. Use either <code>,</code> or <code>،</code> as a separator.</p>
 <table>
 <thead>
 <tr>
@@ -143,8 +143,440 @@
 </tr>
 </tbody>
 </table>
-<h2 id="preview-limits">Preview limits</h2>
-<p>The compiler targets Ubuntu 24.04 x86-64. Complex expressions and nesting have a depth limit of 256. Generated programs limit nested calls to 512 including the entry frame. Decimal arithmetic, user-defined types, imports, packages, concurrent tasks and foreign calls are planned separately.</p></main>
+<h2 id="compiler-limits">Compiler limits</h2>
+<p>The compiler targets Ubuntu 24.04 x86-64. Complex expressions and nesting have a depth limit of 256. Generated programs limit nested calls to 512 including the entry frame. See the <a href="development.html">project guide</a> and <a href="interop.html">foreign calls</a> for working examples.</p>
+<h2 id="structures-and-alternatives-in-v02">Structures and alternatives in v0.2</h2>
+<ul>
+<li><code>جوړ_کړه</code> (Jorka) declares a structure. Give each field a type. Fields default to private access. Prefix a field with <code>ښکاره</code> for direct reads. Construct with positional arguments followed by named arguments. Each field must be provided exactly once.</li>
+<li>A nested <code>کار_وکړه</code> declares a method. Its first parameter <code>خپل</code> (khpal) borrows the receiver. Call it with a dot and parentheses.</li>
+<li><code>انتخاب</code> (Intikhab) declares alternatives. An arm can carry multiple typed fields. A constructor consumes text and other owned data. Use <code>وګوره</code> (Wagora) to borrow and unpack exactly one alternative. Each case must occur once. An arm may return explicitly.</li>
+<li>Use an annotation when the compiler cannot yet identify the type of a receiver. The current implementation has space for 112 distinct named types per compilation. Arrays of structures are outside this step.</li>
+</ul>
+<h2 id="outcomes-and-input-in-v02">Outcomes and input in v0.2</h2>
+<p>Use <code>نتيجه[T، E]</code> for successful data or an error. <code>نتيجه[T]</code> defaults to text errors. Use <code>امکان[T]</code> for values that may be missing. Supply the complete type on a declaration or return signature when constructing a failure or absence. For example, <code>x: امکان[ليک] = نشته</code>. Handle it in the same scope or pass it on.</p>
+<table>
+<thead>
+<tr>
+<th>Form</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>کامياب(x)</code>, <code>غلطي(e)</code></td>
+<td>Construct a successful or failed result. <code>ناکام(e)</code> is another spelling for a failed result</td>
+</tr>
+<tr>
+<td><code>شته(x)</code>, <code>نشته</code></td>
+<td>Construct a present or absent option</td>
+</tr>
+<tr>
+<td><code>کوشش_وکړه(x)</code></td>
+<td>Consume an outcome. On success yield its value. On failure or absence return early from a function with a compatible annotated result</td>
+</tr>
+<tr>
+<td><code>ولوله()</code></td>
+<td>Return <code>نتيجه[امکان[ليک]]</code>. A blank line is present, EOF is absent and read errors are failures</td>
+</tr>
+<tr>
+<td><code>فايل_ولوله(path)</code></td>
+<td>Borrow a text path, read UTF-8 and return <code>نتيجه[ليک]</code>. Relative paths use the program's current directory</td>
+</tr>
+<tr>
+<td><code>کرښې(text)</code></td>
+<td>Return an array of lines with LF or CRLF removed. A final terminator adds no extra line</td>
+</tr>
+<tr>
+<td><code>ولټوه(items، x)</code></td>
+<td>Borrow an array and matching element. Return the first zero-based position as <code>امکان[پوره شمېره]</code></td>
+</tr>
+</tbody>
+</table>
+<p>The file and terminal readers limit each input to 16 MiB. Invalid UTF-8 reports the first bad byte. Terminal input strips one line ending. Reading a file preserves the original line endings.</p>
+<h2 id="decimal-arithmetic-in-v02">Decimal arithmetic in v0.2</h2>
+<p>An <code>اعشاري شمېره</code> stores millionths in a signed 64-bit integer. The range is −9223372036854.775808 through 9223372036854.775807. Write at least one digit on each side of the ASCII dot, with at most six fractional digits. Use a single digit family. Display uses ASCII and keeps one digit after the point for whole values.</p>
+<p>Use two decimals for arithmetic, equality and ordering. Power takes a decimal base and a nonnegative integer exponent. All operations check representability, including intermediate multiplications in exponentiation by squaring. Use an explicit rounding operation to accept loss of precision.</p>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Example</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Convert a whole number</td>
+<td><code>اعشاري_کړه(2)</code></td>
+<td>2.0</td>
+</tr>
+<tr>
+<td>Round to 0–6 places</td>
+<td><code>ګرد_کړه(2.555، 2، "نږدې")</code></td>
+<td>2.56</td>
+</tr>
+<tr>
+<td>Divide and round once</td>
+<td><code>اعشاري_تقسيم(1.0، 3.0، 2، "نږدې")</code></td>
+<td>0.33</td>
+</tr>
+<tr>
+<td>Convert to a whole number</td>
+<td><code>پوره_کړه(-2.8، "پرېکول")</code></td>
+<td>−2</td>
+</tr>
+</tbody>
+</table>
+<p>Use <code>"نږدې"</code> for nearest with ties to even or <code>"پرېکول"</code> for truncation toward zero. Plain division of 1.0 by 3.0 fails because the exact answer needs more than six places.</p>
+<h2 id="ownership-in-v02">Ownership in v0.2</h2>
+<table>
+<thead>
+<tr>
+<th>Form</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>y = x</code></td>
+<td>Copy an integer, decimal, character or Boolean. Transfer an owned value, including text, arrays and records</td>
+</tr>
+<tr>
+<td><code>y = انتقال(x)</code></td>
+<td>Explicitly request the same transfer rules</td>
+</tr>
+<tr>
+<td><code>y = نقل(x)</code></td>
+<td>Duplicate the value, including owned fields. A borrowed source stays valid</td>
+</tr>
+<tr>
+<td><code>r = قرض(x)</code> or <code>r = حواله(x)</code></td>
+<td>Read the current value through a local shared reference</td>
+</tr>
+<tr>
+<td><code>بدلېدونکی r = حواله(x)</code></td>
+<td>Exclusively borrow a mutable owner. Assign to r to replace x</td>
+</tr>
+<tr>
+<td><code>کار_وکړه f(مالک x: ليک)</code></td>
+<td>Accept ownership of text. Omitting مالک borrows the argument</td>
+</tr>
+</tbody>
+</table>
+<p>A reference stays local. The compiler checks each path to the last use, including loop back-edges. End a reader's use before editing the value. Use a copy to keep a snapshot across edits.</p>
+<h2 id="traits-and-generic-functions-in-v02">Traits and generic functions in v0.2</h2>
+<p>Use <code>خاصيت</code> to declare a set of method signatures. Each one needs a first parameter <code>خپل</code>, types for additional parameters and an explicit return type. Use <code>-&gt; تش</code> for a method with no result. Implement each signature once inside <code>عملي_کړه Trait د Type</code>. Keep the parameter names, ownership and types identical. The receiver is a shared borrow. Only locally declared structures and enumerations can implement traits.</p>
+<p>Use <code>کار_وکړه f[T: Trait, U](x: T, y: U)</code> to require a trait on T and leave U unconstrained. Supply concrete types in brackets at every call. See the <a href="learn.html">student and teacher example</a>. The compiler checks the body for each requested combination of types. Unused generic bodies are parsed but may still have type errors. Calls use static dispatch. This version supports up to 256 distinct function specializations and 112 named or outcome types in a compilation.</p>
+<h2 id="collections-and-text-in-v04">Collections and text in v0.4</h2>
+<table>
+<thead>
+<tr>
+<th>Source · Roman input</th>
+<th>Result and cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>لوے(xs)</code> · loy and <code>وړوکے(xs)</code> · warokay</td>
+<td>Maximum or minimum as an option. Linear scan, no change to the array</td>
+</tr>
+<tr>
+<td><code>ترتيب_کړه(xs)</code> · tarteeb_ka</td>
+<td>Sort a mutable array stably in ascending order. O(n log n) comparisons and O(n) storage</td>
+</tr>
+<tr>
+<td><code>سرچپه_کړه(xs)</code> · sarchapa_ka</td>
+<td>Reverse a mutable array. O(n) time and storage</td>
+</tr>
+<tr>
+<td><code>د_ترتيب_شمېرې(xs)</code> · da_tarteeb_shmere</td>
+<td>Return the original zero-based indices in stable sorted order. Use these to read related arrays</td>
+</tr>
+<tr>
+<td><code>ورزيات_کړه(xs, item)</code> · warzyaat_ka</td>
+<td>Append to a mutable array, consuming an owned element. Reuses unique array storage when possible. Growth or a shared snapshot may require O(n) copying</td>
+</tr>
+<tr>
+<td><code>بدل_کړه(s, old, new)</code> · badal_ka</td>
+<td>Return text with non-overlapping literal matches replaced. Empty search keeps the original</td>
+</tr>
+<tr>
+<td><code>صفا_کړه(s)</code> · safa_ka</td>
+<td>Trim Unicode whitespace at both ends</td>
+</tr>
+<tr>
+<td><code>جلا_کړه(s, sep)</code> · jala_ka</td>
+<td>Split on a literal separator, retaining empty fields. An empty separator selects grapheme clusters</td>
+</tr>
+<tr>
+<td><code>يوځاے_کړه(xs, sep)</code> · yozay_ka</td>
+<td>Join an array of text with a separator</td>
+</tr>
+<tr>
+<td><code>شمېره_ولوله(s)</code> · shmera_walola</td>
+<td>Return a checked signed integer or a text error with a zero-based byte offset. One digit family per value. Trim before parsing if needed</td>
+</tr>
+</tbody>
+</table>
+<p>Text order compares the original UTF-8 spelling. Operations preserve distinct Pashto letters. Replacements and joins limit output to 16 MiB and splitting permits one million parts. Array changes require a mutable owner or exclusive reference. A live shared borrow prevents modification.</p>
+<h2 id="standard-modules">Standard modules</h2>
+<p>From a project, write <code>راوړه وخت</code> and call <code>وخت.اوس()</code>. A project file with the same module name takes precedence over the standard module. Use <code>jaba کتابتون</code> or <code>jaba kitabtoon</code> to list signatures offline. A search such as <code>jaba kitabtoon awsat</code> finds the Pashto name and the required arguments. See <code>examples/stats</code> for selective imports, aliases and failure handling.</p>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Examples and rules</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UTF8</td>
+<td><code>بايټونه</code> encodes text as integers. <code>وليکه</code> decodes the array and returns a checked result with a zero-based byte offset on failure. <code>حرفونه</code> counts Unicode scalar values</td>
+</tr>
+<tr>
+<td>ليک</td>
+<td><code>برخه_واخله(s, start, end)</code> selects graphemes in a half-open range. <code>يو_شان</code> returns NFC. <code>پرتله</code> compares original spelling. <code>لوری</code> adds display isolation around a label. <code>بڼه</code> returns an error for a bad pattern, absence for no match, or the match followed by its captures. An unmatched capture is empty</td>
+</tr>
+<tr>
+<td>حساب</td>
+<td><code>لويه_جمع</code> and <code>لوے_ضرب</code> accept signed integer text up to 32,768 bytes. <code>جذر</code> and <code>لوګ</code> check domain errors. Trigonometric arguments use radians. Transcendental functions use floating-point intermediates then round to six decimal places</td>
+</tr>
+<tr>
+<td>احصايه</td>
+<td><code>اوسط</code>, <code>منځ</code>, <code>سلنه</code> and <code>توپير</code> take integer samples. An empty sample is an error. Percentiles interpolate linearly from 0 to 100. Population variance is zero for one observation. <code>تکرار</code> returns alternating value and count, sorted by value</td>
+</tr>
+<tr>
+<td>تصادفي</td>
+<td>Version 1 uses SplitMix64 with rejection sampling. <code>شمېره(seed, limit)</code> selects an integer from zero up to but excluding limit. Shuffle and sampling without replacement use the same seed rules. Only use this for repeatable simulations</td>
+</tr>
+<tr>
+<td>وخت</td>
+<td><code>اوس</code> is Unix time in seconds. <code>سيمه</code> converts seconds to an RFC 3339 timestamp in a named time zone. <code>ثانيې</code> parses a timestamp. <code>تېر_وخت</code> is elapsed microseconds from the first call. <code>نېټه</code> checks a Gregorian date and writes it with Pakistani Pashto digits</td>
+</tr>
+</tbody>
+</table>
+<p>Standard functions borrow all inputs. Text and array results own their values. Treat each <code>نتيجه</code> and <code>امکان</code> separately. The catalog's extra Pashto spellings are provisional.</p>
+<h3 id="collections-and-algorithm-arguments">Collections and algorithm arguments</h3>
+<p>Use <code>jaba kitabtoon</code> with the module name to see the exact signature of each operation. The following modules accept integer arrays unless indicated. They return new values and keep the source valid. Optional values distinguish absence from an empty result.</p>
+<table>
+<thead>
+<tr>
+<th>Import</th>
+<th>Operations</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>راوړه قاموس</code></td>
+<td>Create a text-to-integer dictionary with <code>قاموس.نوے()</code>. Set or replace an entry with <code>وساته</code>, look up with <code>راواخله</code>, remove with <code>لرې_کړه</code> and iterate the sorted key list from <code>کيلۍ</code>. A stored zero is present. Updates copy the map</td>
+</tr>
+<tr>
+<td><code>راوړه ټولګه</code></td>
+<td>Check membership with <code>شته</code>. Union, intersection and difference return sorted unique items</td>
+</tr>
+<tr>
+<td><code>راوړه کتار</code></td>
+<td>A bounded append reports a full queue. Inspect the first or last value before removing it. Removing from the front implements FIFO, removing from the back implements a stack. Priority removal deletes a maximum. Removal returns the remaining array or absence on empty input</td>
+</tr>
+<tr>
+<td><code>راوړه لړۍ</code></td>
+<td>Copy a half-open slice, reserve additional storage, insert or remove an element, or search a sorted array. Binary search checks ordering in linear time first and returns the first equal index. Enumerate, zip and group produce alternating pairs of indices and values, paired values or values and run lengths. Zip stops at the shorter input</td>
+</tr>
+<tr>
+<td><code>راوړه UTF8</code></td>
+<td><code>دوه_برخې</code> decodes two chunks together, even when a letter crosses the boundary. <code>زېرمه</code> copies a bounded byte range and permits a short final read</td>
+</tr>
+</tbody>
+</table>
+<p>Pass a named integer function as the final argument to <code>واړوه</code> (map), <code>چاڼ</code> (filter), <code>ووېشه</code> (stable partition), <code>راټول_کړه</code> (fold) or <code>په_ترتيب</code> (stable sort). Predicates and strict less-than comparators return Boolean values. A fold starts with the supplied accumulator. Use <code>لږ_واړوه(xs, 3, f)</code> to evaluate at most the first three elements. It returns a checked result. Callbacks run synchronously and cannot be retained. A callback fault stops the operation.</p>
+<h2 id="files-paths-and-processes">Files, paths and processes</h2>
+<p>Run <code>jaba kitabtoon فايل</code> for typed signatures. Most operations return <code>نتيجه</code>. Match both branches with <code>وګوره</code> or propagate the error with <code>کوشش_وکړه</code>. Use the same Pashto spelling for the module in a project import.</p>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Calls and behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>فايل</td>
+<td><code>ولوله</code> reads UTF-8. <code>وليکه</code> replaces file content and <code>ورزيات_کړه</code> appends. Both return the byte count. Each transfer is limited to 16 MiB. <code>اندازه</code> reports bytes.</td>
+</tr>
+<tr>
+<td>فايل</td>
+<td><code>پوښۍ</code> creates directories. <code>فهرست</code> lists at most 65536 immediate names in sorted order. <code>لنډمهاله</code> creates a private file in the chosen directory. Remove it with <code>لرې_کړه</code> when finished. <code>بدلون</code> polls size and modification time until a change, deletion or deadline. It may miss short-lived changes.</td>
+</tr>
+<tr>
+<td>لار</td>
+<td><code>يوځاے_کړه</code> joins path components. <code>برخې</code> returns parent and filename. <code>وروستاړی</code> returns the final extension. <code>سمه_کړه</code> simplifies dot components lexically without following links. <code>پروژه</code> locates the nearest enclosing project manifest's directory.</td>
+</tr>
+<tr>
+<td>نظام</td>
+<td><code>نوم</code> returns platform and architecture. <code>چاپېريال</code> distinguishes a missing variable from empty text. <code>پوښتنه</code> writes and flushes a prompt before reading a line. An empty line gives <code>شته("")</code>, EOF gives <code>نشته</code>. <code>خبرتيا</code> writes a line to standard error. <code>وتل</code> cleans up and exits with a status from 0 through 255.</td>
+</tr>
+<tr>
+<td>نظام</td>
+<td><code>چلوه</code> takes an executable name, a list of arguments, text for standard input and a deadline of 1 to 60000 milliseconds. It runs the direct child without a shell. Success returns three strings containing the exit code or signal description, stdout and stderr. Captured streams use temporary files with a 16 MiB read limit each. Timeout stops and reaps the direct child.</td>
+</tr>
+<tr>
+<td>TOML</td>
+<td><code>قيمت</code> takes the document and a dotted field name. Missing fields and parse errors are checked failures.</td>
+</tr>
+<tr>
+<td>اختيارونه</td>
+<td><code>ولوله</code> accepts an argument list and allowed switches, for example <code>["--debug","--file="]</code>. The trailing equals sign requires a value. The result preserves order, normalizes values to <code>--file=value</code> and keeps subcommands and positional arguments. A standalone <code>--</code> stops flag parsing. <code>مرسته</code> builds a usage line.</td>
+</tr>
+</tbody>
+</table>
+<p>For example, run <code>jaba wachalawa -- --file "زما ټولګی/ټول.txt"</code> from a project. The checked result of <code>نظام.ارزښتونه()</code> contains two items. The first is <code>--file</code> and the second is the complete filename.</p>
+<h2 id="data-formats-and-storage">Data formats and storage</h2>
+<p>All format and database operations report errors through <code>نتيجه</code> except <code>SQL.نسخه()</code>, which returns the SQLite library version. Check the exact signatures with <code>jaba kitabtoon</code> and a module name.</p>
+<h3 id="json-and-csv">JSON and CSV</h3>
+<p>Use a JSON Pointer such as <code>/names/0</code> to select a value. The empty pointer selects the root. <code>JSON.قيمت</code> returns encoded JSON, <code>JSON.ليک</code> returns decoded text and <code>JSON.شمېره</code> requires a signed integer. A missing key and a value of the wrong type give different errors that include the pointer. Use doubled braces for literal braces inside Jaba strings. Use <code>JSON.سينګار_کړه</code> for indented output, <code>JSON.قطارونه</code> for a bounded stream of documents and <code>JSON.لړۍ</code> to combine encoded documents into one array.</p>
+<p><code>CSV.ولوله(text,",")</code> produces one JSON array of strings per row. <code>CSV.سرليک</code> uses the first row as unique field names and produces one JSON object per remaining row. <code>CSV.وليکه</code> reverses the array form. Use <code>"\t"</code> for TSV. Fields containing delimiters, newlines or quotes are quoted. Invalid quoting and unequal row widths are errors. Records have a maximum of 65536 rows and 16 MiB of encoded output.</p>
+<h3 id="binary-data-and-archives">Binary data and archives</h3>
+<p><code>بايټ.وليکه(n,width,big)</code> encodes a signed integer in 1, 2, 4 or 8 bytes. <code>بايټ.شمېره(xs,start,width,big)</code> reads it back at a zero-based offset. Use <code>سم</code> for big-endian, <code>ناسم</code> for little-endian. <code>شپاړس</code> and <code>ولوله</code> convert hex, while <code>واړوه</code> and <code>راواړوه</code> convert standard Base64. Byte lists contain integers from 0 through 255.</p>
+<p>Use <code>زېرمه.کم_کړه</code> to compress with gzip. Give <code>زېرمه.خلاص_کړه</code> the compressed bytes and the maximum output size. <code>زېرمه.فهرست</code> lists regular files in a tar archive up to a given count. <code>زېرمه.ولوله</code> takes an archive path, member name and output limit. It copies one file into memory. No member paths are created on disk. Binary output is capped at 2 MiB.</p>
+<h3 id="local-sqlite">Local SQLite</h3>
+<p>Supply trusted, single-statement SQL and pass values separately using <code>?</code> placeholders and JSON array parameters. Text, integers, finite real numbers, Boolean values and null are supported. SQLite stores Booleans as integers. A strict table can validate numeric CSV fields.</p>
+<table>
+<thead>
+<tr>
+<th>Call</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ډېټابېس.چلوه(db,statement,params)</code></td>
+<td>Execute a statement and return the change count. Pass <code>"[]"</code> for no parameters.</td>
+</tr>
+<tr>
+<td><code>ډېټابېس.درج_کړه(db,statement,rows)</code></td>
+<td>Bind a list of JSON arrays to the same statement in one transaction. A failed row rolls back every change.</td>
+</tr>
+<tr>
+<td><code>ډېټابېس.ولټوه(db,query,params,limit)</code></td>
+<td>Open read-only and return one JSON object per row. Use unique column names and a row limit from 1 through 65536. An empty list means the query succeeded with no matches.</td>
+</tr>
+<tr>
+<td><code>SQL.بدلون(db,version,statements)</code></td>
+<td>Apply the next numbered migration atomically, starting at 1. Return false for a version already applied.</td>
+</tr>
+</tbody>
+</table>
+<p>Each call closes its connection. Use a file path for persistence. SQLite ships in the runtime archive. Connection pooling, network databases and database-specific types require separate adapters. No external driver is needed for the classroom exercise.</p>
+<h2 id="local-services-and-connectivity">Local services and connectivity</h2>
+<p>The network calls below return checked results and block the calling thread. Socket and HTTP calls accept a deadline in milliseconds from 1 through 60000 and an explicit byte cap up to 16 MiB. The separate name lookup uses the operating system resolver.</p>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Examples and result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>شبکه</td>
+<td><code>پته</code> parses a numeric socket address. <code>پتې</code> resolves a host and port. <code>TCP(address,text,ms,bytes)</code> sends UTF-8, closes the write half and reads until EOF. <code>UDP</code> exchanges a single datagram with the selected peer.</td>
+</tr>
+<tr>
+<td>URL</td>
+<td><code>يوځاے_کړه</code> resolves a relative link. <code>پوښتنه(url,key,value)</code> appends a percent-encoded pair. <code>قيمت(url,key)</code> returns the first matching decoded value or absence.</td>
+</tr>
+<tr>
+<td>HTTP</td>
+<td><code>راواخله(url,headers,ms,bytes)</code> sends GET with a list of header lines. <code>ولېږه(url,text,ms,bytes)</code> sends a plain text POST. Each returns three strings containing status, UTF-8 body and headers. A 404 is a response. A failed connection is an error. The client accepts HTTP and HTTPS, verifies certificates against the bundled roots and follows up to four redirects.</td>
+</tr>
+<tr>
+<td>WebSocket</td>
+<td><code>ليک(url,text,ms,bytes)</code> sends one message to a loopback ws endpoint. It returns a pair with <code>text</code> and the reply or <code>close</code> and the close code. <code>بايټونه</code> exchanges byte lists and reports close as an error. Reconnect explicitly. Calls never automatically replay a sent message.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="classroom-csv-to-http">Classroom CSV to HTTP</h3>
+<p>In <code>examples/classroom</code>, run the following command. Use a new database or a copy you can change. The program updates marks by name.</p>
+<pre><code class="language-sh">jaba wachalawa -- &quot;زما ټولګی.db&quot; 127.0.0.1:8080
+</code></pre>
+<p>When the program prints <code>قطارونه — 3</code>, open <code>http://127.0.0.1:8080/scores</code> within ten seconds. Expect <code>[{"mark":12,"name":"حسن"}]</code>. The program returns 200 and exits. The <code>HTTP.خدمت</code> helper serves one GET on a loopback address, accepts up to 64 headers within 16 KiB, rejects request bodies and returns 404 for a different route. Run it again to serve another request.</p>
+<p>The register has no header. Each record has a name and a score. Try changing the first mark to 79 and the second to 101. The second row fails the table's range check, so the original first mark remains 12. Restore the file before running the example again.</p>
+<h2 id="tests-and-event-logs">Tests and event logs</h2>
+<p>Import <code>ازموينه</code> in a project. The checked assertions <code>شمېره</code> and <code>ليک</code> take the expected value first, then the actual value. <code>قطارونه</code> compares two integer lists and reports the first differing row. <code>غلطي</code> looks for an expected fragment of a failure message. Use <code>کوشش_وکړه</code> to stop a test function on the first failure.</p>
+<p><code>ازموينه.خاصيت(77,500,check)</code> calls a named integer predicate with up to 500 generated integers in the inclusive range −10000 to 10000. Failure gives the seed, trial number and offending value. Repeat with the same arguments to reproduce the sequence. Supply a trial count from 1 through 100000.</p>
+<ul>
+<li><code>ازموينه.پوښۍ()</code> creates a private fixture directory. Save its returned path and remove the fixture using <code>ازموينه.پاک_کړه(path)</code>. Cleanup only accepts a live directory made by this helper. Avoid writing unrelated files there.</li>
+<li><code>ازموينه.ساعت(1234)</code> sets the current thread's test clock to Unix second 1234. <code>تېر_کړه(2)</code> advances it by two seconds. <code>اصلي_وخت()</code> restores the system clock. Real process and network deadlines continue to work.</li>
+<li><code>ریکارډ.وليکه(2,1,"سلام حسن",سم)</code> writes a JSON line to stderr. The first two arguments are event severity and minimum severity. The four levels are 0 for detail, 1 for information, 2 for warning and 3 for error. Use <code>ناسم</code> for plain text. A successful result of false means the event was filtered out.</li>
+<li><code>ریکارډ.تفصيل("CSV",reason)</code> adds the source location and operation to an existing error. Native runtime faults include up to 32 caller locations.</li>
+</ul>
+<p>To compare the two builds from a source checkout, run <code>python3 scripts/compare.py target/release/jaba</code> on Linux with GNU time and Clang 18. Redirect stdout to a JSON file. The harness validates the output of the score program, warms each build three times and records eleven elapsed times including process startup. It measures peak resident memory in a separate run.</p>
+<h2 id="headless-classroom-chart">Headless classroom chart</h2>
+<p>Run <code>jaba wachalawa</code> from <code>examples/chart</code> in a writable copy. It prints three names and scores and a total of 39. The same program writes <code>scores.png</code> with Pashto labels, a numeric scale and an average of 13.00. It can run without a display. On Ubuntu install <code>fonts-dejavu-core</code> and <code>fonts-noto-core</code> for the graphic. Set <code>JABA_FONTS</code> to a colon-separated list of font files to choose a replacement family and fallbacks. If no usable font is found the summary remains readable and the image operation reports a checked error.</p>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Calls and limits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>انځور</td>
+<td><code>راپور(names,scores)</code> returns a text table. <code>ستنې(path,names,scores,title)</code> writes a bar chart. <code>کرښه</code> draws a line through each row's score. Give each of 1 to 48 names a mark from 0 to 100. The scale ends at 20 if all marks fit, otherwise 100.</td>
+</tr>
+<tr>
+<td>انځور</td>
+<td><code>اوږدوالے(text,size,width)</code> returns shaped width and wrapped height in pixels. <code>اندازه(path)</code> returns PNG width and height. <code>رنګ(path,x,y)</code> returns red, green, blue and alpha at a zero-based pixel.</td>
+</tr>
+<tr>
+<td>انځور</td>
+<td><code>پرې_کړه(src,dst,[x,y,width,height])</code> crops inside the image. <code>بدل_کړه(src,dst,width,height)</code> resizes with bilinear interpolation. Use dimensions up to 4096 pixels and PNG files up to 16 MiB. Output files are replaced.</td>
+</tr>
+<tr>
+<td>هندسه</td>
+<td><code>واټن([x,y],[u,v])</code> measures straight-line distance to six decimal places. <code>ګډ</code> compares two rectangles given as origin, width and height. Touching edges count as no overlap.</td>
+</tr>
+<tr>
+<td>غږ</td>
+<td><code>چوپ(count)</code> produces zero samples. <code>ګډ_کړه</code> adds two equally sized lists with saturation to the signed 16-bit range. <code>وليکه(path,samples,rate)</code> writes mono PCM WAV at 8000 through 192000 Hz. <code>ولوله(path)</code> reads mono 16-bit PCM. The limit is one million samples. <code>وسيله()</code> lists Linux PCM devices and reports absence explicitly.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="structured-tasks">Structured tasks</h2>
+<p>The <a href="development.html">v0.6.0 compiler</a> supports a named call inside <code>بې_انتظاره</code>. In <code>examples/tasks.jaba</code>, two children double 12 and 15. The parent awaits both and prints 54. Run the same file with <code>JABA_WORKERS=1 jaba wachalawa examples/tasks.jaba</code> to exercise cooperative scheduling on one worker.</p>
+<ul>
+<li><code>بې_انتظاره(double(12))</code> schedules a child. Use a named function returning a whole number. Scalars, text and one-dimensional arrays are copied into independent worker storage. Ordinary ownership rules still apply to parameters marked as owned.</li>
+<li><code>انتظار(task)</code> consumes the handle and returns a checked integer. Supply a second argument for a deadline in milliseconds. The deadline requests cancellation on expiry. A child fault becomes an error with its Jaba code.</li>
+<li><code>لغوه_کړه(task)</code> requests cancellation. Await the task to observe completion. Returning from the parent cancels and joins outstanding children before the function exits.</li>
+<li><code>تم_شه(ms)</code> yields for up to 60000 milliseconds. Use zero to give another task a turn. <code>کارکوونکے()</code> returns a worker number starting at one, or zero outside a worker.</li>
+</ul>
+<p>The scheduler uses 1 through 16 workers based on available parallelism or the optional <code>JABA_WORKERS</code> override. A function with children starts a pool if it runs outside an existing worker. Nested tasks reuse the pool. There can be up to 1024 active tasks per pool. Waiting and loop back edges cooperate with cancellation. Blocking foreign functions must return before cleanup can finish.</p>
+<h3 id="channels">Channels</h3>
+<p><code>چينل(1)</code> creates a FIFO queue with space for one signed integer. Capacity must be 1 through 65536, otherwise the program reports J5012. Pass a channel to a child using a parameter of type <code>چينل</code>. The workers share the queue and copy messages.</p>
+<ul>
+<li><code>ولېږه(q,42,1000)</code> waits up to one second for space. It returns a checked Boolean.</li>
+<li><code>واخله(q,1000)</code> waits for an integer. Use zero milliseconds for an immediate attempt. Both operations accept 0 through 60000 milliseconds.</li>
+<li><code>بند_کړه(q)</code> closes the queue and returns true only the first time. Receivers drain pending values before getting the closed-channel error.</li>
+</ul>
+<p>Run <code>jaba wachalawa examples/channels.jaba</code> to see two senders use a one-slot queue. The total is 27 in either arrival order. Waiting tasks yield to other work. Task cancellation also interrupts waits for TCP and UDP data. Name resolution and connection setup can still occupy the worker.</p>
+<h3 id="shared-counters">Shared counters</h3>
+<p>Use <code>counter = تالا(0)</code> when several tasks must update one integer. Give each function a parameter of type <code>تالا</code>. Only the guard inside the block can read or change the protected value.</p>
+<pre><code class="language-text">تالا_کړه(counter) په_نوم g
+    خوندي_وليکه(g، خوندي_ولوله(g) + 1)
+</code></pre>
+<p>One task at a time can run that update. The block releases the guard on normal exit, early return, a runtime fault or cancellation. Release preserves any completed write. To wait before the block ends, call <code>خلاص_کړه(g)</code> first. This consumes the guard. You cannot retain a reference to it. The compiler checks every path to the wait, including calls to other Jaba functions. Keep critical sections short and avoid blocking I/O. A running task checks for cancellation at loop edges but keeps the worker until it releases the guard.</p>
+<p>Run <code>jaba wachalawa examples/locks.jaba</code>. One child rejects a negative update and returns 0. The other returns 1. The parent acquires the same lock and prints 42.</p>
+<h2 id="optional-windows-and-audio-devices">Optional windows and audio devices</h2>
+<p>These operations were tested on Linux with Python 3, PyGObject, GTK 3 and SDL 2. On Ubuntu, install <code>python3-gi gir1.2-gtk-3.0 libsdl2-2.0-0</code>. Use a Python interpreter on PATH that includes the system GTK bindings. Offline WAV files, charts and console programs work without these extras. Device operations block their caller, use a separate local helper and return checked results.</p>
+<p>From <code>examples/window</code>, run <code>jaba wachalawa</code>. Type <code>hassan</code> and press Tab to replace the Latin text with حسن. Press Tab again to reach the submit button and Space to accept. The program prints سلام حسن.</p>
+<ul>
+<li><code>کړکۍ.فورمه(title,label,choices,ms)</code> (<code>forma</code>) returns the submitted text. Pass a list of up to 256 completions like <code>["hassan=حسن"]</code> and a deadline from 100 through 300000 milliseconds. A blank entry prompts for a name. Closing without submission produces a checked error.</li>
+<li><code>کړکۍ.پېښې(title,label,choices,ms)</code> (<code>pekhe</code>) opens the same form and returns up to 256 event descriptions after it closes. These include keyboard input, completion, pointer coordinates, focus, size changes, submission and timeout. Event records contain input text. Avoid sensitive data.</li>
+<li><code>غږ.واوروه(samples,rate)</code> (<code>waorawa</code>) plays 1 through 1,000,000 signed 16-bit mono samples and returns the sample count. The sample rate ranges from 8000 through 192000 Hz.</li>
+<li><code>غږ.ثبت_کړه(count,rate)</code> (<code>sabt_ka</code>) starts recording from the default microphone immediately when called. Obtain consent before recording. It returns at most 60 seconds or 1,000,000 samples, whichever is smaller. An unavailable device returns an error. For silent tests set <code>SDL_AUDIODRIVER=dummy</code>.</li>
+</ul>
+<p>Run <code>scripts/devices.sh</code> on Linux with Xvfb, xauth, x11-utils and libxtst6 to repeat both builds using a private display and simulated audio.</p></main>
 <footer>ژبه · <a href="https://github.com/hassanraza-ai/jaba">GitHub</a> &nbsp; / &nbsp; Ubuntu 24.04 x86-64</footer>
 <script src="index-data.js"></script>
 <script src="guide.js"></script>

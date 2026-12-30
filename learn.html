@@ -4,8 +4,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lessons · Jaba</title>
 <link rel="stylesheet" href="guide.css">
-<header><a href="index.html" class="brand">ژبه &nbsp; Jaba</a><small>0.1.0 &nbsp; / &nbsp; Preview</small></header>
-<nav aria-label="Guide"><a href="index.html">Start</a><a href="input.html">Keyboard</a><a href="learn.html" aria-current="page">Lessons</a><a href="reference.html">Reference</a><a href="errors.html">Errors</a><a href="development.html">Build</a></nav>
+<header><a href="index.html" class="brand">ژبه &nbsp; Jaba</a><small>v0.6.0</small></header>
+<nav aria-label="Guide"><a href="index.html">Start</a><a href="input.html">Keyboard</a><a href="learn.html" aria-current="page">Lessons</a><a href="reference.html">Reference</a><a href="interop.html">Interop</a><a href="errors.html">Errors</a><a href="development.html">Build</a></nav>
 <label for="q">Search · لټون</label>
 <input id="q" type="search" placeholder="J1001, وليکه, walika">
 <ul id="results" aria-live="polite"></ul>
@@ -54,7 +54,176 @@ score = ۱۶
 second = first
 وليکه(second)
 </code></pre>
-<p>The first print reads the text. The assignment transfers ownership. Both lines print Hassan. Add <code>وليکه(first)</code> at the end to see <a href="errors.html">J3001</a>. The compiler arranges cleanup when the owner goes out of scope.</p></main>
+<p>The first print reads the text. The assignment transfers ownership. Both lines print Hassan. Add <code>وليکه(first)</code> at the end to see <a href="errors.html">J3001</a>. The compiler arranges cleanup when the owner goes out of scope.</p>
+<h2 id="give-a-traffic-light-a-type">Give a traffic light a type</h2>
+<p>An enumeration gives a name to a set of alternatives. A structure stores the current color and a method reads it.</p>
+<pre><code class="language-jaba">انتخاب رنګ
+    سور
+    زېړ
+    شين
+
+جوړ_کړه څراغ
+    اوسنی_رنګ: رنګ
+
+    کار_وکړه لارښوونه(خپل)
+        وګوره خپل.اوسنی_رنګ
+            رنګ.سور
+                وليکه(&quot;ودرېږه&quot;)
+            رنګ.زېړ
+                وليکه(&quot;پام کوه&quot;)
+            رنګ.شين
+                وليکه(&quot;ځه&quot;)
+
+څراغ(رنګ.سور).لارښوونه()
+څراغ(رنګ.زېړ).لارښوونه()
+څراغ(رنګ.شين).لارښوونه()
+</code></pre>
+<p>The three instructions mean stop, take care and go. Remove the green arm and check again. J2030 names the missing color. Put the arm back, then try the three calls in a different order.</p>
+<h2 id="carry-data-in-one-alternative">Carry data in one alternative</h2>
+<pre><code class="language-jaba">انتخاب حالت
+    حاضر(ليک، پوره شمېره)
+    غيرحاضر
+
+جوړ_کړه زده_کوونکی
+    ښکاره نمبر: پوره شمېره
+    حال: حالت
+
+    کار_وکړه وښيه(خپل)
+        وګوره خپل.حال
+            حالت.غيرحاضر
+                وليکه(&quot;غيرحاضر&quot;)
+            حالت.حاضر(نوم، نمرې)
+                وليکه(&quot;{نوم} — {نمرې}&quot;)
+
+کس = زده_کوونکی(حال = حالت.حاضر(&quot;حسن&quot;، 18)، نمبر = 7)
+وليکه(کس.نمبر)
+کس.وښيه()
+زده_کوونکی(8، حالت.غيرحاضر).وښيه()
+</code></pre>
+<p>The present case carries a name and score. The absent case carries neither. The public number is readable from outside the structure. The method reads the private attendance field through <code>خپل</code>. Expect 7, then Hassan's score, then the absence message.</p>
+<h2 id="check-for-a-missing-name">Check for a missing name</h2>
+<p>An index of zero means the name came first. A missing value has its own branch.</p>
+<pre><code class="language-jaba">نومونه = [&quot;حسن&quot;، &quot;عمر&quot;]
+وګوره ولټوه(نومونه، &quot;حسن&quot;)
+    شته(ځای)
+        وليکه(ځای)
+    نشته
+        وليکه(&quot;نوم نشته&quot;)
+</code></pre>
+<p>Expect <code>0</code>. Try a name outside the list to print <code>نوم نشته</code>. Remove the absence branch to see J2030.</p>
+<h2 id="read-a-school-register">Read a school register</h2>
+<p>In the directory where you run the program, create a UTF-8 file called <code>register.txt</code>. Enter a name on each line and include <code>حسن</code> on the second line. Run <code>jaba wachalawa examples/register.jaba</code> from the toolchain root. Expect <code>حسن — 1</code>. Change that name and try again. An empty file gives the same absence message. Rename the file and try once more. Now the read itself fails, and the program explains why.</p>
+<p>The example uses <code>کوشش_وکړه</code> inside a function to return a failed read immediately. On success, it splits the text into lines and searches for a matching name. The outer match handles the read and the inner one handles the search.</p>
+<p>For terminal input, run <code>jaba wachalawa examples/read.jaba</code>. Try typing a name, submitting an empty line or pressing Ctrl-D at an empty prompt in separate runs.</p>
+<h2 id="calculate-a-price">Calculate a price</h2>
+<p>Jaba stores six digits after the decimal point. A price of 12.50 multiplied by three gives exactly 37.5. Dividing the total into seven shares requires a rounding decision.</p>
+<pre><code class="language-jaba">ټاکلے بيه: اعشاري شمېره = ۱۲.۵۰
+ټول = بيه ضرب اعشاري_کړه(3)
+وليکه(ټول)
+وليکه(0.1 جمع 0.2)
+وليکه(اعشاري_تقسيم(ټول، 7.0، 2، &quot;نږدې&quot;))
+وليکه(ګرد_کړه(2.345، 2، &quot;نږدې&quot;))
+وليکه(پوره_کړه(-2.9، &quot;پرېکول&quot;))
+</code></pre>
+<p>Expect 37.5, 0.3, 5.36, 2.34 and −2 on separate lines. In the fourth line of output, 2.345 lies exactly between 2.34 and 2.35. The final digit of 2.34 is even, so the tie goes to 2.34.</p>
+<h2 id="borrow-change-and-copy-a-name">Borrow, change and copy a name</h2>
+<p>A text value has one owner. Give a reader temporary access with <code>قرض</code>. If you need a second, independent value, use <code>نقل</code>. An exclusive reference lets you update the original. Finish using the reader before taking exclusive access.</p>
+<pre><code class="language-jaba">کار_وکړه واخلئ(مالک متن: ليک) -&gt; ليک
+    متن
+
+بدلېدونکی نوم = &quot;حسن&quot;
+مخکې = قرض(نوم)
+خوندي = نقل(مخکې)
+وليکه(مخکې)
+بدلېدونکی سمون = حواله(نوم)
+سمون = &quot;عمر&quot;
+وليکه(نوم)
+وروسته = واخلئ(انتقال(نوم))
+وليکه(وروسته)
+وليکه(خوندي)
+</code></pre>
+<p>The program prints حسن, عمر, عمر and حسن on separate lines. The final line still has the old name because the copy owns its text. The parameter marked <code>مالک</code> receives ownership. Reading <code>نوم</code> after the transfer would cause J3001.</p>
+<p>Move the first print below the change to see J3006. Finish reading the reference before replacing the original to fix it. Integers, decimals, characters and Boolean values copy automatically.</p>
+<h2 id="give-two-types-the-same-operation">Give two types the same operation</h2>
+<p>A student and a teacher can both tell us their name. A trait (<code>خاصيت</code>) lists the operations we require. Each type supplies a method under <code>عملي_کړه</code>. The shared receiver <code>خپل</code> refers to the current value. Its name belongs to that value, so the method returns an independent copy.</p>
+<pre><code class="language-jaba">خاصيت پېژندنه
+    کار_وکړه نوم(خپل) -&gt; ليک
+
+جوړ_کړه زده_کوونکی
+    متن: ليک
+
+جوړ_کړه استاد
+    متن: ليک
+
+عملي_کړه پېژندنه د زده_کوونکی
+    کار_وکړه نوم(خپل) -&gt; ليک
+        نقل(خپل.متن)
+
+عملي_کړه پېژندنه د استاد
+    کار_وکړه نوم(خپل) -&gt; ليک
+        نقل(خپل.متن)
+
+کار_وکړه سلام[T: پېژندنه](کس: T)
+    نوم = کس.نوم()
+    وليکه(&quot;سلام {نوم}&quot;)
+
+سلام[زده_کوونکی](زده_کوونکی(&quot;حسن&quot;))
+سلام[استاد](استاد(&quot;عمر&quot;))
+</code></pre>
+<p>Read <code>T: پېژندنه</code> as “any type T that implements پېژندنه”. The compiler builds one version of the greeting for each type. You should see <code>سلام حسن</code> and <code>سلام عمر</code>. Remove the teacher implementation and check again. J2046 identifies the unmet requirement and the call that needs it.</p>
+<p>For a function with two independent type parameters, write <code>f[T, U]</code> at the declaration and <code>f[ليک, هو_نه]</code> at a call. Each call needs explicit types. Ordinary indexing such as <code>names[0]</code> still selects an element.</p>
+<h2 id="split-a-project-into-modules">Split a project into modules</h2>
+<p>Open <code>examples/school</code> in the source checkout or archive. Run <code>jaba wachalawa</code> there. A student can earn two extra points, up to a maximum of 20. You should see 18 and 20.</p>
+<p>The first line of <code>src/حساب.jaba</code> is <code>ښکاره برخه حساب</code>. It declares the public module. Its helper <code>حد</code> knows the maximum score and stays private. The function <code>جمع</code> is marked <code>ښکاره</code> so other files can call it.</p>
+<p>In <code>src/main.jaba</code>, the selective import <code>د حساب نه راوړه جمع په_نوم زياتول</code> gives that function the local name <code>زياتول</code>. Try replacing the file with the following equivalent program.</p>
+<pre><code class="language-text">راوړه حساب
+وليکه(حساب.جمع(16، 2))
+وليکه(حساب.جمع(19، 3))
+</code></pre>
+<p>Run <code>jaba وګوره</code> from the folder containing <code>jaba.toml</code>. Try <code>وليکه(حساب.حد())</code> to trigger J6018. The helper is private, so remove that line to restore the working example.</p>
+<p>For a nested module such as <code>tools.bonus</code>, save the file at <code>src/tools/bonus.jaba</code>. Begin with <code>ښکاره برخه tools.bonus</code>. Import it using <code>راوړه tools.bonus په_نوم b</code> and call its public functions through <code>b</code>. Without a rename the last component, <code>bonus</code>, becomes the local name. Use imports at the beginning of a file. Keep statements that run in the project entry file.</p>
+<h2 id="work-with-classroom-scores">Work with classroom scores</h2>
+<p>Start with two scores, add another and arrange them in each direction. For an empty list, the two extrema return <code>نشته</code>. Handle that case even if you expect data.</p>
+<pre><code class="language-jaba">بدلېدونکی نمرې = [15، 12]
+ورزيات_کړه(نمرې، 12)
+ترتيب_کړه(نمرې)
+وليکه(نمرې[0])
+سرچپه_کړه(نمرې)
+وليکه(نمرې[0])
+
+وګوره وړوکے(نمرې)
+    شته(نمره)
+        وليکه(نمره)
+    نشته
+        وليکه(&quot;تش&quot;)
+
+وګوره لوے(نمرې)
+    شته(نمره)
+        وليکه(نمره)
+    نشته
+        وليکه(&quot;تش&quot;)
+
+وليکه(بدل_کړه(&quot;سلام حسن&quot;، &quot;حسن&quot;، &quot;عمر&quot;))
+</code></pre>
+<p>The first four lines are 12, 15, 12 and 15. The last line greets عمر. The text replacement returns new text.</p>
+<h3 id="try-a-whole-class">Try a whole class</h3>
+<p>Save these rows in <code>scores.csv</code> in the folder where you will run the command.</p>
+<pre><code class="language-text">عمر,15
+حسن,۱۲
+مريم,١٢
+غلط
+عمر,17
+</code></pre>
+<p>Run <code>jaba wachalawa examples/report.jaba</code> from the source checkout. The report reads a simple two-column file. A name cannot contain a comma. If the file is unreadable, the program prints a notice and accepts lines from the terminal until EOF. On Linux, use Ctrl+D on a new line to end input.</p>
+<p>The program identifies the bad row, keeps both entries for عمر and preserves the input order of the two equal scores. The final lines show the total and the median.</p>
+<pre><code class="language-text">غلطي 4
+حسن 12
+مريم 12
+عمر 15
+عمر 17
+ټول 56
+13.5
+</code></pre></main>
 <footer>ژبه · <a href="https://github.com/hassanraza-ai/jaba">GitHub</a> &nbsp; / &nbsp; Ubuntu 24.04 x86-64</footer>
 <script src="index-data.js"></script>
 <script src="guide.js"></script>

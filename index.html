@@ -4,8 +4,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Start · Jaba</title>
 <link rel="stylesheet" href="guide.css">
-<header><a href="index.html" class="brand">ژبه &nbsp; Jaba</a><small>0.1.0 &nbsp; / &nbsp; Preview</small></header>
-<nav aria-label="Guide"><a href="index.html" aria-current="page">Start</a><a href="input.html">Keyboard</a><a href="learn.html">Lessons</a><a href="reference.html">Reference</a><a href="errors.html">Errors</a><a href="development.html">Build</a></nav>
+<header><a href="index.html" class="brand">ژبه &nbsp; Jaba</a><small>v0.6.0</small></header>
+<nav aria-label="Guide"><a href="index.html" aria-current="page">Start</a><a href="input.html">Keyboard</a><a href="learn.html">Lessons</a><a href="reference.html">Reference</a><a href="interop.html">Interop</a><a href="errors.html">Errors</a><a href="development.html">Build</a></nav>
 <label for="q">Search · لټون</label>
 <input id="q" type="search" placeholder="J1001, وليکه, walika">
 <ul id="results" aria-live="polite"></ul>
@@ -13,17 +13,17 @@
 <p dir="rtl" lang="ps">په ژبه کښې کمپيوټر ته په پښتو هدايت ورکوو. راځئ چې په پرده «سلام دنيا» وليکو.</p>
 
 <p>A program is a list of instructions. In this lesson you will write one line, check it and turn it into a program that runs by itself.</p>
-<h2 id="install-the-preview">Install the preview</h2>
+<h2 id="install-jaba-v060">Install Jaba v0.6.0</h2>
 <p>Use Ubuntu 24.04 on an x86-64 computer. Install <code>clang-18</code> and <code>build-essential</code> before working offline. Checking and composing need no linker. The interactive terminal uses <code>stty</code> from coreutils.</p>
-<p><a href="downloads/jaba-0.1.0-linux-x86_64.tar.gz" download>Download Jaba v0.1.0 for Linux x86-64</a> · <a href="downloads/jaba-0.1.0-linux-x86_64.tar.gz.sha256" download>SHA-256 file</a> · <a href="https://github.com/hassanraza-ai/jaba/blob/main/plan/v0.1-review.md">Verification record</a></p>
-<p>Save both files and compare the checksum with the verification record. From the directory with the archive and checksum, run the following in a terminal.</p>
-<pre><code class="language-sh">sha256sum -c jaba-0.1.0-linux-x86_64.tar.gz.sha256
-mkdir -p &quot;$HOME/.local/opt&quot;
-tar -xzf jaba-0.1.0-linux-x86_64.tar.gz -C &quot;$HOME/.local/opt&quot;
-export PATH=&quot;$HOME/.local/opt/jaba-0.1.0-linux-x86_64/bin:$PATH&quot;
+<p><a href="downloads/jaba-0.6.0-linux-x86_64.tar.gz" download>Download Jaba v0.6.0 for Linux x86-64</a> · <a href="downloads/jaba-0.6.0-linux-x86_64.tar.gz.sha256" download>SHA-256 file</a></p>
+<p>Save both files in one directory. From the directory with the archive and checksum, run the following in a terminal.</p>
+<pre><code class="language-sh">sha256sum -c jaba-0.6.0-linux-x86_64.tar.gz.sha256 &amp;&amp;
+mkdir -p &quot;$HOME/.local/opt&quot; &amp;&amp;
+tar -xzf jaba-0.6.0-linux-x86_64.tar.gz -C &quot;$HOME/.local/opt&quot; &amp;&amp;
+export PATH=&quot;$HOME/.local/opt/jaba-0.6.0-linux-x86_64/bin:$PATH&quot; &amp;&amp;
 jaba --version
 </code></pre>
-<p>You should see <code>Jaba 0.1.0</code>. Keep the entire extracted directory together. For a source checkout, use the <a href="development.html">build instructions</a>. You can keep multiple versions in separate directories and return to an earlier one by restoring your old PATH.</p>
+<p>You should see <code>Jaba 0.6.0</code>. Keep the entire extracted directory together. For a source checkout, use the <a href="development.html">build instructions</a>. You can keep multiple versions in separate directories and return to an earlier one by restoring your old PATH.</p>
 <h2 id="write">وليکه · Write</h2>
 <p>Create a new UTF-8 file called <code>salam.jaba</code>. Copy this one line with a plain editor, or use the <a href="input.html">Latin keyboard walkthrough</a>.</p>
 <pre><code class="language-jaba">وليکه(&quot;سلام دنيا&quot;)
@@ -40,7 +40,18 @@ jaba --version
 <p>The first command creates a native executable. The second runs it. Look for this output.</p>
 <pre><code class="language-text">سلام دنيا
 </code></pre>
-<p>Replace the greeting with your own name. Run <code>jaba wachalawa salam.jaba</code> to build and run once in a temporary directory. Run the build command again to update <code>./salam</code>. <a href="learn.html">Next lesson — a classroom score</a>.</p></main>
+<p>Replace the greeting with your own name. Run <code>jaba wachalawa salam.jaba</code> to build and run once in a temporary directory. Run the build command again to update <code>./salam</code>. <a href="learn.html">Next lesson — a classroom score</a>.</p>
+<h2 id="start-a-project">Start a project</h2>
+<p>Run these commands in a directory where you have permission to create a new folder.</p>
+<pre><code class="language-sh">jaba naway salam
+cd salam
+jaba wagora
+jaba jor kra --release
+./salam
+jaba wachalawa
+</code></pre>
+<p>Both ways of running the project should print <code>سلام دنيا</code>. The first command is also spelled <code>jaba نوی salam</code>. It creates a new folder and refuses to replace an existing one. Edit <code>src/main.jaba</code> in a plain text editor. Save it and use <code>jaba وګوره</code> to check again. You can still pass a file explicitly to check it on its own.</p>
+<p>Open <code>jaba.toml</code> to see the package name, package version, minimum compiler version and entry path. To start with another file, change the entry to an existing file such as <code>src/demo.jaba</code>. Keep it inside <code>src</code>. J6004 points to a missing or invalid path. J6005 tells you when the project needs a newer compiler.</p></main>
 <footer>ژبه · <a href="https://github.com/hassanraza-ai/jaba">GitHub</a> &nbsp; / &nbsp; Ubuntu 24.04 x86-64</footer>
 <script src="index-data.js"></script>
 <script src="guide.js"></script>
