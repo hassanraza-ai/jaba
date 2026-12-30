@@ -5,26 +5,139 @@
   "version": "0.6.0",
   "publisher": "hassanraza-ai",
   "private": true,
-  "repository": {"type":"git", "url":"https://github.com/hassanraza-ai/jaba.git"},
-  "engines": {"vscode":"^1.90.0"},
-  "categories": ["Programming Languages"],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hassanraza-ai/jaba.git"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
   "main": "./extension.js",
-  "activationEvents": ["onLanguage:jaba"],
+  "activationEvents": [
+    "onLanguage:jaba"
+  ],
   "capabilities": {
-    "untrustedWorkspaces":{"supported":false},
-    "virtualWorkspaces":{"supported":false}
+    "untrustedWorkspaces": {
+      "supported": false
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
   },
   "contributes": {
-    "languages": [{"id":"jaba","aliases":["Jaba","ژبه"],"extensions":[".jaba"],"configuration":"./language.json"}],
-    "commands": [
-      {"command":"jaba.check","title":"Jaba: وګوره · Check file"},
-      {"command":"jaba.run","title":"Jaba: وچلوه · Run file"},
-      {"command":"jaba.debug","title":"Jaba: پلټنه · Debug file"},
-      {"command":"jaba.project","title":"Jaba: وچلوه · Run project"},
-      {"command":"jaba.test","title":"Jaba: وازمويه · Test project"},
-      {"command":"jaba.repl","title":"Jaba: تمرين · Interactive session"}
+    "languages": [
+      {
+        "id": "jaba",
+        "aliases": [
+          "Jaba",
+          "ژبه"
+        ],
+        "extensions": [
+          ".jaba"
+        ],
+        "configuration": "./language.json"
+      }
     ],
-    "menus": {"editor/title":[{"command":"jaba.run","when":"editorLangId == jaba && isWorkspaceTrusted","group":"navigation"}]}
+    "commands": [
+      {
+        "command": "jaba.check",
+        "title": "Jaba: وګوره · Check file"
+      },
+      {
+        "command": "jaba.run",
+        "title": "Jaba: وچلوه · Run file"
+      },
+      {
+        "command": "jaba.debug",
+        "title": "Jaba: پلټنه · Debug file"
+      },
+      {
+        "command": "jaba.project",
+        "title": "Jaba: وچلوه · Run project"
+      },
+      {
+        "command": "jaba.test",
+        "title": "Jaba: وازمويه · Test project"
+      },
+      {
+        "command": "jaba.repl",
+        "title": "Jaba: تمرين · Interactive session"
+      },
+      {
+        "command": "jaba.status",
+        "title": "Jaba: Show compiler and project"
+      },
+      {
+        "command": "jaba.words",
+        "title": "Jaba: Insert Roman Pashto word"
+      },
+      {
+        "command": "jaba.order",
+        "title": "Jaba: Inspect logical text order"
+      },
+      {
+        "command": "jaba.build",
+        "title": "Jaba: Build file"
+      },
+      {
+        "command": "jaba.stop",
+        "title": "Jaba: Stop Jaba tasks"
+      },
+      {
+        "command": "jaba.docs",
+        "title": "Jaba: Generate local documentation"
+      },
+      {
+        "command": "jaba.restart",
+        "title": "Jaba: Restart language server"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "jaba.run",
+          "when": "editorLangId == jaba && isWorkspaceTrusted",
+          "group": "navigation"
+        }
+      ]
+    },
+    "grammars": [
+      {
+        "language": "jaba",
+        "scopeName": "source.jaba",
+        "path": "./jaba.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "jaba",
+        "path": "./snippets.json"
+      }
+    ],
+    "configuration": {
+      "title": "Jaba",
+      "properties": {
+        "jaba.compilerPath": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "Absolute path to a trusted Jaba compiler. Leave empty to search PATH."
+        }
+      }
+    },
+    "configurationDefaults": {
+      "[jaba]": {
+        "editor.tabSize": 4,
+        "editor.insertSpaces": true,
+        "editor.detectIndentation": false,
+        "editor.renderControlCharacters": true
+      }
+    }
   },
-  "dependencies": {"vscode-languageclient":"9.0.1"}
+  "dependencies": {
+    "vscode-languageclient": "9.0.1"
+  }
 }

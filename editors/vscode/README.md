@@ -7,3 +7,11 @@ The extension starts `jaba khidmatgar` over standard I/O for diagnostics, defini
 ## Build locally
 
 Use Node.js 22 or newer, npm and the VS Code extension packaging tool. In this directory run `npm ci --ignore-scripts`, then `npx --yes @vscode/vsce@3.6.2 package --allow-missing-repository --skip-license`. Install the resulting file with **Extensions → Install from VSIX**. The installed extension needs neither npm nor a hosted service. Jaba itself runs without this extension.
+
+## First session
+
+Install the VSIX in VS Code or VSCodium from a local file. Use a trusted compiler from PATH or set the absolute path in the user setting `jaba.compilerPath`. Run **Jaba: Restart language server**, then **Jaba: Show compiler and project**. Check the executable, version and selected manifest directory. A loose file uses its containing folder for execution.
+
+Save a new UTF-8 file as `salam.jaba`. Type `walika`, invoke completion and accept `وليکه`. Add `("Jaba")` and run **Jaba: Run file**. Try `jb_ka` for an indented template. Use **Insert Roman Pashto word** for deliberate insertion in a string. **Inspect logical text order** shows the selected characters or the current line in storage order. If joining looks wrong, try a font with Pashto support.
+
+Open a project containing `jaba.toml` for project commands. Review the save prompt. Stop a running task with **Jaba: Stop Jaba tasks**. A missing compiler leaves static highlighting and snippets available. Use `jaba wagora salam.jaba` to compare diagnostics. Disable or uninstall the extension in Extensions and remove the optional user setting to return to terminal-only use.

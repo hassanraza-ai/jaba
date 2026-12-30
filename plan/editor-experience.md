@@ -2,7 +2,7 @@
 
 [Plan](../PLAN.md) · [Developer tools](developer-tools.md) · [Input](input.md) · [Diagnostics](diagnostics.md) · [Practice](https://hassanraza-ai.github.io/jaba/playground/)
 
-**Draft for review after v0.6.0.** Someone with a Latin keyboard should be able to write their first Pashto program in five minutes, correct a mistake in place and take the same file from a browser to any editor. An experienced developer should be able to navigate and change a multi-module project confidently. Keep the terminal usable at every stage.
+**Approved for implementation after v0.6.0.** Someone with a Latin keyboard should be able to write their first Pashto program in five minutes, correct a mistake in place and take the same file from a browser to any editor. An experienced developer should be able to navigate and change a multi-module project confidently. Keep the terminal usable at every stage.
 
 ## What works today
 
@@ -14,7 +14,18 @@
 | Developed on main | [EditorConfig](../.editorconfig) sets UTF-8, spaces, four-space indentation and final newlines for Jaba files. | Applies in editors with EditorConfig support. Preserve existing line endings. |
 | Developed on main | [Browser workspace](https://hassanraza-ai.github.io/jaba/playground/) with 15 exercises, a blank program, multi-file editing, checking, running, stepping, hints, drafts and ZIP export. | [Language and solution checks](../tests/practice.mjs), [browser scenarios](../tests/playground.py) and [native handoff](../.devcontainer/devcontainer.json). The native handoff needs a separate environment. |
 
-The stages below are proposed work. Check a stage off only when its exit tests and instructions are in the repository. Record editor versions, operating systems, failures and any remaining gaps in each review.
+## Implementation record
+
+| Stage | Status | Evidence and remaining checks |
+| --- | --- | --- |
+| E1 | In progress | [Setup cards](../editors/vscode/README.md), [path checks](../tests/editor-paths.js) and [generated assets](../scripts/editor_assets.py). Nested roots, spaces and missing executables tested on Linux. Structural grammar and broader client checks remain. |
+| E2 | In progress | Searchable dictionary, logical character order and seven snippets. All defaults checked by the compiler. Test IMEs, accessibility and other clients separately. |
+| E3 | In progress | Server work follows the input baseline. |
+| E4 | In progress | Private VSIX built locally. Additional clients need integration and verification. |
+| E5 | In progress | Explicit save prompt, build, documentation and task termination commands added. Debug bridge pending. |
+
+Run `node tests/editor-paths.js` and `python3 scripts/editor_assets.py --check --cli /absolute/path/to/jaba` from the repository root.
+ Check a stage off only when its exit tests and instructions are in the repository. Record editor versions, operating systems, failures and any remaining gaps in each review.
 
 ## First session to design for
 
@@ -32,7 +43,7 @@ The stages below are proposed work. Check a stage off only when its exit tests a
 
 ## E1 · A common editing contract
 
-- [ ] Publish a short setup card for a loose file and a project. Check `jaba --version`, choose an explicit trusted compiler path or the installed one on PATH, and show the resolved path. Offer a copyable terminal command if detection fails. Keep editing available without the server.
+- [x] Publish a short setup card for a loose file and a project. Check `jaba --version`, choose an explicit trusted compiler path or the installed one on PATH, and show the resolved path. Offer a copyable terminal command if detection fails. Keep editing available without the server.
 - [ ] Use the settings below as the common contract. Map them to each client's native settings and provide a command to inspect the selected root, server version, capabilities and last error. Send logs to stderr. Strip source and user paths from diagnostic bundles by default.
 
 | Setting | Value |
