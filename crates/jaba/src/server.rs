@@ -1,4 +1,4 @@
-//! LSP over stdin/stdout. Positions on the wire use UTF-16 code units.
+//! LSP over stdin/stdout. Positions on the wire default to UTF-16 code units.
 //! Edits live in memory. Analysis uses the same front end as "wagora".
 use super::*;
 use jaba_source::{Token, ident};
@@ -10,15 +10,52 @@ use std::{
 };
 
 mod assistance;
+// Each khidmatgar process serves exactly one stdio connection. Freeze the
+// negotiated units for all message handlers, including semantic token deltas.
+#[derive(Clone, Copy)]
+enum Encoding {
+    Utf8,
+    Utf16,
+    Utf32,
+}
+static ENCODING: std::sync::OnceLock<Encoding> = std::sync::OnceLock::new();
+impl Encoding {
+    fn negotiate(preferences: &Value) -> Self {
+        preferences
+            .as_array()
+            .into_iter()
+            .flatten()
+            .find_map(|v| match v.as_str()? {
+                "utf-8" => Some(Self::Utf8),
+                "utf-16" => Some(Self::Utf16),
+                "utf-32" => Some(Self::Utf32),
+                _ => None,
+            })
+            .unwrap_or(Self::Utf16)
+    }
+    fn name(self) -> &'static str {
+        match self {
+            Self::Utf8 => "utf-8",
+            Self::Utf16 => "utf-16",
+            Self::Utf32 => "utf-32",
+        }
+    }
+    fn count(self, s: &str) -> usize {
+        match self {
+            Self::Utf8 => s.len(),
+            Self::Utf16 => s.encode_utf16().count(),
+            Self::Utf32 => s.chars().count(),
+        }
+    }
+}
+fn encoding() -> Encoding {
+    ENCODING.get().copied().unwrap_or(Encoding::Utf16)
+}
+
 fn pos(src: &str, p: usize) -> Value {
     let prefix = &src[..p];
     let line = prefix.bytes().filter(|c| *c == b'\n').count();
-    let ch = prefix
-        .rsplit('\n')
-        .next()
-        .unwrap_or("")
-        .encode_utf16()
-        .count();
+    let ch = encoding().count(prefix.rsplit('\n').next().unwrap_or(""));
     json!({"line":line,"character":ch})
 }
 fn offset(src: &str, q: &Value) -> Option<usize> {
@@ -29,6 +66,7 @@ fn offset(src: &str, q: &Value) -> Option<usize> {
     } else {
         src.match_indices('\n').nth(line - 1)?.0 + 1
     };
+    let units_kind = encoding();
     let mut units = 0;
     for (i, c) in src[start..].char_indices() {
         if units == column {
@@ -37,7 +75,11 @@ fn offset(src: &str, q: &Value) -> Option<usize> {
         if c == '\n' || units > column {
             return None;
         }
-        units += c.len_utf16()
+        units += match units_kind {
+            Encoding::Utf8 => c.len_utf8(),
+            Encoding::Utf16 => c.len_utf16(),
+            Encoding::Utf32 => 1,
+        }
     }
     (units == column).then_some(src.len())
 }
@@ -421,6 +463,9 @@ pub fn run() -> io::Result<i32> {
         }
         let result = match method {
             "initialize" => {
+                ENCODING.get_or_init(|| {
+                    Encoding::negotiate(&params["capabilities"]["general"]["positionEncodings"])
+                });
                 server.completion_lists =
                     params["capabilities"]["textDocument"]["completion"].is_object();
                 server.related = params["capabilities"]["textDocument"]["publishDiagnostics"]["relatedInformation"]
@@ -435,7 +480,7 @@ pub fn run() -> io::Result<i32> {
                     .as_str()
                     .and_then(path)
                     .and_then(|p| p.canonicalize().ok());
-                json!({"capabilities":{"positionEncoding":"utf-16","textDocumentSync":if params["capabilities"]["textDocument"]["synchronization"].is_object(){2}else{1},"completionProvider":{},"referencesProvider":true,"hoverProvider":true,"inlayHintProvider":true,"renameProvider":true,"codeActionProvider":true,"documentRangeFormattingProvider":true,"documentSymbolProvider":true,"workspaceSymbolProvider":true,"signatureHelpProvider":{"triggerCharacters":["(",",","،"]},"semanticTokensProvider":{"legend":{"tokenTypes":["variable","function","type"],"tokenModifiers":[]},"full":true},"definitionProvider":true,"documentFormattingProvider":true},"serverInfo":{"name":"Jaba","version":env!("CARGO_PKG_VERSION")}})
+                json!({"capabilities":{"positionEncoding":encoding().name(),"textDocumentSync":if params["capabilities"]["textDocument"]["synchronization"].is_object(){2}else{1},"completionProvider":{},"referencesProvider":true,"hoverProvider":true,"inlayHintProvider":true,"renameProvider":true,"codeActionProvider":true,"documentRangeFormattingProvider":true,"documentSymbolProvider":true,"workspaceSymbolProvider":true,"signatureHelpProvider":{"triggerCharacters":["(",",","،"]},"semanticTokensProvider":{"legend":{"tokenTypes":["variable","function","type"],"tokenModifiers":[]},"full":true},"definitionProvider":true,"documentFormattingProvider":true},"serverInfo":{"name":"Jaba","version":env!("CARGO_PKG_VERSION")}})
             }
             "exit" => return Ok(i32::from(!server.stopped)),
             "shutdown" => {

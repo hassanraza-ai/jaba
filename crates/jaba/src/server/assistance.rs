@@ -262,7 +262,7 @@ pub(super) fn semantic(src: &str, ts: &[Token]) -> Value {
     for t in declarations(ts).take(10000) {
         let gap = &src[last..t.p];
         let lines = gap.matches('\n').count();
-        let delta = gap.rsplit('\n').next().unwrap().encode_utf16().count();
+        let delta = encoding().count(gap.rsplit('\n').next().unwrap());
 
         let kind = if gap.ends_with("کار_وکړه ") {
             1
@@ -274,7 +274,7 @@ pub(super) fn semantic(src: &str, ts: &[Token]) -> Value {
         data.extend([
             lines,
             delta,
-            src[t.p..end_name(src, t.p)].encode_utf16().count(),
+            encoding().count(&src[t.p..end_name(src, t.p)]),
             kind,
             0,
         ]);

@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['editors/**', 'scripts/editor_assets.py', 'tests/emacs.el', 'crates/jaba/src/server.rs', 'crates/jaba/src/server/**', 'scripts/editor-lifecycle.sh', 'scripts/editor-offline.sh', 'scripts/editor_doctor.py', 'tests/editor-contract.py', 'scripts/editor-test.sh', 'tests/editor.js', '.github/workflows/editor.yml']
+    paths: ['editors/**', 'scripts/editor_assets.py', 'tests/emacs.el', 'crates/jaba/src/server.rs', 'crates/jaba/src/server/**', 'scripts/editor-lifecycle.sh', 'scripts/editor-offline.sh', 'scripts/editor_doctor.py', 'tests/editor-contract.py', 'tests/editor-trust.js', 'scripts/editor-test.sh', 'tests/editor.js', '.github/workflows/editor.yml']
 permissions:
   contents: read
 jobs:
@@ -63,6 +63,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y emacs-nox
           node tests/editor-paths.js
+          node tests/editor-trust.js
           cargo build -p jaba --locked
           PATH="$PWD/target/debug:$PATH" timeout 45 emacs --batch -Q -l editors/emacs/jaba-mode.el -l tests/emacs.el
           python3 scripts/editor_assets.py --check --cli target/debug/jaba

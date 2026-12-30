@@ -170,6 +170,13 @@ with tempfile.TemporaryDirectory(prefix="پښتو ") as tmp:
             assert sum(len(d["edits"]) for d in changed["documentChanges"])==2
             assert send("textDocument/rename",{**callsite,"newName":"f"},True) is None
             assert show("راوړه حساب\nوليکه(حساب.حد())",src.as_uri(),True)[0]["code"]=="J6018"
+            if sys.platform!="win32":
+                outside=Path(tmp)/"outside.jaba"
+                outside.write_text("ښکاره برخه outside\nښکاره کار_وکړه hidden()\n    1\n")
+                (project/"src/outside.jaba").symlink_to(outside)
+                assert show("راوړه outside\nوليکه(outside.hidden())",src.as_uri(),True)[0]["code"]=="J6017"
+                assert send("workspace/symbol",{"query":"hidden"},True)==[]
+                (project/"src/outside.jaba").unlink()
             lib=project/"src/حساب.jaba"
             assert not show(src.read_text(),src.as_uri(),True)
             send("textDocument/didOpen",{"textDocument":{"uri":lib.as_uri(),"version":1,"languageId":"jaba","text":lib.read_text().replace("a + b","missing + b")}})
@@ -206,6 +213,35 @@ with tempfile.TemporaryDirectory(prefix="پښتو ") as tmp:
             assert {d["textDocument"]["uri"]:len(d["edits"]) for d in edits}=={lib.as_uri():1,src.as_uri():2},edits
             assert all(d["textDocument"]["version"] is not None for d in edits)
             assert "Score" not in src.read_text()+lib.read_text()
+            send("shutdown",request=True)
+            send("exit")
+            assert proc.wait(timeout=4)==0
+        finally:
+            if proc.poll() is None:proc.kill()
+# Wire units vary independently of the original UTF-8 compiler spans.
+for encoding in ["utf-8","utf-32","utf-16"]:
+    def units(s):
+        return len(s.encode("utf-8")) if encoding=="utf-8" else len(s.encode("utf-16-le"))//2 if encoding=="utf-16" else len(s)
+    with sp.Popen([cli,"khidmatgar"],stdin=sp.PIPE,stdout=sp.PIPE) as proc:
+        try:
+            caps={"general":{"positionEncodings":["other",encoding,"utf-16"]},"textDocument":{"synchronization":{}}}
+            assert send("initialize",{"capabilities":caps},True)["capabilities"]["positionEncoding"]==encoding
+            send("initialized")
+            uri="untitled:encoding"
+            td={"textDocument":{"uri":uri}}
+            prefix='x = ["👋"، '
+            text='نوم = "حسن"\r\n'+prefix+'نام]'
+            diag=show(text,uri)[0]
+            assert diag["range"]["start"]=={"line":1,"character":units(prefix)},diag
+            assert diag["range"]["end"]["character"]==units(prefix+"نام"),diag
+            assert send("textDocument/semanticTokens/full",td,True)["data"][2]==units("نوم")
+            send("textDocument/didChange",{"textDocument":{"uri":uri,"version":checks+1},"contentChanges":[{"range":diag["range"],"text":"نوم"}]})
+            assert not recv()["params"]["diagnostics"]
+            loc=send("textDocument/definition",{**td,"position":diag["range"]["start"]},True)
+            assert loc["range"]["end"]=={"line":0,"character":units("نوم")},loc
+            if encoding!="utf-32":
+                inside={"line":1,"character":units('x = ["')+1}
+                assert send("textDocument/definition",{**td,"position":inside},True) is None
             send("shutdown",request=True)
             send("exit")
             assert proc.wait(timeout=4)==0
