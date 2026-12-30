@@ -2,796 +2,955 @@
   [
     "ka",
     "که",
-    "if"
+    "if",
+    "که سم نو"
   ],
   [
     "no",
     "نو",
-    "then"
+    "then",
+    "که سم نو"
   ],
   [
     "gani",
     "ګنې",
-    "else"
+    "else",
+    "ګنې"
   ],
   [
     "gane",
     "ګنې",
-    "else"
+    "else",
+    "ګنې"
   ],
   [
     "aw",
     "او",
-    "and"
+    "and",
+    "که سم او نه ناسم نو"
   ],
   [
     "ya",
     "يا",
-    "or"
+    "or",
+    "که غلط يا صحيح نو"
   ],
   [
     "na",
     "نه",
-    "not or from"
+    "not or from",
+    "که سم او نه ناسم نو"
   ],
   [
     "shta",
     "شته",
-    "some"
+    "some",
+    "شته(x)"
   ],
   [
     "nishta",
     "نشته",
-    "none"
+    "none",
+    "نشته"
   ],
   [
     "sam",
     "سم",
-    "true"
+    "true",
+    "که سم نو"
   ],
   [
     "nasam",
     "ناسم",
-    "false"
+    "false",
+    "که سم او نه ناسم نو"
   ],
   [
     "ghalat",
     "غلط",
-    "false"
+    "false",
+    "که غلط يا صحيح نو"
   ],
   [
     "sahi",
     "صحيح",
-    "true"
+    "true",
+    "که غلط يا صحيح نو"
   ],
   [
     "rishtya",
     "رښتيا",
-    "true"
+    "true",
+    "وليکه(رښتيا)"
   ],
   [
     "darogh",
     "دروغ",
-    "false"
+    "false",
+    "وليکه(دروغ)"
   ],
   [
     "walika",
     "وليکه",
-    "print"
+    "print",
+    "وليکه(\"سلام\")"
   ],
   [
     "wlika",
     "وليکه",
-    "print"
+    "print",
+    "وليکه(\"سلام\")"
   ],
   [
     "walola",
     "ولوله",
-    "read line"
+    "read line",
+    "وګوره ولوله()"
   ],
   [
     "kar_oka",
     "کار_وکړه",
-    "function"
+    "function",
+    "کار_وکړه جمع_کړه(a، b)"
   ],
   [
     "kar_waḳra",
     "کار_وکړه",
-    "function"
+    "function",
+    "کار_وکړه جمع_کړه(a، b)"
   ],
   [
     "wapas",
     "واپس",
-    "return"
+    "return",
+    "واپس ورکړه ټول"
   ],
   [
     "warka",
     "ورکړه",
-    "give"
+    "give",
+    "واپس ورکړه ټول"
   ],
   [
     "shuru",
     "شروع",
-    "entry point"
+    "entry point",
+    "کار_وکړه شروع()"
   ],
   [
     "badledunkay",
     "بدلېدونکی",
-    "mutable"
+    "mutable",
+    "بدلېدونکی ټول = 0"
   ],
   [
     "takalay",
     "ټاکلے",
-    "constant"
+    "constant",
+    "ټاکلے بيه = 12"
   ],
   [
     "nom",
     "نوم",
-    "name"
+    "name",
+    "نوم = \"حسن\""
   ],
   [
     "num",
     "نوم",
-    "name"
+    "name",
+    "نوم = \"حسن\""
   ],
   [
     "umar",
     "عمر",
-    "Umar"
+    "Umar",
+    "وليکه(\"عمر\")"
   ],
   [
     "hasan",
     "حسن",
-    "Hassan"
+    "Hassan",
+    "نوم = \"حسن\""
   ],
   [
     "hassan",
     "حسن",
-    "Hassan"
+    "Hassan",
+    "نوم = \"حسن\""
   ],
   [
     "salam",
     "سلام",
-    "hello"
+    "hello",
+    "وليکه(\"سلام دنيا\")"
   ],
   [
     "dunya",
     "دنيا",
-    "world"
+    "world",
+    "وليکه(\"سلام دنيا\")"
   ],
   [
     "hisab",
     "حساب",
-    "calculation"
+    "calculation",
+    "حساب = 12"
   ],
   [
     "nambre",
     "نمرې",
-    "marks"
+    "marks",
+    "نمرې = [۱۰، ۱۵]"
   ],
   [
     "tol",
     "ټول",
-    "total"
+    "total",
+    "واپس ورکړه ټول"
   ],
   [
     "jama",
     "جمع",
-    "add"
+    "add",
+    "ټول برابر کړه 2 جمع 3"
   ],
   [
     "manfi",
     "منفي",
-    "subtract"
+    "subtract",
+    "وليکه(5 منفي 2)"
   ],
   [
     "zarab",
     "ضرب",
-    "multiply"
+    "multiply",
+    "وليکه(3 ضرب 4)"
   ],
   [
     "taqseem",
     "تقسيم",
-    "divide"
+    "divide",
+    "وليکه(6 تقسيم 2)"
   ],
   [
     "baqi",
     "باقي",
-    "remainder"
+    "remainder",
+    "وليکه(7 باقي 3)"
   ],
   [
     "taqat",
     "طاقت",
-    "power"
+    "power",
+    "وليکه(2 طاقت 3)"
   ],
   [
     "barabar",
     "برابر",
-    "equal"
+    "equal",
+    "ټول برابر کړه 2 جمع 3"
   ],
   [
     "kra",
     "کړه",
-    "make"
+    "make",
+    "ټول برابر کړه 2 جمع 3"
   ],
   [
     "da",
     "د",
-    "of"
+    "of",
+    "د هر x په نمرې کښې"
   ],
   [
     "har",
     "هر",
-    "each"
+    "each",
+    "د هر x په نمرې کښې"
   ],
   [
     "pa",
     "په",
-    "in"
+    "in",
+    "د هر x په نمرې کښې"
   ],
   [
     "ke",
     "کښې",
-    "inside"
+    "inside",
+    "د هر x په نمرې کښې"
   ],
   [
     "tar",
     "تر",
-    "until"
+    "until",
+    "د 1 نه تر 5 پورې"
   ],
   [
     "so",
     "څو",
-    "while"
+    "while",
+    "تر څو سم"
   ],
   [
     "pore",
     "پورې",
-    "through"
+    "through",
+    "د 1 نه تر 5 پورې"
   ],
   [
     "wadrega",
     "ودرېږه",
-    "break"
+    "break",
+    "ودرېږه"
   ],
   [
     "dawam",
     "دوام",
-    "continue"
+    "continue",
+    "دوام ورکړه"
   ],
   [
     "zyat",
     "زيات",
-    "greater"
+    "greater",
+    "که ټول 18 يا زيات دے نو"
   ],
   [
     "kam",
     "کم",
-    "less"
+    "less",
+    "که x د 5 نه کم دے نو"
   ],
   [
     "day",
     "دے",
-    "is"
+    "is",
+    "که ټول 18 يا زيات دے نو"
   ],
   [
     "sara",
     "سره",
-    "with"
+    "with",
+    "که x د 5 سره برابر دے نو"
   ],
   [
     "pora",
     "پوره",
-    "whole"
+    "whole",
+    "x: پوره شمېره = 12"
   ],
   [
     "shmera",
     "شمېره",
-    "number"
+    "number",
+    "x: پوره شمېره = 12"
   ],
   [
     "shmer",
     "شمېر",
-    "count"
+    "count",
+    "وليکه(شمېر(نمرې، 12))"
   ],
   [
     "majmoa",
     "مجموعه",
-    "sum"
+    "sum",
+    "وليکه(مجموعه(نمرې))"
   ],
   [
     "ogdwalay",
     "اوږدوالے",
-    "length"
+    "length",
+    "وليکه(اوږدوالے(نمرې))"
   ],
   [
     "leek",
     "ليک",
-    "text"
+    "text",
+    "نوم: ليک = \"حسن\""
   ],
   [
     "harf",
     "حرف",
-    "character"
+    "character",
+    "x: حرف = 'ژ'"
   ],
   [
     "lar",
     "لړۍ",
-    "array"
+    "array",
+    "نمرې: لړۍ[پوره شمېره] = [12، 15]"
   ],
   [
     "ho_na",
     "هو_نه",
-    "Boolean"
+    "Boolean",
+    "x: هو_نه = سم"
   ],
   [
     "khkara",
     "ښکاره",
-    "public"
+    "public",
+    "ښکاره نوم: ليک"
   ],
   [
     "pat",
     "پټ",
-    "private"
+    "private",
+    "پټ کار_وکړه حد()"
   ],
   [
     "qism",
     "قسم",
-    "type"
+    "type",
+    "قسم = \"نمرې\""
   ],
   [
     "tash",
     "تش",
-    "empty"
+    "empty",
+    "کار_وکړه سلام_کړه() -> تش"
   ],
   [
     "izafa",
     "اضافه",
-    "bonus"
+    "bonus",
+    "اضافه = 2"
   ],
   [
     "bia",
     "بیا",
-    "again"
+    "again",
+    "بیا = سم"
   ],
   [
     "koshish",
     "کوشش",
-    "attempt"
+    "attempt",
+    "کوشش = 1"
   ],
   [
     "okra",
     "وکړه",
-    "do"
+    "do",
+    "وليکه(\"وکړه\")"
   ],
   [
     "dash",
     "—",
-    "dash"
+    "dash",
+    "وليکه(\"حسن — 18\")"
   ],
   [
     "comma",
     "،",
-    "comma"
+    "comma",
+    "نمرې = [۱۰، ۱۵]"
   ],
   [
     "jorka",
     "جوړ_کړه",
-    "record"
+    "record",
+    "جوړ_کړه کس"
   ],
   [
     "khpal",
     "خپل",
-    "self"
+    "self",
+    "کار_وکړه نوم_واخله(خپل)"
   ],
   [
     "intikhab",
     "انتخاب",
-    "enum"
+    "enum",
+    "انتخاب رنګ"
   ],
   [
     "wagora",
     "وګوره",
-    "match"
+    "match",
+    "وګوره ولوله()"
   ],
   [
     "khasiyat",
     "خاصيت",
-    "trait"
+    "trait",
+    "خاصيت پېژندنه"
   ],
   [
     "amali_kra",
     "عملي_کړه",
-    "implement"
+    "implement",
+    "عملي_کړه پېژندنه د کس"
   ],
   [
     "rang",
     "رنګ",
-    "colour"
+    "colour",
+    "انتخاب رنګ"
   ],
   [
     "sor",
     "سور",
-    "red"
+    "red",
+    "رنګ.سور"
   ],
   [
     "zyar",
     "زېړ",
-    "yellow"
+    "yellow",
+    "رنګ.زېړ"
   ],
   [
     "sheen",
     "شين",
-    "green"
+    "green",
+    "رنګ.شين"
   ],
   [
     "natija",
     "نتيجه",
-    "result"
+    "result",
+    "کار_وکړه ټول() -> نتيجه[پوره شمېره]"
   ],
   [
     "kamyab",
     "کامياب",
-    "success"
+    "success",
+    "کامياب(x)"
   ],
   [
     "ghalti",
     "غلطي",
-    "error"
+    "error",
+    "غلطي(e)"
   ],
   [
     "imkan",
     "امکان",
-    "option"
+    "option",
+    "کار_وکړه پيدا() -> امکان[ليک]"
   ],
   [
     "koshish_oka",
     "کوشش_وکړه",
-    "propagate error"
+    "propagate error",
+    "x = کوشش_وکړه(واخله(q، 2000))"
   ],
   [
     "nakam",
     "ناکام",
-    "failure"
+    "failure",
+    "وليکه(\"ناکام\")"
   ],
   [
     "band_ka",
     "بند_کړه",
-    "close"
+    "close",
+    "بند_کړه(q)"
   ],
   [
     "file_walola",
     "فايل_ولوله",
-    "read file"
+    "read file",
+    "وګوره فايل_ولوله(\"نومونه.txt\")"
   ],
   [
     "karkhe",
     "کرښې",
-    "lines"
+    "lines",
+    "وګوره ولټوه(کرښې(متن)، نوم)"
   ],
   [
     "walatawa",
     "ولټوه",
-    "find"
+    "find",
+    "وګوره ولټوه(کرښې(متن)، نوم)"
   ],
   [
     "ashari",
     "اعشاري",
-    "decimal"
+    "decimal",
+    "بيه: اعشاري شمېره = ۱۲.۵۰"
   ],
   [
     "ashari_kra",
     "اعشاري_کړه",
-    "to decimal"
+    "to decimal",
+    "وليکه(اعشاري_کړه(3))"
   ],
   [
     "pora_kra",
     "پوره_کړه",
-    "to integer"
+    "to integer",
+    "وليکه(پوره_کړه(-2.9، \"پرېکول\"))"
   ],
   [
     "gard_kra",
     "ګرد_کړه",
-    "round"
+    "round",
+    "وليکه(ګرد_کړه(2.345، 2، \"نږدې\"))"
   ],
   [
     "ashari_taqseem",
     "اعشاري_تقسيم",
-    "decimal division"
+    "decimal division",
+    "وليکه(اعشاري_تقسيم(ټول، 7.0، 2، \"نږدې\"))"
   ],
   [
     "nazde",
     "نږدې",
-    "nearest"
+    "nearest",
+    "وليکه(ګرد_کړه(2.345، 2، \"نږدې\"))"
   ],
   [
     "prekol",
     "پرېکول",
-    "truncate"
+    "truncate",
+    "وليکه(پوره_کړه(-2.9، \"پرېکول\"))"
   ],
   [
     "malik",
     "مالک",
-    "owner"
+    "owner",
+    "کار_وکړه چاپ(مالک نوم: ليک)"
   ],
   [
     "qarz",
     "قرض",
-    "borrow"
+    "borrow",
+    "r = قرض(x)"
   ],
   [
     "intiqal",
     "انتقال",
-    "move"
+    "move",
+    "y = انتقال(x)"
   ],
   [
     "naqal",
     "نقل",
-    "copy"
+    "copy",
+    "y = نقل(x)"
   ],
   [
     "hawala",
     "حواله",
-    "reference"
+    "reference",
+    "بدلېدونکی r = حواله(x)"
   ],
   [
     "barkha",
     "برخه",
-    "module"
+    "module",
+    "ښکاره برخه حساب"
   ],
   [
     "rawra",
     "راوړه",
-    "import"
+    "import",
+    "د حساب نه راوړه جمع په_نوم زياتول"
   ],
   [
     "pa_nom",
     "په_نوم",
-    "as"
+    "as",
+    "د حساب نه راوړه جمع په_نوم زياتول"
   ],
   [
     "bandal",
     "بنډل",
-    "package"
+    "package",
+    "بنډل = \"school\""
   ],
   [
     "kitabtoon",
     "کتابتون",
-    "library"
+    "library",
+    "کتابتون = \"ژبه\""
   ],
   [
     "loy",
     "لوے",
-    "maximum"
+    "maximum",
+    "وګوره لوے(نمرې)"
   ],
   [
     "warokay",
     "وړوکے",
-    "minimum"
+    "minimum",
+    "وګوره وړوکے(نمرې)"
   ],
   [
     "tarteeb_ka",
     "ترتيب_کړه",
-    "sort"
+    "sort",
+    "ترتيب_کړه(نمرې)"
   ],
   [
     "sarchapa_ka",
     "سرچپه_کړه",
-    "reverse"
+    "reverse",
+    "سرچپه_کړه(نمرې)"
   ],
   [
     "badal_ka",
     "بدل_کړه",
-    "replace"
+    "replace",
+    "وليکه(بدل_کړه(\"سلام حسن\"، \"حسن\"، \"عمر\"))"
   ],
   [
     "warzyaat_ka",
     "ورزيات_کړه",
-    "append"
+    "append",
+    "ورزيات_کړه(نمرې، 12)"
   ],
   [
     "safa_ka",
     "صفا_کړه",
-    "trim"
+    "trim",
+    "وليکه(صفا_کړه(\" سلام \"))"
   ],
   [
     "jala_ka",
     "جلا_کړه",
-    "split"
+    "split",
+    "نومونه = جلا_کړه(\"a,b\"، \",\")"
   ],
   [
     "yozay_ka",
     "يوځاے_کړه",
-    "join"
+    "join",
+    "وليکه(يوځاے_کړه(نومونه، \",\"))"
   ],
   [
     "shmera_walola",
     "شمېره_ولوله",
-    "parse integer"
+    "parse integer",
+    "وګوره شمېره_ولوله(\"12\")"
   ],
   [
     "da_tarteeb_shmere",
     "د_ترتيب_شمېرې",
-    "ordered indices"
+    "ordered indices",
+    "د هر ځای په د_ترتيب_شمېرې(نمرې) کښې"
   ],
   [
     "ahsaia",
     "احصايه",
-    "statistics"
+    "statistics",
+    "راوړه احصايه"
   ],
   [
     "tasadufi",
     "تصادفي",
-    "random"
+    "random",
+    "راوړه تصادفي"
   ],
   [
     "wakht",
     "وخت",
-    "time"
+    "time",
+    "راوړه وخت"
   ],
   [
     "faail",
     "فايل",
-    "file"
+    "file",
+    "راوړه فايل"
   ],
   [
     "laar",
     "لار",
-    "path"
+    "path",
+    "راوړه لار"
   ],
   [
     "nizaam",
     "نظام",
-    "system"
+    "system",
+    "راوړه نظام"
   ],
   [
     "ikhtiyarona",
     "اختيارونه",
-    "options"
+    "options",
+    "راوړه اختيارونه"
   ],
   [
     "toml",
     "TOML",
-    "TOML"
+    "TOML",
+    "راوړه TOML"
   ],
   [
     "json",
     "JSON",
-    "JSON"
+    "JSON",
+    "راوړه JSON"
   ],
   [
     "csv",
     "CSV",
-    "CSV"
+    "CSV",
+    "راوړه CSV"
   ],
   [
     "byte",
     "بايټ",
-    "byte"
+    "byte",
+    "راوړه بايټ"
   ],
   [
     "zerma",
     "زېرمه",
-    "storage"
+    "storage",
+    "راوړه زېرمه"
   ],
   [
     "database",
     "ډېټابېس",
-    "database"
+    "database",
+    "راوړه ډېټابېس"
   ],
   [
     "sql",
     "SQL",
-    "SQL"
+    "SQL",
+    "راوړه SQL"
   ],
   [
     "shabaka",
     "شبکه",
-    "network"
+    "network",
+    "راوړه شبکه"
   ],
   [
     "url",
     "URL",
-    "URL"
+    "URL",
+    "راوړه URL"
   ],
   [
     "http",
     "HTTP",
-    "HTTP"
+    "HTTP",
+    "راوړه HTTP"
   ],
   [
     "websocket",
     "WebSocket",
-    "WebSocket"
+    "WebSocket",
+    "راوړه WebSocket"
   ],
   [
     "azmoyna",
     "ازموينه",
-    "test"
+    "test",
+    "راوړه ازموينه"
   ],
   [
     "record",
     "ریکارډ",
-    "record"
+    "record",
+    "راوړه ریکارډ"
   ],
   [
     "anzor",
     "انځور",
-    "image"
+    "image",
+    "راوړه انځور"
   ],
   [
     "hindasa",
     "هندسه",
-    "geometry"
+    "geometry",
+    "راوړه هندسه"
   ],
   [
     "ghag",
     "غږ",
-    "sound"
+    "sound",
+    "راوړه غږ"
   ],
   [
     "be_intizara",
     "بې_انتظاره",
-    "async"
+    "async",
+    "a = بې_انتظاره(دوه(12))"
   ],
   [
     "intizar",
     "انتظار",
-    "await"
+    "await",
+    "وګوره انتظار(a)"
   ],
   [
     "laghwa_ka",
     "لغوه_کړه",
-    "cancel"
+    "cancel",
+    "وليکه(لغوه_کړه(a))"
   ],
   [
     "tam_sha",
     "تم_شه",
-    "sleep"
+    "sleep",
+    "تم_شه(10)"
   ],
   [
     "karkawonkay",
     "کارکوونکے",
-    "worker"
+    "worker",
+    "کار_وکړه کارکوونکے()"
   ],
   [
     "channel",
     "چينل",
-    "channel"
+    "channel",
+    "q = چينل(1)"
   ],
   [
     "walega",
     "ولېږه",
-    "send"
+    "send",
+    "وګوره ولېږه(q، 12، 2000)"
   ],
   [
     "wakhla",
     "واخله",
-    "receive"
+    "receive",
+    "x = کوشش_وکړه(واخله(q، 2000))"
   ],
   [
     "tala",
     "تالا",
-    "lock"
+    "lock",
+    "counter = تالا(0)"
   ],
   [
     "tala_ka",
     "تالا_کړه",
-    "acquire lock"
+    "acquire lock",
+    "تالا_کړه(counter) په_نوم g"
   ],
   [
     "khlas_ka",
     "خلاص_کړه",
-    "release lock"
+    "release lock",
+    "خلاص_کړه(g)"
   ],
   [
     "khundi_walola",
     "خوندي_ولوله",
-    "protected read"
+    "protected read",
+    "وليکه(خوندي_ولوله(g))"
   ],
   [
     "khundi_walika",
     "خوندي_وليکه",
-    "protected write"
+    "protected write",
+    "خوندي_وليکه(g، 2)"
   ]
 ]

@@ -108,28 +108,16 @@ pub(super) fn help(word: &str) -> String {
     let hint = jaba_input::vocabulary()
         .find(|(_, w)| *w == word)
         .map_or("", |(k, _)| k);
-    let example = match word {
-        "وليکه" => "Print · وليکه(\"سلام\")",
-        "که" => "Condition · که سم نو",
-        "ګنې" => "Fallback branch",
-        "وګوره" => "Match · وګوره ځواب",
-        "کار_وکړه" => "Function · کار_وکړه جمع(a، b)",
-        "جوړ_کړه" => "Record · جوړ_کړه کس",
-        "قرض" => "Borrow a value without moving it",
-        "انتقال" => "Move ownership · y = انتقال(x)",
-        "مالک" => "Take ownership of an argument · کار_وکړه f(مالک x: ليک)",
-        "حواله" => "Exclusive borrow · بدلېدونکی r = حواله(x)",
-        "نقل" => "Copy a value · y = نقل(x)",
-        _ => "",
-    };
-    if let Some(e) = jaba_catalog::ENTRIES.iter().find(|e| e.name == word) {
-        return format!(
-            "{word} · {}\n{}.{word}{:?} → {:?}",
-            e.roman, e.module, e.args, e.result
-        );
-    }
     let gloss = jaba_input::gloss(word).unwrap_or("");
-    format!("{word}  {hint}  {gloss}\n{example}").trim().into()
+    let example = jaba_input::example(word).unwrap_or("");
+    let mut lines = vec![format!("{word}  {hint}  {gloss}").trim().to_owned()];
+    if !example.is_empty() {
+        lines.push(example.to_string())
+    }
+    for e in jaba_catalog::ENTRIES.iter().filter(|e| e.name == word) {
+        lines.push(format!("{}.{word}{:?} → {:?}", e.module, e.args, e.result));
+    }
+    lines.join("\n")
 }
 // Find a simple callee, skipping explicit type arguments. Qualified methods
 // require module resolution and must not inherit a same-named local signature.

@@ -40,7 +40,7 @@ with tempfile.TemporaryDirectory(prefix="بل کور ") as tmp:
     assert doctor(root, sys.executable)["error"] == "Unexpected compiler version."
 
 data = json.loads(Path("editors/vscode/words.json").read_text())
-dictionary = {tuple(row[:2]) for row in data if row[2]}
+dictionary = {tuple(row[:2]) for row in data if row[2] and row[1] in row[3]}
 words = Path("crates/input/src/words.txt").read_text().splitlines()
 assert all(tuple(pair.split()) in dictionary for pair in words)
 print(

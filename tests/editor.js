@@ -199,6 +199,33 @@ exports.run = async function () {
       ),
     );
   const mixed = 'نوم = "حسن 👋"\nوليکه("{نوم}") # walika\nوليکه(۱۶ جمع 2)\n';
+  // Use the packaged picker callback with real host selections and undo.
+  // Simulate the choice only, keeping tests independent of menu animation.
+  const insertWord = require(extension.extensionPath + "/dictionary.js");
+  const selectionText = 'ka("👋 ka") # ka';
+  await replace(selectionText);
+  ed.selections = [
+    new vscode.Selection(0, 0, 0, 2),
+    new vscode.Selection(0, 7, 0, 9),
+  ];
+  const picker = {
+    activeTextEditor: ed,
+    showQuickPick: async (items) => items.find((x) => x.label === "ka"),
+  };
+  await insertWord({ ...picker, showQuickPick: async () => undefined });
+  assert.equal(doc.getText(), selectionText);
+  assert.ok(await insertWord(picker));
+  assert.equal(doc.getText(), 'که("👋 که") # ka');
+  await vscode.commands.executeCommand("undo");
+  assert.equal(doc.getText(), selectionText);
+  await insertWord({
+    ...picker,
+    showQuickPick: async (items) => {
+      ed.selections = [new vscode.Selection(0, 0, 0, 0)];
+      return items[0];
+    },
+  });
+  assert.equal(doc.getText(), selectionText);
   await replace(mixed);
   assert.equal(doc.getText(), mixed);
   for (const where of [new vscode.Position(0, 9), new vscode.Position(1, 21)]) {
@@ -241,9 +268,17 @@ exports.run = async function () {
   await vscode.window.showTextDocument(
     await vscode.workspace.openTextDocument(main),
   );
-  assert.equal(await task("project"), 0);
+  for (const action of ["project", "test", "docs"]) {
+    await vscode.window.showTextDocument(
+      await vscode.workspace.openTextDocument(main),
+    );
+    assert.equal(await task(action), 0);
+  }
+  assert.ok(
+    fs.existsSync(vscode.Uri.joinPath(school, "jaba-api", "index.html").fsPath),
+  );
   await debugSchool(folder, school, main);
   console.log(
-    "Jaba VSIX activation, J1001, completion, formatting, check exit codes and REPL stop passed",
+    "Jaba VSIX, multi-cursor undo, build diagnostics, task exit codes, REPL stop, tests, docs and project debugging passed",
   );
 };

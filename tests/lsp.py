@@ -87,7 +87,7 @@ with tempfile.TemporaryDirectory(prefix="پښتو ") as tmp:
             choices=send("textDocument/completion",{**td,"position":{"line":1,"character":3}},True)
             assert choices["isIncomplete"] and len(choices["items"])==16
             choices=choices["items"]
-            assert any(it["label"]=="وليکه" and it["detail"]=="walika" for it in choices)
+            assert any(it["label"]=="وليکه" and it["detail"]=="walika" and 'وليکه("سلام")' in it["documentation"] for it in choices)
             assert any(it["label"]=="نوم" for it in choices)
             edits=send("textDocument/formatting",params,True)
             assert 'نوم = "👋"' in edits[0]["newText"]

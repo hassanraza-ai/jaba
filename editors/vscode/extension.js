@@ -175,26 +175,7 @@ async function activate(ctx) {
       ),
     );
   });
-  register("words", async () => {
-    const ed = win.activeTextEditor;
-    if (ed?.document.languageId !== "jaba" || ed.selections.length !== 1)
-      return;
-    const version = ed.document.version;
-    const item = await win.showQuickPick(
-      require("./words.json").map(([key, word, meaning]) => ({
-        detail: meaning,
-        label: key,
-        description: word,
-      })),
-      {
-        matchOnDescription: true,
-        matchOnDetail: true,
-        placeHolder: "Roman Pashto · پښتو",
-      },
-    );
-    if (item && ed === win.activeTextEditor && version === ed.document.version)
-      await ed.edit((e) => e.replace(ed.selection, item.description));
-  });
+  register("words", () => require("./dictionary")(win));
   const order = vscode.window.createOutputChannel("Jaba · Logical order");
   ctx.subscriptions.push(order);
   register("order", () => {

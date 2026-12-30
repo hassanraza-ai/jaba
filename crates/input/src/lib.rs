@@ -373,9 +373,33 @@ pub fn gloss(word: &str) -> Option<&'static str> {
         .copied()
 }
 
+/// An editor example can be a line from a larger block, not a complete program.
+pub fn example(word: &str) -> Option<&'static str> {
+    static EXAMPLES: std::sync::OnceLock<std::collections::BTreeMap<&str, &str>> =
+        std::sync::OnceLock::new();
+    EXAMPLES
+        .get_or_init(|| {
+            include_str!("examples.txt")
+                .lines()
+                .filter_map(|s| s.split_once(' '))
+                .collect()
+        })
+        .get(word)
+        .copied()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn dictionary_examples() {
+        for line in VOCAB.lines() {
+            let (_, word) = line.split_once(' ').unwrap();
+            let code = example(word).unwrap();
+            assert!(code.contains(word), "{line}");
+            assert!(jaba_source::scan(code).is_ok(), "{code}");
+        }
+    }
     #[test]
     fn hints() {
         assert_eq!(

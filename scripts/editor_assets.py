@@ -27,7 +27,16 @@ glosses = dict(
     for row in (root / "crates/input/src/glosses.txt").read_text().splitlines()
 )
 assert set(glosses) == {w for k, w in pairs}
-write("words.json", [[k, w, glosses[w]] for k, w in dict.fromkeys(map(tuple, pairs))])
+examples = dict(
+    row.split(" ", 1)
+    for row in (root / "crates/input/src/examples.txt").read_text().splitlines()
+)
+assert examples.keys() == glosses.keys()
+assert all(w in code for w, code in examples.items())
+write(
+    "words.json",
+    [[k, w, glosses[w], examples[w]] for k, w in dict.fromkeys(map(tuple, pairs))],
+)
 catalog = (root / "crates/catalog/src/lib.rs").read_text()
 names = re.findall(r'^\s*\w+ "[^"]+" "([^"]+)" "', catalog, re.M)
 assert len(names) > 100
