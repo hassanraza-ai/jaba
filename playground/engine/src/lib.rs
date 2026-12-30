@@ -1,6 +1,11 @@
 //! Single-use, import-free WebAssembly worker. The frontend and checked IR
-//! are identical to the native compiler. Only pure classroom operations run.
+//! share the native compiler's rules. All files are in memory for one run.
+#![cfg(target_arch = "wasm32")]
+use jaba_catalog::{ENTRIES, Operation::*};
 use jaba_ir::*;
+use jaba_runtime::{Data as Value, practice};
+use serde_json::{Value as Json, json};
+use std::collections::BTreeMap;
 use std::{collections::HashMap, rc::Rc};
 use unicode_segmentation::UnicodeSegmentation;
 type Result<T> = std::result::Result<T, u32>;
@@ -9,57 +14,59 @@ const UNSUPPORTED: u32 = 6502;
 const BUG: u32 = 9001;
 const MAX: usize = 65536;
 
-#[derive(Clone, PartialEq)]
-enum Value {
-    Scalar(Lit),
-    Array(Rc<Vec<Value>>),
-    Record(usize, Rc<Vec<Value>>),
-}
 use Value::*;
-fn int(n: i64) -> Value {
-    Scalar(Lit::Int(n))
+fn literal(x: &Lit) -> Value {
+    match x {
+        Lit::Int(n) => Int(*n),
+        Lit::Bool(v) => Bool(*v),
+        Lit::Decimal(n) => Decimal(*n),
+        Lit::Text(s) => Text(s.as_ref().into()),
+        Lit::Char(c) => Char(*c),
+        Lit::Unit => unit(),
+    }
 }
-fn boolean(v: bool) -> Value {
-    Scalar(Lit::Bool(v))
+fn unit() -> Value {
+    Record(-1, Rc::from([]))
+}
+fn maybe(v: Option<Value>) -> Value {
+    Record(i64::from(v.is_none()), v.into_iter().collect())
+}
+fn ok(v: Value) -> Value {
+    Record(0, Rc::from([v]))
+}
+fn error(s: &str) -> Value {
+    Record(1, Rc::from([Text(s.into())]))
 }
 fn number(x: &Value) -> Result<i64> {
     match x {
-        Scalar(Lit::Int(n) | Lit::Decimal(n)) => Ok(*n),
-        Scalar(Lit::Char(c)) => Ok(*c as i64),
+        Int(n) | Decimal(n) => Ok(*n),
+        Char(c) => Ok(*c as i64),
         _ => Err(BUG),
     }
 }
-fn display(x: &Value) -> Result<String> {
-    Ok(match x {
-        Scalar(Lit::Int(n)) => n.to_string(),
-        Scalar(Lit::Decimal(n)) => jaba_decimal::display(*n),
-        Scalar(Lit::Bool(b)) => if *b { "سم" } else { "ناسم" }.into(),
-        Scalar(Lit::Char(c)) => c.to_string(),
-        Scalar(Lit::Text(t)) => t.to_string(),
-        _ => return Err(UNSUPPORTED),
-    })
-}
-fn at(xs: &[Value], index: &Value) -> Result<Value> {
-    xs.get(number(index)? as usize).cloned().ok_or(5004)
+fn at(xs: &[Value], idx: &Value) -> Result<Value> {
+    xs.get(usize::try_from(number(idx)?).map_err(|_| 5004u32)?)
+        .cloned()
+        .ok_or(5004)
 }
 fn binary(op: &str, x: &Value, y: &Value) -> Result<Value> {
     match op {
-        "==" => return Ok(boolean(x == y)),
-        "!=" => return Ok(boolean(x != y)),
+        "==" => return Ok(Bool(x == y)),
+        "!=" => return Ok(Bool(x != y)),
         _ => {}
     }
     let (a, b) = (number(x)?, number(y)?);
     match op {
-        "<" => return Ok(boolean(a < b)),
-        ">" => return Ok(boolean(a > b)),
-        "<=" => return Ok(boolean(a <= b)),
-        ">=" => return Ok(boolean(a >= b)),
+        "<" => return Ok(Bool(a < b)),
+        ">" => return Ok(Bool(a > b)),
+        "<=" => return Ok(Bool(a <= b)),
+        ">=" => return Ok(Bool(a >= b)),
         _ => {}
     }
-    if matches!(x, Scalar(Lit::Decimal(_))) {
+    if matches!(x, Decimal(_)) {
         let sign = if op == "**" { b'^' } else { op.as_bytes()[0] };
         return jaba_decimal::calculate(sign, a, b)
-            .map(|n| Scalar(Lit::Decimal(n)))
+            .map(Decimal)
             .map_err(|f| 5000 + f as u32);
     }
     match op {
@@ -74,7 +81,7 @@ fn binary(op: &str, x: &Value, y: &Value) -> Result<Value> {
         "**" => u32::try_from(b).ok().and_then(|b| a.checked_pow(b)),
         _ => return Err(UNSUPPORTED),
     }
-    .map(int)
+    .map(Int)
     .ok_or(5001)
 }
 
@@ -83,6 +90,11 @@ struct Machine<'a> {
     output: String,
     available: usize,
     pos: usize,
+    stdin: std::str::Lines<'a>,
+    files: BTreeMap<String, String>,
+    stop: Option<usize>,
+    steps: usize,
+    paused: Option<Json>,
 }
 type Slots = HashMap<Id, Value>;
 impl Machine<'_> {
@@ -92,7 +104,7 @@ impl Machine<'_> {
     }
     fn call(&mut self, idx: usize, args: Vec<Option<Value>>, depth: usize) -> Result<Value> {
         if depth >= 96 {
-            return Err(LIMIT);
+            return Err(5008);
         }
         let body = &self.pr.bodies[idx];
         self.charge(body.code.len())?;
@@ -118,6 +130,39 @@ impl Machine<'_> {
         while let Some((p, s)) = body.code.get(pc) {
             self.pos = *p;
             self.charge(1)?;
+            if self.stop.is_some()
+                && let Ok(n) = body.statements.binary_search_by_key(&pc, |v| v.0)
+            {
+                if self.stop == Some(self.steps) {
+                    self.pos = body.statements[n].1;
+                    let vars: Vec<_> = body
+                        .locals
+                        .iter()
+                        .filter_map(|(id, name)| {
+                            slots.get(id).map(|v| {
+                                let text = match v {
+                                    Array(a) => format!(
+                                        "[{}]",
+                                        a.iter()
+                                            .take(10)
+                                            .map(Value::render)
+                                            .collect::<Vec<_>>()
+                                            .join(", ")
+                                    ),
+                                    Record(tag, _) => format!("variant {tag}"),
+                                    Dictionary(d) => format!("{} keys", d.len()),
+                                    _ => v.render(),
+                                };
+                                json!([name, text.chars().take(120).collect::<String>()])
+                            })
+                        })
+                        .take(32)
+                        .collect();
+                    self.paused = Some(json!(vars));
+                    return Err(0);
+                }
+                self.steps += 1;
+            }
             pc += 1;
             match s {
                 Inst::Set(id, op) => {
@@ -128,7 +173,7 @@ impl Machine<'_> {
                     slots.remove(id);
                 }
                 Inst::Jump(k) => pc = labels[k],
-                Inst::False(id, k) if slots[id] == boolean(false) => pc = labels[k],
+                Inst::False(id, k) if slots[id] == Bool(false) => pc = labels[k],
                 Inst::Supplied(i, k) if args[*i].is_some() => pc = labels[k],
                 Inst::Return(id) => return slots.remove(id).ok_or(BUG),
                 _ => {}
@@ -140,17 +185,11 @@ impl Machine<'_> {
         let list = |ids: &[Id]| Rc::new(ids.iter().map(|i| s[i].clone()).collect());
         Ok(match op {
             Op::Read(i, _) => s[i].clone(),
-            Op::Literal(x) => Scalar(x.clone()),
-            Op::Unary("!", i) => boolean(s[i] == boolean(false)),
-            Op::Unary(_, i) => binary(
-                "-",
-                &if ty == DECIMAL {
-                    Scalar(Lit::Decimal(0))
-                } else {
-                    int(0)
-                },
-                &s[i],
-            )?,
+            Op::Literal(x) => literal(x),
+            Op::Unary("!", i) => Bool(s[i] == Bool(false)),
+            Op::Unary(_, i) => {
+                binary("-", &if ty == DECIMAL { Decimal(0) } else { Int(0) }, &s[i])?
+            }
             Op::Binary(o, a, b) => binary(o, &s[a], &s[b])?,
             Op::Call(k, v) => self.call(
                 *k,
@@ -158,7 +197,9 @@ impl Machine<'_> {
                 depth + 1,
             )?,
             Op::Array(ids) => Array(list(ids)),
-            Op::Record(tag, ids) => Record(*tag, list(ids)),
+            Op::Record(tag, ids) => {
+                Record(*tag as i64, ids.iter().map(|id| s[id].clone()).collect())
+            }
             Op::Index(i, j) => match &s[i] {
                 Array(xs) => at(xs, &s[j])?,
                 _ => return Err(UNSUPPORTED),
@@ -166,106 +207,298 @@ impl Machine<'_> {
             Op::Format(ids) => {
                 let mut text = String::new();
                 for i in ids {
-                    text.push_str(&display(&s[i])?);
+                    text.push_str(&s[i].render());
                     if text.len() > MAX {
                         return Err(LIMIT);
                     }
                 }
                 self.charge(text.len())?;
-                Scalar(Lit::Text(text.into()))
+                Text(text.into())
             }
             Op::Builtin(name, ids) => {
-                let values: Vec<_> = ids.iter().map(|id| &s[id]).collect();
-                match (*name, values.as_slice()) {
-                    ("print", [x]) => {
-                        self.output.push_str(&display(x)?);
-                        self.output.push('\n');
-                        if self.output.len() > MAX {
-                            return Err(LIMIT);
-                        }
-                        Scalar(Lit::Unit)
-                    }
-                    ("len", [Array(xs)]) => int(xs.len() as i64),
-                    ("len", [Scalar(Lit::Text(t))]) => int(t.graphemes(true).count() as i64),
-                    ("count", [Array(xs), x]) => int(xs.iter().filter(|v| v == x).count() as i64),
-                    ("sum", [Array(xs)]) => {
-                        let n = xs
-                            .iter()
-                            .try_fold(0i64, |n, x| n.checked_add(number(x)?).ok_or(5001u32))?;
-                        if ty == DECIMAL {
-                            Scalar(Lit::Decimal(n))
-                        } else {
-                            int(n)
-                        }
-                    }
-                    ("tag", [Record(tag, _)]) => int(*tag as i64),
-                    ("field", [Record(_, xs), i]) => at(xs, i)?,
-                    ("duplicate", [x]) => (*x).clone(),
-                    _ => return Err(UNSUPPORTED),
-                }
+                let args: Vec<_> = ids.iter().map(|i| s[i].clone()).collect();
+                self.builtin(name, &args, ty)?
             }
+            Op::Apply(k, ids) => self.apply(*k, &s[&ids[0]], &s[&ids[1]], &s[&ids[2]], depth)?,
             _ => return Err(UNSUPPORTED),
         })
     }
+    fn line(&mut self) -> Value {
+        ok(maybe(self.stdin.next().map(|x| Text(x.into()))))
+    }
+    fn append(&mut self, s: &str) -> Result<()> {
+        if self.output.len() + s.len() > MAX {
+            return Err(LIMIT);
+        }
+        self.output.push_str(s);
+        Ok(())
+    }
+    fn builtin(&mut self, name: &str, args: &[Value], ty: Ty) -> Result<Value> {
+        Ok(match (name, args) {
+            ("print", [x]) => {
+                self.append(&x.render())?;
+                self.append("\n")?;
+                unit()
+            }
+            ("len", [Array(xs)]) => Int(xs.len() as i64),
+            ("len", [Text(t)]) => Int(t.graphemes(true).count() as i64),
+            ("count", [Array(xs), x]) => Int(xs.iter().filter(|v| *v == x).count() as i64),
+            ("sum", [Array(xs)]) => {
+                let n = xs
+                    .iter()
+                    .try_fold(0i64, |n, x| n.checked_add(number(x)?).ok_or(5001u32))?;
+                if ty == DECIMAL { Decimal(n) } else { Int(n) }
+            }
+            ("tag", [Record(tag, _)]) => Int(*tag),
+            ("field", [Record(_, xs), i]) => at(xs, i)?,
+            ("duplicate", [x]) => x.clone(),
+            ("input", []) => self.line(),
+            ("read_file", [Text(path)]) => self.read(path),
+            ("systems", [Int(i), a, b, ..]) => match (ENTRIES[*i as usize].op, a, b) {
+                (Prompt, Text(t), _) => {
+                    self.append(t)?;
+                    self.line()
+                }
+                (Platform, _, _) => Text("browser-wasm32".into()),
+                (Args, _, _) => ok(Array(Default::default())),
+                (FileRead, Text(p), _) => self.read(p),
+                (FileSize, Text(p), _) => self
+                    .files
+                    .get(&**p)
+                    .map_or_else(|| error("فايل نشته"), |s| ok(Int(s.len() as i64))),
+                (op @ (FileWrite | FileAppend), Text(p), Text(t)) => {
+                    if p.is_empty()
+                        || p.contains(['/', '\\', '\0'])
+                        || p.ends_with(".jaba")
+                        || p.len() > 120
+                    {
+                        return Ok(error("د فايل نوم وګوره"));
+                    }
+                    if self.files.len() >= 32 && !self.files.contains_key(&**p) {
+                        return Err(LIMIT);
+                    }
+                    let size: usize = self.files.values().map(String::len).sum();
+                    let item = self.files.entry(p.to_string()).or_default();
+                    let mut size = size;
+                    if op == FileWrite {
+                        size -= item.len();
+                        item.clear()
+                    }
+                    if size + t.len() > MAX {
+                        return Err(LIMIT);
+                    }
+                    item.push_str(t);
+                    ok(Int(t.len() as i64))
+                }
+                (FileList, Text(p), _) if &**p == "." => ok(Array(Rc::new(
+                    self.files.keys().map(|k| Text(k.as_str().into())).collect(),
+                ))),
+                (FileRemove, Text(p), _) => {
+                    if self.files.remove(&**p).is_some() {
+                        ok(Bool(true))
+                    } else {
+                        error("فايل نشته")
+                    }
+                }
+                _ => practice::call(name, args)?,
+            },
+            _ => practice::call(name, args)?,
+        })
+    }
+    fn read(&self, path: &str) -> Value {
+        self.files.get(path).map_or_else(
+            || error("فايل ونه لوستل شو"),
+            |t| ok(Text(t.as_str().into())),
+        )
+    }
+    fn apply(
+        &mut self,
+        k: usize,
+        id: &Value,
+        items: &Value,
+        param: &Value,
+        depth: usize,
+    ) -> Result<Value> {
+        let op = ENTRIES[number(id)? as usize].op;
+        let Array(xs) = items else {
+            return Err(UNSUPPORTED);
+        };
+        let mut out = vec![];
+        let mut tail = vec![];
+        let mut acc = param.clone();
+        let limit = if op == TakeMap {
+            if number(param)? < 0 {
+                return Ok(error("شمېره منفي ده"));
+            }
+            usize::try_from(number(param)?).unwrap_or(usize::MAX)
+        } else {
+            xs.len()
+        };
+        if op == SortBy {
+            out = xs.to_vec();
+            let mut temp = out.clone();
+            let mut width = 1;
+            while width < out.len() {
+                for (src, dest) in out.chunks(2 * width).zip(temp.chunks_mut(2 * width)) {
+                    let (mut a, mut b) = src.split_at(width.min(src.len()));
+                    for slot in dest {
+                        let right = a.is_empty()
+                            || (!b.is_empty()
+                                && self.call(
+                                    k,
+                                    vec![Some(b[0].clone()), Some(a[0].clone())],
+                                    depth + 1,
+                                )? == Bool(true));
+                        let side = if right { &mut b } else { &mut a };
+                        *slot = side[0].clone();
+                        *side = &side[1..];
+                    }
+                }
+                std::mem::swap(&mut out, &mut temp);
+                width *= 2;
+            }
+            return Ok(Array(out.into()));
+        }
+        for x in xs.iter().take(limit) {
+            let args = if op == Fold {
+                vec![Some(acc.clone()), Some(x.clone())]
+            } else {
+                vec![Some(x.clone())]
+            };
+            let y = self.call(k, args, depth + 1)?;
+            match op {
+                Map | TakeMap => out.push(y),
+                Filter | Partition => {
+                    if y == Bool(true) {
+                        out.push(x.clone())
+                    } else if op == Partition {
+                        tail.push(x.clone())
+                    }
+                }
+                Fold => acc = y,
+                _ => return Err(UNSUPPORTED),
+            }
+        }
+        if op == Fold {
+            return Ok(acc);
+        }
+        out.extend(tail);
+        let v = Array(out.into());
+        Ok(if op == TakeMap { ok(v) } else { v })
+    }
 }
-fn evaluate(src: &str) -> String {
-    let checked = jaba_source::scan(src)
-        .and_then(|(tokens, _)| jaba_syntax::parse(tokens))
+
+fn evaluate(request: Json) -> Json {
+    let mode = request["mode"].as_str().unwrap_or("run");
+    let files = request["files"].as_object().unwrap();
+    let mut sources = jaba_project::Sources::default();
+    let mut data = BTreeMap::new();
+    let mut size = 0;
+    for (name, v) in files {
+        let src = v.as_str().unwrap();
+        size += src.len();
+        if size > MAX {
+            return json!({"error":"J6501 — 64 KiB"});
+        }
+        if name.ends_with(".jaba") {
+            sources
+                .overlays
+                .insert(format!("src/{name}").into(), src.to_owned());
+        } else {
+            data.insert(name.clone(), src.to_owned());
+        }
+    }
+    if mode == "format" {
+        let name = request["file"].as_str().unwrap();
+        let src = files[name].as_str().unwrap();
+        return match jaba_source::scan(src) {
+            Ok((ts, _)) => match jaba_source::formatted(src, &ts) {
+                Ok(s) => json!({"formatted":s}),
+                Err(e) => json!({"error":e.to_string()}),
+            },
+            Err(es) => json!({"error":es[0].render(name,src,"normal")}),
+        };
+    }
+    let checked = sources
+        .parse_virtual()
         .and_then(|ast| jaba_check::check_all(&ast));
     let pr = match checked {
         Ok(pr) => pr,
         Err(ds) => {
-            return ds
+            let errors = ds
                 .into_iter()
                 .take(5)
-                .map(|e| e.render("lesson.jaba", src, "normal"))
-                .collect::<Vec<_>>()
-                .join("\n");
+                .map(|e| sources.render(e, "normal"))
+                .collect::<Vec<_>>();
+            return json!({"error":errors.join("\n")});
         }
     };
+    if mode == "check" {
+        return json!({"output":"سم دے · Check passed"});
+    }
     let Some(entry) = pr.entry else {
-        return "J2012 شروع يا يوه چلېدونکې کرښه وليکه".into();
+        return json!({"error":"J2012 شروع يا يوه چلېدونکې کرښه وليکه"});
     };
     let mut vm = Machine {
         pr: &pr,
         output: String::new(),
         available: 200_000,
         pos: 0,
+        stdin: request["stdin"].as_str().unwrap_or("").lines(),
+        files: data,
+        stop: request["step"].as_u64().map(|v| v as usize),
+        steps: 0,
+        paused: None,
     };
+    let mut result = json!({});
     if let Err(code) = vm.call(entry, vec![], 0) {
-        let (line, col) = jaba_source::loc(src, vm.pos);
-        let message = match code {
-            5001 => "شمېره د حد نه زياته ده",
-            5002 => "په صفر تقسيم نه کېږي",
-            5003 => "منفي طاقت نه شي کارېدے",
-            5004 => "دا ځاے په لړۍ کښې نشته",
-            LIMIT => "د تمرين حد ختم شو",
-            UNSUPPORTED => "دا کار په خپل کمپيوټر وچلوه",
-            _ => "غلطي",
-        };
-        return format!("{}lesson.jaba:{line}:{col} J{code} — {message}", vm.output);
+        let (base, path, src) = sources
+            .files
+            .iter()
+            .rev()
+            .find(|(base, _, _)| *base <= vm.pos)
+            .unwrap();
+        let (line, col) = jaba_source::loc(src, vm.pos - base);
+        if code == 0 {
+            result["paused"] = json!({"path":path,"line":line,"vars":vm.paused});
+        } else {
+            let message = match code {
+                5001 => "شمېره د حد نه زياته ده",
+                5002 => "په صفر تقسيم نه کېږي",
+                5003 => "منفي طاقت نه شي کارېدے",
+                5004 => "دا ځاے په لړۍ کښې نشته",
+                5006 => "اعشاري شمېرې وګوره",
+                5008 => "کار ډېر ځله ځان راغوښتے دے · Reduce call depth.",
+                LIMIT => "د تمرين حد ختم شو",
+                UNSUPPORTED => "دا کار په خپل کمپيوټر وچلوه · Use native Jaba for this operation.",
+                _ => "غلطي",
+            };
+            result["error"] = json!(format!("{path}:{line}:{col} J{code} — {message}"));
+        }
     }
-    vm.output
+    result["output"] = json!(vm.output);
+    result["files"] = json!(vm.files);
+    result
 }
 
-static mut INPUT: [u8; MAX] = [0; MAX];
+const CAP: usize = 512 * 1024;
+static mut INPUT: [u8; CAP] = [0; CAP];
 #[unsafe(no_mangle)]
 pub extern "C" fn input() -> *mut u8 {
     (&raw mut INPUT).cast()
 }
 /// # Safety
-/// One invocation per worker, after the host copies len UTF-8 bytes into
-/// input(). The output lives until the worker and its whole memory are dropped.
+/// One invocation per worker, after copying len bytes of JSON to input().
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn run(len: usize) -> u64 {
-    if len > MAX {
+    if len > CAP {
         return 0;
     }
     // SAFETY: fixed initialized storage, no host calls or threads during run.
     let bytes = unsafe { std::slice::from_raw_parts(input(), len) };
-    let Ok(src) = std::str::from_utf8(bytes) else {
+    let Ok(request) = serde_json::from_slice(bytes) else {
         return 0;
     };
-    let out = evaluate(src).into_bytes().leak();
+    let out = evaluate(request).to_string().into_bytes().leak();
     ((out.len() as u64) << 32) | (out.as_ptr() as u32 as u64)
 }

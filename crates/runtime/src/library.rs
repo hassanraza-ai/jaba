@@ -15,11 +15,11 @@ fn rearrange(v: V, reverse: bool) -> V {
     }
     put(Data::Array(sorted.into()))
 }
-#[unsafe(no_mangle)]
+#[cfg_attr(not(target_arch = "wasm32"), unsafe(no_mangle))]
 pub extern "C" fn jb_sorted(v: V) -> V {
     rearrange(v, false)
 }
-#[unsafe(no_mangle)]
+#[cfg_attr(not(target_arch = "wasm32"), unsafe(no_mangle))]
 pub extern "C" fn jb_reversed(v: V) -> V {
     rearrange(v, true)
 }
@@ -34,15 +34,15 @@ fn extreme(v: V, high: bool) -> V {
     };
     put(variant(i64::from(item.is_none()), item.cloned()))
 }
-#[unsafe(no_mangle)]
+#[cfg_attr(not(target_arch = "wasm32"), unsafe(no_mangle))]
 pub extern "C" fn jb_maximum(v: V) -> V {
     extreme(v, true)
 }
-#[unsafe(no_mangle)]
+#[cfg_attr(not(target_arch = "wasm32"), unsafe(no_mangle))]
 pub extern "C" fn jb_minimum(v: V) -> V {
     extreme(v, false)
 }
-#[unsafe(no_mangle)]
+#[cfg_attr(not(target_arch = "wasm32"), unsafe(no_mangle))]
 pub extern "C" fn jb_append(v: V, w: V) -> V {
     let Some(elem) = read(w) else { return fault(9) };
     let status = HEAP.with_borrow_mut(|h| {
@@ -56,7 +56,7 @@ pub extern "C" fn jb_append(v: V, w: V) -> V {
     });
     status.map_or_else(|e| e, |()| jb_copy(v))
 }
-#[unsafe(no_mangle)]
+#[cfg_attr(not(target_arch = "wasm32"), unsafe(no_mangle))]
 pub extern "C" fn jb_replace_text(x: V, y: V, z: V) -> V {
     let (Some(Data::Text(s)), Some(Data::Text(from)), Some(Data::Text(to))) =
         (read(x), read(y), read(z))
@@ -75,14 +75,14 @@ pub extern "C" fn jb_replace_text(x: V, y: V, z: V) -> V {
     }
     put(Data::Text(s.replace(&*from, &to).into()))
 }
-#[unsafe(no_mangle)]
+#[cfg_attr(not(target_arch = "wasm32"), unsafe(no_mangle))]
 pub extern "C" fn jb_trim(x: V) -> V {
     let Some(Data::Text(s)) = read(x) else {
         return fault(9);
     };
     put(Data::Text(s.trim().into()))
 }
-#[unsafe(no_mangle)]
+#[cfg_attr(not(target_arch = "wasm32"), unsafe(no_mangle))]
 pub extern "C" fn jb_split(x: V, y: V) -> V {
     let (Some(Data::Text(s)), Some(Data::Text(delimiter))) = (read(x), read(y)) else {
         return fault(9);
@@ -101,7 +101,7 @@ pub extern "C" fn jb_split(x: V, y: V) -> V {
     }
     put(Data::Array(data.into()))
 }
-#[unsafe(no_mangle)]
+#[cfg_attr(not(target_arch = "wasm32"), unsafe(no_mangle))]
 pub extern "C" fn jb_join(x: V, y: V) -> V {
     let (Some(Data::Array(items)), Some(Data::Text(delimiter))) = (read(x), read(y)) else {
         return fault(9);
@@ -144,14 +144,14 @@ fn integer(s: &str) -> Result<i64, String> {
     }
     family.map(|_| value).ok_or_else(|| "شمېره وليکه".into())
 }
-#[unsafe(no_mangle)]
+#[cfg_attr(not(target_arch = "wasm32"), unsafe(no_mangle))]
 pub extern "C" fn jb_parse_int(x: V) -> V {
     let Some(Data::Text(s)) = read(x) else {
         return fault(9);
     };
     outcome(integer(&s).map(Data::Int))
 }
-#[unsafe(no_mangle)]
+#[cfg_attr(not(target_arch = "wasm32"), unsafe(no_mangle))]
 pub extern "C" fn jb_order(v: V) -> V {
     let Some(Data::Array(items)) = read(v) else {
         return fault(9);

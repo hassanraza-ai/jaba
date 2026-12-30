@@ -148,18 +148,34 @@ The tool checks the candidate entry and its imports in memory before writing. Ke
 
 The VS Code extension starts `jaba khidmatgar` for completion, diagnostics, formatting and definitions. See `editors/vscode/README.md` for local packaging. The six command-palette actions launch the same tools used in the terminal.
 
-To try the classroom playground locally, run these commands from a source checkout.
+### Practice on GitHub Pages
+
+Choose **Practice** in the online guide. Pick one of 15 exercises or **New program**. Try the first challenge by changing `۱۶` to `۱۸` and pressing **Run** or Ctrl+Enter (Cmd+Enter on Mac). The expected result is `حسن — 20`. A matching output earns a check. See [keyboard input](input.md) to use a Latin keyboard.
+
+- **Check** verifies the entry and its imports. **Format** edits the active source. Follow an error to its file and line.
+- **Step** replays the program up to the next statement and shows the local values before it executes. **Run** starts afresh. Use **Stop** to cancel.
+- Enter one line per read in **Input** before running. Use **+** for a module or data file. In **Two modules**, change the limit in `حساب.jaba`. In **Score report**, edit `scores.csv`.
+- Each run starts from a fresh copy of the project. Download any generated data from **Files** before another run or edit. Drafts include your input and editable files in this browser's local storage. Keep secrets out. Save a copy on shared devices and reset the lesson afterwards.
+- Download the current file, or choose **Native tools** and download the project ZIP. Extract it into a new directory. Review the source, enter `practice` and run `jaba wagora` followed by `jaba wachalawa < stdin.txt` in a Linux shell. For interactive input omit the redirection. Generated outputs are separate from the ZIP.
+
+The website uses the same scanner, module loader, type and ownership checks and formatter as the compiler. A WebAssembly worker interprets checked instructions. It supports local modules, records, enums, generics, decimals, arrays, borrowing, text, many library functions and temporary files. Each project may have 32 flat files. Allow 64 KiB each for project contents, standard input and output. Runs have 64 MiB of WebAssembly memory, 200,000 execution steps, 96 call frames and three seconds. Reduce the workload on J6501. J5008 indicates excessive call depth.
+
+For native builds, packages, concurrency, network access, SQLite, system APIs and foreign calls use the installed compiler. J6502 identifies operations that require this switch. The **Native tools** dialog also links to GitHub Codespaces. Choose the main branch and an x86-64 host, then upload the ZIP yourself. The dev container installs the pinned Ubuntu compiler and Clang. GitHub sign-in is required and usage may cost money. Optional providers and physical devices depend on your environment.
+
+### Build the practice site
+
+From a current source checkout with Rust, Python 3, Node.js 22 and npm installed, run the following.
 
 ```sh
 rustup target add wasm32-unknown-unknown
 cargo fetch --manifest-path playground/engine/Cargo.toml --locked
+npm ci --prefix playground --ignore-scripts
 scripts/playground.sh
+node tests/practice.mjs
 python3 -m http.server 8000 --bind 127.0.0.1 --directory dist/playground
 ```
 
-Open the loopback address shown in the terminal. Choose an example, edit it and press Ctrl+Enter. Download the source as `lesson.jaba` and run `jaba wachalawa lesson.jaba` locally. Your edits stay in the browser. The page needs an HTTP server only to load its static files.
-
-The browser shares Jaba's scanner, parser, type checker and ownership checks. A fresh WebAssembly worker interprets the checked instructions for each run. It supports the four lessons, scalar arithmetic, text, arrays, control flow and ordinary functions. J6502 means an operation needs native Jaba, including file or network access, tasks and foreign calls. J6501 indicates that the exercise exceeded its limits or the worker stopped. The page allows up to 64 KiB of source and output each, 64 MiB of WebAssembly memory, a 200,000-step budget, 96 call frames and three seconds per run.
+Open the loopback address in the terminal. The local server serves static files only. To include the guide, build it with MkDocs, run `python3 scripts/pages.py` and serve `dist/pages` instead. The public deployment keeps verified release downloads alongside these files.
 
 ## Optional library lab
 

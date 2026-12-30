@@ -1,6 +1,6 @@
 # Developer tools without IDE dependencies
 
-[Plan](../PLAN.md) · [Toolchain](toolchain.md) · [Pashto input](input.md) · [Diagnostics](diagnostics.md)
+[Plan](../PLAN.md) · [Editor rollout and browser practice](editor-experience.md) · [Toolchain](toolchain.md) · [Pashto input](input.md) · [Diagnostics](diagnostics.md)
 
 **Agreed.** Jaba must work with any plain text editor that can save UTF-8 and the command-line toolchain. A developer can create, build, run, test, debug and maintain a project without opening an IDE, installing an extension or using a hosted service. All eleven tools below are in scope. The [terminal contract](toolchain.md) defines the preview subset. The remaining tools follow the [roadmap](roadmap.md).
 

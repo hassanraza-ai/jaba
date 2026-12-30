@@ -119,7 +119,7 @@ fn execute(site: &str, op: Operation, args: &[Data]) -> Answer {
 /// # Safety
 /// The generated site pointer must reference a terminated source location
 /// for the duration of this synchronous call.
-#[unsafe(no_mangle)]
+#[cfg_attr(not(target_arch = "wasm32"), unsafe(no_mangle))]
 pub unsafe extern "C" fn jb_quality(site: *const c_char, id: V, a: V, b: V, c: V, d: V) -> V {
     // SAFETY: emitted as a NUL-terminated byte literal by the compiler.
     let site = unsafe { CStr::from_ptr(site) }.to_string_lossy();

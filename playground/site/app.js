@@ -1,63 +1,474 @@
-'use strict';
-const byId = id => document.getElementById(id);
-const code=byId('code'), output=byId('output'), state=byId('state');
-const run=byId('run'), lesson=byId('lesson');
-let moduleReady, examples, active, timer, current;
+import "../icons.js";
+import { createEditor } from "../editor.js";
+import { lessons } from "../lessons.js";
+import { zipSync, strToU8 } from "fflate";
+const $ = (id) => document.getElementById(id);
+const lesson = $("lesson"),
+  output = $("output"),
+  stdin = $("stdin");
+const keys = Object.keys(lessons),
+  main = "main.jaba",
+  storage = "jaba.practice.v1.";
+const enc = new TextEncoder();
+let id,
+  file,
+  files,
+  examples,
+  words,
+  module,
+  editor,
+  active,
+  timer,
+  notice,
+  step = 0,
+  fault,
+  history = new Map();
+
+const get = (k) => {
+  try {
+    return localStorage.getItem(storage + k);
+  } catch {
+    return null;
+  }
+};
+function put(k, v) {
+  try {
+    localStorage.setItem(storage + k, v);
+    return true;
+  } catch {
+    return false;
+  }
+}
+function show(message) {
+  $("toast").textContent = message;
+  $("toast").hidden = false;
+  clearTimeout(notice);
+  notice = setTimeout(() => ($("toast").hidden = true), 3400);
+}
+function button(text, action) {
+  const b = document.createElement("button");
+  b.textContent = text;
+  b.onclick = action;
+  return b;
+}
+function status(s, kind = "idle") {
+  $("state").textContent = s;
+  $("state").dataset.kind = kind;
+}
+function tab(name) {
+  for (const [b, section] of [
+    ["outTab", "result"],
+    ["inTab", "inputs"],
+    ["fileTab", "generated"],
+  ]) {
+    $(b).setAttribute("aria-pressed", b === name);
+    $(section).hidden = b !== name;
+  }
+}
+for (const t of ["outTab", "inTab", "fileTab"])
+  $(t).onclick = () => {
+    tab(t);
+    if (t === "inTab") stdin.focus();
+  };
+function save() {
+  const ok = put(id, JSON.stringify({ files, stdin: stdin.value }));
+  $("saved").textContent = ok ? "Saved locally" : "Unsaved";
+  if (!ok) show("Storage unavailable. Download your work before leaving.");
+}
 function stop() {
   clearTimeout(timer);
   active?.terminate();
-  active=null;
+  active = null;
+  $("run").hidden = false;
+  $("stop").hidden = true;
 }
-function finish(result) {
+function clear() {
   stop();
-  output.textContent=result;
-  state.textContent=/J\d{4}/.test(result)?'وګوره':'بشپړ شو';
+  step = 0;
+  fault = null;
+  output.textContent = "";
+  $("duration").textContent = "";
+  $("variables").textContent = "";
+  $("jump").hidden = true;
+  $("generated").textContent = "No data files yet. Use + to add one.";
+  status("Ready");
 }
-function execute() {
-  stop();
-  const bytes=new TextEncoder().encode(code.value);
-  if (bytes.length>65536) return finish('J6501 — 64 KiB');
-  state.textContent='چلېږي…';
-  output.textContent='';
-  const worker=active=new Worker('worker.js');
-  timer=setTimeout(()=>finish('J6501 — وخت ختم شو'),3000);
-  worker.onmessage=e=>{if(worker===active) finish(e.data)};
-  worker.onerror=()=>{if(worker===active) finish('J6501 — د تمرين حد ختم شو')};
-  worker.postMessage({module:moduleReady,bytes});
+function changed() {
+  if (fault) queueMicrotask(() => editor.mark(1, 1, null, false));
+  clear();
+  save();
+  status("Edited · run again");
 }
-run.onclick=execute;
-code.onkeydown=e=>{
-  if ((e.ctrlKey || e.metaKey) && e.key==='Enter' && !run.disabled) {
-    e.preventDefault();
-    execute();
+function changeFile(name) {
+  if (file && files[file] != null) history.set(file, editor.snapshot());
+  if (active) clear();
+  file = name;
+  $("tabs").replaceChildren(
+    ...Object.keys(files).map((n) => {
+      const b = button(n, () => changeFile(n));
+      b.setAttribute("aria-pressed", n === file);
+      return b;
+    }),
+  );
+  $("tabs")
+    .querySelector("[aria-pressed=true]")
+    .scrollIntoView({ block: "nearest", inline: "nearest" });
+  $("remove").hidden = file === main;
+  $("format").disabled = !file.endsWith(".jaba");
+  editor.show(files[file], file.endsWith(".jaba"), history.get(file));
+  editor.mark(1, 1, null, false);
+}
+function choose(name, reset = false) {
+  clear();
+  id = lesson.value = name;
+  try {
+    window.history.replaceState(null, "", "#" + name);
+  } catch {}
+  file = null;
+  history.clear();
+  const [title, topic, goal, hint, target, input = "", extras = {}] =
+    lessons[id];
+  let draft;
+  try {
+    draft = JSON.parse(get(id));
+  } catch {}
+  if (reset) {
+    draft = null;
+    try {
+      localStorage.removeItem(storage + id);
+    } catch {}
   }
-};
-code.oninput=()=>{stop();state.textContent='بدل شو'};
-byId('clear').onclick=()=>{stop();state.textContent='';output.textContent=''};
-byId('download').onclick=()=>{
-  const url=URL.createObjectURL(new Blob([code.value],{type:'text/plain;charset=utf-8'}));
-  const a=document.createElement('a');
-  a.href=url; a.download='lesson.jaba'; a.click();
-  setTimeout(()=>URL.revokeObjectURL(url),10000);
-};
-lesson.onchange=()=>{
-  if(current && examples[current]!==code.value && !confirm('کوډ بدل شوے دے. بل مثال پرانيزم؟')){
-    lesson.value=current;
+  files = draft?.files || { [main]: examples[id], ...extras };
+  if (!draft && id === "school") files["حساب.jaba"] = examples.module;
+  stdin.value = draft?.stdin ?? input;
+  $("saved").textContent = draft ? "Saved locally" : "";
+  $("goal").textContent = goal;
+  $("help").textContent = hint;
+  $("hint").setAttribute("aria-expanded", "false");
+  $("help").hidden = true;
+  $("topic").textContent = topic;
+  $("number").textContent =
+    String(keys.indexOf(id) + 1).padStart(2, "0") + " / " + keys.length;
+  $("next").textContent = id === "blank" ? "First lesson →" : "Next lesson →";
+  changeFile(main);
+  tab("outTab");
+  if (!draft && id !== "blank") execute();
+  else status(draft ? "Draft restored · press Run" : "Ready");
+}
+function move(s) {
+  const pos = s.selection.main.head,
+    line = s.doc.lineAt(pos);
+  $("position").textContent =
+    "Ln " +
+    line.number +
+    "   Col " +
+    ([...line.text.slice(0, pos - line.from)].length + 1);
+}
+function download(name, text) {
+  const url = URL.createObjectURL(
+    new Blob([text], {
+      type: name.endsWith(".zip")
+        ? "application/zip"
+        : "text/plain;charset=utf-8",
+    }),
+  );
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 15000);
+}
+function go(loc, focus = true) {
+  if (!Object.hasOwn(files, loc.name)) return;
+  if (file !== loc.name) {
+    if (!focus) return;
+    changeFile(loc.name);
+  }
+  editor.mark(loc.line, loc.col, loc.error, focus);
+}
+function finish(result, mode, start) {
+  stop();
+  $("duration").textContent = Math.round(performance.now() - start) + " ms";
+  if (result.formatted != null) {
+    if (files[file] !== result.formatted) editor.replace(result.formatted);
+    status("Formatted", "ok");
     return;
   }
-  current=lesson.value;
-  code.value=examples[current];
-  execute();
+  const { error, paused } = result;
+  output.textContent = (result.output || "") + (error || "");
+  $("generated").replaceChildren();
+  for (const [name, text] of Object.entries(result.files || {})) {
+    if (!valid(name)) continue;
+    $("generated").append(button(name + " ↓", () => download(name, text)));
+  }
+  if (!$("generated").childElementCount)
+    $("generated").textContent =
+      "No data files. Add a CSV, JSON or text file using +.";
+  if (error) {
+    status("غلطي · Error", "error");
+    const m = error.match(/^(?:src\/)?([^:\n]+\.jaba):(\d+):(\d+)/);
+    if (m) {
+      fault = {
+        name: m[1],
+        line: +m[2],
+        col: +m[3],
+        error: error.split("\n")[0],
+      };
+      $("jump").hidden = false;
+      go(fault, false);
+    }
+    if (error.includes("J6502"))
+      $("variables").textContent = "Choose Native tools above to continue.";
+  } else if (paused) {
+    step++;
+    status("Paused · line " + paused.line);
+    go({ name: paused.path.replace(/^src\//, ""), line: paused.line, col: 1 });
+    $("variables").textContent =
+      "Before line " +
+      paused.line +
+      " · " +
+      paused.path +
+      "\n" +
+      paused.vars.map(([k, v]) => k + " = " + v).join("\n");
+  } else {
+    step = 0;
+    const target = lessons[id][4];
+    const solved =
+      mode === "run" && target && result.output?.trimEnd() === target;
+    status(
+      solved
+        ? "✓ Target reached"
+        : mode === "check"
+          ? "Checked"
+          : "بشپړ شو · Finished",
+      "ok",
+    );
+  }
+}
+function execute(mode = "run") {
+  if (!module) return;
+  const oldStep = step;
+  clear();
+  tab("outTab");
+  editor.mark(1, 1, null, false);
+  if (mode === "step") step = oldStep;
+  const start = performance.now();
+  const request = {
+    mode,
+    file,
+    files,
+    stdin: stdin.value,
+    step: mode === "step" ? step : null,
+  };
+  const bytes = enc.encode(JSON.stringify(request));
+  if (
+    bytes.length > 524288 ||
+    enc.encode(stdin.value).length > 65536 ||
+    Object.values(files).reduce((s, t) => s + enc.encode(t).length, 0) > 65536
+  ) {
+    finish({ error: "J6501 — 64 KiB per project or input" }, mode, start);
+    return;
+  }
+  status("چلېږي · Running");
+  $("run").hidden = true;
+  $("stop").hidden = false;
+  const worker = (active = new Worker("worker.js"));
+  const done = (r) => {
+    if (active === worker) finish(r, mode, start);
+  };
+  timer = setTimeout(
+    () => done({ error: "J6501 — وخت ختم شو · 3 seconds" }),
+    3000,
+  );
+  worker.onmessage = (e) => done(e.data);
+  worker.onerror = () => done({ error: "J6501 — Worker stopped" });
+  worker.postMessage({ module, bytes });
+}
+for (const mode of ["run", "format", "step", "check"])
+  $(mode).onclick = () => execute(mode);
+$("stop").onclick = () => {
+  clear();
+  status("Stopped");
 };
-async function init(){
-  run.disabled=lesson.disabled=code.disabled=true;
-  try{
-    [moduleReady,examples]=await Promise.all([
-      fetch('jaba.wasm').then(r=>r.arrayBuffer()).then(b=>WebAssembly.compile(b)),
-      fetch('examples.json').then(r=>r.json())
+$("clear").onclick = () => {
+  clear();
+  tab("outTab");
+  editor.mark(1, 1, null, false);
+};
+$("jump").onclick = () => go(fault);
+stdin.oninput = changed;
+lesson.onchange = () => choose(lesson.value);
+$("next").onclick = () => choose(keys[(keys.indexOf(id) + 1) % keys.length]);
+$("hint").onclick = () => {
+  $("help").hidden = !$("help").hidden;
+  $("hint").setAttribute("aria-expanded", !$("help").hidden);
+};
+$("reset").onclick = () => {
+  if (confirm("Reset this lesson and discard its local edits?"))
+    choose(id, true);
+};
+$("download").onclick = () => download(file, files[file]);
+$("zip").onclick = () => {
+  const entries = {
+    "practice/jaba.toml": strToU8(
+      '[package]\nname = "practice"\nversion = "0.1.0"\ncompiler = "0.6.0"\nentry = "src/main.jaba"\n',
+    ),
+    "practice/stdin.txt": strToU8(stdin.value),
+  };
+  for (const [n, src] of Object.entries(files)) {
+    if (!valid(n)) return show("Invalid filename");
+    entries["practice/" + (n.endsWith(".jaba") ? "src/" : "") + n] =
+      strToU8(src);
+  }
+  download("practice.zip", zipSync(entries));
+};
+function valid(n) {
+  return (
+    /^[\p{L}\p{N}_-][\p{L}\p{N}\p{M}_-]*\.(jaba|txt|json|csv|toml|md)$/u.test(
+      n,
+    ) &&
+    !["stdin.txt", "jaba.toml"].includes(n.toLowerCase()) &&
+    enc.encode(n).length <= 120
+  );
+}
+function add(n, text) {
+  if (!valid(n))
+    return "Use a simple name ending in .jaba, .txt, .json, .csv, .toml or .md. stdin.txt and jaba.toml are reserved.";
+  if (Object.keys(files).length >= 32) return "Limit of 32 files.";
+  if (Object.keys(files).some((x) => x.toLowerCase() === n.toLowerCase()))
+    return "That file already exists.";
+  files[n] = text;
+  changeFile(n);
+  changed();
+}
+$("newFile").onsubmit = (e) => {
+  e.preventDefault();
+  const msg = add($("filename").value.trim().normalize(), "");
+  if (msg) $("fileError").textContent = msg;
+  else $("addDialog").close();
+};
+$("add").onclick = () => {
+  $("filename").value = "";
+  $("fileError").textContent = "";
+  $("addDialog").showModal();
+};
+$("cancel").onclick = () => $("addDialog").close();
+$("open").onclick = () => $("upload").click();
+$("upload").onchange = async (e) => {
+  const f = e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  if (f.size > 65536) return show("Choose a file under 64 KiB.");
+  let text;
+  try {
+    text = new TextDecoder("utf-8", { fatal: true }).decode(
+      await f.arrayBuffer(),
+    );
+  } catch {
+    return show("Use UTF-8 text.");
+  }
+  if (
+    f.name.endsWith(".jaba") &&
+    confirm("Use this file as main.jaba? Cancel adds it as a module.")
+  ) {
+    if (files[main] && !confirm("Replace main.jaba in this lesson?")) return;
+    changeFile(main);
+    editor.replace(text);
+  } else {
+    const msg = add(f.name.normalize(), text);
+    if (msg) show(msg);
+  }
+};
+$("remove").onclick = () => {
+  if (file === main || !confirm("Remove " + file + "?")) return;
+  delete files[file];
+  history.delete(file);
+  changeFile(main);
+  changed();
+};
+function dictionary() {
+  const q = $("query").value.trim().toLowerCase();
+  $("choices").replaceChildren(
+    ...words
+      .filter(([k, v]) => k.includes(q) || v.includes(q))
+      .map(([k, v]) => {
+        const b = button(k, () => {
+          $("dictionary").close();
+          editor.insert(v);
+        });
+        const label = document.createElement("b");
+        label.textContent = v;
+        b.append(label);
+        return b;
+      }),
+  );
+}
+$("query").oninput = dictionary;
+$("words").onclick = () => {
+  $("query").value = "";
+  dictionary();
+  $("dictionary").showModal();
+  $("query").focus();
+};
+$("native").onclick = $("limits").onclick = () => $("details").showModal();
+$("theme").onclick = () =>
+  put(
+    "theme",
+    document.documentElement.classList.toggle("dark") ? "dark" : "light",
+  );
+document.documentElement.classList.toggle("dark", get("theme") === "dark");
+async function load(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw Error(url);
+  return r;
+}
+async function init() {
+  for (const b of document.querySelectorAll("main button,#zip"))
+    b.disabled = true;
+  try {
+    const [wasm, presets, dict] = await Promise.all([
+      load("jaba.wasm")
+        .then((r) => r.arrayBuffer())
+        .then((b) => WebAssembly.compile(b)),
+      load("examples.json").then((r) => r.json()),
+      load("words.txt").then((r) => r.text()),
     ]);
-    run.disabled=lesson.disabled=code.disabled=false;
-    lesson.onchange();
-  }catch{finish('د ژبې فايلونه بيا پرانيزه')}
+    if (WebAssembly.Module.imports(wasm).length)
+      throw Error("Unexpected imports");
+    module = wasm;
+    examples = presets;
+    words = dict
+      .trim()
+      .split("\n")
+      .map((x) => x.trim().split(/\s+/));
+    editor = createEditor(
+      words,
+      (text) => {
+        files[file] = text;
+        changed();
+      },
+      move,
+      () => execute(),
+      $("find"),
+    );
+    lesson.replaceChildren(
+      ...keys.map(
+        (k, i) =>
+          new Option(
+            String(i + 1).padStart(2, "0") + "  ·  " + lessons[k][0],
+            k,
+          ),
+      ),
+    );
+    for (const b of document.querySelectorAll("main button,#zip"))
+      b.disabled = false;
+    lesson.disabled = false;
+    const initial = location.hash.slice(1);
+    choose(keys.includes(initial) ? initial : "score");
+  } catch (e) {
+    status("Loading failed · Reload", "error");
+    output.textContent = "Could not load the practice files. Reload this page.";
+    console.error(e);
+  }
 }
 init();

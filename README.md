@@ -7,7 +7,7 @@
 وليکه("سلام {نوم}")
 ```
 
-[Read the guide](https://hassanraza-ai.github.io/jaba/) · [v0.6.0 release notes](https://github.com/hassanraza-ai/jaba/releases/tag/v0.6.0) · [Verification and known limits](plan/v0.6.md)
+[Practice in your browser](https://hassanraza-ai.github.io/jaba/playground/) · [Editor plan](plan/editor-experience.md) · [Read the guide](https://hassanraza-ai.github.io/jaba/) · [v0.6.0 release notes](https://github.com/hassanraza-ai/jaba/releases/tag/v0.6.0) · [Verification and known limits](plan/v0.6.md)
 
 **Upgrading from v0.1.0?** This release fixes the J5005 error after copying an integer, character or Boolean. Rebuild your programs with the new compiler and its matching runtime.
 

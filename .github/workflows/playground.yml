@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['playground/**', 'scripts/playground.sh', 'tests/playground.py', '.github/workflows/playground.yml']
+    paths: ['crates/**', 'examples/**', 'playground/**', 'scripts/playground.sh', 'tests/playground.py', 'tests/native.py', 'tests/practice.mjs', '.github/workflows/playground.yml']
 permissions:
   contents: read
 jobs:
@@ -20,7 +20,9 @@ jobs:
           sudo apt-get install -y clang-18 python3-venv
           rustup target add wasm32-unknown-unknown
           cargo fetch --locked --manifest-path playground/engine/Cargo.toml
+          npm ci --prefix playground --ignore-scripts
           scripts/playground.sh
+          node tests/practice.mjs
           cargo build --workspace --release --locked
       - name: Run browser lessons and compile the download on Linux
         run: |
@@ -28,3 +30,7 @@ jobs:
           "$RUNNER_TEMP/browser/bin/pip" install playwright==1.56.0
           CHROMIUM="$(which google-chrome)" "$RUNNER_TEMP/browser/bin/python" tests/playground.py dist/lesson.jaba
           test "$(target/release/jaba wachalawa dist/lesson.jaba)" = "سلام پښتو"
+          python3 -m zipfile -e dist/lesson.zip "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP/practice"
+          "$GITHUB_WORKSPACE/target/release/jaba" wagora
+          test "$("$GITHUB_WORKSPACE/target/release/jaba" wachalawa < stdin.txt)" = "$(printf '18\n20')"

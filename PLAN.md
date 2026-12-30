@@ -27,6 +27,7 @@ Use the versioned reviews for feature availability. The design modules also desc
 | [Modules and imports](plan/modules.md) | How does a program use code from another module? |
 | [Packages](plan/packages.md) | How do projects declare, resolve and share dependencies? |
 | [Developer tools](plan/developer-tools.md) | How can a programmer work with a plain text editor and terminal? |
+| [Editor experience and practice](plan/editor-experience.md) | How can people type, navigate, fix and run Jaba in common editors and on the web? |
 | [Toolchain](plan/toolchain.md) | How do we build, test and get help in Pakistani Pashto? |
 | [Error handling](plan/errors.md) | How do programs handle failures and missing values safely? |
 | [Compiler diagnostics](plan/diagnostics.md) | How does a programmer locate, understand and fix an error? |

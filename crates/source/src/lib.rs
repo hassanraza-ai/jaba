@@ -397,6 +397,61 @@ fn digit(c: char) -> Option<(u32, char)> {
         char::from_digit(d, 10).map(|v| (b, v))
     })
 }
+pub fn formatted(src: &str, tokens: &[Token]) -> std::io::Result<String> {
+    let mut out = String::new();
+    let mut cursor = 0;
+    for t in tokens {
+        // Only touch the horizontal gaps adjacent to known operators. The
+        // original UTF-8 spelling survives digit and identifier normalization.
+        let (before, after) = match t.s.as_str() {
+            "=" | "==" | "!=" | ">=" | "<=" | ">" | "<" | "+" | "*" | "/" | "%" | "**" | "->" => {
+                (true, true)
+            }
+            "," | ":" => (false, true),
+            _ => continue,
+        };
+        let end = t.p
+            + if src[t.p..].starts_with('،') {
+                2
+            } else {
+                t.s.len()
+            };
+        let left = &src[cursor..t.p];
+        if before && !left.trim_end_matches(' ').ends_with('\n') && !left.trim().is_empty() {
+            out.push_str(left.trim_end_matches(' '));
+            out.push(' ');
+        } else {
+            out.push_str(left)
+        }
+        out.push_str(&src[t.p..end]);
+        let right = src[end..].trim_start_matches(' ');
+        if after && !right.is_empty() && !right.starts_with(['\r', '\n', ')', ']']) {
+            out.push(' ')
+        }
+        cursor = src.len() - right.len();
+    }
+    out.push_str(&src[cursor..]);
+    let newline = if src.contains("\r\n") { "\r\n" } else { "\n" };
+    let mut text = String::new();
+    for line in out.lines() {
+        text.push_str(line.trim_end_matches([' ', '\t']));
+        text.push_str(newline);
+    }
+    let same = scan(&text).is_ok_and(|(ts, _)| {
+        ts.len() == tokens.len()
+            && ts
+                .iter()
+                .zip(tokens)
+                .all(|(a, b)| a.s == b.s && a.doc == b.doc)
+    });
+    if !same {
+        return Err(std::io::Error::other(
+            "J6100 د عبارت معنا بدلېږي، فايل پاتې شو",
+        ));
+    }
+    Ok(text)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

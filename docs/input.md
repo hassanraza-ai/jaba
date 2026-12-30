@@ -2,7 +2,11 @@
 
 <p dir="rtl" lang="ps">که په کيبورډ مو پښتو توري نشته، د انګرېزۍ په تورو لفظ وليکئ او بيا د Tab تڼۍ کېکاږئ. د خوندي کولو نه وړاندې خپل پروګرام وګورئ.</p>
 
-## Type with Latin letters
+## In the browser
+
+In the practice workspace, choose **New program**. Type `walika` and press Tab to insert `وليکه`. Type `("Jaba")` after it. Press **Run** to see `Jaba`. Use **Roman Pashto** to search the dictionary and insert a word by touch. In the editor, Tab completion leaves strings and comments alone. Use the dictionary button for an intentional insertion inside quotes. Press Escape to dismiss a suggestion, then Escape followed by Tab to leave the editor.
+
+## Type with Latin letters in the terminal
 
 Run `jaba walika salam.jaba` in a terminal. Use a fresh file. Type `walika` and press Tab. Type `("`, then `salam` and Tab, a space, `dunya` and Tab. Type `")` and press Enter. Look for `وليکه("سلام دنيا")`.
 

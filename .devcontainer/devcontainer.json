@@ -1,0 +1,13 @@
+{
+  "name": "Jaba 0.6.0 · ژبه",
+  "build": { "dockerfile": "Dockerfile" },
+  "remoteUser": "vscode",
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "files.associations": { "*.jaba": "jaba" },
+        "[jaba]": { "editor.tabSize": 4, "editor.insertSpaces": true, "editor.rulers": [88] }
+      }
+    }
+  }
+}

@@ -301,22 +301,29 @@ fn digits_date(s: &str) -> Result<String, String> {
 }
 macro_rules! group {
     ($name:ident, $run:path) => {
-        #[unsafe(no_mangle)]
+        #[cfg_attr(not(target_arch = "wasm32"), unsafe(no_mangle))]
         pub extern "C" fn $name(id: V, a: V, b: V, c: V, d: V) -> V {
             dispatch(id, [a, b, c, d], $run)
         }
     };
 }
 group!(jb_standard, execute);
+#[cfg(not(target_arch = "wasm32"))]
 group!(jb_graphics, super::graphics::execute);
+#[cfg(not(target_arch = "wasm32"))]
 group!(jb_sound, super::sound::execute);
+#[cfg(not(target_arch = "wasm32"))]
 group!(jb_devices, super::devices::execute);
+#[cfg(not(target_arch = "wasm32"))]
 group!(jb_network, super::network::execute);
+#[cfg(not(target_arch = "wasm32"))]
 group!(jb_web, super::web::execute);
+#[cfg(not(target_arch = "wasm32"))]
 group!(jb_socket, super::network::socket);
 group!(jb_systems, super::systems::execute);
 group!(jb_formats, super::formats::execute);
 group!(jb_binary, super::binary::execute);
+#[cfg(not(target_arch = "wasm32"))]
 group!(jb_database, super::database::execute);
 pub(super) fn dispatch(id: V, inputs: [V; 4], run: impl FnOnce(Operation, &[Data]) -> Answer) -> V {
     let Some(entry) = ENTRIES.get(id.n as usize) else {
@@ -337,6 +344,7 @@ pub(super) fn dispatch(id: V, inputs: [V; 4], run: impl FnOnce(Operation, &[Data
         return fault(1000 + status);
     }
     let r = run(entry.op, &args);
+    #[cfg(not(target_arch = "wasm32"))]
     if super::tasks::cancelled() {
         return fault(11);
     }

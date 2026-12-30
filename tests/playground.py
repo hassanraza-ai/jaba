@@ -1,53 +1,163 @@
 """Serve the static bundle on loopback, exercise Chromium and save a lesson."""
-from functools import partial
-from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
-from pathlib import Path
-import shutil
+
 import os
+import shutil
 import sys
 import threading
-from playwright.sync_api import sync_playwright,expect
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 
-site=Path("dist/playground").resolve()
-target=Path(sys.argv[1])
+from playwright.sync_api import expect, sync_playwright
+
+site = Path("dist/playground").resolve()
+target = Path(sys.argv[1])
+
+
 class Handler(SimpleHTTPRequestHandler):
-    def log_message(self,*args):
+    def log_message(self, *args):
         pass
-with ThreadingHTTPServer(("127.0.0.1",0),partial(Handler,directory=site)) as server, sync_playwright() as pw:
-    threading.Thread(target=server.serve_forever,daemon=True).start()
-    browser=pw.chromium.launch(executable_path=os.getenv("CHROMIUM") or shutil.which("chromium"),headless=True)
-    page=browser.new_page()
-    failures=[]
-    page.on("pageerror",lambda exc: failures.append(str(exc)))
+
+
+with (
+    ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=site)) as server,
+    sync_playwright() as pw,
+):
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    browser = pw.chromium.launch(
+        executable_path=os.getenv("CHROMIUM") or shutil.which("chromium"), headless=True
+    )
+    page = browser.new_page()
+    failures = []
+    page.set_default_timeout(6500)
+    page.on("pageerror", lambda exc: failures.append(str(exc)))
     page.goto(f"http://127.0.0.1:{server.server_port}/")
-    output=page.locator("#output")
-    code=page.locator("#code")
-    expect(output).to_have_text("حسن — 18")
-    for name,value in [("salam","سلام دنيا"),("marks","3\n2\n39"),("loops","35")]:
+    output = page.locator("#output")
+    code = page.locator("#code .cm-content")
+
+    def edit(text):
+        code.click()
+        code.press("Control+a")
+        page.keyboard.insert_text(text)
+
+    def run(src, want):
+        edit(src)
+        code.press("Control+Enter")
+        expect(output).to_contain_text(want)
+
+    expect(output).to_have_text("حسن — 18", timeout=20000)
+    for name, value in [
+        ("salam", "سلام دنيا"),
+        ("marks", "3\n2\n39"),
+        ("loops", "35"),
+        ("decimals", "37.5\n0.3\n5.36\n2.34\n-2"),
+        ("event", "7\nحسن — 18\nغيرحاضر"),
+        ("traits", "سلام حسن\nسلام عمر"),
+        ("loans", "حسن\nعمر\nعمر\nحسن"),
+        ("collections", "12\n15\n12\n15\nسلام عمر"),
+        ("traffic", "ودرېږه\nپام کوه\nځه"),
+        ("register", "حسن — 1"),
+        ("report", "حسن 12\nعمر 15\nټول 27\n13.5"),
+        ("stats", "اوسط ۱۳.۰\n۲۰۲۴-۰۲-۲۹"),
+        ("school", "18\n20"),
+        ("read", "ليک — حسن"),
+    ]:
         page.select_option("#lesson", name)
         expect(output).to_have_text(value)
-    for src,expected in [('وليکه(نام)','J1001'),('وليکه(1 / 0)','J5002'),
-                         ('تر څو سم\n    a = 1','J6501'),
-                         ('تم_شه(1)','J6502'),('x'*65537,'64 KiB'),
-                         ('وليکه(1.25 * 2.0)','2.5')]:
-        code.fill(src)
-        code.press("Control+Enter")
-        expect(output).to_contain_text(expected)
-    src='نوم = "پښتو"\nوليکه("سلام {نوم}")\n'
-    code.fill(src)
+    page.click("#inTab")
+    page.fill("#stdin", "عمر")
     page.click("#run")
-    expect(output).to_have_text("سلام پښتو")
+    expect(page.locator("#state")).to_have_text("✓ Target reached")
+    page.select_option("#lesson", "score")
+    for line in (5, 6, 3):
+        page.click("#step")
+        expect(page.locator("#state")).to_contain_text("line " + str(line))
+    expect(page.locator("#variables")).to_contain_text("16")
+    page.select_option("#lesson", "blank")
+    code.click()
+    page.keyboard.type("walika")
+    code.press("Tab")
+    expect(code).to_have_text("وليکه")
+    page.keyboard.insert_text('("walika")')
+    code.press("Control+Enter")
+    expect(output).to_have_text("walika")
+    page.click("#words")
+    page.fill("#query", "kar_oka")
+    expect(page.locator("#choices")).to_contain_text("کار_وکړه")
+    page.keyboard.press("Escape")
+    edit("n=12\nوليکه(n)")
+    page.click("#format")
+    expect(code).to_contain_text("n = 12")
+    page.click("#check")
+    expect(output).to_contain_text("Check passed")
+    page.reload()
+    expect(code).to_contain_text("n = 12")
+    expect(page.locator("#state")).to_contain_text("Draft restored")
+    run("وليکه(نام)", "J1001")
+    page.click("#jump")
+    expect(code).to_be_focused()
+    for src, expected in [
+        ("وليکه(1 / 0)", "J5002"),
+        ("تر څو سم\n    a = 1", "J6501"),
+        ("تم_شه(1)", "J6502"),
+        ("وليکه(1.25 * 2.0)", "2.5"),
+        ('وليکه("J5002")', "J5002"),
+    ]:
+        run(src, expected)
+    expect(page.locator("#state")).to_contain_text("Finished")
+    page.click("#inTab")
+    page.fill("#stdin", "x" * 65537)
+    page.click("#run")
+    expect(output).to_contain_text("64 KiB")
+    page.click("#inTab")
+    page.fill("#stdin", "")
+    run(
+        'راوړه فايل\nوګوره فايل.وليکه("data.txt"، "abc")\n    کامياب(x)\n        وليکه(x)\n    غلطي(e)\n        وليکه(e)',
+        "3",
+    )
+    page.click("#fileTab")
+    expect(page.locator("#generated")).to_contain_text("data.txt")
+    page.click("#add")
+    page.fill("#filename", "../test.txt")
+    page.click("#newFile .primary")
+    expect(page.locator("#fileError")).not_to_be_empty()
+    page.fill("#filename", "demo.txt")
+    page.click("#newFile .primary")
+    edit("Jaba test")
+    page.locator("#tabs button").first.click()
+    run(
+        'وګوره فايل_ولوله("demo.txt")\n    کامياب(x)\n        وليکه(x)\n    غلطي(e)\n        وليکه(e)',
+        "Jaba test",
+    )
+    src = 'نوم = "پښتو"\nوليکه("سلام {نوم}")\n'
+    run(src, "سلام پښتو")
     with page.expect_download() as download:
         page.click("#download")
-    assert download.value.suggested_filename=='lesson.jaba'
+    assert download.value.suggested_filename == "main.jaba"
     download.value.save_as(target)
-    assert target.read_bytes()==src.encode()
+    assert target.read_bytes() == src.encode(), target.read_bytes()
     page.click("#clear")
     expect(output).to_be_empty()
-    for width in (360,1280):
-        page.set_viewport_size({"width":width,"height":820})
-        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
-    assert not failures,failures
+    page.select_option("#lesson", "school")
+    expect(output).to_have_text("18\n20")
+    page.click("#native")
+    with page.expect_download() as download:
+        page.click("#zip")
+    download.value.save_as(target.with_suffix(".zip"))
+    page.keyboard.press("Escape")
+    page.select_option("#lesson", "blank")
+    page.on("dialog", lambda dialog: dialog.accept())
+    page.set_input_files("#upload", target)
+    expect(code).to_contain_text("پښتو")
+    page.click("#run")
+    expect(output).to_have_text("سلام پښتو")
+    page.click("#theme")
+    for width in (320, 360, 768, 1280):
+        page.set_viewport_size({"width": width, "height": 820})
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), width
+    assert not failures, failures
     browser.close()
     server.shutdown()
-print("Four samples, faults, limits, recovery, UTF-8 download and two viewports passed")
+print(
+    "15 lessons, ROMAN input, diagnostics, step, file handling, project ZIP, UTF-8 download and four widths passed"
+)

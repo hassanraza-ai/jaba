@@ -9,6 +9,10 @@ publish=false
 crate-type=["cdylib","rlib"]
 
 [dependencies]
+jaba-project={path="../../crates/project"}
+jaba-catalog={path="../../crates/catalog"}
+jaba-runtime={path="../../crates/runtime"}
+serde_json="1"
 jaba-source={path="../../crates/source"}
 jaba-syntax={path="../../crates/syntax"}
 jaba-check={path="../../crates/check"}

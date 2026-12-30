@@ -1,33 +1,268 @@
 <!doctype html>
-<html lang="ps-PK" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'">
-<title>د ژبې تمرين · Jaba</title>
-<link rel="stylesheet" href="style.css">
-<script defer src="app.js"></script>
-</head>
-<body>
-<header><div class="bar">
-<div class="brand"><svg width="42" height="42" viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#125748"/><path d="M8 22 22 8l14 14-14 14Z M15 22l7-7 7 7-7 7Z" fill="none" stroke="#f6cf75" stroke-width="2"/><circle cx="22" cy="22" r="2" fill="white"/></svg>ژبه <span>Jaba</span></div>
-<a href="https://github.com/hassanraza-ai/jaba" rel="noreferrer">د پروژې پاڼه ↖</a>
-</div></header>
-<main>
-<section class="intro"><div><h1>د ژبې تمرين</h1>
-<p>کوډ بدل کړه، بيا يې وچلوه. ستا کوډ په همدې براوزر کښې چلېږي.</p></div>
-<label>مثال <select id="lesson"><option value="score">د نمرو حساب</option><option value="salam">سلام دنيا</option><option value="marks">لړۍ</option><option value="loops">لوپ</option></select></label></section>
-<section class="work">
-<div class="pane"><div class="top"><b dir="ltr">lesson.jaba</b><button id="download">↓ فايل واخله</button></div>
-<textarea id="code" dir="ltr" aria-label="کوډ" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
-<div class="foot"><button id="run"><span aria-hidden="true">▶</span> وچلوه</button><kbd dir="ltr">Ctrl + Enter</kbd></div></div>
-<div class="pane output"><div class="top"><b>نتيجه</b><span id="state"></span></div>
-<pre id="output" dir="auto" aria-live="polite"></pre>
-<div class="foot"><button id="clear">پاک کړه</button></div></div>
-</section>
-<details><summary>په خپل کمپيوټر يې څنګه وچلوم؟</summary>
-<p>فايل واخله. د ژبې نوې نسخه نصب کړه او په هماغه فولډر کښې دا کمانډ وچلوه.</p><pre dir="ltr">jaba wachalawa lesson.jaba</pre>
-<p>دلته د شمېرو، ليک، لړيو، شرطونو، لوپونو او کارونو تمرين کولے شې. د فايل، شبکې او نورو کتابتونونو دپاره خپل کمپيوټر وکاروه.</p></details>
-<footer dir="ltr">Jaba · 64 KiB source · 64 MiB memory · 200,000 steps · 3 seconds</footer>
-</main>
-</body></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Jaba Playground · د ژبې تمرين</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="bundle.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <div class="brand">
+          <svg viewBox="0 0 40 40" width="37" height="37" aria-hidden="true">
+            <rect width="40" height="40" rx="12" fill="#563adb" />
+            <path
+              d="M12 12h15v11a7 7 0 0 1-14 0M21 18h-8"
+              fill="none"
+              stroke="#fff"
+              stroke-linecap="round"
+              stroke-width="3.4"
+            />
+            <circle cx="28" cy="10" r="4" fill="#c0ff95" /></svg
+          >Jaba <b lang="ps">ژبه</b>
+        </div>
+        <em></em><span class="crumb">Playground</span>
+        <nav>
+          <a
+            id="guide"
+            href="../"
+            target="_blank"
+            rel="noopener"
+            data-icon="book"
+            >Guide</a
+          >
+          <button data-icon="terminal" id="native">Native tools</button>
+          <button
+            data-icon="moon"
+            id="theme"
+            aria-label="Toggle theme"
+            title="Toggle theme"
+          ></button>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="bar">
+        <div class="picker" data-icon="layers">
+          <select aria-label="Practice lesson" id="lesson" disabled>
+            <option>Loading…</option>
+          </select>
+        </div>
+        <div class="tools">
+          <button
+            data-icon="format"
+            id="format"
+            title="Format the current file"
+          >
+            Format
+          </button>
+          <button data-icon="check" id="check">Check</button>
+          <button data-icon="step" id="step" title="Step through the program">
+            Step
+          </button>
+          <button data-icon="play" id="run" class="primary" disabled>
+            Run <b lang="ps">وچلوه</b>
+          </button>
+          <button data-icon="stop" id="stop" hidden>Stop</button>
+        </div>
+      </section>
+      <div class="work">
+        <section class="panel editor">
+          <div class="top">
+            <div id="tabs" aria-label="Project files"></div>
+            <button
+              data-icon="plus"
+              id="add"
+              title="Add a file"
+              aria-label="Add file"
+            ></button>
+            <button
+              data-icon="search"
+              id="find"
+              aria-label="Find"
+              title="Search and replace"
+            ></button>
+            <button
+              data-icon="folder"
+              id="open"
+              aria-label="Import file"
+              title="Import a UTF-8 file"
+            ></button>
+            <input
+              type="file"
+              hidden
+              id="upload"
+              accept=".jaba,.txt,.csv,.json,.toml,.md"
+            />
+            <button
+              data-icon="download"
+              id="download"
+              aria-label="Download file"
+              title="Download active file"
+            ></button>
+            <button
+              data-icon="reset"
+              id="reset"
+              aria-label="Reset lesson"
+              title="Reset lesson"
+            ></button>
+          </div>
+          <div id="code" dir="ltr"></div>
+          <div class="status">
+            <span id="position"></span><span id="saved"></span
+            ><button id="remove" hidden>Remove file</button
+            ><button data-icon="keyboard" id="words">Roman Pashto</button>
+          </div>
+        </section>
+        <aside>
+          <section class="panel console">
+            <div class="top">
+              <button data-icon="terminal" id="outTab" aria-pressed="true">
+                Output</button
+              ><button id="inTab" aria-pressed="false">Input</button
+              ><button id="fileTab" aria-pressed="false">Files</button>
+              <button
+                id="clear"
+                title="Clear output"
+                aria-label="Clear output"
+                data-icon="trash"
+              ></button>
+            </div>
+            <div id="result">
+              <pre id="output" aria-live="polite"></pre>
+              <div id="variables"></div>
+              <button id="jump" hidden>Go to error</button>
+            </div>
+            <div id="inputs" hidden>
+              <label for="stdin"
+                >One line per ولوله() call. Empty input means EOF.</label
+              ><textarea
+                id="stdin"
+                spellcheck="false"
+                placeholder="Type program input here"
+              ></textarea>
+            </div>
+            <div id="generated" hidden></div>
+            <div class="status">
+              <span id="state" role="status">Loading Jaba…</span
+              ><span id="duration"></span>
+            </div>
+          </section>
+          <section class="panel exercise">
+            <div class="row">
+              <strong data-icon="target">Practice</strong
+              ><span id="number"></span>
+            </div>
+            <h2 id="topic" lang="ps" dir="rtl"></h2>
+            <p id="goal"></p>
+            <div class="row">
+              <button id="hint" data-icon="bulb">Hint</button
+              ><button id="next">Next lesson →</button>
+            </div>
+            <p id="help" hidden></p>
+          </section>
+        </aside>
+      </div>
+      <footer>
+        <span>Jaba 0.6.0 · WebAssembly</span
+        ><button id="limits">Browser limits</button
+        ><a href="notices.txt">Notices</a
+        ><span class="shortcut"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> Run</span
+        ><a
+          href="https://github.com/hassanraza-ai/jaba"
+          target="_blank"
+          rel="noopener"
+          >GitHub</a
+        >
+      </footer>
+    </main>
+    <dialog id="dictionary">
+      <form method="dialog"><button aria-label="Close">×</button></form>
+      <h2>Roman Pashto · پښتو</h2>
+      <p>
+        Type <code>walika</code> in the editor and press Tab for <b>وليکه</b>.
+        Choose with the arrow keys or tap a word below. Escape then Tab moves
+        focus out of the editor.
+      </p>
+      <input
+        id="query"
+        type="text"
+        aria-label="Search words"
+        placeholder="Search Roman or Pashto words"
+      />
+      <div id="choices"></div>
+    </dialog>
+    <dialog id="details">
+      <form method="dialog"><button aria-label="Close">×</button></form>
+      <h2>Practice in your browser</h2>
+      <p>
+        Try functions, modules, arrays, structs, generics, text, decimals, JSON,
+        CSV and more. Use Input before running. The Files panel shows temporary
+        data files after a run. Download generated files before running again.
+      </p>
+      <p>
+        Your workspace stays in this browser. Local drafts include source, data
+        files and input. Avoid secrets. Reset clears the current lesson’s draft.
+      </p>
+      <p>
+        Limits per run include 64 KiB of project text, 64 KiB of input and
+        output each, 64 MiB of WebAssembly memory, 200,000 steps, 96 call frames
+        and three seconds. Step replays from the start to the next statement.
+      </p>
+      <h2>Use the native compiler</h2>
+      <p>
+        For native builds, concurrency, packages, SQLite, networking, system
+        APIs and foreign calls, use a trusted computer or a GitHub Codespace.
+        Extra libraries and physical devices depend on the host.
+      </p>
+      <button class="primary" id="zip" data-icon="download">
+        Download project ZIP
+      </button>
+      <ol>
+        <li>
+          Save this project. Use the
+          <a href="../" target="_blank" rel="noopener">installation guide</a> or
+          <a
+            href="https://codespaces.new/hassanraza-ai/jaba"
+            target="_blank"
+            rel="noopener noreferrer"
+            >open the Codespaces setup</a
+          >
+          with the Jaba container on main. GitHub sign-in is required and usage
+          may cost money.
+        </li>
+        <li>
+          Upload <code>practice.zip</code> to your Codespace, or use it locally.
+          In an empty folder run the following commands. Review all source
+          before execution.
+        </li>
+      </ol>
+      <pre>
+unzip practice.zip
+cd practice
+jaba wagora
+jaba wachalawa &lt; stdin.txt</pre>
+      <p>
+        Only run code you trust. Use <code>jaba wachalawa</code> without
+        redirection for interactive input.
+      </p>
+    </dialog>
+    <dialog id="addDialog">
+      <form id="newFile">
+        <h2>Add a file</h2>
+        <label for="filename">Module or data file</label
+        ><input required id="filename" placeholder="حساب.jaba or scores.csv" />
+        <p id="fileError" role="alert"></p>
+        <button type="button" id="cancel">Cancel</button>
+        <button class="primary">Create</button>
+      </form>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>

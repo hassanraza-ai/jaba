@@ -1,7 +1,9 @@
 //! A successful empty record, a missing record and an I/O error have
 //! distinct representations. Every input is bounded before decoding.
 use super::*;
-use std::io::{BufRead, Read};
+use std::io::BufRead;
+#[cfg(not(target_arch = "wasm32"))]
+use std::io::Read;
 const LIMIT: u64 = 16 * 1024 * 1024;
 pub(super) fn variant(tag: i64, field: Option<Data>) -> Data {
     Data::Record(tag, field.into_iter().collect::<Vec<_>>().into())
@@ -37,10 +39,12 @@ pub(super) fn line(input: impl BufRead) -> Result<Data, String> {
     }
     Ok(variant(0, Some(decode(buf)?)))
 }
+#[cfg(not(target_arch = "wasm32"))]
 #[unsafe(no_mangle)]
 pub extern "C" fn jb_input() -> V {
     outcome(line(std::io::stdin().lock()))
 }
+#[cfg(not(target_arch = "wasm32"))]
 #[unsafe(no_mangle)]
 pub extern "C" fn jb_read_file(path: V) -> V {
     let Some(Data::Text(name)) = read(path) else {
@@ -53,7 +57,7 @@ pub extern "C" fn jb_read_file(path: V) -> V {
         .and_then(|_| decode(bytes));
     outcome(result)
 }
-#[unsafe(no_mangle)]
+#[cfg_attr(not(target_arch = "wasm32"), unsafe(no_mangle))]
 pub extern "C" fn jb_lines(s: V) -> V {
     let Some(Data::Text(s)) = read(s) else {
         return fault(9);
@@ -65,7 +69,7 @@ pub extern "C" fn jb_lines(s: V) -> V {
             .into(),
     ))
 }
-#[unsafe(no_mangle)]
+#[cfg_attr(not(target_arch = "wasm32"), unsafe(no_mangle))]
 pub extern "C" fn jb_find(items: V, item: V) -> V {
     let (Some(Data::Array(values)), Some(x)) = (read(items), read(item)) else {
         return fault(9);

@@ -1,0 +1,112 @@
+# Writing Jaba in everyday editors
+
+[Plan](../PLAN.md) · [Developer tools](developer-tools.md) · [Input](input.md) · [Diagnostics](diagnostics.md) · [Practice](https://hassanraza-ai.github.io/jaba/playground/)
+
+**Draft for review after v0.6.0.** Someone with a Latin keyboard should be able to write their first Pashto program in five minutes, correct a mistake in place and take the same file from a browser to any editor. An experienced developer should be able to navigate and change a multi-module project confidently. Keep the terminal usable at every stage.
+
+## What works today
+
+| Status | Experience | Evidence or limitation |
+| --- | --- | --- |
+| Available in v0.6.0 | Save ordinary UTF-8 `.jaba` files. Compose with `jaba walika` or type Pashto directly. Build, test and debug from the terminal. | [Keyboard walkthrough](../docs/input.md), [commands and examples](../docs/development.md) |
+| Available in v0.6.0 | `jaba khidmatgar` or `jaba خدمتګار` serves the Language Server Protocol (LSP) over standard input and output. | [Server](../crates/jaba/src/server.rs) and [protocol tests](../tests/lsp.py). Full-document updates, diagnostics, Roman completion, definitions and formatting work. Local scope is approximated from tokens. |
+| Available to build locally | The [VS Code extension](../editors/vscode/README.md) starts the server and adds six terminal actions. | Local VSIX installation. Public extension stores and verified integrations in other editors are future work. |
+| Developed on main | [EditorConfig](../.editorconfig) sets UTF-8, spaces, four-space indentation and final newlines for Jaba files. | Applies in editors with EditorConfig support. Preserve existing line endings. |
+| Developed on main | [Browser workspace](https://hassanraza-ai.github.io/jaba/playground/) with 15 exercises, a blank program, multi-file editing, checking, running, stepping, hints, drafts and ZIP export. | [Language and solution checks](../tests/practice.mjs), [browser scenarios](../tests/playground.py) and [native handoff](../.devcontainer/devcontainer.json). The native handoff needs a separate environment. |
+
+The stages below are proposed work. Check a stage off only when its exit tests and instructions are in the repository. Record editor versions, operating systems, failures and any remaining gaps in each review.
+
+## First session to design for
+
+1. Open [a blank program](https://hassanraza-ai.github.io/jaba/playground/#blank) or create `salam.jaba` in an editor. A first-run card should offer direct Pashto, Roman suggestions and a brief keyboard guide. Allow dismissal and reopening.
+2. Type `walika`. Accept `وليکه` with Tab in the playground or the editor's completion command. Type `("Jaba")`. Run and see `Jaba`. Undo the conversion and repeat with a Pashto keyboard. Both routes must save the same keyword.
+3. Try the following two lines. Use the location and suggestion for J1001 to change `نام` to `نوم`. The corrected program prints `حسن`.
+
+```text
+نوم = "حسن"
+وليکه(نام)
+```
+
+4. Save the source. Run `jaba wagora salam.jaba` and `jaba wachalawa salam.jaba` from the same directory. Open the saved file in a second editor. Check punctuation, logical order and output.
+5. Open [Two modules](https://hassanraza-ai.github.io/jaba/playground/#school). Raise the cap to 25, export the project, check it locally and confirm the two results are 18 and 22.
+
+## E1 · A common editing contract
+
+- [ ] Publish a short setup card for a loose file and a project. Check `jaba --version`, choose an explicit trusted compiler path or the installed one on PATH, and show the resolved path. Offer a copyable terminal command if detection fails. Keep editing available without the server.
+- [ ] Use the settings below as the common contract. Map them to each client's native settings and provide a command to inspect the selected root, server version, capabilities and last error. Send logs to stderr. Strip source and user paths from diagnostic bundles by default.
+
+| Setting | Value |
+| --- | --- |
+| Language ID and file pattern | `jaba`, `*.jaba` |
+| Server command and arguments | `jaba` with one argument `khidmatgar`, stdio transport |
+| Project root | Nearest parent containing `jaba.toml` within the trusted workspace. Fall back to single-file mode. |
+| Editing | UTF-8, four spaces per block, preserve CRLF or LF, no implicit transliteration on save |
+| Defaults | Diagnostics on edit, formatting on request, explicit run and test actions, no automatic dependency fetch |
+
+- [ ] Derive keyword, type and builtin lists from compiler definitions and the [Roman dictionary](../crates/input/src/words.txt). Generate a TextMate grammar and shared snippet fixtures. Test a Tree-sitter grammar for editors that need structural selection and folding. Keep incomplete files readable during typing. Use the compiler to decide validity.
+- [ ] Test opening, saving and reopening files in paths with spaces and Pashto names. Check folders with two manifests, no manifest, a missing executable, an incompatible version and a server restart. One broken project must leave the other usable.
+
+**Exit test** — A clean machine can complete the first session offline after installation. No opening, checking or formatting action runs project code, installs a package or contacts a service.
+
+## E2 · Pashto input and readable layout
+
+- [ ] Offer a short ranked list with the Roman hint, canonical Pashto spelling, meaning and a one-line example. Prefer an exact hint or in-scope name. Show alternatives for ambiguous hints. Keep ordinary Latin identifiers valid. Add new spellings through review by Pakistani Pashto speakers, with a fixture for every alias.
+- [ ] Accept only the selected token. Escape dismisses, one Undo restores the original and Tab indents when completion is inactive. Support the editor's native invocation shortcut and a searchable command for people who cannot rebind Tab. Respect active input method composition, selections and multiple cursors. Disable automatic suggestions inside strings and comments. Allow deliberate dictionary insertion there. Never rewrite a pasted document.
+- [ ] Show code in logical indentation order with correctly joined Pashto runs, legible punctuation, matching brackets and an optional token-order view. Display invisible direction controls explicitly. Layout annotations stay outside saved text. Preserve combining marks, original spelling, digit families and quoted bytes. Follow compiler normalization rules for lookup. Never normalize an entire buffer on save.
+- [ ] Test Pashto digits, Western digits, Arabic and ASCII commas, nested calls, quoted interpolation, emoji before an error, diacritics and mixed script identifiers. Verify selection, copy, Undo and cursor positions against bytes on disk. Include keyboard-only use, large text, screen reader announcements and high contrast.
+
+**Exit test** — A common input fixture suite passes in the terminal, browser and each supported editor, with differences in explicit conversion inside quotes documented. The 160 dictionary rows are checked automatically for drift. Each snippet compiles after filling its placeholders.
+
+## E3 · Understand and correct code
+
+- [ ] Build a compiler-backed index of definitions, references, scopes, signatures and inferred types. Preserve stable locations for unsaved buffers. Resolve shadowing, module aliases, generic parameters, fields and visibility before offering rename. Invalidate only affected imports after edits.
+- [ ] Convert compiler byte spans to negotiated LSP positions, defaulting to UTF-16. Track document versions and cancel superseded requests. Reject edits for stale documents. Check malformed files incrementally and fall back to full synchronization for older clients.
+- [ ] Add hover help, signature help, parameter hints, document symbols, workspace search and semantic highlighting. Explain ownership with links between a move, a borrow and the later use. Offer examples from the installed reference with optional English glosses.
+- [ ] Show the Pashto error, exact location, Jaba code, cause and suggested repair together. For a unique typo, preview a one-token change. For ambiguous names, list choices. Never silently insert a copy or change ownership. Validate changes in memory and allow one-step Undo. Refuse unsafe renames, collisions and edits outside the workspace.
+- [ ] Add templates for `kar_oka`, `ka` with `gani`, loops, `jorka`, `wagora`, result handling and tests. Show the expansion before insertion and indent relative to the current block. Add format selection and an opt-in format-on-save after proving idempotence.
+
+**Exit test** — Compare diagnostics and ranges with the CLI, including imported files. Rename a shadowed local without touching the outer name, comments or strings. A second format makes no changes. Undo restores exact contents.
+
+## E4 · Integration order
+
+Each editor gets a copyable setup guide, tested minimum version, removal instructions and one troubleshooting page. Integrations use E1 immediately and enable E2 and E3 features as the server advertises them.
+
+| Order | Editors | Deliverable and proof |
+| --- | --- | --- |
+| 1 | VS Code and VSCodium | Package a versioned VSIX, grammar, snippets, accessible commands and trusted-folder controls. Test installation, update, restart and removal separately on both clients. |
+| 2 | Neovim and Helix | Supply file detection, server registration, root selection, formatting and completion recipes. Test in a clean profile without a plugin manager. |
+| 3 | Emacs and Sublime Text | Provide an Eglot association and a Sublime LSP client configuration with syntax files. Verify diagnostics and UTF-16 positions on mixed text. |
+| 4 | Zed and JetBrains IDEs | Prototype a Zed language extension and check LSP availability by JetBrains product and edition before choosing an adapter. Publish only tested combinations. |
+| All stages | Vim, basic GUI editors and terminals | Document UTF-8 settings, the input helper, an external check command and terminal build, run and test recipes. Test with every optional component disabled. |
+
+## E5 · Run, test and debug
+
+- [ ] Distinguish active file, saved project and unsaved changes. Show the working directory, arguments, input and target. Ask before saving dirty files for execution. Launch the executable with an argument vector, preserving spaces and Unicode. Never assemble an untrusted shell command.
+- [ ] Connect check, build, run, stop, tests, REPL and local API docs to the CLI. Parse diagnostics into navigable results. Stream output and preserve exit status. Ensure Stop ends the launched process tree without affecting another project.
+- [ ] Add a Debug Adapter Protocol bridge to the terminal debugger. Test line breakpoints, step in, step over, continue, stack frames and Pashto locals across imports. Disable unsupported commands and explain why. Keep the terminal route documented.
+- [ ] Treat project execution, foreign code, package retrieval and debugger launch as explicit trusted actions. Disable project-provided executable overrides by default. Keep language analysis local, cap indexing and follow no symlink outside a trusted root.
+
+**Exit test** — Run, stop and debug the school example from a path containing spaces. A malicious project setting cannot run a command on open. A failed build navigates to its source. An untrusted folder retains plain editing.
+
+## Web practice and native parity
+
+**Delivered baseline.** The [practice editor](../playground/editor.js) and [worker](../playground/site/worker.js) load local assets. The worker executes checked Jaba instructions in WebAssembly with no host imports. Editable files and standard input stay in browser storage when available. A lesson URL identifies the exercise only. Download generated data separately before rerunning. See the [resource limits and ZIP instructions](../docs/development.md).
+
+**Native path.** Use **Native tools** to download `practice.zip`. Open it locally or transfer it manually to a trusted Linux environment. The optional [Codespaces launcher](https://codespaces.new/hassanraza-ai/jaba) uses a [container setup](../.devcontainer/Dockerfile) with Clang and the checksum-pinned v0.6.0 CLI. Native builds, tasks, system calls, packages, networking, SQLite and foreign libraries require this separate path. Devices and additional providers depend on the host. Review [GitHub’s quick-create flow](https://docs.github.com/en/codespaces/setting-up-your-project-for-codespaces/setting-up-your-repository/facilitating-quick-creation-and-resumption-of-codespaces) and [usage and billing](https://docs.github.com/en/codespaces/about-codespaces/what-are-codespaces) before creating a Codespace.
+
+- [ ] Add a feature matrix generated from the runtime catalog. Every new operation needs an execution fixture or a named native-only reason. Compare expected results, errors and locations against the release compiler. Keep sandbox limits visible.
+- [ ] Add a Pashto-first interface switch, speaker-reviewed exercise translations, touch completion and accessible keyboard hints. Test Android and iOS keyboards, Firefox and Safari in addition to Chromium.
+- [ ] Add safe project re-import. Reject absolute paths, traversal, duplicate names and oversized decompressed files before previewing a replacement. Add versioned offline caching with explicit update and clear controls.
+- [ ] Evaluate full native sessions inside the practice interface only after defining per-user isolation, authentication, quotas, teardown, cost limits and data retention. Keep the static practice path free of sign-in. Never put credentials in the site or upload a draft automatically.
+
+## Verification and release gates
+
+| Gate | Proposed acceptance criteria |
+| --- | --- |
+| Correctness | Run [LSP checks](../tests/lsp.py), native fixtures, browser fixtures and every exercise solution. Verify exports with the released CLI. No silent changes to literals, names or line endings. |
+| Performance | Record machine and versions. Over 100 warm edits in a 20-file, 10,000-line project, target p95 below 100 ms for completion and 500 ms for diagnostics. Check cancellation and memory after repeated file changes. Publish measured results before claiming support. |
+| Portability | Run automated checks on Ubuntu x86-64, Windows x64 and Intel macOS. Record each client and OS combination as passed, failed or untested. Track other architectures separately. |
+| Usability | Observe at least five Pakistani Pashto speakers, including two new programmers and users of both keyboard types. Target four independent first runs within five minutes and four successful typo repairs. Record consented findings without storing their code. |
+| Distribution | Publish versioned setup instructions, compatible server versions, checksums, dependency notices and rollback guidance. Verify installation offline from a local package. Seek approval before any marketplace publication or paid hosting. |
+
+**Suggested next milestone** — Deliver E1 and E2 first for VS Code, VSCodium and a clean Neovim profile. Run the first-session study, fix input failures, then extend semantic actions and the other clients. Keep separate changelog entries for compiler releases, editor packages and changes to the live practice site.

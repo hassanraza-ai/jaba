@@ -15,6 +15,23 @@ pub struct Sources {
     pub warnings: Vec<Error>,
 }
 impl Sources {
+    /// Resolve only editor buffers and builtin modules. No disk or package access.
+    pub fn parse_virtual(&mut self) -> Parse<Program> {
+        let mut graph = Graph {
+            virtual_only: true,
+            packages: &Packages::default(),
+            sources: self,
+            result: Program::default(),
+            visiting: Default::default(),
+            exports: Default::default(),
+            bytes: 0,
+        };
+        graph.visit(Path::new(""), Path::new("src/main.jaba"), None, 0)?;
+        graph.result.source_starts = graph.sources.files.iter().map(|v| v.0).collect();
+        graph.result.funcs.sort_by_key(|f| f.p);
+        Ok(graph.result)
+    }
+
     pub fn definition(&self, path: &Path, offset: usize) -> Option<(&str, &str, usize)> {
         let (base, _, _) = self
             .files
@@ -130,6 +147,7 @@ fn header(tokens: Vec<Token>) -> Parse<Header> {
     })
 }
 struct Graph<'a> {
+    virtual_only: bool,
     packages: &'a Packages,
     sources: &'a mut Sources,
     result: Program,
@@ -140,6 +158,7 @@ struct Graph<'a> {
 impl Project {
     pub fn parse(&self, sources: &mut Sources, packages: &Packages) -> Parse<Program> {
         let mut graph = Graph {
+            virtual_only: false,
             packages,
             sources,
             result: Program::default(),
@@ -188,6 +207,12 @@ impl Graph<'_> {
         let src = &mut self.sources.files[id].2;
         if let Some(overlay) = self.sources.overlays.get(path) {
             src.clone_from(overlay);
+        } else if self.virtual_only {
+            return Err(vec![err(
+                at,
+                6017,
+                format!("برخه ونه موندل شوه «{}»", path.display()),
+            )]);
         } else {
             fs::File::open(path)
                 .and_then(|f| f.take(4194305).read_to_string(src))
@@ -263,15 +288,24 @@ impl Graph<'_> {
                     .filter(|(_, e)| e.module == i.path)
                     .map(|(n, e)| (e.name.into(), format!("__jaba_std_{n}")))
                     .collect();
-                if !builtins.is_empty() && !root.join(&rel).try_exists().unwrap_or(true) {
+                let local = if self.virtual_only {
+                    self.sources.overlays.contains_key(&root.join(&rel))
+                } else {
+                    root.join(&rel).try_exists().unwrap_or(true)
+                };
+                if !builtins.is_empty() && !local {
                     builtins
                 } else {
-                    let file = source_path(root, &rel).map_err(|_| {
-                        vec![
-                            err(i.p, 6017, format!("برخه ونه موندل شوه «{}»", i.path))
-                                .hint(rel.display().to_string()),
-                        ]
-                    })?;
+                    let file = if self.virtual_only {
+                        root.join(&rel)
+                    } else {
+                        source_path(root, &rel).map_err(|_| {
+                            vec![
+                                err(i.p, 6017, format!("برخه ونه موندل شوه «{}»", i.path))
+                                    .hint(rel.display().to_string()),
+                            ]
+                        })?
+                    };
                     if file != root.join(&rel) {
                         return Err(vec![err(i.p, 6017, "د برخې اصلي فايل وکاروه")]);
                     }

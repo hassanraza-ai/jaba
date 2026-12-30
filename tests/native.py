@@ -213,6 +213,11 @@ cases.extend([
 ترتيب_کړه(x)
 وليکه(x[0])""","-5.9"),
 ])
+if sys.argv[1] == "--practice-cases":
+    import json
+    print(json.dumps(cases, ensure_ascii=False))
+    sys.exit(0)
+
 memory_checks = 0
 with tempfile.TemporaryDirectory() as folder:
     path = Path(folder)/"د ژبې مثال.jaba"
