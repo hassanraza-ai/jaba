@@ -2,7 +2,7 @@
 
 [Plan](../PLAN.md) · [First release](v0.1.md) · [Release checks](v0.1-tests.md)
 
-**v0.6.0 approved for publication.** See the [ecosystem review](v0.6.md) for the scope of the Linux archive, optional integrations and platform limits.
+**Published [v0.6.0](https://github.com/hassanraza-ai/jaba/releases/tag/v0.6.0).** Read the [GitHub Pages guide](https://hassanraza-ai.github.io/jaba/). See the [ecosystem review](v0.6.md) for the scope of the Linux archive, optional integrations and platform limits.
 
 | Order | Outcome | Evidence to advance |
 | --- | --- | --- |
