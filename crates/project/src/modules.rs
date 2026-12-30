@@ -41,6 +41,25 @@ impl Sources {
         let (start, file, src) = self.locate(target);
         Some((file, src, target - start))
     }
+    /// Linked source sites for one symbol, including its declaration.
+    #[allow(clippy::type_complexity)]
+    pub fn references(&self, path: &Path, offset: usize) -> Option<Vec<(&str, &str, usize, bool)>> {
+        let (base, _, _) = self
+            .files
+            .iter()
+            .find(|(_, file, _)| Path::new(file) == path)?;
+        let target = *self.uses.get(&(base + offset))?;
+        Some(
+            self.uses
+                .iter()
+                .filter(|(_, id)| **id == target)
+                .map(|(&site, _)| {
+                    let (start, file, src) = self.locate(site);
+                    (file.as_str(), src.as_str(), site - start, site == target)
+                })
+                .collect(),
+        )
+    }
     fn locate(&self, p: usize) -> &(usize, String, String) {
         &self.files[self
             .files
@@ -64,6 +83,7 @@ impl Sources {
     }
 }
 struct Import {
+    member_at: usize,
     p: usize,
     path: String,
     member: Option<String>,
@@ -130,6 +150,7 @@ fn header(tokens: Vec<Token>) -> Parse<Header> {
                     .unwrap_or_else(|| path.rsplit('.').next().unwrap())
                     .to_owned();
                 imports.push(Import {
+                    member_at: line[main.len() - 1].p,
                     p,
                     path,
                     member,
@@ -316,6 +337,9 @@ impl Graph<'_> {
                 let name = symbols
                     .get(&member)
                     .ok_or_else(|| vec![private(i.p, &member)])?;
+                if let Some(target) = self.sources.targets.get(name) {
+                    self.sources.uses.insert(i.member_at, *target);
+                }
                 scope.insert(i.alias, name.clone());
             } else {
                 aliases.insert(i.alias, symbols);

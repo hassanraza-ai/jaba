@@ -1,0 +1,154 @@
+که if
+نو then
+ګنې else
+او and
+يا or
+نه not or from
+شته some
+نشته none
+سم true
+ناسم false
+غلط false
+صحيح true
+رښتيا true
+دروغ false
+وليکه print
+ولوله read line
+کار_وکړه function
+واپس return
+ورکړه give
+شروع entry point
+بدلېدونکی mutable
+ټاکلے constant
+نوم name
+عمر Umar
+حسن Hassan
+سلام hello
+دنيا world
+حساب calculation
+نمرې marks
+ټول total
+جمع add
+منفي subtract
+ضرب multiply
+تقسيم divide
+باقي remainder
+طاقت power
+برابر equal
+کړه make
+د of
+هر each
+په in
+کښې inside
+تر until
+څو while
+پورې through
+ودرېږه break
+دوام continue
+زيات greater
+کم less
+دے is
+سره with
+پوره whole
+شمېره number
+شمېر count
+مجموعه sum
+اوږدوالے length
+ليک text
+حرف character
+لړۍ array
+هو_نه Boolean
+ښکاره public
+پټ private
+قسم type
+تش empty
+اضافه bonus
+بیا again
+کوشش attempt
+وکړه do
+— dash
+، comma
+جوړ_کړه record
+خپل self
+انتخاب enum
+وګوره match
+خاصيت trait
+عملي_کړه implement
+رنګ colour
+سور red
+زېړ yellow
+شين green
+نتيجه result
+کامياب success
+غلطي error
+امکان option
+کوشش_وکړه propagate error
+ناکام failure
+بند_کړه close
+فايل_ولوله read file
+کرښې lines
+ولټوه find
+اعشاري decimal
+اعشاري_کړه to decimal
+پوره_کړه to integer
+ګرد_کړه round
+اعشاري_تقسيم decimal division
+نږدې nearest
+پرېکول truncate
+مالک owner
+قرض borrow
+انتقال move
+نقل copy
+حواله reference
+برخه module
+راوړه import
+په_نوم as
+بنډل package
+کتابتون library
+لوے maximum
+وړوکے minimum
+ترتيب_کړه sort
+سرچپه_کړه reverse
+بدل_کړه replace
+ورزيات_کړه append
+صفا_کړه trim
+جلا_کړه split
+يوځاے_کړه join
+شمېره_ولوله parse integer
+د_ترتيب_شمېرې ordered indices
+احصايه statistics
+تصادفي random
+وخت time
+فايل file
+لار path
+نظام system
+اختيارونه options
+TOML TOML
+JSON JSON
+CSV CSV
+بايټ byte
+زېرمه storage
+ډېټابېس database
+SQL SQL
+شبکه network
+URL URL
+HTTP HTTP
+WebSocket WebSocket
+ازموينه test
+ریکارډ record
+انځور image
+هندسه geometry
+غږ sound
+بې_انتظاره async
+انتظار await
+لغوه_کړه cancel
+تم_شه sleep
+کارکوونکے worker
+چينل channel
+ولېږه send
+واخله receive
+تالا lock
+تالا_کړه acquire lock
+خلاص_کړه release lock
+خوندي_ولوله protected read
+خوندي_وليکه protected write

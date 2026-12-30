@@ -1,642 +1,797 @@
 [
   [
     "ka",
-    "که"
+    "که",
+    "if"
   ],
   [
     "no",
-    "نو"
+    "نو",
+    "then"
   ],
   [
     "gani",
-    "ګنې"
+    "ګنې",
+    "else"
   ],
   [
     "gane",
-    "ګنې"
+    "ګنې",
+    "else"
   ],
   [
     "aw",
-    "او"
+    "او",
+    "and"
   ],
   [
     "ya",
-    "يا"
+    "يا",
+    "or"
   ],
   [
     "na",
-    "نه"
+    "نه",
+    "not or from"
   ],
   [
     "shta",
-    "شته"
+    "شته",
+    "some"
   ],
   [
     "nishta",
-    "نشته"
+    "نشته",
+    "none"
   ],
   [
     "sam",
-    "سم"
+    "سم",
+    "true"
   ],
   [
     "nasam",
-    "ناسم"
+    "ناسم",
+    "false"
   ],
   [
     "ghalat",
-    "غلط"
+    "غلط",
+    "false"
   ],
   [
     "sahi",
-    "صحيح"
+    "صحيح",
+    "true"
   ],
   [
     "rishtya",
-    "رښتيا"
+    "رښتيا",
+    "true"
   ],
   [
     "darogh",
-    "دروغ"
+    "دروغ",
+    "false"
   ],
   [
     "walika",
-    "وليکه"
+    "وليکه",
+    "print"
   ],
   [
     "wlika",
-    "وليکه"
+    "وليکه",
+    "print"
   ],
   [
     "walola",
-    "ولوله"
+    "ولوله",
+    "read line"
   ],
   [
     "kar_oka",
-    "کار_وکړه"
+    "کار_وکړه",
+    "function"
   ],
   [
     "kar_waḳra",
-    "کار_وکړه"
+    "کار_وکړه",
+    "function"
   ],
   [
     "wapas",
-    "واپس"
+    "واپس",
+    "return"
   ],
   [
     "warka",
-    "ورکړه"
+    "ورکړه",
+    "give"
   ],
   [
     "shuru",
-    "شروع"
+    "شروع",
+    "entry point"
   ],
   [
     "badledunkay",
-    "بدلېدونکی"
+    "بدلېدونکی",
+    "mutable"
   ],
   [
     "takalay",
-    "ټاکلے"
+    "ټاکلے",
+    "constant"
   ],
   [
     "nom",
-    "نوم"
+    "نوم",
+    "name"
   ],
   [
     "num",
-    "نوم"
+    "نوم",
+    "name"
   ],
   [
     "umar",
-    "عمر"
+    "عمر",
+    "Umar"
   ],
   [
     "hasan",
-    "حسن"
+    "حسن",
+    "Hassan"
   ],
   [
     "hassan",
-    "حسن"
+    "حسن",
+    "Hassan"
   ],
   [
     "salam",
-    "سلام"
+    "سلام",
+    "hello"
   ],
   [
     "dunya",
-    "دنيا"
+    "دنيا",
+    "world"
   ],
   [
     "hisab",
-    "حساب"
+    "حساب",
+    "calculation"
   ],
   [
     "nambre",
-    "نمرې"
+    "نمرې",
+    "marks"
   ],
   [
     "tol",
-    "ټول"
+    "ټول",
+    "total"
   ],
   [
     "jama",
-    "جمع"
+    "جمع",
+    "add"
   ],
   [
     "manfi",
-    "منفي"
+    "منفي",
+    "subtract"
   ],
   [
     "zarab",
-    "ضرب"
+    "ضرب",
+    "multiply"
   ],
   [
     "taqseem",
-    "تقسيم"
+    "تقسيم",
+    "divide"
   ],
   [
     "baqi",
-    "باقي"
+    "باقي",
+    "remainder"
   ],
   [
     "taqat",
-    "طاقت"
+    "طاقت",
+    "power"
   ],
   [
     "barabar",
-    "برابر"
+    "برابر",
+    "equal"
   ],
   [
     "kra",
-    "کړه"
+    "کړه",
+    "make"
   ],
   [
     "da",
-    "د"
+    "د",
+    "of"
   ],
   [
     "har",
-    "هر"
+    "هر",
+    "each"
   ],
   [
     "pa",
-    "په"
+    "په",
+    "in"
   ],
   [
     "ke",
-    "کښې"
+    "کښې",
+    "inside"
   ],
   [
     "tar",
-    "تر"
+    "تر",
+    "until"
   ],
   [
     "so",
-    "څو"
+    "څو",
+    "while"
   ],
   [
     "pore",
-    "پورې"
+    "پورې",
+    "through"
   ],
   [
     "wadrega",
-    "ودرېږه"
+    "ودرېږه",
+    "break"
   ],
   [
     "dawam",
-    "دوام"
+    "دوام",
+    "continue"
   ],
   [
     "zyat",
-    "زيات"
+    "زيات",
+    "greater"
   ],
   [
     "kam",
-    "کم"
+    "کم",
+    "less"
   ],
   [
     "day",
-    "دے"
+    "دے",
+    "is"
   ],
   [
     "sara",
-    "سره"
+    "سره",
+    "with"
   ],
   [
     "pora",
-    "پوره"
+    "پوره",
+    "whole"
   ],
   [
     "shmera",
-    "شمېره"
+    "شمېره",
+    "number"
   ],
   [
     "shmer",
-    "شمېر"
+    "شمېر",
+    "count"
   ],
   [
     "majmoa",
-    "مجموعه"
+    "مجموعه",
+    "sum"
   ],
   [
     "ogdwalay",
-    "اوږدوالے"
+    "اوږدوالے",
+    "length"
   ],
   [
     "leek",
-    "ليک"
+    "ليک",
+    "text"
   ],
   [
     "harf",
-    "حرف"
+    "حرف",
+    "character"
   ],
   [
     "lar",
-    "لړۍ"
+    "لړۍ",
+    "array"
   ],
   [
     "ho_na",
-    "هو_نه"
+    "هو_نه",
+    "Boolean"
   ],
   [
     "khkara",
-    "ښکاره"
+    "ښکاره",
+    "public"
   ],
   [
     "pat",
-    "پټ"
+    "پټ",
+    "private"
   ],
   [
     "qism",
-    "قسم"
+    "قسم",
+    "type"
   ],
   [
     "tash",
-    "تش"
+    "تش",
+    "empty"
   ],
   [
     "izafa",
-    "اضافه"
+    "اضافه",
+    "bonus"
   ],
   [
     "bia",
-    "بیا"
+    "بیا",
+    "again"
   ],
   [
     "koshish",
-    "کوشش"
+    "کوشش",
+    "attempt"
   ],
   [
     "okra",
-    "وکړه"
+    "وکړه",
+    "do"
   ],
   [
     "dash",
-    "—"
+    "—",
+    "dash"
   ],
   [
     "comma",
-    "،"
+    "،",
+    "comma"
   ],
   [
     "jorka",
-    "جوړ_کړه"
+    "جوړ_کړه",
+    "record"
   ],
   [
     "khpal",
-    "خپل"
+    "خپل",
+    "self"
   ],
   [
     "intikhab",
-    "انتخاب"
+    "انتخاب",
+    "enum"
   ],
   [
     "wagora",
-    "وګوره"
+    "وګوره",
+    "match"
   ],
   [
     "khasiyat",
-    "خاصيت"
+    "خاصيت",
+    "trait"
   ],
   [
     "amali_kra",
-    "عملي_کړه"
+    "عملي_کړه",
+    "implement"
   ],
   [
     "rang",
-    "رنګ"
+    "رنګ",
+    "colour"
   ],
   [
     "sor",
-    "سور"
+    "سور",
+    "red"
   ],
   [
     "zyar",
-    "زېړ"
+    "زېړ",
+    "yellow"
   ],
   [
     "sheen",
-    "شين"
+    "شين",
+    "green"
   ],
   [
     "natija",
-    "نتيجه"
+    "نتيجه",
+    "result"
   ],
   [
     "kamyab",
-    "کامياب"
+    "کامياب",
+    "success"
   ],
   [
     "ghalti",
-    "غلطي"
+    "غلطي",
+    "error"
   ],
   [
     "imkan",
-    "امکان"
+    "امکان",
+    "option"
   ],
   [
     "koshish_oka",
-    "کوشش_وکړه"
+    "کوشش_وکړه",
+    "propagate error"
   ],
   [
     "nakam",
-    "ناکام"
+    "ناکام",
+    "failure"
   ],
   [
     "band_ka",
-    "بند_کړه"
+    "بند_کړه",
+    "close"
   ],
   [
     "file_walola",
-    "فايل_ولوله"
+    "فايل_ولوله",
+    "read file"
   ],
   [
     "karkhe",
-    "کرښې"
+    "کرښې",
+    "lines"
   ],
   [
     "walatawa",
-    "ولټوه"
+    "ولټوه",
+    "find"
   ],
   [
     "ashari",
-    "اعشاري"
+    "اعشاري",
+    "decimal"
   ],
   [
     "ashari_kra",
-    "اعشاري_کړه"
+    "اعشاري_کړه",
+    "to decimal"
   ],
   [
     "pora_kra",
-    "پوره_کړه"
+    "پوره_کړه",
+    "to integer"
   ],
   [
     "gard_kra",
-    "ګرد_کړه"
+    "ګرد_کړه",
+    "round"
   ],
   [
     "ashari_taqseem",
-    "اعشاري_تقسيم"
+    "اعشاري_تقسيم",
+    "decimal division"
   ],
   [
     "nazde",
-    "نږدې"
+    "نږدې",
+    "nearest"
   ],
   [
     "prekol",
-    "پرېکول"
+    "پرېکول",
+    "truncate"
   ],
   [
     "malik",
-    "مالک"
+    "مالک",
+    "owner"
   ],
   [
     "qarz",
-    "قرض"
+    "قرض",
+    "borrow"
   ],
   [
     "intiqal",
-    "انتقال"
+    "انتقال",
+    "move"
   ],
   [
     "naqal",
-    "نقل"
+    "نقل",
+    "copy"
   ],
   [
     "hawala",
-    "حواله"
+    "حواله",
+    "reference"
   ],
   [
     "barkha",
-    "برخه"
+    "برخه",
+    "module"
   ],
   [
     "rawra",
-    "راوړه"
+    "راوړه",
+    "import"
   ],
   [
     "pa_nom",
-    "په_نوم"
+    "په_نوم",
+    "as"
   ],
   [
     "bandal",
-    "بنډل"
+    "بنډل",
+    "package"
   ],
   [
     "kitabtoon",
-    "کتابتون"
+    "کتابتون",
+    "library"
   ],
   [
     "loy",
-    "لوے"
+    "لوے",
+    "maximum"
   ],
   [
     "warokay",
-    "وړوکے"
+    "وړوکے",
+    "minimum"
   ],
   [
     "tarteeb_ka",
-    "ترتيب_کړه"
+    "ترتيب_کړه",
+    "sort"
   ],
   [
     "sarchapa_ka",
-    "سرچپه_کړه"
+    "سرچپه_کړه",
+    "reverse"
   ],
   [
     "badal_ka",
-    "بدل_کړه"
+    "بدل_کړه",
+    "replace"
   ],
   [
     "warzyaat_ka",
-    "ورزيات_کړه"
+    "ورزيات_کړه",
+    "append"
   ],
   [
     "safa_ka",
-    "صفا_کړه"
+    "صفا_کړه",
+    "trim"
   ],
   [
     "jala_ka",
-    "جلا_کړه"
+    "جلا_کړه",
+    "split"
   ],
   [
     "yozay_ka",
-    "يوځاے_کړه"
+    "يوځاے_کړه",
+    "join"
   ],
   [
     "shmera_walola",
-    "شمېره_ولوله"
+    "شمېره_ولوله",
+    "parse integer"
   ],
   [
     "da_tarteeb_shmere",
-    "د_ترتيب_شمېرې"
+    "د_ترتيب_شمېرې",
+    "ordered indices"
   ],
   [
     "ahsaia",
-    "احصايه"
+    "احصايه",
+    "statistics"
   ],
   [
     "tasadufi",
-    "تصادفي"
+    "تصادفي",
+    "random"
   ],
   [
     "wakht",
-    "وخت"
+    "وخت",
+    "time"
   ],
   [
     "faail",
-    "فايل"
+    "فايل",
+    "file"
   ],
   [
     "laar",
-    "لار"
+    "لار",
+    "path"
   ],
   [
     "nizaam",
-    "نظام"
+    "نظام",
+    "system"
   ],
   [
     "ikhtiyarona",
-    "اختيارونه"
+    "اختيارونه",
+    "options"
   ],
   [
     "toml",
+    "TOML",
     "TOML"
   ],
   [
     "json",
+    "JSON",
     "JSON"
   ],
   [
     "csv",
+    "CSV",
     "CSV"
   ],
   [
     "byte",
-    "بايټ"
+    "بايټ",
+    "byte"
   ],
   [
     "zerma",
-    "زېرمه"
+    "زېرمه",
+    "storage"
   ],
   [
     "database",
-    "ډېټابېس"
+    "ډېټابېس",
+    "database"
   ],
   [
     "sql",
+    "SQL",
     "SQL"
   ],
   [
     "shabaka",
-    "شبکه"
+    "شبکه",
+    "network"
   ],
   [
     "url",
+    "URL",
     "URL"
   ],
   [
     "http",
+    "HTTP",
     "HTTP"
   ],
   [
     "websocket",
+    "WebSocket",
     "WebSocket"
   ],
   [
     "azmoyna",
-    "ازموينه"
+    "ازموينه",
+    "test"
   ],
   [
     "record",
-    "ریکارډ"
+    "ریکارډ",
+    "record"
   ],
   [
     "anzor",
-    "انځور"
+    "انځور",
+    "image"
   ],
   [
     "hindasa",
-    "هندسه"
+    "هندسه",
+    "geometry"
   ],
   [
     "ghag",
-    "غږ"
+    "غږ",
+    "sound"
   ],
   [
     "be_intizara",
-    "بې_انتظاره"
+    "بې_انتظاره",
+    "async"
   ],
   [
     "intizar",
-    "انتظار"
+    "انتظار",
+    "await"
   ],
   [
     "laghwa_ka",
-    "لغوه_کړه"
+    "لغوه_کړه",
+    "cancel"
   ],
   [
     "tam_sha",
-    "تم_شه"
+    "تم_شه",
+    "sleep"
   ],
   [
     "karkawonkay",
-    "کارکوونکے"
+    "کارکوونکے",
+    "worker"
   ],
   [
     "channel",
-    "چينل"
+    "چينل",
+    "channel"
   ],
   [
     "walega",
-    "ولېږه"
+    "ولېږه",
+    "send"
   ],
   [
     "wakhla",
-    "واخله"
-  ],
-  [
-    "band_ka",
-    "بند_کړه"
+    "واخله",
+    "receive"
   ],
   [
     "tala",
-    "تالا"
+    "تالا",
+    "lock"
   ],
   [
     "tala_ka",
-    "تالا_کړه"
+    "تالا_کړه",
+    "acquire lock"
   ],
   [
     "khlas_ka",
-    "خلاص_کړه"
+    "خلاص_کړه",
+    "release lock"
   ],
   [
     "khundi_walola",
-    "خوندي_ولوله"
+    "خوندي_ولوله",
+    "protected read"
   ],
   [
     "khundi_walika",
-    "خوندي_وليکه"
+    "خوندي_وليکه",
+    "protected write"
   ]
 ]

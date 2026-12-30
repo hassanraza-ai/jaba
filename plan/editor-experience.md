@@ -19,8 +19,8 @@
 | Stage | Status | Evidence and remaining checks |
 | --- | --- | --- |
 | E1 | In progress | [Setup cards](../editors/vscode/README.md), [path checks](../tests/editor-paths.js) and [generated assets](../scripts/editor_assets.py). Nested roots, spaces and missing executables tested on Linux. Structural grammar and broader client checks remain. |
-| E2 | In progress | Searchable dictionary, logical character order and seven snippets. All defaults checked by the compiler. Test IMEs, accessibility and other clients separately. |
-| E3 | In progress | [35 LSP interactions](../tests/lsp.py) passed locally. The compiler tracks local bindings, reads and ordinary assignments. The server supports versioned changes, local references, inferred scalar types, conservative single-file rename, signature hints, symbols in open files, semantic declarations, selection formatting and validated J1001 fixes. Rename of project symbols, indexing unopened files, cancellation and full generic and ownership help remain open. |
+| E2 | In progress | First-run keyboard guide, searchable dictionary with offline meanings, logical character order and seven snippets. All defaults checked by the compiler. Test IMEs, accessibility and other clients separately. |
+| E3 | In progress | [39 LSP interactions](../tests/lsp.py) passed locally. The compiler tracks local bindings, reads and ordinary assignments. The server supports versioned changes, local references, inferred scalar types, checked local and cross-module rename with explicit aliases preserved, signature hints, symbols in open files, semantic declarations, selection formatting and validated J1001 fixes. Indexing unopened files outside the imported graph, cancellation and full generic and ownership help remain open. |
 | E4 | In progress | Private VSIX built locally. [VS Code 1.102.3 on Ubuntu](https://github.com/hassanraza-ai/jaba/actions/runs/52757068897) passed activation, diagnostics, completion and formatting. [Client recipes](../editors/README.md) available. Neovim 0.11.5 passed diagnosis, repair and formatting. Helix 25.07.1 located Jaba. [Emacs mode setup and Zed build](https://github.com/hassanraza-ai/jaba/actions/runs/52757800945) passed on Ubuntu. Tree-sitter 0.25.10 parsed the top-level examples. Interactive testing remains open for other clients. |
 | E5 | In progress | Explicit save prompt, build, documentation and task termination commands added. [Inline debug adapter](../editors/vscode/debug.js) developed. [Native DAP checks](../tests/debug-adapter.js) passed with a single file and across module imports. Terminal debugger checks also passed. Interactive host UI, task cancellation and process cleanup still need verification. |
 
@@ -77,7 +77,7 @@ Run `node tests/editor-paths.js` and `python3 scripts/editor_assets.py --check -
 - [ ] Convert compiler byte spans to negotiated LSP positions, defaulting to UTF-16. Track document versions and cancel superseded requests. Reject edits for stale documents. Check malformed files incrementally and fall back to full synchronization for older clients.
 - [ ] Add hover help, signature help, parameter hints, document symbols, workspace search and semantic highlighting. Explain ownership with links between a move, a borrow and the later use. Offer examples from the installed reference with optional English glosses.
 - [ ] Show the Pashto error, exact location, Jaba code, cause and suggested repair together. For a unique typo, preview a one-token change. For ambiguous names, list choices. Never silently insert a copy or change ownership. Validate changes in memory and allow one-step Undo. Refuse unsafe renames, collisions and edits outside the workspace.
-- [ ] Add templates for `kar_oka`, `ka` with `gani`, loops, `jorka`, `wagora`, result handling and tests. Show the expansion before insertion and indent relative to the current block. Add format selection and an opt-in format-on-save after proving idempotence.
+- [x] Add templates for `kar_oka`, `ka` with `gani`, loops, `jorka`, `wagora`, result handling and tests. Show the expansion before insertion and indent relative to the current block. Add format selection and an opt-in format-on-save after proving idempotence.
 
 **Exit test** — Compare diagnostics and ranges with the CLI, including imported files. Rename a shadowed local without touching the outer name, comments or strings. A second format makes no changes. Undo restores exact contents.
 
@@ -112,6 +112,10 @@ Each editor gets a copyable setup guide, tested minimum version, removal instruc
 - [ ] Add a Pashto-first interface switch, speaker-reviewed exercise translations, touch completion and accessible keyboard hints. Test Android and iOS keyboards, Firefox and Safari in addition to Chromium.
 - [ ] Add safe project re-import. Reject absolute paths, traversal, duplicate names and oversized decompressed files before previewing a replacement. Add versioned offline caching with explicit update and clear controls.
 - [ ] Evaluate full native sessions inside the practice interface only after defining per-user isolation, authentication, quotas, teardown, cost limits and data retention. Keep the static practice path free of sign-in. Never put credentials in the site or upload a draft automatically.
+
+## Measured performance
+
+[Benchmark](../tests/editor_benchmark.py) on Linux x86-64, Ubuntu 24.04 container, AMD EPYC 9V74, release compiler at 3419cc8. One open entry imported 19 modules of 500 lines each. After five warmups, 100 full-buffer changes gave p95 **86.99 ms** for diagnostics and **11.71 ms** for completion, measured across stdio including response decoding. This run met both latency targets. Repeat with the latest build and record memory for repeated open and close cycles before a release claim.
 
 ## Verification and release gates
 

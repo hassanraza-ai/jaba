@@ -358,6 +358,21 @@ fn read_char(b: u8, iter: &mut impl Iterator<Item = io::Result<u8>>) -> io::Resu
     }
     Err(io::Error::other("UTF-8"))
 }
+/// Short offline glosses shared by compatible editor clients.
+pub fn gloss(word: &str) -> Option<&'static str> {
+    static GLOSSES: std::sync::OnceLock<std::collections::BTreeMap<&str, &str>> =
+        std::sync::OnceLock::new();
+    GLOSSES
+        .get_or_init(|| {
+            include_str!("glosses.txt")
+                .lines()
+                .filter_map(|s| s.split_once(' '))
+                .collect()
+        })
+        .get(word)
+        .copied()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

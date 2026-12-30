@@ -74,7 +74,9 @@ async function execute(action) {
     action,
     "Jaba",
     new vscode.ProcessExecution(binary, args, { cwd }),
+    ["$jaba"],
   );
+  task.detail = JSON.stringify({ cwd, command: binary, args });
   return vscode.tasks.executeTask(task);
 }
 async function start() {
@@ -105,6 +107,38 @@ async function activate(ctx) {
     ctx.subscriptions.push(vscode.commands.registerCommand("jaba." + name, f));
   for (const name of Object.keys(commands)) register(name, () => execute(name));
   register("restart", start);
+  register("welcome", async () => {
+    const mode = await win.showQuickPick(
+      [
+        "پښتو · Direct Pashto",
+        "Roman · walika → وليکه",
+        "Dictionary · Search words",
+        "Terminal · jaba walika",
+      ],
+      { placeHolder: "Type Pashto in Jaba" },
+    );
+    if (!mode) return;
+    if (mode.startsWith("Dictionary"))
+      return vscode.commands.executeCommand("jaba.words");
+    win.showInformationMessage(
+      mode.startsWith("Roman")
+        ? "Type walika, invoke completion and accept وليکه. Try jb_ka for a block. Escape cancels."
+        : mode.startsWith("Terminal")
+          ? "Run jaba walika salam.jaba and press Tab after each word."
+          : 'Save a UTF-8 file ending in .jaba and type وليکه("سلام"). Use Jaba: Run file.',
+    );
+  });
+  if (!ctx.globalState.get("introduced")) {
+    await ctx.globalState.update("introduced", true);
+    win
+      .showInformationMessage(
+        "Jaba · Write Pashto directly or use a Latin keyboard.",
+        "Show typing guide",
+      )
+      .then((x) => {
+        if (x) vscode.commands.executeCommand("jaba.welcome");
+      });
+  }
   register("stop", async () => {
     const tasks = vscode.tasks.taskExecutions.filter(
       (x) => x.task.definition.type === "jaba",
@@ -147,11 +181,16 @@ async function activate(ctx) {
       return;
     const version = ed.document.version;
     const item = await win.showQuickPick(
-      require("./words.json").map(([key, word]) => ({
+      require("./words.json").map(([key, word, meaning]) => ({
+        detail: meaning,
         label: key,
         description: word,
       })),
-      { matchOnDescription: true, placeHolder: "Roman Pashto · پښتو" },
+      {
+        matchOnDescription: true,
+        matchOnDetail: true,
+        placeHolder: "Roman Pashto · پښتو",
+      },
     );
     if (item && ed === win.activeTextEditor && version === ed.document.version)
       await ed.edit((e) => e.replace(ed.selection, item.description));

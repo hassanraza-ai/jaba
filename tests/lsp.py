@@ -104,6 +104,15 @@ with tempfile.TemporaryDirectory(prefix="پښتو ") as tmp:
             call=next(i for i,line in enumerate(src.read_text().splitlines()) if line.startswith("وليکه"))
             target=send("textDocument/definition",{"textDocument":{"uri":src.as_uri()},"position":{"line":call,"character":7}},True)
             assert target["uri"]==(project/"src/حساب.jaba").as_uri(),target
+            callsite={"textDocument":{"uri":src.as_uri()},"position":{"line":call,"character":7}}
+            links=send("textDocument/references",{**callsite,"context":{"includeDeclaration":True}},True)
+            assert len(links)==4,links
+            assert "جمع" in send("textDocument/hover",callsite,True)["contents"]
+            imported={"textDocument":{"uri":src.as_uri()},"position":{"line":0,"character":src.read_text().index("جمع")}}
+            changed=send("textDocument/rename",{**imported,"newName":"جمع_کړه"},True)
+            assert len(changed["documentChanges"])==2,changed
+            assert sum(len(d["edits"]) for d in changed["documentChanges"])==2
+            assert send("textDocument/rename",{**callsite,"newName":"f"},True) is None
             assert show("راوړه حساب\nوليکه(حساب.حد())",src.as_uri(),True)[0]["code"]=="J6018"
             close(src.as_uri())
             lib=project/"src/حساب.jaba"

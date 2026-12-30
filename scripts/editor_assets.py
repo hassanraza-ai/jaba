@@ -22,7 +22,12 @@ def write(name, obj):
 pairs = [
     s.split() for s in (root / "crates/input/src/words.txt").read_text().splitlines()
 ]
-write("words.json", pairs)
+glosses = dict(
+    row.split(" ", 1)
+    for row in (root / "crates/input/src/glosses.txt").read_text().splitlines()
+)
+assert set(glosses) == {w for k, w in pairs}
+write("words.json", [[k, w, glosses[w]] for k, w in dict.fromkeys(map(tuple, pairs))])
 catalog = (root / "crates/catalog/src/lib.rs").read_text()
 names = re.findall(r'^\s*\w+ "[^"]+" "([^"]+)" "', catalog, re.M)
 assert len(names) > 100

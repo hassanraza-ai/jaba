@@ -43,7 +43,14 @@ pub(super) fn help(word: &str) -> String {
         "انتقال" => "Move ownership",
         _ => "",
     };
-    format!("{word}  {hint}\n{example}").trim().into()
+    if let Some(e) = jaba_catalog::ENTRIES.iter().find(|e| e.name == word) {
+        return format!(
+            "{word} · {}\n{}.{word}{:?} → {:?}",
+            e.roman, e.module, e.args, e.result
+        );
+    }
+    let gloss = jaba_input::gloss(word).unwrap_or("");
+    format!("{word}  {hint}  {gloss}\n{example}").trim().into()
 }
 pub(super) fn signature(src: &str, p: usize) -> Value {
     if prefix(src, p).is_none() {
@@ -282,5 +289,99 @@ impl Server {
             });
         }
         None
+    }
+}
+
+impl Server {
+    pub(super) fn linked(
+        &self,
+        method: &str,
+        params: &Value,
+        uri: &str,
+        word: &Token,
+    ) -> Option<Value> {
+        if !matches!(
+            method,
+            "textDocument/rename" | "textDocument/references" | "textDocument/hover"
+        ) {
+            return None;
+        }
+        let root = self.project_root(uri)?;
+        let file = path(uri)?;
+        let project = jaba_project::Project::open(&root).ok()?;
+        let deps = project.packages(false).ok()?;
+        let mut sources = jaba_project::Sources::default();
+        for (key, src) in &self.docs {
+            if let Some(p) = path(key) {
+                sources.overlays.insert(p, src.clone());
+            }
+        }
+        let ast = project.parse(&mut sources, &deps).ok()?;
+        let (_, source, def) = sources.definition(&file, word.p)?;
+        if method == "textDocument/hover" {
+            let start = source[..def].rfind('\n').map_or(0, |n| n + 1);
+            return Some(json!({"contents":source[start..].lines().next()?}));
+        }
+        let original = &source[def..end_name(source, def)];
+        let refs = sources.references(&file, word.p)?;
+        if method == "textDocument/references" {
+            let mut results = vec![];
+            for (filename, text, at, is_def) in refs {
+                if !is_def || params["context"]["includeDeclaration"] == true {
+                    let dest = url::Url::from_file_path(filename).ok()?;
+                    results
+                        .push(json!({"uri":dest.as_str(),"range":span(text,at,end_name(text,at))}));
+                }
+            }
+            return Some(json!(results));
+        }
+        // Preserve explicit aliases. Initiate a rename at the actual name.
+        let new = params["newName"].as_str()?;
+        if original != word.s
+            || !ident(new)
+            || original == "شروع"
+            || new == "شروع"
+            || refs.len() > 2048
+        {
+            return Some(Value::Null);
+        }
+        jaba_check::check_all(&ast).ok()?;
+        let mut candidate = jaba_project::Sources::default();
+        candidate.overlays = sources.overlays.clone();
+        let mut changes = BTreeMap::<String, Vec<Value>>::new();
+        for (filename, text, at, _) in refs.into_iter().rev() {
+            let end = end_name(text, at);
+            if &text[at..end] != original {
+                continue;
+            }
+            let dest = Path::new(filename);
+            if !dest.canonicalize().ok()?.starts_with(root.join("src")) {
+                return Some(Value::Null);
+            }
+            let url = url::Url::from_file_path(dest).ok()?;
+            let key = self
+                .docs
+                .keys()
+                .find(|k| path(k).as_deref() == Some(dest))
+                .map_or(url.as_str(), String::as_str);
+            if !changes.contains_key(key)
+                && jaba_source::scan(text).ok()?.0.iter().any(|t| t.s == new)
+            {
+                return Some(Value::Null);
+            }
+            changes
+                .entry(key.into())
+                .or_default()
+                .push(json!({"range":span(text,at,end),"newText":new}));
+            candidate
+                .overlays
+                .entry(dest.into())
+                .or_insert_with(|| text.into())
+                .replace_range(at..end, new);
+        }
+        let edited = project.parse(&mut candidate, &deps).ok()?;
+        jaba_check::check_all(&edited).ok()?;
+        let edits=changes.into_iter().map(|(u,edits)|json!({"textDocument":{"uri":u,"version":self.versions.get(&u)},"edits":edits})).collect::<Vec<_>>();
+        Some(json!({"documentChanges":edits}))
     }
 }

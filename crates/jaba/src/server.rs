@@ -203,6 +203,9 @@ impl Server {
         else {
             return Value::Null;
         };
+        if let Some(answer) = self.linked(method, params, uri, word) {
+            return answer;
+        }
         if let Some(answer) = self.local(method, params, uri, src, &tokens, word) {
             return answer;
         }
