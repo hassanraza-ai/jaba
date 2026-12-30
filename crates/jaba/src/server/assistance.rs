@@ -52,40 +52,95 @@ pub(super) fn help(word: &str) -> String {
     let gloss = jaba_input::gloss(word).unwrap_or("");
     format!("{word}  {hint}  {gloss}\n{example}").trim().into()
 }
-pub(super) fn signature(src: &str, p: usize) -> Value {
+// Find a simple callee, skipping explicit type arguments. Qualified methods
+// require module resolution and must not inherit a same-named local signature.
+fn callee(ts: &[Token], open: usize) -> Option<usize> {
+    let mut i = open.checked_sub(1)?;
+    if ts[i].s == "]" {
+        let mut depth = 1;
+        while depth > 0 {
+            i = i.checked_sub(1)?;
+            match ts[i].s.as_str() {
+                "]" => depth += 1,
+                "[" => depth -= 1,
+                _ => (),
+            }
+        }
+        i = i.checked_sub(1)?;
+    }
+    (ident(&ts[i].s) && (i == 0 || !matches!(ts[i - 1].s.as_str(), "." | "کار_وکړه"))).then_some(i)
+}
+
+pub(super) fn signature(src: &str, p: usize, tokens: &[Token]) -> Value {
     if prefix(src, p).is_none() {
         return Value::Null;
     }
-    let mut depth = 0;
-    for (i, c) in src[..p].char_indices().rev() {
-        match c {
-            ')' => depth += 1,
-            '(' if depth > 0 => depth -= 1,
-            '(' => {
-                let Some(name) = prefix(src, i) else { break };
-                let header = format!("کار_وکړه {name}(");
-                if let Some(line) = src.lines().find(|s| s.contains(&header)) {
-                    let label = line.trim();
-                    let count = label
-                        .split_once('(')
-                        .unwrap()
-                        .1
-                        .split(')')
-                        .next()
-                        .unwrap_or("")
-                        .split([',', '،'])
-                        .filter(|x| !x.is_empty())
-                        .map(|x| json!({"label":x.trim()}))
-                        .collect::<Vec<_>>();
-                    let n = src[i + 1..p]
-                        .matches([',', '،'])
-                        .count()
-                        .min(count.len().saturating_sub(1));
-                    return json!({"signatures":[{"label":label,"parameters":count}],"activeSignature":0,"activeParameter":n});
-                }
-                break;
+    let partial;
+    let ts = if tokens.is_empty() {
+        let Ok(t) = jaba_source::scan_incomplete(src) else {
+            return Value::Null;
+        };
+        partial = t;
+        &partial[..]
+    } else {
+        tokens
+    };
+    let mut stack = Vec::new();
+    for (i, t) in ts.iter().enumerate().take_while(|(_, t)| t.p < p) {
+        match t.s.as_str() {
+            "(" | "[" => stack.push((i, 0usize)),
+            ")" | "]" => {
+                stack.pop();
             }
-            _ => {}
+            "," => {
+                if let Some((_, n)) = stack.last_mut() {
+                    *n += 1;
+                }
+            }
+            _ => (),
+        }
+    }
+    let Some((name, active)) = stack.into_iter().rev().find_map(|(i, n)| {
+        if ts[i].s != "(" {
+            return None;
+        }
+        Some((&ts[callee(ts, i)?].s, n))
+    }) else {
+        return Value::Null;
+    };
+    let Some(i) = ts
+        .windows(2)
+        .position(|w| w[0].s == "کار_وکړه" && w[1].s == *name)
+    else {
+        return Value::Null;
+    };
+    let header = &ts[i..];
+    let Some(end) = header.iter().position(|t| t.s == "<nl>") else {
+        return Value::Null;
+    };
+    let header = &header[..=end];
+    let Some(open) = header.iter().position(|t| t.s == "(") else {
+        return Value::Null;
+    };
+    let mut params = Vec::new();
+    let mut start = None;
+    let mut depth = 0;
+    for t in &header[open + 1..] {
+        if depth == 0 && matches!(t.s.as_str(), "," | ")") {
+            if let Some(a) = start.take() {
+                params.push(json!({"label":src[a..t.p].trim()}));
+            }
+            if t.s == ")" {
+                let label = src[header[0].p..header[end].p].trim_end();
+                return json!({"signatures":[{"label":label,"parameters":params,"documentation":header[0].doc}],"activeSignature":0,"activeParameter":active.min(params.len().saturating_sub(1))});
+            }
+            continue;
+        }
+        start.get_or_insert(t.p);
+        match t.s.as_str() {
+            "(" | "[" => depth += 1,
+            ")" | "]" => depth -= 1,
+            _ => (),
         }
     }
     Value::Null
@@ -259,17 +314,69 @@ impl Server {
         ts: &[Token],
         word: &Token,
     ) -> Option<Value> {
-        let ast = jaba_syntax::parse(ts.to_vec()).ok()?;
+        // Imported sources share one compiler offset space. Convert only
+        // sites from this buffer and check the complete graph after edits.
+        let project = self
+            .project_root(uri)
+            .filter(|r| path(uri).is_some_and(|p| p.starts_with(r.join("src"))));
+        let analyze = |text: &str| -> Option<(jaba_syntax::Program, usize)> {
+            if let Some(root) = &project {
+                let project = jaba_project::Project::open(root).ok()?;
+                let deps = project.packages(false).ok()?;
+                let file = path(uri)?;
+                let mut sources = jaba_project::Sources::default();
+                for (key, value) in &self.docs {
+                    if let Some(p) = path(key) {
+                        sources.overlays.insert(p, value.clone());
+                    }
+                }
+                sources.overlays.insert(file.clone(), text.into());
+                let ast = project.parse(&mut sources, &deps).ok()?;
+                let base = sources
+                    .files
+                    .iter()
+                    .find(|(_, name, _)| Path::new(name) == file)?
+                    .0;
+                Some((ast, base))
+            } else {
+                let tokens = if text == src {
+                    ts.to_vec()
+                } else {
+                    jaba_source::scan(text).ok()?.0
+                };
+                Some((jaba_syntax::parse(tokens).ok()?, 0))
+            }
+        };
+        let (ast, base) = analyze(src)?;
         let (ir, index) = jaba_check::check_index(&ast).ok()?;
         for (id, uses) in index {
+            if uses
+                .first()
+                .is_none_or(|(at, name)| name != &word.s || !(base..base + src.len()).contains(at))
+            {
+                continue;
+            }
             let mut sites = vec![];
+            let mut unresolved = false;
             for (at, name) in uses {
-                if let Some(t) = ts[ts.partition_point(|t| t.p < at)..]
+                let Some(at) = at.checked_sub(base).filter(|&n| n < src.len()) else {
+                    unresolved = true;
+                    continue;
+                };
+                // Reads and interpolation use exact byte positions. A binding
+                // may instead point at a modifier preceding the declaration.
+                if src.is_char_boundary(at)
+                    && jaba_source::canonical(&src[at..end_name(src, at)]) == name
+                {
+                    sites.push(at);
+                } else if let Some(t) = ts[ts.partition_point(|t| t.p < at)..]
                     .iter()
                     .take_while(|t| t.s != "<nl>")
                     .find(|t| t.s == name)
                 {
                     sites.push(t.p)
+                } else {
+                    unresolved = true
                 }
             }
             if !sites.contains(&word.p) {
@@ -308,8 +415,13 @@ impl Server {
                         w == name && matches!(w, "سم" | "ناسم" | "غلط" | "رښتيا" | "دروغ" | "صحيح")
                     }) || !ident(name)
                         || ts.iter().any(|t| t.s == name)
-                        || src.contains(&format!("{{{}", word.s))
-                        || self.project_root(uri).is_some()
+                        || unresolved
+                        || sites.len() > 2048
+                        || ast
+                            .funcs
+                            .iter()
+                            .any(|f| f.public && f.params.iter().any(|arg| arg.p == first + base))
+                        || ts.iter().any(|t| t.p == word.p && t.s != word.s)
                     {
                         return None;
                     }
@@ -319,7 +431,11 @@ impl Server {
                         candidate.replace_range(p..end_name(src, p), name);
                         edits.push(json!({"range":range(p),"newText":name}));
                     }
-                    if !self.diagnostics(uri, &candidate).is_empty() {
+                    let (updated, _) = analyze(&candidate)?;
+                    let (_, rechecked) = jaba_check::check_index(&updated).ok()?;
+                    if !rechecked.get(&id).is_some_and(|group| {
+                        group.len() == sites.len() && group.iter().all(|(_, s)| s == name)
+                    }) {
                         return None;
                     }
                     self.edit(uri, edits)
@@ -433,20 +549,18 @@ pub(super) fn hints(src: &str, ts: &[Token], r: &Value) -> Value {
         return json!([]);
     };
     let mut result = vec![];
-    for (i, pair) in ts.windows(2).enumerate() {
-        if pair[1].s != "("
-            || !ident(&pair[0].s)
-            || i > 0 && matches!(ts[i - 1].s.as_str(), "کار_وکړه" | ".")
-        {
+    for (i, t) in ts.iter().enumerate() {
+        if t.s != "(" {
             continue;
         }
-        let Some(f) = ast.funcs.iter().find(|f| f.name == pair[0].s) else {
+        let Some(name) = callee(ts, i) else { continue };
+        let Some(f) = ast.funcs.iter().find(|f| f.name == ts[name].s) else {
             continue;
         };
         let mut depth = 0;
         let mut arg = 0;
         let mut start = true;
-        for (j, t) in ts.iter().enumerate().skip(i + 2) {
+        for (j, t) in ts.iter().enumerate().skip(i + 1) {
             if t.s == ")" && depth == 0 {
                 break;
             }

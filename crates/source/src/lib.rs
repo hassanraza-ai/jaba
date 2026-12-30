@@ -162,6 +162,13 @@ pub struct Token {
     pub doc: String,
 }
 pub fn scan(src: &str) -> Result<(Vec<Token>, Vec<Error>), Vec<Error>> {
+    scan_inner(src, false)
+}
+/// Editor-only tokenization for unfinished calls. Never used to accept a program.
+pub fn scan_incomplete(src: &str) -> Result<Vec<Token>, Vec<Error>> {
+    scan_inner(src, true).map(|(tokens, _)| tokens)
+}
+fn scan_inner(src: &str, incomplete: bool) -> Result<(Vec<Token>, Vec<Error>), Vec<Error>> {
     let mut out = vec![];
     let mut ds = vec![];
     let mut warnings = vec![];
@@ -364,7 +371,7 @@ pub fn scan(src: &str) -> Result<(Vec<Token>, Vec<Error>), Vec<Error>> {
             })
         }
     }
-    if let Some((_, p)) = stack.first() {
+    if !incomplete && let Some((_, p)) = stack.first() {
         ds.push(err(*p, 11, "قوس بند کړه"))
     }
     for _ in 0..depth {

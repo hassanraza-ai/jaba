@@ -66,6 +66,11 @@ with tempfile.TemporaryDirectory(prefix="پښتو ") as tmp:
             before=bad.encode()[:d["start"]].decode().splitlines()[-1]
             assert start=={"line":1,"character":len(before.encode("utf-16-le"))//2}
             td={"textDocument":{"uri":uri}}
+            huge=(Path(tmp)/"too big.jaba").as_uri()
+            assert show("x"*(4194304+1),huge)[0]["code"]=="J6201"
+            assert send("textDocument/documentSymbol",{"textDocument":{"uri":huge}},True) is None
+            assert not show("x = 1",huge,True)
+            close(huge)
             fixes=send("textDocument/codeAction",{**td,"range":diag["range"]},True)
             assert fixes[0]["edit"]["documentChanges"][0]["edits"][0]["newText"]=="نوم",fixes
             good=bad.replace("نام","نوم")
@@ -94,6 +99,17 @@ with tempfile.TemporaryDirectory(prefix="پښتو ") as tmp:
             assert send("textDocument/signatureHelp",{**td,"position":{"line":2,"character":11}},True)["activeParameter"]==1
             hints=send("textDocument/inlayHint",{**td,"range":{"start":{"line":2,"character":0},"end":{"line":2,"character":13}}},True)
             assert [h["label"] for h in hints]==["a:","b:"],hints
+            call='f[T]("a,b"، g(1, 2)، [1، 2]'
+            assert show('کار_وکړه f[T](a، b، c، d)\n    a\n'+call,uri,True)
+            sig=send("textDocument/signatureHelp",{**td,"position":{"line":2,"character":len(call)}},True)
+            assert sig["activeParameter"]==2 and len(sig["signatures"][0]["parameters"])==4,sig
+            assert not show('نوم = "حسن"\nوليکه("👋 {نوم} {{نوم}}") # نوم',uri,True)
+            result=send("textDocument/rename",{**td,"position":{"line":0,"character":1},"newName":"بل"},True)
+            assert sorted(e["range"]["start"]["character"] for e in result["documentChanges"][0]["edits"])==[0,11],result
+            borrowed='x = "حسن"\ny = قرض(x)\nوليکه(y)'
+            assert not show(borrowed,uri,True)
+            edits=send("textDocument/rename",{**td,"position":{"line":0,"character":0},"newName":"نوم"},True)
+            assert len(edits["documentChanges"][0]["edits"])==2,edits
             shadow='x = 1\nکه سم نو\n    x: پوره شمېره = 2\n    وليکه(x)\nوليکه(x) # x'
             assert show(shadow,uri,True)==[]
             result=send("textDocument/rename",{**td,"position":{"line":3,"character":10},"newName":"y"},True)
@@ -122,6 +138,15 @@ with tempfile.TemporaryDirectory(prefix="پښتو ") as tmp:
             assert show("راوړه حساب\nوليکه(حساب.حد())",src.as_uri(),True)[0]["code"]=="J6018"
             close(src.as_uri())
             lib=project/"src/حساب.jaba"
+            module=lib.read_text().replace("    20","    cap = 20\n    cap")
+            assert not show(module,lib.as_uri())
+            localp={"textDocument":{"uri":lib.as_uri()},"position":{"line":4,"character":5}}
+            assert send("textDocument/definition",localp,True)["range"]["start"]["line"]==3
+            assert "پوره شمېره" in send("textDocument/hover",localp,True)["contents"]
+            rename=send("textDocument/rename",{**localp,"newName":"limit"},True)
+            assert len(rename["documentChanges"][0]["edits"])==2,rename
+            assert "cap" not in lib.read_text()
+            close(lib.as_uri())
             assert show(lib.read_text().replace('a + b','missing + b'),lib.as_uri())[0]["code"]=="J1001"
             close(lib.as_uri())
             send("shutdown",request=True)

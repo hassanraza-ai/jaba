@@ -1069,6 +1069,9 @@ impl Lower<'_, '_> {
             }
         }
         let b = source.ok_or_else(invalid)?;
+        if let Some(index) = &mut self.w.index {
+            index.entry(b.id).or_default().push((*pos, name.clone()));
+        }
         if self.w.types.domain[b.id] == GUARD {
             return Err(
                 err(*pos, 3104, "د تالا ساتونکے په قرض مه اخله").related(self.w.types.at[b.id])

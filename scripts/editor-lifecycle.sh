@@ -12,8 +12,13 @@ client() {
     --user-data-dir="$work/profile" --extensions-dir="$work/extensions" "$@"
 }
 vsix=$(realpath "$1")
+if [ -n "${2:-}" ]; then
+  client --install-extension "$(realpath "$2")"
+  client --list-extensions --show-versions | grep -ixF 'hassanraza-ai.jaba-pashto@0.6.0'
+fi
 client --install-extension "$vsix"
-client --list-extensions --show-versions | grep -i '^hassanraza-ai.jaba-pashto@'
+expected=$(node -p "require('./editors/vscode/package.json').version")
+client --list-extensions --show-versions | grep -ixF "hassanraza-ai.jaba-pashto@$expected"
 client --install-extension "$vsix" --force
 client --uninstall-extension hassanraza-ai.jaba-pashto
 client --list-extensions > "$work/after"

@@ -203,7 +203,7 @@ impl Server {
             return json!(items);
         }
         if method == "textDocument/signatureHelp" {
-            return assistance::signature(src, p);
+            return assistance::signature(src, p, &tokens);
         }
         let Some(word) = tokens
             .iter()
@@ -295,25 +295,26 @@ fn read(input: &mut impl BufRead) -> io::Result<Option<Value>> {
         .map(Some)
         .map_err(io::Error::other)
 }
-fn changed(old: &str, changes: &Value) -> Option<String> {
-    let mut text = old.to_owned();
+fn changed(old: Option<&String>, changes: &Value) -> Option<String> {
+    let mut text = old.cloned();
     for change in changes.as_array()? {
         let new = change["text"].as_str()?;
         if let Some(r) = change.get("range") {
-            let a = offset(&text, &r["start"])?;
-            let b = offset(&text, &r["end"])?;
+            let text = text.as_mut()?;
+            let a = offset(text, &r["start"])?;
+            let b = offset(text, &r["end"])?;
             if b < a {
                 return None;
             }
             text.replace_range(a..b, new);
         } else {
-            text = new.into()
+            text = Some(new.into())
         }
-        if text.len() > 4194304 {
+        if text.as_ref()?.len() > 4194304 {
             return None;
         }
     }
-    Some(text)
+    text
 }
 fn publish(uri: &str, version: Option<&i64>, ds: Vec<Value>) -> io::Result<()> {
     send(
@@ -406,29 +407,38 @@ pub fn run() -> io::Result<i32> {
                     server.versions.remove(uri);
                     publish(uri, None, vec![])?;
                 } else {
+                    let version = td["version"].as_i64();
+                    if method.ends_with("Change")
+                        && version
+                            .is_some_and(|v| server.versions.get(uri).is_some_and(|old| *old >= v))
+                    {
+                        continue;
+                    }
                     let data = if method.ends_with("Open") {
                         td["text"].as_str().map(str::to_owned)
                     } else {
-                        changed(
-                            server.docs.get(uri).map_or("", String::as_str),
-                            &params["contentChanges"],
-                        )
+                        changed(server.docs.get(uri), &params["contentChanges"])
                     };
-                    if let Some(text) = data {
-                        if text.len() > 4194304
-                            || (server.docs.len() >= 64 && !server.docs.contains_key(uri))
-                        {
-                            return Err(io::Error::other("J6201 LSP"));
-                        }
-                        if let Some(v) = td["version"].as_i64() {
-                            if method.ends_with("Change")
-                                && server.versions.get(uri).is_some_and(|old| *old >= v)
-                            {
-                                continue;
-                            }
+                    if let Some(text) = data.filter(|text| {
+                        text.len() <= 4194304
+                            && (server.docs.len() < 64 || server.docs.contains_key(uri))
+                    }) {
+                        if let Some(v) = version {
                             server.versions.insert(uri.into(), v);
                         }
                         server.docs.insert(uri.to_owned(), text);
+                    } else {
+                        // Never apply a subsequent range edit to a stale or missing buffer.
+                        server.docs.remove(uri);
+                        server.versions.remove(uri);
+                        publish(
+                            uri,
+                            version.as_ref(),
+                            vec![
+                                json!({"code":"J6201","source":"Jaba","severity":1,"range":span("",0,0),"message":"J6201 · Check document synchronization, the 4 MiB file limit and the 64 open file limit. Close and reopen the file."}),
+                            ],
+                        )?;
+                        continue;
                     }
                 }
                 let root = server.project_root(uri);

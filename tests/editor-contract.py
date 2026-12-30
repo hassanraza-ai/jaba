@@ -37,6 +37,7 @@ with tempfile.TemporaryDirectory(prefix="بل کور ") as tmp:
     assert Path(doctor(root, cli, True)["root"]) == root
     assert not doctor(root, root / "missing")["ok"]
     assert not doctor(root, "relative")["ok"]
+    assert doctor(root, sys.executable)["error"] == "Unexpected compiler version."
 
 data = json.loads(Path("editors/vscode/words.json").read_text())
 dictionary = {tuple(row[:2]) for row in data if row[2]}
