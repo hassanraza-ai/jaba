@@ -63,6 +63,7 @@ struct Server {
     roots: Vec<PathBuf>,
     versions: BTreeMap<String, i64>,
     related: bool,
+    completion_lists: bool,
     stopped: bool,
 }
 // One compiler pass per affected root and notification. Keep snapshots local
@@ -135,6 +136,7 @@ impl Server {
                         .cloned()
                     {
                         d.p -= base;
+                        d.later_use = d.later_use.filter(|r| range.contains(r)).map(|r| r - base);
                         d.related = d.related.filter(|r| range.contains(r)).map(|r| r - base);
                         errors.push(d);
                     }
@@ -160,7 +162,17 @@ impl Server {
             let msg=if d.hint.is_empty(){d.msg}else{format!("{}\n{}",d.msg,d.hint)};
             let mut reported=json!({"range":span(src,d.p,end),"severity":if d.warning{2}else{1},"code":machine["code"],"source":"jaba","message":msg,"data":machine["suggestions"]});
             if self.related && let Some(at)=d.related.filter(|at|src.is_char_boundary(*at)){
-                reported["relatedInformation"]=json!([{"location":{"uri":uri,"range":span(src,at,end_name(src,at))},"message":"اړوند ځای · Related binding or earlier use"}]);
+                let message = match d.code {
+                    3001 => "انتقال · Ownership moved here",
+                    3002 => "قرض · Borrowed value originates here",
+                    3006 => "حواله · Borrow starts here",
+                    _ => "اړوند ځای · Related binding or earlier use"
+                };
+                let mut links=vec![json!({"location":{"uri":uri,"range":span(src,at,end_name(src,at))},"message":message})];
+                if let Some(last)=d.later_use.filter(|at|src.is_char_boundary(*at)) {
+                    links.push(json!({"location":{"uri":uri,"range":span(src,last,end_name(src,last))},"message":"حواله · This use keeps the borrow active"}));
+                }
+                reported["relatedInformation"]=json!(links);
             }
             reported
         }).collect()
@@ -224,11 +236,7 @@ impl Server {
             let Some(prefix) = assistance::prefix(src, p) else {
                 return json!([]);
             };
-            let mut items:Vec<_>=jaba_input::vocabulary().map(|(key,word)|json!({"label":word,"detail":key,"filterText":format!("{key} {word}"),"insertText":word,"kind":14,"sortText":format!("{}{}",if key==prefix{"0"}else{"2"},key),"documentation":assistance::help(word)})).collect();
-            for t in declarations(&tokens).filter(|t| t.p < p).take(512) {
-                items.push(json!({"label":t.s,"kind":6,"sortText":format!("1{}",t.s)}))
-            }
-            return json!(items);
+            return assistance::completions(src, &tokens, p, &prefix, self.completion_lists);
         }
         if method == "textDocument/signatureHelp" {
             return assistance::signature(src, p, &tokens);
@@ -246,6 +254,9 @@ impl Server {
             return answer;
         }
         if method == "textDocument/hover" {
+            if let Some(info) = assistance::function_hover(src, &tokens, word) {
+                return info;
+            }
             return json!({"contents":assistance::help(&word.s)});
         }
         if method != "textDocument/definition" {
@@ -410,6 +421,8 @@ pub fn run() -> io::Result<i32> {
         }
         let result = match method {
             "initialize" => {
+                server.completion_lists =
+                    params["capabilities"]["textDocument"]["completion"].is_object();
                 server.related = params["capabilities"]["textDocument"]["publishDiagnostics"]["relatedInformation"]
                     == true;
                 server.roots = params["workspaceFolders"]

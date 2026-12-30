@@ -157,6 +157,7 @@ pub(super) fn loans(b: &Body, types: &[Ty]) -> Res<()> {
                 if let Some(at) = conflict {
                     return Err(err(at, 3006, "حواله لا استعمالېږي")
                         .related(*origin)
+                        .later_use(*pos)
                         .hint("اول د حوالې کار ختم کړه، بيا مالک بدل کړه"));
                 }
             }

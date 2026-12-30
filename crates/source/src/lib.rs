@@ -42,6 +42,7 @@ pub struct Error {
     pub msg: String,
     pub hint: String,
     pub related: Option<usize>,
+    pub later_use: Option<usize>,
     pub warning: bool,
 }
 pub type Res<T> = Result<T, Error>;
@@ -52,6 +53,7 @@ pub fn err(p: usize, code: u16, msg: impl Into<String>) -> Error {
         msg: msg.into(),
         hint: String::new(),
         related: None,
+        later_use: None,
         warning: false,
     }
 }
@@ -62,6 +64,10 @@ impl Error {
     }
     pub fn related(mut self, p: usize) -> Self {
         self.related = Some(p);
+        self
+    }
+    pub fn later_use(mut self, p: usize) -> Self {
+        self.later_use = Some(p);
         self
     }
     pub fn warn(mut self) -> Self {

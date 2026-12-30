@@ -28,6 +28,82 @@ pub(super) fn prefix(src: &str, p: usize) -> Option<String> {
             .to_lowercase()
     })
 }
+pub(super) fn completions(src: &str, ts: &[Token], p: usize, typed: &str, lists: bool) -> Value {
+    let key = jaba_source::canonical(typed);
+    let mut candidates = vec![];
+    let mut scopes = vec![vec![]];
+    let mut decls = declarations(ts).peekable();
+    let indent = src[..p]
+        .rsplit('\n')
+        .next()
+        .unwrap_or("")
+        .bytes()
+        .take_while(|b| *b == b' ')
+        .count()
+        / 4;
+    for t in ts.iter().take_while(|t| t.p <= p) {
+        match t.s.as_str() {
+            "<in>" => scopes.push(vec![]),
+            "<out>" if scopes.len() > 1 => {
+                scopes.pop();
+            }
+            _ if decls.peek().is_some_and(|next| std::ptr::eq(*next, t)) => {
+                decls.next();
+                if t.p < p && t.s.to_lowercase().starts_with(&key) {
+                    scopes.last_mut().unwrap().push(t.s.as_str());
+                }
+            }
+            _ => (),
+        }
+    }
+    scopes.truncate(indent + 1);
+    for word in scopes
+        .into_iter()
+        .rev()
+        .flat_map(|scope| scope.into_iter().rev())
+        .take(512)
+    {
+        candidates.push((if word.to_lowercase() == key { 0 } else { 2 }, word, None));
+    }
+    for (hint, word) in jaba_input::vocabulary() {
+        let rank = if hint == key || word == key {
+            1
+        } else if key.is_empty()
+            && matches!(
+                hint,
+                "walika" | "ka" | "kar_oka" | "gani" | "jorka" | "wagora"
+            )
+        {
+            2
+        } else if hint.starts_with(&key) || word.starts_with(&key) {
+            3
+        } else {
+            continue;
+        };
+        candidates.push((rank, word, Some(hint)));
+    }
+    candidates.sort_by_key(|c| c.0);
+    let mut seen = std::collections::BTreeSet::new();
+    let mut items = vec![];
+    for (_, word, hint) in candidates {
+        if !seen.insert(word) {
+            continue;
+        }
+        let order = format!("{:04}", items.len());
+        if let Some(hint) = hint {
+            items.push(json!({"label":word,"detail":hint,"filterText":format!("{hint} {word}"),"insertText":word,"kind":14,"sortText":order,"documentation":help(word)}));
+        } else {
+            items.push(json!({"label":word,"kind":6,"sortText":order}));
+        }
+    }
+    if lists {
+        let incomplete = items.len() > 16;
+        items.truncate(16);
+        json!({"isIncomplete":incomplete,"items":items})
+    } else {
+        json!(items)
+    }
+}
 pub(super) fn help(word: &str) -> String {
     let hint = jaba_input::vocabulary()
         .find(|(_, w)| *w == word)
@@ -40,7 +116,10 @@ pub(super) fn help(word: &str) -> String {
         "کار_وکړه" => "Function · کار_وکړه جمع(a، b)",
         "جوړ_کړه" => "Record · جوړ_کړه کس",
         "قرض" => "Borrow a value without moving it",
-        "انتقال" => "Move ownership",
+        "انتقال" => "Move ownership · y = انتقال(x)",
+        "مالک" => "Take ownership of an argument · کار_وکړه f(مالک x: ليک)",
+        "حواله" => "Exclusive borrow · بدلېدونکی r = حواله(x)",
+        "نقل" => "Copy a value · y = نقل(x)",
         _ => "",
     };
     if let Some(e) = jaba_catalog::ENTRIES.iter().find(|e| e.name == word) {
@@ -144,6 +223,44 @@ pub(super) fn signature(src: &str, p: usize, tokens: &[Token]) -> Value {
         }
     }
     Value::Null
+}
+pub(super) fn function_hover(src: &str, ts: &[Token], word: &Token) -> Option<Value> {
+    let ast = jaba_syntax::parse(ts.to_vec()).ok()?;
+    let i = ts.iter().position(|t| t.p == word.p && t.s == word.s)?;
+    for f in &ast.funcs {
+        let start = ts.partition_point(|t| t.p < f.p);
+        let end = ts[start..].iter().find(|t| t.s == "<nl>")?.p;
+        if (f.p..end).contains(&word.p) {
+            if let Some(g) = f.generics.iter().find(|g| {
+                g.name == word.s
+                    && (g.p == word.p
+                        || (i > 0 && matches!(ts[i - 1].s.as_str(), ":" | "->" | "[" | ",")))
+            }) {
+                let bound = g
+                    .bound
+                    .as_deref()
+                    .map(|b| format!(" · {b}"))
+                    .unwrap_or_default();
+                return Some(
+                    json!({"contents":format!("{} · {} · Type parameter{bound}",g.name,f.name),"range":span(src,word.p,end_name(src,word.p))}),
+                );
+            }
+        }
+        if f.name == word.s
+            && (f.p == word.p
+                || (ts
+                    .get(i + 1)
+                    .is_some_and(|t| matches!(t.s.as_str(), "(" | "["))
+                    && (i == 0 || ts[i - 1].s != ".")))
+        {
+            let label = format!("کار_وکړه {}", &src[f.p..end]);
+            let docs = f.doc.chars().take(1024).collect::<String>();
+            return Some(
+                json!({"contents":format!("{label}\n{docs}").trim(),"range":span(src,word.p,end_name(src,word.p))}),
+            );
+        }
+    }
+    None
 }
 pub(super) fn symbols(src: &str, ts: &[Token], uri: &str, q: &str) -> Vec<Value> {
     declarations(ts).filter(|t|t.s.contains(q)).take(512).map(|t|{

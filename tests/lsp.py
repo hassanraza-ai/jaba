@@ -54,7 +54,7 @@ with tempfile.TemporaryDirectory(prefix="پښتو ") as tmp:
     other.write_text("x = 1")
     with sp.Popen([cli,"khidmatgar"],cwd=project,stdin=sp.PIPE,stdout=sp.PIPE) as proc:
         try:
-            init=send("initialize",{"rootUri":project.as_uri(),"capabilities":{"textDocument":{"synchronization":{},"publishDiagnostics":{"relatedInformation":True}}}},True)
+            init=send("initialize",{"rootUri":project.as_uri(),"capabilities":{"textDocument":{"synchronization":{},"completion":{},"publishDiagnostics":{"relatedInformation":True}}}},True)
             assert init["capabilities"]["textDocumentSync"]==2
             assert init["capabilities"]["positionEncoding"]=="utf-16"
             send("initialized")
@@ -84,7 +84,9 @@ with tempfile.TemporaryDirectory(prefix="پښتو ") as tmp:
             params={"textDocument":{"uri":uri},"position":{"line":1,"character":start["character"]+1}}
             target=send("textDocument/definition",params,True)
             assert target["range"]["start"]=={"line":0,"character":0} and target["uri"]==uri,target
-            choices=send("textDocument/completion",params,True)
+            choices=send("textDocument/completion",{**td,"position":{"line":1,"character":3}},True)
+            assert choices["isIncomplete"] and len(choices["items"])==16
+            choices=choices["items"]
             assert any(it["label"]=="وليکه" and it["detail"]=="walika" for it in choices)
             assert any(it["label"]=="نوم" for it in choices)
             edits=send("textDocument/formatting",params,True)
@@ -111,6 +113,19 @@ with tempfile.TemporaryDirectory(prefix="پښتو ") as tmp:
             assert not show('نوم = "حسن"\nوليکه("👋 {نوم} {{نوم}}") # نوم',uri,True)
             result=send("textDocument/rename",{**td,"position":{"line":0,"character":1},"newName":"بل"},True)
             assert sorted(e["range"]["start"]["character"] for e in result["documentChanges"][0]["edits"])==[0,11],result
+            show('که سم نو\n    walika_local = 1\nwalika',uri,True)
+            items=send("textDocument/completion",{**td,"position":{"line":2,"character":6}},True)["items"]
+            assert items[0]["detail"]=="walika" and not any(i["label"]=="walika_local" for i in items),items
+            generic='کار_وکړه copy[T](x: T) -> T\n    نقل(x)\nوليکه(copy[ليک]("ه"))'
+            assert not show(generic,uri,True)
+            for row,col,expected in [(0,generic.index("T"),"Type parameter"),(2,7,"copy[T](x: T)")]:
+                tip=send("textDocument/hover",{**td,"position":{"line":row,"character":col}},True)
+                assert expected in tip["contents"],tip
+            conflict=show('بدلېدونکی x = "a"\nr = قرض(x)\nx = "b"\nوليکه(r)',uri,True)[0]
+            assert conflict["code"]=="J3006" and conflict["range"]["start"]["line"]==2,conflict
+            assert [d["location"]["range"]["start"]["line"] for d in conflict["relatedInformation"]]==[1,3],conflict
+            moved=show('x = "hello"\ny = x\nوليکه(x)',uri,True)[0]
+            assert moved["code"]=="J3001" and moved["relatedInformation"][0]["location"]["range"]["start"]["line"]==1,moved
             borrowed='x = "حسن"\ny = قرض(x)\nوليکه(y)'
             assert not show(borrowed,uri,True)
             edits=send("textDocument/rename",{**td,"position":{"line":0,"character":0},"newName":"نوم"},True)
