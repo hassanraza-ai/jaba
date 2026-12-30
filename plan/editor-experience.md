@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | Available in v0.6.0 | Save ordinary UTF-8 `.jaba` files. Compose with `jaba walika` or type Pashto directly. Build, test and debug from the terminal. | [Keyboard walkthrough](../docs/input.md), [commands and examples](../docs/development.md) |
 | Available in v0.6.0 | `jaba khidmatgar` or `jaba خدمتګار` serves the Language Server Protocol (LSP) over standard input and output. | [Server](../crates/jaba/src/server.rs) and [protocol tests](../tests/lsp.py). Full-document updates, diagnostics, Roman completion, definitions and formatting work. Local scope is approximated from tokens. |
-| Available to build locally | The [VS Code extension](../editors/vscode/README.md) starts the server and adds six terminal actions. | Local VSIX installation. Public extension stores and verified integrations in other editors are future work. |
+| Available to build locally | The [VS Code extension](../editors/vscode/README.md) starts the server, offers Pashto input, runs terminal tasks and bridges the debugger. | Use the matching development compiler. No marketplace upload. |
 | Developed on main | [EditorConfig](../.editorconfig) sets UTF-8, spaces, four-space indentation and final newlines for Jaba files. | Applies in editors with EditorConfig support. Preserve existing line endings. |
 | Developed on main | [Browser workspace](https://hassanraza-ai.github.io/jaba/playground/) with 15 exercises, a blank program, multi-file editing, checking, running, stepping, hints, drafts and ZIP export. | [Language and solution checks](../tests/practice.mjs), [browser scenarios](../tests/playground.py) and [native handoff](../.devcontainer/devcontainer.json). The native handoff needs a separate environment. |
 
@@ -18,18 +18,22 @@
 
 | Stage | Status | Evidence and remaining checks |
 | --- | --- | --- |
-| E1 | In progress | [Setup cards](../editors/vscode/README.md), [path checks](../tests/editor-paths.js) and [generated assets](../scripts/editor_assets.py). Nested roots, spaces and missing executables tested on Linux. Structural grammar and broader client checks remain. |
+| E1 | In progress | [Setup cards](../editors/vscode/README.md), [path checks](../tests/editor-paths.js) and [generated assets](../scripts/editor_assets.py). Nested roots, spaces and missing executables tested on Linux. Tree-sitter lexical and bracket grouping tested. Richer structural parsing remains experimental. |
 | E2 | In progress | First-run keyboard guide, searchable dictionary with offline meanings, logical character order and seven snippets. All defaults checked by the compiler. Test IMEs, accessibility and other clients separately. |
 | E3 | In progress | [41 LSP interactions](../tests/lsp.py) passed locally. The compiler tracks local bindings, reads and ordinary assignments. The server supports versioned changes, local references, inferred scalar types, checked local and cross-module rename with explicit aliases preserved, signature hints, symbols in open and imported files, semantic declarations, selection formatting and validated J1001 fixes. Versioned diagnostics, cancellation of queued or superseded responses, related locations and parameter hints are implemented. Long-running compiler calls finish internally before discarding a cancelled result. Full generic and ownership help remains open. |
-| E4 | In progress | Private VSIX built locally. [VS Code and VSCodium](https://github.com/hassanraza-ai/jaba/actions/runs/52758533272) passed the initial editor fixture. [VS Code 1.102.3 on Ubuntu](https://github.com/hassanraza-ai/jaba/actions/runs/52757068897) passed activation, diagnostics, completion and formatting. [Client recipes](../editors/README.md) available. Neovim 0.11.5 passed diagnosis, repair and formatting. Helix 25.07.1 located Jaba. [Emacs mode setup and Zed build](https://github.com/hassanraza-ai/jaba/actions/runs/52757800945) passed on Ubuntu. Tree-sitter 0.25.10 parsed the top-level examples. Interactive testing remains open for other clients. |
-| E5 | In progress | Explicit save prompt, build, documentation and task termination commands added. [Inline debug adapter](../editors/vscode/debug.js) developed. [Native DAP checks](../tests/debug-adapter.js) passed with a single file and across module imports. Terminal debugger checks also passed. Interactive host UI, task cancellation and process cleanup still need verification. |
+| E4 | In progress | Private VSIX built locally. [VS Code and VSCodium](https://github.com/hassanraza-ai/jaba/actions/runs/52758533272) passed the initial editor fixture. [VS Code 1.102.3 on Ubuntu](https://github.com/hassanraza-ai/jaba/actions/runs/52757068897) passed activation, diagnostics, completion and formatting. [Client recipes](../editors/README.md) available. Neovim 0.11.5 passed diagnosis, repair and formatting. [Helix 25.07.1](../tests/helix.py) displayed J1001 and formatted and saved the file. [Emacs mode setup and Zed build](https://github.com/hassanraza-ai/jaba/actions/runs/52757800945) passed on Ubuntu. Tree-sitter 0.25.10 parsed the top-level examples. Interactive testing remains open for other clients. |
+| E5 | In progress | Explicit save prompt, build, documentation and task termination commands added. [Inline debug adapter](../editors/vscode/debug.js) developed. [Native DAP checks](../tests/debug-adapter.js) passed with a single file and across module imports. Terminal debugger checks also passed. [Two independent native debugger sessions](../tests/editor-stop.js) passed stop and surviving output checks in a Pashto path. GUI task cancellation and interactive host checks remain open. |
 
 Run `node tests/editor-paths.js` and `python3 scripts/editor_assets.py --check --cli /absolute/path/to/jaba` from the repository root.
  Check a stage off only when its exit tests and instructions are in the repository. Record editor versions, operating systems, failures and any remaining gaps in each review.
 
+## Hands-on verification
+
+The [expanded VS Code and VSCodium fixture](https://github.com/hassanraza-ai/jaba/actions/runs/52758841704) tested typed completion data, undo, literals, comments, an emoji, Pashto digits, save and reopen, and server restart on Linux. [Participant study and accessibility worksheet](editor-study.md) awaits volunteers. The evidence below distinguishes automation from human observations.
+
 ## First session to design for
 
-1. Open [a blank program](https://hassanraza-ai.github.io/jaba/playground/#blank) or create `salam.jaba` in an editor. A first-run card should offer direct Pashto, Roman suggestions and a brief keyboard guide. Allow dismissal and reopening.
+1. Open [a blank program](https://hassanraza-ai.github.io/jaba/playground/#blank) or create `salam.jaba` in an editor. The VS Code typing guide offers direct Pashto, Roman suggestions and a brief keyboard guide. Allow dismissal and reopening.
 2. Type `walika`. Accept `وليکه` with Tab in the playground or the editor's completion command. Type `("Jaba")`. Run and see `Jaba`. Undo the conversion and repeat with a Pashto keyboard. Both routes must save the same keyword.
 3. Try the following two lines. Use the location and suggestion for J1001 to change `نام` to `نوم`. The corrected program prints `حسن`.
 
@@ -76,10 +80,12 @@ Run `node tests/editor-paths.js` and `python3 scripts/editor_assets.py --check -
 - [ ] Build a compiler-backed index of definitions, references, scopes, signatures and inferred types. Preserve stable locations for unsaved buffers. Resolve shadowing, module aliases, generic parameters, fields and visibility before offering rename. Invalidate only affected imports after edits.
 - [ ] Convert compiler byte spans to negotiated LSP positions, defaulting to UTF-16. Track document versions and cancel superseded requests. Reject edits for stale documents. Check malformed files incrementally and fall back to full synchronization for older clients.
 - [ ] Add hover help, signature help, parameter hints, document symbols, workspace search and semantic highlighting. Explain ownership with links between a move, a borrow and the later use. Offer examples from the installed reference with optional English glosses.
-- [ ] Show the Pashto error, exact location, Jaba code, cause and suggested repair together. For a unique typo, preview a one-token change. For ambiguous names, list choices. Never silently insert a copy or change ownership. Validate changes in memory and allow one-step Undo. Refuse unsafe renames, collisions and edits outside the workspace.
+- [x] Show the Pashto error, exact location, Jaba code, cause and suggested repair together. For a unique typo, preview a one-token change. For ambiguous names, list choices. Never silently insert a copy or change ownership. Validate changes in memory and allow one-step Undo. Refuse unsafe renames, collisions and edits outside the workspace.
 - [x] Add templates for `kar_oka`, `ka` with `gani`, loops, `jorka`, `wagora`, result handling and tests. Show the expansion before insertion and indent relative to the current block. Add format selection and an opt-in format-on-save after proving idempotence.
 
 **Exit test** — Compare diagnostics and ranges with the CLI, including imported files. Rename a shadowed local without touching the outer name, comments or strings. A second format makes no changes. Undo restores exact contents.
+
+For format on save, set `editor.formatOnSave` inside the user's `[jaba]` settings. The default remains manual. The [tooling suite](../tests/tools.py) checks repeated formatting.
 
 ## E4 · Integration order
 
@@ -95,7 +101,7 @@ Each editor gets a copyable setup guide, tested minimum version, removal instruc
 
 ## E5 · Run, test and debug
 
-- [ ] Distinguish active file, saved project and unsaved changes. Show the working directory, arguments, input and target. Ask before saving dirty files for execution. Launch the executable with an argument vector, preserving spaces and Unicode. Never assemble an untrusted shell command.
+- [x] Distinguish active file, saved project and unsaved changes. Show the working directory, arguments, input and target. Ask before saving dirty files for execution. Launch the executable with an argument vector, preserving spaces and Unicode. Never assemble an untrusted shell command.
 - [ ] Connect check, build, run, stop, tests, REPL and local API docs to the CLI. Parse diagnostics into navigable results. Stream output and preserve exit status. Ensure Stop ends the launched process tree without affecting another project.
 - [x] Add a Debug Adapter Protocol bridge to the terminal debugger. Test line breakpoints, step in, step over, continue, stack frames and Pashto locals across imports. Disable unsupported commands and explain why. Keep the terminal route documented.
 - [ ] Treat project execution, foreign code, package retrieval and debugger launch as explicit trusted actions. Disable project-provided executable overrides by default. Keep language analysis local, cap indexing and follow no symlink outside a trusted root.

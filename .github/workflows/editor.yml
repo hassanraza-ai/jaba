@@ -29,6 +29,7 @@ jobs:
           export PATH="$PWD/target/debug:$PATH"
           # Only the disposable CI process uses this flag. It opens the fixed fixture above.
           timeout 90 xvfb-run -a scripts/editor-test.sh dist/jaba.vsix --no-sandbox
+          timeout 90 xvfb-run -a bash scripts/editor-lifecycle.sh dist/jaba.vsix
       - name: Run the same fixture in a clean VSCodium profile
         run: |
           curl -fsSL --retry 2 'https://github.com/VSCodium/vscodium/releases/download/1.143.17232/VSCodium-linux-x64-1.143.17232.tar.gz' -o "$RUNNER_TEMP/codium.tar.gz"
@@ -38,6 +39,7 @@ jobs:
           export CODE_BIN="$RUNNER_TEMP/codium/codium"
           export PATH="$PWD/target/debug:$PATH"
           timeout 90 xvfb-run -a scripts/editor-test.sh dist/jaba.vsix --no-sandbox
+          timeout 90 xvfb-run -a bash scripts/editor-lifecycle.sh dist/jaba.vsix
   clients:
     runs-on: ubuntu-24.04
     timeout-minutes: 15

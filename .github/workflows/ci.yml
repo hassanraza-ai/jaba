@@ -32,6 +32,7 @@ jobs:
         run: |
           node tests/debug-adapter.js "$PWD/target/release/jaba"
           node tests/debug-adapter.js "$PWD/target/release/jaba" --project
+          node tests/editor-stop.js "$PWD/target/release/jaba"
       - name: Exercise optional GTK and SDL providers on virtual devices
         run: scripts/devices.sh
       - name: Inspect a local candidate
