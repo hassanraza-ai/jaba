@@ -5,7 +5,7 @@
 <title>Build · Jaba</title>
 <link rel="stylesheet" href="guide.css">
 <header><a href="index.html" class="brand">ژبه &nbsp; Jaba</a><small>v0.6.0</small></header>
-<nav aria-label="Guide"><a href="index.html">Start</a><a href="input.html">Keyboard</a><a href="learn.html">Lessons</a><a href="reference.html">Reference</a><a href="interop.html">Interop</a><a href="errors.html">Errors</a><a href="development.html" aria-current="page">Build</a></nav>
+<nav aria-label="Guide"><a href="index.html">Start</a><a href="input.html">Keyboard</a><a href="learn.html">Lessons</a><a href="reference.html">Reference</a><a href="interop.html">Interop</a><a href="errors.html">Errors</a><a href="development.html" aria-current="page">Build</a><a href="playground/">Practice · تمرين</a></nav>
 <label for="q">Search · لټون</label>
 <input id="q" type="search" placeholder="J1001, وليکه, walika">
 <ul id="results" aria-live="polite"></ul>
@@ -185,14 +185,27 @@ jaba sanaduna
 <p>The tool checks the candidate entry and its imports in memory before writing. Keep changes under version control and rerun <code>jaba wazmoya</code> to check project-specific behavior.</p>
 <h2 id="optional-editor-and-browser">Optional editor and browser</h2>
 <p>The VS Code extension starts <code>jaba khidmatgar</code> for completion, diagnostics, formatting and definitions. See <code>editors/vscode/README.md</code> for local packaging. The six command-palette actions launch the same tools used in the terminal.</p>
-<p>To try the classroom playground locally, run these commands from a source checkout.</p>
+<h3 id="practice-on-github-pages">Practice on GitHub Pages</h3>
+<p>Choose <strong>Practice</strong> in the online guide. Pick one of 15 exercises or <strong>New program</strong>. Try the first challenge by changing <code>۱۶</code> to <code>۱۸</code> and pressing <strong>Run</strong> or Ctrl+Enter (Cmd+Enter on Mac). The expected result is <code>حسن — 20</code>. A matching output earns a check. See <a href="input.html">keyboard input</a> to use a Latin keyboard.</p>
+<ul>
+<li><strong>Check</strong> verifies the entry and its imports. <strong>Format</strong> edits the active source. Follow an error to its file and line.</li>
+<li><strong>Step</strong> replays the program up to the next statement and shows the local values before it executes. <strong>Run</strong> starts afresh. Use <strong>Stop</strong> to cancel.</li>
+<li>Enter one line per read in <strong>Input</strong> before running. Use <strong>+</strong> for a module or data file. In <strong>Two modules</strong>, change the limit in <code>حساب.jaba</code>. In <strong>Score report</strong>, edit <code>scores.csv</code>.</li>
+<li>Each run starts from a fresh copy of the project. Download any generated data from <strong>Files</strong> before another run or edit. Drafts include your input and editable files in this browser's local storage. Keep secrets out. Save a copy on shared devices and reset the lesson afterwards.</li>
+<li>Download the current file, or choose <strong>Native tools</strong> and download the project ZIP. Extract it into a new directory. Review the source, enter <code>practice</code> and run <code>jaba wagora</code> followed by <code>jaba wachalawa &lt; stdin.txt</code> in a Linux shell. For interactive input omit the redirection. Generated outputs are separate from the ZIP.</li>
+</ul>
+<p>The website uses the same scanner, module loader, type and ownership checks and formatter as the compiler. A WebAssembly worker interprets checked instructions. It supports local modules, records, enums, generics, decimals, arrays, borrowing, text, many library functions and temporary files. Each project may have 32 flat files. Allow 64 KiB each for project contents, standard input and output. Runs have 64 MiB of WebAssembly memory, 200,000 execution steps, 96 call frames and three seconds. Reduce the workload on J6501. J5008 indicates excessive call depth.</p>
+<p>For native builds, packages, concurrency, network access, SQLite, system APIs and foreign calls use the installed compiler. J6502 identifies operations that require this switch. The <strong>Native tools</strong> dialog also links to GitHub Codespaces. Choose the main branch and an x86-64 host, then upload the ZIP yourself. The dev container installs the pinned Ubuntu compiler and Clang. GitHub sign-in is required and usage may cost money. Optional providers and physical devices depend on your environment.</p>
+<h3 id="build-the-practice-site">Build the practice site</h3>
+<p>From a current source checkout with Rust, Python 3, Node.js 22 and npm installed, run the following.</p>
 <pre><code class="language-sh">rustup target add wasm32-unknown-unknown
 cargo fetch --manifest-path playground/engine/Cargo.toml --locked
+npm ci --prefix playground --ignore-scripts
 scripts/playground.sh
+node tests/practice.mjs
 python3 -m http.server 8000 --bind 127.0.0.1 --directory dist/playground
 </code></pre>
-<p>Open the loopback address shown in the terminal. Choose an example, edit it and press Ctrl+Enter. Download the source as <code>lesson.jaba</code> and run <code>jaba wachalawa lesson.jaba</code> locally. Your edits stay in the browser. The page needs an HTTP server only to load its static files.</p>
-<p>The browser shares Jaba's scanner, parser, type checker and ownership checks. A fresh WebAssembly worker interprets the checked instructions for each run. It supports the four lessons, scalar arithmetic, text, arrays, control flow and ordinary functions. J6502 means an operation needs native Jaba, including file or network access, tasks and foreign calls. J6501 indicates that the exercise exceeded its limits or the worker stopped. The page allows up to 64 KiB of source and output each, 64 MiB of WebAssembly memory, a 200,000-step budget, 96 call frames and three seconds per run.</p>
+<p>Open the loopback address in the terminal. The local server serves static files only. To include the guide, build it with MkDocs, run <code>python3 scripts/pages.py</code> and serve <code>dist/pages</code> instead. The public deployment keeps verified release downloads alongside these files.</p>
 <h2 id="optional-library-lab">Optional library lab</h2>
 <p>Use a writable copy of <code>examples/lab</code>. These examples were tested on Linux x86-64 with CPython 3.12. From the repository root, run the following with the v0.6.0 compiler on PATH. Use the Ubuntu package <code>fonts-noto-core</code> for the report. Set <code>JABA_REPORT_FONT</code> to a Naskh font file to change the typeface.</p>
 <pre><code class="language-sh">python3 -m venv /tmp/jaba-providers

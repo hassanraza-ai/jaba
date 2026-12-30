@@ -5,14 +5,16 @@
 <title>Keyboard · Jaba</title>
 <link rel="stylesheet" href="guide.css">
 <header><a href="index.html" class="brand">ژبه &nbsp; Jaba</a><small>v0.6.0</small></header>
-<nav aria-label="Guide"><a href="index.html">Start</a><a href="input.html" aria-current="page">Keyboard</a><a href="learn.html">Lessons</a><a href="reference.html">Reference</a><a href="interop.html">Interop</a><a href="errors.html">Errors</a><a href="development.html">Build</a></nav>
+<nav aria-label="Guide"><a href="index.html">Start</a><a href="input.html" aria-current="page">Keyboard</a><a href="learn.html">Lessons</a><a href="reference.html">Reference</a><a href="interop.html">Interop</a><a href="errors.html">Errors</a><a href="development.html">Build</a><a href="playground/">Practice · تمرين</a></nav>
 <label for="q">Search · لټون</label>
 <input id="q" type="search" placeholder="J1001, وليکه, walika">
 <ul id="results" aria-live="polite"></ul>
 <main><h1 id="input-and-commands">په کيبورډ پښتو · Input and commands</h1>
 <p dir="rtl" lang="ps">که په کيبورډ مو پښتو توري نشته، د انګرېزۍ په تورو لفظ وليکئ او بيا د Tab تڼۍ کېکاږئ. د خوندي کولو نه وړاندې خپل پروګرام وګورئ.</p>
 
-<h2 id="type-with-latin-letters">Type with Latin letters</h2>
+<h2 id="in-the-browser">In the browser</h2>
+<p>In the practice workspace, choose <strong>New program</strong>. Type <code>walika</code> and press Tab to insert <code>وليکه</code>. Type <code>("Jaba")</code> after it. Press <strong>Run</strong> to see <code>Jaba</code>. Use <strong>Roman Pashto</strong> to search the dictionary and insert a word by touch. In the editor, Tab completion leaves strings and comments alone. Use the dictionary button for an intentional insertion inside quotes. Press Escape to dismiss a suggestion, then Escape followed by Tab to leave the editor.</p>
+<h2 id="type-with-latin-letters-in-the-terminal">Type with Latin letters in the terminal</h2>
 <p>Run <code>jaba walika salam.jaba</code> in a terminal. Use a fresh file. Type <code>walika</code> and press Tab. Type <code>("</code>, then <code>salam</code> and Tab, a space, <code>dunya</code> and Tab. Type <code>")</code> and press Enter. Look for <code>وليکه("سلام دنيا")</code>.</p>
 <p>Enter <code>:preview</code> on a line by itself. Use <code>:save</code> and confirm with <code>yes</code> or <code>هو</code>. Open the file in an ordinary editor to see the accepted characters. The compiler treats Roman names like <code>walika</code> as ordinary names.</p>
 <table>
