@@ -80,6 +80,21 @@ with tempfile.TemporaryDirectory(prefix="ژبه ") as tmp:
                 if i > 5:
                     diag.append((checked - start) * 1000)
                     complete.append((end - checked) * 1000)
+            status = Path(f"/proc/{server.pid}/status")
+            for cycle in range(21):
+                if cycle in (0, 20) and status.exists():
+                    rss = next(
+                        line
+                        for line in status.read_text().splitlines()
+                        if line.startswith("VmRSS:")
+                    )
+                    print(cycle, "reopens", rss)
+                if cycle < 20:
+                    message("textDocument/didClose", {"textDocument": td})
+                    message(
+                        "textDocument/didOpen",
+                        {"textDocument": dict(td, text=source, version=1)},
+                    )
             message("shutdown", {}, 110)
             message("exit", {})
             server.wait(timeout=5)

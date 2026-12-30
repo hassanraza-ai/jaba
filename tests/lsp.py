@@ -49,7 +49,8 @@ with tempfile.TemporaryDirectory(prefix="پښتو ") as tmp:
     shutil.copytree(Path(__file__).resolve().parents[1]/"examples/school",project)
     with sp.Popen([cli,"khidmatgar"],cwd=project,stdin=sp.PIPE,stdout=sp.PIPE) as proc:
         try:
-            init=send("initialize",{"rootUri":project.as_uri()},True)
+            init=send("initialize",{"rootUri":project.as_uri(),"capabilities":{"textDocument":{"synchronization":{},"publishDiagnostics":{"relatedInformation":True}}}},True)
+            assert init["capabilities"]["textDocumentSync"]==2
             assert init["capabilities"]["positionEncoding"]=="utf-16"
             send("initialized")
             source=Path(tmp)/"single.jaba"
@@ -60,6 +61,7 @@ with tempfile.TemporaryDirectory(prefix="پښتو ") as tmp:
             result=sp.run([cli,"wagora",source,"--diagnostics=machine"],capture_output=True,text=True)
             d=json.loads(result.stderr.splitlines()[0])
             assert d["code"]==diag["code"]=="J1001",diag
+            assert diag["relatedInformation"][0]["location"]["range"]["start"]["line"]==0
             start=diag["range"]["start"]
             before=bad.encode()[:d["start"]].decode().splitlines()[-1]
             assert start=={"line":1,"character":len(before.encode("utf-16-le"))//2}
@@ -90,6 +92,8 @@ with tempfile.TemporaryDirectory(prefix="پښتو ") as tmp:
                 assert send("textDocument/completion",{**td,"position":{"line":0,"character":col}},True)==[]
             assert show('کار_وکړه f(a، b)\n    a + b\nوليکه(f(1، 2))',uri,True)==[]
             assert send("textDocument/signatureHelp",{**td,"position":{"line":2,"character":11}},True)["activeParameter"]==1
+            hints=send("textDocument/inlayHint",{**td,"range":{"start":{"line":2,"character":0},"end":{"line":2,"character":13}}},True)
+            assert [h["label"] for h in hints]==["a:","b:"],hints
             shadow='x = 1\nکه سم نو\n    x: پوره شمېره = 2\n    وليکه(x)\nوليکه(x) # x'
             assert show(shadow,uri,True)==[]
             result=send("textDocument/rename",{**td,"position":{"line":3,"character":10},"newName":"y"},True)
@@ -104,6 +108,8 @@ with tempfile.TemporaryDirectory(prefix="پښتو ") as tmp:
             call=next(i for i,line in enumerate(src.read_text().splitlines()) if line.startswith("وليکه"))
             target=send("textDocument/definition",{"textDocument":{"uri":src.as_uri()},"position":{"line":call,"character":7}},True)
             assert target["uri"]==(project/"src/حساب.jaba").as_uri(),target
+            symbols=send("workspace/symbol",{"query":"جمع"},True)
+            assert any(x["location"]["uri"].endswith(".jaba") and x["name"]=="جمع" for x in symbols),symbols
             callsite={"textDocument":{"uri":src.as_uri()},"position":{"line":call,"character":7}}
             links=send("textDocument/references",{**callsite,"context":{"includeDeclaration":True}},True)
             assert len(links)==4,links

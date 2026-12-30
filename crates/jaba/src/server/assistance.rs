@@ -176,6 +176,45 @@ impl Server {
                 break;
             }
         }
+        // Query only files resolved by the compiler. Avoid crawling the workspace.
+        let mut seen = std::collections::BTreeSet::new();
+        let opened: std::collections::BTreeSet<_> =
+            self.docs.keys().filter_map(|u| path(u)).collect();
+        for uri in self.docs.keys() {
+            let Some(root) = self.project_root(uri) else {
+                continue;
+            };
+            if hits.len() >= 512 || !seen.insert(root.clone()) {
+                continue;
+            }
+            let Ok(project) = jaba_project::Project::open(&root) else {
+                continue;
+            };
+            let Ok(deps) = project.packages(false) else {
+                continue;
+            };
+            let mut sources = jaba_project::Sources::default();
+            for (key, value) in &self.docs {
+                if let Some(p) = path(key) {
+                    sources.overlays.insert(p, value.clone());
+                }
+            }
+            let _ = project.parse(&mut sources, &deps);
+            for (_, filename, text) in sources.files {
+                let file = Path::new(&filename);
+                if opened.contains(file) || !file.starts_with(root.join("src")) {
+                    continue;
+                }
+                if let Ok(url) = url::Url::from_file_path(file)
+                    && let Ok((ts, _)) = jaba_source::scan(&text)
+                {
+                    hits.extend(symbols(&text, &ts, url.as_str(), q))
+                }
+                if hits.len() >= 512 {
+                    break;
+                }
+            }
+        }
         hits.truncate(512);
         json!(hits)
     }
@@ -384,4 +423,57 @@ impl Server {
         let edits=changes.into_iter().map(|(u,edits)|json!({"textDocument":{"uri":u,"version":self.versions.get(&u)},"edits":edits})).collect::<Vec<_>>();
         Some(json!({"documentChanges":edits}))
     }
+}
+
+pub(super) fn hints(src: &str, ts: &[Token], r: &Value) -> Value {
+    let (Some(a), Some(b)) = (offset(src, &r["start"]), offset(src, &r["end"])) else {
+        return json!([]);
+    };
+    let Ok(ast) = jaba_syntax::parse(ts.to_vec()) else {
+        return json!([]);
+    };
+    let mut result = vec![];
+    for (i, pair) in ts.windows(2).enumerate() {
+        if pair[1].s != "("
+            || !ident(&pair[0].s)
+            || i > 0 && matches!(ts[i - 1].s.as_str(), "کار_وکړه" | ".")
+        {
+            continue;
+        }
+        let Some(f) = ast.funcs.iter().find(|f| f.name == pair[0].s) else {
+            continue;
+        };
+        let mut depth = 0;
+        let mut arg = 0;
+        let mut start = true;
+        for (j, t) in ts.iter().enumerate().skip(i + 2) {
+            if t.s == ")" && depth == 0 {
+                break;
+            }
+            if t.s == "," && depth == 0 {
+                arg += 1;
+                start = true;
+                continue;
+            }
+            if start
+                && t.p >= a
+                && t.p <= b
+                && let Some(param) = f.params.get(arg)
+                && t.s != param.name
+                && ts.get(j + 1).is_none_or(|n| n.s != "=")
+            {
+                result.push(json!({"position":pos(src,t.p),"label":format!("{}:",param.name),"kind":2,"paddingRight":true}));
+                if result.len() >= 512 {
+                    return json!(result);
+                }
+            }
+            start = false;
+            match t.s.as_str() {
+                "(" | "[" => depth += 1,
+                ")" | "]" => depth -= 1,
+                _ => (),
+            }
+        }
+    }
+    json!(result)
 }

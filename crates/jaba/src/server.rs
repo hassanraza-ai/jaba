@@ -62,6 +62,7 @@ struct Server {
     root: Option<PathBuf>,
     roots: Vec<PathBuf>,
     versions: BTreeMap<String, i64>,
+    related: bool,
     stopped: bool,
 }
 impl Server {
@@ -129,7 +130,11 @@ impl Server {
             let machine:Value=serde_json::from_str(&d.render(uri,src,"machine")).unwrap_or_default();
             let end=machine["end"].as_u64().unwrap_or(d.p as u64) as usize;
             let msg=if d.hint.is_empty(){d.msg}else{format!("{}\n{}",d.msg,d.hint)};
-            json!({"range":span(src,d.p,end),"severity":if d.warning{2}else{1},"code":machine["code"],"source":"jaba","message":msg,"data":machine["suggestions"]})
+            let mut reported=json!({"range":span(src,d.p,end),"severity":if d.warning{2}else{1},"code":machine["code"],"source":"jaba","message":msg,"data":machine["suggestions"]});
+            if self.related && let Some(at)=d.related.filter(|at|src.is_char_boundary(*at)){
+                reported["relatedInformation"]=json!([{"location":{"uri":uri,"range":span(src,at,end_name(src,at))},"message":"اړوند ځای · Related binding or earlier use"}]);
+            }
+            reported
         }).collect()
     }
     fn definition(&self, uri: &str, p: usize) -> Option<Value> {
@@ -171,6 +176,9 @@ impl Server {
                 Ok(text) if text != *src => json!([{"range":span(src,0,src.len()),"newText":text}]),
                 _ => json!([]),
             };
+        }
+        if method == "textDocument/inlayHint" {
+            return assistance::hints(src, &tokens, &params["range"]);
         }
         if method == "textDocument/documentSymbol" {
             return json!(assistance::symbols(src, &tokens, uri, ""));
@@ -307,22 +315,74 @@ fn changed(old: &str, changes: &Value) -> Option<String> {
     }
     Some(text)
 }
-fn publish(uri: &str, ds: Vec<Value>) -> io::Result<()> {
+fn publish(uri: &str, version: Option<&i64>, ds: Vec<Value>) -> io::Result<()> {
     send(
-        json!({"jsonrpc":"2.0","method":"textDocument/publishDiagnostics","params":{"uri":uri,"diagnostics":ds}}),
+        json!({"jsonrpc":"2.0","method":"textDocument/publishDiagnostics","params":{"uri":uri,"version":version,"diagnostics":ds}}),
     )
 }
 pub fn run() -> io::Result<i32> {
     let mut server = Server::default();
-    let mut input = io::stdin().lock();
-    while let Some(req) = read(&mut input)? {
+    // Keep input responsive to cancellation during type checking. Limit
+    // read-ahead and release pending ids as soon as the reply is decided.
+    use std::sync::{Arc, Mutex, mpsc};
+    let pending = Arc::new(Mutex::new(BTreeMap::<String, bool>::new()));
+    let registry = pending.clone();
+    let (tx, rx) = mpsc::sync_channel(4);
+    std::thread::spawn(move || {
+        let mut input = io::stdin().lock();
+        loop {
+            let req = match read(&mut input) {
+                Ok(Some(req)) => req,
+                Ok(None) => break,
+                Err(e) => {
+                    let _ = tx.send(Err(e));
+                    break;
+                }
+            };
+            if req["method"] == "$/cancelRequest" {
+                if let Some(flag) = registry
+                    .lock()
+                    .unwrap()
+                    .get_mut(&req["params"]["id"].to_string())
+                {
+                    *flag = true
+                }
+                continue;
+            }
+            if !req["id"].is_null() {
+                registry
+                    .lock()
+                    .unwrap()
+                    .insert(req["id"].to_string(), false);
+            }
+            let exit = req["method"] == "exit";
+            if tx.send(Ok(req)).is_err() || exit {
+                break;
+            }
+        }
+    });
+    for incoming in rx {
+        let req = incoming?;
         let id = &req["id"];
         let params = &req["params"];
         let method = req["method"].as_str().unwrap_or("");
         let td = &params["textDocument"];
         let uri = td["uri"].as_str().unwrap_or("");
+        let key = id.to_string();
+        let canceled = || {
+            send(
+                json!({"jsonrpc":"2.0","id":id,"error":{"code":-32800,"message":"Request cancelled"}}),
+            )
+        };
+        if pending.lock().unwrap().get(&key) == Some(&true) {
+            pending.lock().unwrap().remove(&key);
+            canceled()?;
+            continue;
+        }
         let result = match method {
             "initialize" => {
+                server.related = params["capabilities"]["textDocument"]["publishDiagnostics"]["relatedInformation"]
+                    == true;
                 server.roots = params["workspaceFolders"]
                     .as_array()
                     .into_iter()
@@ -333,7 +393,7 @@ pub fn run() -> io::Result<i32> {
                     .as_str()
                     .and_then(path)
                     .and_then(|p| p.canonicalize().ok());
-                json!({"capabilities":{"positionEncoding":"utf-16","textDocumentSync":if params["capabilities"]["textDocument"]["synchronization"].is_object(){2}else{1},"completionProvider":{},"referencesProvider":true,"hoverProvider":true,"renameProvider":true,"codeActionProvider":true,"documentRangeFormattingProvider":true,"documentSymbolProvider":true,"workspaceSymbolProvider":true,"signatureHelpProvider":{"triggerCharacters":["(",",","،"]},"semanticTokensProvider":{"legend":{"tokenTypes":["variable","function","type"],"tokenModifiers":[]},"full":true},"definitionProvider":true,"documentFormattingProvider":true},"serverInfo":{"name":"Jaba","version":env!("CARGO_PKG_VERSION")}})
+                json!({"capabilities":{"positionEncoding":"utf-16","textDocumentSync":if params["capabilities"]["textDocument"]["synchronization"].is_object(){2}else{1},"completionProvider":{},"referencesProvider":true,"hoverProvider":true,"inlayHintProvider":true,"renameProvider":true,"codeActionProvider":true,"documentRangeFormattingProvider":true,"documentSymbolProvider":true,"workspaceSymbolProvider":true,"signatureHelpProvider":{"triggerCharacters":["(",",","،"]},"semanticTokensProvider":{"legend":{"tokenTypes":["variable","function","type"],"tokenModifiers":[]},"full":true},"definitionProvider":true,"documentFormattingProvider":true},"serverInfo":{"name":"Jaba","version":env!("CARGO_PKG_VERSION")}})
             }
             "exit" => return Ok(i32::from(!server.stopped)),
             "shutdown" => {
@@ -344,7 +404,7 @@ pub fn run() -> io::Result<i32> {
                 if method.ends_with("Close") {
                     server.docs.remove(uri);
                     server.versions.remove(uri);
-                    publish(uri, vec![])?;
+                    publish(uri, None, vec![])?;
                 } else {
                     let data = if method.ends_with("Open") {
                         td["text"].as_str().map(str::to_owned)
@@ -376,12 +436,13 @@ pub fn run() -> io::Result<i32> {
                     if u != uri && (root.is_none() || root != server.project_root(u)) {
                         continue;
                     }
-                    publish(u, server.diagnostics(u, src))?
+                    publish(u, server.versions.get(u), server.diagnostics(u, src))?
                 }
                 continue;
             }
             "workspace/symbol" => server.search(params["query"].as_str().unwrap_or_default()),
-            "textDocument/semanticTokens/full"
+            "textDocument/inlayHint"
+            | "textDocument/semanticTokens/full"
             | "textDocument/hover"
             | "textDocument/documentSymbol"
             | "textDocument/signatureHelp"
@@ -394,6 +455,7 @@ pub fn run() -> io::Result<i32> {
             | "textDocument/formatting" => server.features(method, params),
             _ => {
                 if !id.is_null() {
+                    pending.lock().unwrap().remove(&key);
                     send(
                         json!({"jsonrpc":"2.0","id":id,"error":{"code":-32601,"message":"Method not found"}}),
                     )?
@@ -402,7 +464,11 @@ pub fn run() -> io::Result<i32> {
             }
         };
         if !id.is_null() {
-            send(json!({"jsonrpc":"2.0","id":id,"result":result}))?
+            if pending.lock().unwrap().remove(&key) == Some(true) {
+                canceled()?;
+            } else {
+                send(json!({"jsonrpc":"2.0","id":id,"result":result}))?
+            }
         }
     }
     Ok(0)
