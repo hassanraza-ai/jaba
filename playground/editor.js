@@ -10,6 +10,7 @@ import {
 import { EditorState, Prec, StateField } from "@codemirror/state";
 import {
   history,
+  isolateHistory,
   defaultKeymap,
   historyKeymap,
   indentLess,
@@ -123,6 +124,7 @@ function prefix(state) {
 }
 export function createEditor(words, onEdit, onMove, execute, find) {
   function options(ctx) {
+    if (ctx.view?.compositionStarted) return null;
     const p = prefix(ctx.state);
     if (!p) return null;
     const matches = words.filter(
@@ -148,12 +150,17 @@ export function createEditor(words, onEdit, onMove, execute, find) {
     {
       key: "Tab",
       run: (view) => {
+        if (view.compositionStarted) return false;
         const p = prefix(view.state);
         if (completionStatus(view.state) === "active" && acceptCompletion(view))
           return true;
-        const exact = p && words.find(([k]) => k === p.word);
+        const exact =
+          completionStatus(view.state) &&
+          p &&
+          words.find(([k]) => k === p.word);
         if (exact) {
           view.dispatch({
+            userEvent: "input.complete",
             changes: {
               from: p.from,
               to: view.state.selection.main.head,
@@ -171,6 +178,7 @@ export function createEditor(words, onEdit, onMove, execute, find) {
     {
       key: "Enter",
       run: (view) => {
+        if (view.compositionStarted) return false;
         if (completionStatus(view.state) === "active" && acceptCompletion(view))
           return true;
         const s = view.state,
@@ -212,6 +220,11 @@ export function createEditor(words, onEdit, onMove, execute, find) {
         Prec.highest(keymap.of(source ? keys : [keys[0]])),
         source
           ? [
+              EditorState.transactionExtender.of((tr) =>
+                tr.isUserEvent("input.complete")
+                  ? { annotations: isolateHistory.of("full") }
+                  : null,
+              ),
               language,
               syntax,
               bracketMatching(),
