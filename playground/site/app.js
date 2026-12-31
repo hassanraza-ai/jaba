@@ -1,3 +1,4 @@
+import "./offline.js";
 import "../icons.js";
 import { language, translate, exercise } from "../language.js";
 import { manifest, valid, validate } from "./archive.js";

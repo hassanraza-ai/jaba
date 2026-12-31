@@ -34,3 +34,4 @@ Path('dist/playground/notices.txt').write_text('\n'.join(licenses))
 PY
 
 python3 scripts/course.py
+python3 scripts/practice_offline.py
