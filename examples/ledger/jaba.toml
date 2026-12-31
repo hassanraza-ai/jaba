@@ -1,0 +1,13 @@
+[package]
+name = "ledger"
+version = "0.1.0"
+compiler = "0.6.0"
+entry = "src/main.jaba"
+
+[foreign."راپور"]
+library = "provider.py"
+python = "python3"
+symbol = "reconcile"
+params = ["text","text","ints"]
+result = "int"
+timeout_ms = 15000

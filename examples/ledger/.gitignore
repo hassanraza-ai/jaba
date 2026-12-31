@@ -1,0 +1,4 @@
+.venv/
+ledger
+ledger.exe
+*.xlsx

@@ -1,0 +1,31 @@
+name: Optional ledger and scheduling
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'examples/ledger/**'
+      - 'tests/ledger.py'
+      - '.github/workflows/ledger.yml'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build the unmodified native toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-18 python3-venv
+          cargo build --release --locked --workspace
+      - name: Check the workbook and cancellable foreground job
+        run: |
+          python3 -m venv "$RUNNER_TEMP/ledger"
+          export PATH="$RUNNER_TEMP/ledger/bin:$PATH"
+          python3 -m pip install -r examples/ledger/requirements.txt
+          python3 -m pip list
+          python3 tests/ledger.py target/release/jaba
