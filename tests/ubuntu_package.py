@@ -46,6 +46,7 @@ def test(source, work):
     run("tar", "-xzf", archive, "-C", work)
     with tempfile.TemporaryDirectory(dir=work) as home:
         exercise(work / name, Path(home), expected)
+    run(sys.executable, "tests/templates.py", work / name / kit.CLI)
     shutil.rmtree(work / name)
     assert not (work / name).exists()
 

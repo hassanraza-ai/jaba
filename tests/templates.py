@@ -74,6 +74,7 @@ def build(parent):
                          for path in project.rglob("*") if path.is_file()
                          and path.suffix in (".toml", ".lock", ".jaba", ".stdout")}
         results[kind]["binary"] = exe.read_bytes()
+        assert os.fsencode(project) not in results[kind]["binary"], kind
         run(parent, "naway", kind, "--template", "library", status=2)
         assert not (project / "src/lib.jaba").exists()
     return results

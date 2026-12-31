@@ -249,6 +249,16 @@ fn cli() -> io::Result<i32> {
         report(vec![err(0, 2012, "شروع يا يوه چلېدونکې کرښه وليکه")]);
         return Ok(1);
     }
+    // Native faults include the source path. Preserve editor and debugger
+    // locations, but don't embed the checkout root in a release executable.
+    if let Some(project) = project.as_ref().filter(|_| opt && action == "build") {
+        for (_, path, _) in &mut sources.files {
+            let file = std::path::Path::new(path.as_str());
+            if let Ok(relative) = file.strip_prefix(&project.root) {
+                *path = relative.display().to_string();
+            }
+        }
+    }
     let files: Vec<_> = sources
         .files
         .iter()

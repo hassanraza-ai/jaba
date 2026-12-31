@@ -12,7 +12,7 @@ These are proposed development milestones. The published version remains v0.6.0.
 | --- | --- | --- |
 | [v0.7](v0.7.md) | Developed on main | Use structured collections, functions and clearer errors to build the [register](school-application.md) |
 | [v0.8](v0.8.md) | Developed on main | Test ownership, concurrency and runtime boundaries and measure native costs |
-| [v0.9](v0.9.md) | D9.1 and D9.3 developed, D9.2 and D9.4 in progress | Install, update, debug, test, package and roll back on declared platforms |
+| [v0.9](v0.9.md) | D9.1 and D9.3 developed, D9.2, D9.4 and D9.5 in progress | Install, update, debug, test, package and roll back on declared platforms |
 | [v0.10](v0.10.md) | Planned | Deliver tested libraries and optional packages used by complete applications |
 | [v0.11](v0.11.md) | Planned | Take a learner from a blank browser file to a portable native project |
 | [v1.0](v1.0.md) | Planned | Freeze documented behavior after compatibility, reliability and release review |
@@ -23,8 +23,9 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
-| [D9.2](v0.9.md) · host packages, desktop workflow, tests and instructions | Active | jaba-kit · 2026-12-31 13:15 | [Ubuntu retest](https://github.com/hassanraza-ai/jaba/actions/runs/52963749717) pending. [Windows passed](https://github.com/hassanraza-ai/jaba/actions/runs/52963907459/job/163983193187). macOS lipo ordering fixed. | Inspect each installation and removal job, repair failures and record checksums. |
-| [D9.4](v0.9.md) · project creation in crates/project and crates/jaba, template fixtures and tests | Active | jaba-kit · 2026-12-31 13:15 | [e0f6b96](https://github.com/hassanraza-ai/jaba/actions/runs/52964209715) under test. | Check formatting, Clippy, independent release builds and desktop tests. |
+| [D9.2](v0.9.md) · host packages, desktop workflow, tests and instructions | Active | jaba-kit · 2026-12-31 13:15 | [Ubuntu and Windows passed](v0.9.md#development-package-evidence). [macOS retest](https://github.com/hassanraza-ai/jaba/actions/runs/52964605602) running. | Inspect each installation and removal job, repair failures and record checksums. |
+| [D9.4](v0.9.md) · project creation in crates/project and crates/jaba, template fixtures and tests | Active | jaba-kit · 2026-12-31 13:15 | [e0f6b96](https://github.com/hassanraza-ai/jaba/actions/runs/52964209715) binary comparison failed. Release paths adjusted. | Check formatting, Clippy, independent release builds and desktop tests. |
+| [D9.5](v0.9.md) · runtime debug display, terminal and adapter preview fixtures | Active | jaba-kit · 2026-12-31 13:15 | Base 9a84a91. Independent of installer and template checks. | Verify nested containers, limits and Unicode values. |
 
 ## How to execute and record work
 
