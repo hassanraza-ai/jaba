@@ -203,6 +203,9 @@ catalog! {
     Partition "لړۍ" "ووېشه" "wawesha" [Ints,Predicate] Ints;
     Fold "لړۍ" "راټول_کړه" "ratol_ka" [Ints,Int,Binary] Int;
     SortBy "لړۍ" "په_ترتيب" "pa_tarteeb" [Ints,CompareFn] Ints;
+    ByteLength "UTF8" "اوږدوالے" "ogdwalay" [Text] Int;
+    ByteSlice "UTF8" "برخه_واخله" "barkha_wakhla" [Text,Int,Int] Checked(&Text);
+    ScalarSlice "ليک" "د_حرفونو_برخه" "da_harfoono_barkha" [Text,Int,Int] Checked(&Text);
 }
 pub fn spelling(t: Shape) -> String {
     match t {

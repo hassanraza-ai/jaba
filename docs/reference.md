@@ -460,3 +460,15 @@ When a declaration gives the full type, omit repeated brackets on a direct call.
 ```
 
 This prints zero. If you omit the annotation, use `خالي = جوړول[ليک]([])`. With multiple type parameters, the declared output must determine every one. This also works on a direct call returned from a function with a declared result. Use explicit brackets for calls nested in other expressions. A method parameter can supply the shape of a literal containing empty lists or `نشته`, including inside `نقل` or `انتقال`.
+
+## Development build · three ways to measure text
+
+For `s = "بِ"`, the letter and its mark take four UTF-8 bytes, two Unicode scalar values and one grapheme cluster. Choose the unit that matches the task. Import `UTF8` and `ليک` with `راوړه` in a project.
+
+| Unit | Count | Select from a to b | When to use it |
+| --- | --- | --- | --- |
+| UTF-8 bytes | `UTF8.اوږدوالے(s)` | `UTF8.برخه_واخله(s، a، b)` | Byte positions in a file |
+| Unicode scalar values | `UTF8.حرفونه(s)` | `ليک.د_حرفونو_برخه(s، a، b)` | Inspecting individual marks |
+| Grapheme clusters | `اوږدوالے(s)` | `ليک.برخه_واخله(s، a، b)` | Selecting whole letters with their marks |
+
+Start at zero and leave out position b. Each selection returns `نتيجه[ليک]`. A negative, reversed or out-of-bounds range gives `غلطي`. A byte range must also begin and end on complete scalar boundaries. An empty range at the end succeeds. Text keeps its original sequence of code points until you explicitly normalize it with `ليک.يو_شان`.

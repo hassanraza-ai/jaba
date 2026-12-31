@@ -505,6 +505,21 @@ mod tests {
         assert_eq!(scan(a).unwrap().0[0].doc, "doc\n");
     }
     #[test]
+    fn canonical_names_preserve_source_and_literal_spelling() {
+        let value = "e\u{301} ب\u{650} 👩\u{200d}💻 ک\u{200c}ت 1۲٣";
+        let source = format!("## {value}\ne\u{301}=\"{value}\" # {value}\nوليکه(é)\n");
+        let (tokens, _) = scan(&source).unwrap();
+        assert_eq!(tokens[0].s, "é");
+        assert_eq!(tokens[0].doc, format!("{value}\n"));
+        assert_eq!(tokens[2].s, format!("\"{value}\""));
+        assert_eq!(
+            formatted(&source, &tokens).unwrap(),
+            source.replace('=', " = ")
+        );
+        assert_ne!(canonical("ی"), canonical("ي"));
+        assert_eq!(scan("۱۲3").unwrap_err()[0].code, 6);
+    }
+    #[test]
     fn reject() {
         for s in [
             "\tX",

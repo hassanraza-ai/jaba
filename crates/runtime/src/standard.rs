@@ -174,6 +174,46 @@ impl Sequence {
         }
     }
 }
+// The source integers are signed 64-bit even on a 32-bit browser.
+// Never narrow an unchecked index or split a UTF-8 sequence.
+fn text_range(op: Operation, s: &str, start: i64, end: i64) -> Answer {
+    let start = usize::try_from(start).map_err(|_| RANGE)?;
+    let end = usize::try_from(end).map_err(|_| RANGE)?;
+    if end < start || end > s.len() {
+        return Err(RANGE.into());
+    }
+    fn positions(
+        mut offsets: impl Iterator<Item = usize>,
+        start: usize,
+        end: usize,
+    ) -> Result<(usize, usize), &'static str> {
+        let first = offsets.nth(start).ok_or(RANGE)?;
+        let last = if start == end {
+            first
+        } else {
+            offsets.nth(end - start - 1).ok_or(RANGE)?
+        };
+        Ok((first, last))
+    }
+    let (a, b) = match op {
+        Operation::Slice => positions(
+            s.grapheme_indices(true).map(|(i, _)| i).chain([s.len()]),
+            start,
+            end,
+        )?,
+        Operation::ScalarSlice => positions(
+            s.char_indices().map(|(i, _)| i).chain([s.len()]),
+            start,
+            end,
+        )?,
+        Operation::ByteSlice => (start, end),
+        _ => unreachable!(),
+    };
+    s.get(a..b)
+        .map(string)
+        .ok_or_else(|| "د UTF-8 د حرف په منځ کښې بايټ مه ټاکه".into())
+}
+
 fn execute(op: Operation, args: &[Data]) -> Answer {
     use Operation::*;
     match (op, args) {
@@ -181,19 +221,8 @@ fn execute(op: Operation, args: &[Data]) -> Answer {
         (Decode, [Array(v)]) => decode(v),
         (Valid, [Array(v)]) => Ok(Bool(decode(v).is_ok())),
         (Codepoints, [Text(s)]) => Ok(Int(s.chars().count() as i64)),
-        (Slice, [Text(s), Int(i), Int(j)]) => {
-            if *i < 0 || j < i {
-                return Err(RANGE.into());
-            }
-            let at = |n: i64| {
-                s.grapheme_indices(true)
-                    .map(|(i, _)| i)
-                    .chain([s.len()])
-                    .nth(n as usize)
-                    .ok_or(RANGE)
-            };
-            Ok(string(&s[at(*i)?..at(*j)?]))
-        }
+        (ByteLength, [Text(s)]) => Ok(Int(s.len() as i64)),
+        (Slice | ByteSlice | ScalarSlice, [Text(s), Int(i), Int(j)]) => text_range(op, s, *i, *j),
         (Starts, [Text(s), Text(prefix)]) => Ok(Bool(s.starts_with(&**prefix))),
         (Ends, [Text(s), Text(suffix)]) => Ok(Bool(s.ends_with(&**suffix))),
         (Normalize, [Text(s)]) => Ok(string(s.nfc().collect::<String>())),

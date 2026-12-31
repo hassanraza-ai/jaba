@@ -81,6 +81,13 @@ callback = کار(divide,انتقال(values))
 assert.match(interrupted.error, /J5002/);
 console.log("Library filter and captured callback failure passed in WebAssembly");
 
+const units = (file) =>
+  fs.readFileSync("examples/text-units/" + file, "utf8").replaceAll("\r\n", "\n");
+const sliced = run(units("src/main.jaba"));
+assert.equal(sliced.error, undefined);
+assert.equal(sliced.output, units("expected.txt"));
+console.log("UTF-8 byte, scalar and grapheme ranges passed in WebAssembly");
+
 // Solve each challenge with the edit suggested by its hint.
 const examples = JSON.parse(fs.readFileSync("dist/playground/examples.json"));
 const edits = {

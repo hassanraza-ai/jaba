@@ -37,6 +37,19 @@ checked("UTF8.وليکه([216])")
 checked("UTF8.وليکه(UTF8.بايټونه(s))","بِې")
 checked("ليک.برخه_واخله(s,0,1)","بِ")
 checked("ليک.برخه_واخله(s,0,3)")
+plain("UTF8.اوږدوالے(s)", "6")
+checked("UTF8.برخه_واخله(s,0,4)", "بِ")
+checked("UTF8.برخه_واخله(s,1,1)")
+checked("UTF8.برخه_واخله(s,0,3)")
+checked("ليک.د_حرفونو_برخه(s,1,2)", "ِ")
+checked('ليک.برخه_واخله("👩‍💻بِ",0,1)', "👩‍💻")
+checked('ليک.د_حرفونو_برخه("👩‍💻",1,2)', "\u200d")
+checked('ليک.برخه_واخله("ک‌ت",0,1)', "ک\u200c")
+for name,size in [("UTF8.برخه_واخله",6),("ليک.د_حرفونو_برخه",3),("ليک.برخه_واخله",2)]:
+    checked(f'{name}("",0,0)',"")
+    checked(f"{name}(s,{size},{size})","")
+    for first,last in [(-1,0),(1,0),(0,size+1),(4294967296,4294967296),(0,9223372036854775807)]:
+        checked(f"{name}(s,{first},{last})")
 plain('ليک.پيل("کور","ک")',"سم")
 plain('ليک.پای("کور","ر")',"سم")
 plain('ليک.يو_شان("é")',"é")
@@ -97,4 +110,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert r.returncode==1 and "حساب.ساين" in r.stderr,r
 assert "احصايه.اوسط" in sp.check_output([cli,"kitabtoon","awsat"],text=True)
 assert sp.check_output([cli,"wachalawa"],cwd="examples/stats",text=True)=="اوسط ۱۳.۰\n۲۰۲۴-۰۲-۲۹\n"
-print(2*len(want),"standard results, two diagnostics, catalog and sample passed")
+units=Path("examples/text-units")
+for flags in ([],["--release"]):
+    assert sp.check_output([cli,"wachalawa",*flags],cwd=units,text=True)==(units/"expected.txt").read_text()
+print(2*len(want),"standard results, two diagnostics, catalog and both samples passed")
