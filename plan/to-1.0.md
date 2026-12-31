@@ -17,6 +17,14 @@ These are proposed development milestones. The published version remains v0.6.0.
 | [v0.11](v0.11.md) | Planned | Take a learner from a blank browser file to a portable native project |
 | [v1.0](v1.0.md) | Planned | Freeze documented behavior after compatibility, reliability and release review |
 
+## Live claims and handoffs
+
+Check [the coordination rules](../AGENTS.md) before editing. Use one row per independent scope. Ready means available, Active means claimed, Paused means interrupted and Blocked means waiting on a dependency. Check the remote branch for newer work even when no claim is listed.
+
+| Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
+| --- | --- | --- | --- | --- |
+| [D9.2](v0.9.md) · host packaging, starting with Ubuntu x86-64 | Ready | Unclaimed | [7f4b2d2](https://github.com/hassanraza-ai/jaba/commit/7f4b2d296f6fe22b80531881e8e1be2c4c6c844d) added [kit staging](../scripts/kit.py) and [clean environment checks](../tests/kit.py). The [legacy archive](../scripts/package.sh) still targets v0.6.0. | Build a separate development tarball and Debian package from the kit. Verify installation, greeting and removal on Ubuntu 24.04. Record results by host in v0.9. Windows and both macOS architectures remain open. |
+
 ## How to execute and record work
 
 1. Start a work item by marking it **In progress**. Reproduce the missing behavior with a small source file. Record design choices and update the relevant specification alongside code. Check [vocabulary](keywords.md) before adding syntax. Prefer existing terms and contextual forms.
