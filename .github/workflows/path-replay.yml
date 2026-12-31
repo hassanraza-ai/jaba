@@ -1,0 +1,46 @@
+name: Relocated Ubuntu kit
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/path-replay.yml', 'scripts/rehearse_paths.py']
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Prepare a separate checkout and dependency home
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-18 build-essential python3-venv
+          rustup toolchain install 1.88.0 --profile minimal
+          work="$RUNNER_TEMP/kit replay"
+          export CARGO_HOME="$RUNNER_TEMP/replay cargo"
+          echo "CARGO_HOME=$CARGO_HOME" >> "$GITHUB_ENV"
+          echo "WORK=$work" >> "$GITHUB_ENV"
+          python3 scripts/candidate.py prepare "$work" --revision 1bb25f6e9efc878b0d3d170ef87fd7bda5ef561e
+          echo "ee7f18fdf3b9796c986924af9df12deaba2ac914f5873be3602f635200509243  $work/source.json" | sha256sum -c -
+          cd "$work/source"
+          cargo fetch --locked
+          python3 -m venv "$RUNNER_TEMP/guide"
+          "$RUNNER_TEMP/guide/bin/pip" install -r docs-requirements.txt
+          SOURCE_DATE_EPOCH=1798675200 "$RUNNER_TEMP/guide/bin/mkdocs" build --strict
+      - name: Compare the whole record from new paths with the first two clean runners
+        run: |
+          echo "Ubuntu runner image $ImageOS $ImageVersion"
+          dpkg-query -W gcc-13 binutils libc6 libc6-dev clang-18 dpkg
+          sha256sum /usr/bin/cc /usr/bin/ld
+          python3 scripts/rehearse_paths.py build runner "$WORK"
+          python3 scripts/rehearse_paths.py check runner "$WORK"
+          cmp plan/candidate-linux-ci.json "$WORK/results/candidate.json"
+          python3 scripts/candidate.py verify "$WORK/results" --sha256 66ea251c3ecdbc4964263bb6cc89977e6b4192c014093722a15f66d8d5520943
+          (cd "$WORK/results" && sha256sum -c SHA256SUMS)
+          mkdir "$WORK/installed"
+          tar -xzf "$WORK"/results/jaba-*.tar.gz -C "$WORK/installed"
+          python3 tests/first_session.py "$WORK"/installed/jaba-* relocated
