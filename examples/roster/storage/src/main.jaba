@@ -1,0 +1,29 @@
+راوړه register
+راوړه فايل
+راوړه نظام
+راوړه HTTP
+
+کار_وکړه run() -> نتيجه[پوره شمېره]
+    args = کوشش_وکړه(نظام.ارزښتونه())
+    که اوږدوالے(args) == ۲ نو
+        که args[۰] == "import" نو
+            واپس ورکړه register.save("class.db"، args[۱])
+        که args[۰] == "serve" نو
+            body = کوشش_وکړه(register.report("class.db"))
+            واپس ورکړه HTTP.خدمت(args[۱]، "/report"، body، ۱۰۰۰۰)
+    که اوږدوالے(args) == ۱ نو
+        که args[۰] == "export" نو
+            body = کوشش_وکړه(register.report("class.db"))
+            واپس ورکړه فايل.بدل_کړه("report.json"، body)
+    غلطي("import CSV | export | serve 127.0.0.1:8080")
+
+وګوره run()
+    کامياب(count)
+        وليکه(count)
+    غلطي(reason)
+        وليکه(reason)
+        وګوره نظام.وتل(۱)
+            کامياب(ok)
+                وليکه(ok)
+            غلطي(problem)
+                وليکه(problem)

@@ -60,3 +60,7 @@ For example, try these lines in a new session.
 ```
 
 The first lookup shows 99. The second shows 0. Outside a group, each valid command still takes effect immediately. Leaving the application ends the in-memory session. These commands do not save anything on disk.
+
+## Save a class between sessions
+
+Use the [separate native storage project](storage) with a copy of its fictional CSV. It keeps the same positive IDs and three states. The interactive program above remains in memory. Importing its command transcript as CSV is unsupported.

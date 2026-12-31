@@ -1,0 +1,57 @@
+ښکاره برخه register
+راوړه CSV
+راوړه JSON
+راوړه SQL
+راوړه ډېټابېس
+راوړه ټولګه
+راوړه فايل
+
+کار_وکړه parameters(row: ليک، id: پوره شمېره) -> نتيجه[ليک]
+    name = کوشش_وکړه(JSON.ليک(row، "/1"))
+    state = کوشش_وکړه(JSON.ليک(row، "/2"))
+    field = کوشش_وکړه(JSON.ليک(row، "/3"))
+    که صفا_کړه(name) == "" نو
+        واپس ورکړه غلطي("نوم وليکه")
+    وګوره JSON.قيمت(row، "/4")
+        کامياب(extra)
+            واپس ورکړه غلطي("څلور برخې وليکه")
+        غلطي(missing)
+            بدلېدونکی number = "null"
+            که state == "حاضر" نو
+                mark = کوشش_وکړه(شمېره_ولوله(field))
+                که mark < ۰ يا mark > ۱۰۰ نو
+                    واپس ورکړه غلطي("نمرې د صفر او سلو تر منځ وليکه")
+                number = "{mark}"
+            ګنې
+                که state != "غيرحاضر" او state != "بې_نمرې" نو
+                    واپس ورکړه غلطي("ناسم حالت")
+                که field != "" نو
+                    واپس ورکړه غلطي("نمرې تشې پرېږده")
+            quoted_name = کوشش_وکړه(JSON.قيمت(row، "/1"))
+            quoted_state = کوشش_وکړه(JSON.قيمت(row، "/2"))
+            واپس ورکړه JSON.لړۍ(["{id}"، quoted_name، quoted_state، number])
+
+ښکاره کار_وکړه save(db: ليک، path: ليک) -> نتيجه[پوره شمېره]
+    data = کوشش_وکړه(فايل.ولوله(path))
+    rows = کوشش_وکړه(CSV.ولوله(data، ","))
+    که اوږدوالے(rows) == ۰ يا اوږدوالے(rows) > ۱۰۰۰ نو
+        واپس ورکړه غلطي("له يو نه تر زرو قطارونه وليکه")
+    بدلېدونکی ids: ټولګه[پوره شمېره] = ټولګه.نوے()
+    بدلېدونکی batch: لړۍ[ليک] = []
+    د هر row په rows کښې
+        field = کوشش_وکړه(JSON.ليک(row، "/0"))
+        id = کوشش_وکړه(شمېره_ولوله(field))
+        که id < ۱ يا ټولګه.شته(ids، id) نو
+            واپس ورکړه غلطي("ناسم يا تکراري نمبر")
+        ids = ټولګه.ورزيات_کړه(ids، id)
+        values = کوشش_وکړه(parameters(row، id))
+        ورزيات_کړه(batch، values)
+    schema = "CREATE TABLE pupils(id INTEGER PRIMARY KEY CHECK(id>0),name TEXT NOT NULL,state TEXT NOT NULL,mark INTEGER,CHECK((state='حاضر' AND mark IS NOT NULL AND mark BETWEEN 0 AND 100) OR (state IN ('غيرحاضر','بې_نمرې') AND mark IS NULL))) STRICT"
+    created = کوشش_وکړه(SQL.بدلون(db، ۱، [schema]))
+    sql = "INSERT INTO pupils(id,name,state,mark) VALUES(?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,state=excluded.state,mark=excluded.mark"
+    ډېټابېس.درج_کړه(db، sql، batch)
+
+ښکاره کار_وکړه report(db: ليک) -> نتيجه[ليک]
+    query = "SELECT id,name,state,mark FROM pupils ORDER BY id"
+    rows = کوشش_وکړه(ډېټابېس.ولټوه(db، query، "[]"، ۶۵۵۳۶))
+    JSON.لړۍ(rows)
