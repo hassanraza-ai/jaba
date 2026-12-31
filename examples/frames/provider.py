@@ -40,7 +40,7 @@ def summary(payload):
     return json.dumps(result, allow_nan=False, sort_keys=True)
 
 
-def squares(values):
+def scale_marks(values):
     import numpy as np
     import onnxruntime as ort
     from onnxruntime.datasets import get_example
@@ -56,6 +56,7 @@ def squares(values):
         raise ValueError("د ماډل اندازه [3, 2] وګوره")
     matrix = np.array(values, dtype=np.float32).reshape(3, 2)
     result, = session.run(None, {feature.name: matrix})
-    if result.shape != matrix.shape or not np.array_equal(result, matrix * matrix):
+    weights = np.arange(1, 7, dtype=np.float32).reshape(3, 2)
+    if result.shape != matrix.shape or not np.array_equal(result, matrix * weights):
         raise ValueError("د ماډل ځواب وګوره")
     return [int(x) for x in result.flatten()]

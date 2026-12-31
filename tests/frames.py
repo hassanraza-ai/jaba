@@ -55,7 +55,7 @@ for flags in ([], ["--release"]):
         for bad in [[{}], rows * 2, [dict(rows[0], mark=True)],
                     [dict(rows[0], mark=None)], [dict(rows[1], mark=0)]]:
             assert "قطار" in summarize(bad, status=1)
-        assert run("model").splitlines() == ["0", "1", "4", "9", "6400", "10000", "سم"]
+        assert run("model").splitlines() == ["0", "2", "6", "12", "400", "600", "سم"]
         assert "[3, 2]" in run("shape", status=1)
         venv.EnvBuilder(with_pip=False).create(root / "empty")
         env = dict(os.environ, PATH=str(root / "empty/bin"))

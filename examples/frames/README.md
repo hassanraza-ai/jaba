@@ -16,7 +16,7 @@ jaba jor kra --offline -o frames
 ./frames shape
 ```
 
-The last command deliberately fails with status 1. The checked call `راپور` (rapor) takes JSON text. It rejects more than 10,000 rows or 1 MiB and checks the four fields, unique positive IDs and state before constructing a frame. The checked call `اټکل` (atkal) takes six integer marks and returns their squares in row order. The CPU model takes a 3 × 2 matrix. Compare 0, 1, 4, 9, 6400 and 10000 against ordinary arithmetic. This is a demonstration of local inference. It makes no prediction about pupils.
+The last command deliberately fails with status 1. The checked call `راپور` (rapor) takes JSON text. It rejects more than 10,000 rows or 1 MiB and checks the four fields, unique positive IDs and state before constructing a frame. The checked call `اټکل` (atkal) takes six integer marks and multiplies them by the [model’s fixed weights](https://github.com/microsoft/onnxruntime/blob/main/onnxruntime/python/datasets/mul_1.onnx) 1 through 6 in row order. The CPU model takes a 3 × 2 matrix. Compare 0, 2, 6, 12, 400 and 600 against ordinary arithmetic. This is a demonstration of local inference. It makes no prediction about pupils.
 
 ## Dependencies and cleanup
 

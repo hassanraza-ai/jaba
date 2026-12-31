@@ -15,7 +15,7 @@ timeout_ms = 15000
 [foreign."اټکل"]
 library = "provider.py"
 python = "python3"
-symbol = "squares"
+symbol = "scale_marks"
 params = ["ints"]
 result = "ints"
 timeout_ms = 15000
