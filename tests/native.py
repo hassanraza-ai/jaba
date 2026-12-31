@@ -216,6 +216,20 @@ cases.extend([
 roster = examples/"roster"
 aggregate_start = len(cases)
 cases.extend([
+    ((examples/"closures.jaba").read_text(), "ناسم\nسم\nسم\nمريم — 90\nمريم — 100"),
+    ("""کار_وکړه add(a: پوره شمېره, b: پوره شمېره, c: پوره شمېره) -> پوره شمېره
+    a + b + c
+x = 4
+y = 8
+f = کار(add, قرض(x), قرض(y))
+وليکه(f(7))
+g = کار(add, نقل(x), نقل(y), نقل(7))
+وليکه(g())""", "19\n19"),
+    ("""کار_وکړه first(xs: لړۍ[ليک], i: پوره شمېره) -> ليک
+    نقل(xs[i])
+xs = ["حسن"]
+f = کار(first,انتقال(xs))
+وليکه(f(2))""", 4),
     ((examples/"callbacks.jaba").read_text(), "80\n100\n0\n79"),
     ("""کار_وکړه greet() -> تش
     وليکه("سلام")

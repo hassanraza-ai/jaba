@@ -39,7 +39,8 @@ pub enum Op {
     Builtin(&'static str, Vec<Id>),
     Call(usize, Vec<Option<Id>>),
     Spawn(usize, Vec<Option<Id>>),
-    Apply(usize, Vec<Id>),
+    /// Synchronous catalog callback and optional environment with prefix arity.
+    Apply(usize, Vec<Id>, Option<(Id, usize)>),
     Foreign(Box<jaba_catalog::Foreign>, Vec<Id>),
 }
 #[derive(Debug)]
@@ -146,13 +147,19 @@ impl Program {
                                             && v.iter().flatten().all(|r| regs.contains(r))
                                     })
                                 }
-                                Op::Apply(k, v) => {
-                                    self.bodies.get(*k).is_some_and(|body| {
-                                        matches!(body.params.len(), 1 | 2)
-                                            && body
-                                                .params
-                                                .iter()
-                                                .all(|id| self.types.get(*id) == Some(&INT))
+                                Op::Apply(k, v, env) => {
+                                    let bound = env.map_or(0, |(_, n)| n);
+                                    env.is_none_or(|(id, n)| {
+                                        n > 0
+                                            && regs.contains(&id)
+                                            && self.types[id] & NOMINAL != Ty::EMPTY
+                                    }) && self.bodies.get(*k).is_some_and(|body| {
+                                        body.params.get(bound..).is_some_and(|args| {
+                                            matches!(args.len(), 1 | 2)
+                                                && args
+                                                    .iter()
+                                                    .all(|id| self.types.get(*id) == Some(&INT))
+                                        })
                                     }) && v.len() == 3
                                         && v.iter().all(|id| regs.contains(id))
                                 }

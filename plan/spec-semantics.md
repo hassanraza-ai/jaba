@@ -99,3 +99,12 @@ Use an ordered parameter list and one result type for a callable signature. `ک�
 Store, pass and return function values using ordinary ownership rules. A local assignment transfers an owned value. Use `نقل` to retain a second owner. A function parameter borrowed from the caller cannot be returned directly. A callable cannot cross a task boundary. The compiler treats all targets taken as values of the same signature as possible destinations of an indirect call. This can conservatively reject calls under a lock if any such target might block.
 
 A generated dispatcher uses compiler-assigned tags and normal verified calls. A missing tag traps. Function values do not expose native addresses and have no foreign ABI. Direct calls retain the original calling convention. Dynamic dispatch adds one stack frame and currently scans the matching target list.
+
+## Development extension · v0.7 closures
+
+The [closure example](../examples/closures.jaba) uses partial application. Evaluate explicit captures once from left to right. The resulting function takes the original trailing parameters in order and has the same result. Capturing all parameters produces a zero-argument function. The body is a named function, so the same ownership rules apply to its parameters. Implicit captures, anonymous bodies and mutable-reference captures are outside this version.
+
+- `نقل(x)` makes a separate copy at closure creation. `انتقال(x)` follows ordinary move rules, copying scalars and transferring owned values. A closure containing only owned or copied captures may be returned and stored.
+- `قرض(x)` creates a shared loan for an existing local. Bind the closure directly to a new immutable name. Call it locally or pass its name directly to a synchronous library algorithm. It cannot be returned, stored in another value, rebound, passed into an arbitrary user function or copied. Capture a copy of the source instead when the function must escape.
+- A conflicting write or move before the last invocation gives J3006. Reuse of a transferred owner gives J3001. Direct capture of task, guard, channel and lock values is unsupported. A function value cannot be a task argument.
+- The compiler records the target and captured values together. On each dispatch it supplies that environment before the explicit arguments. The native algorithm adapter retains the environment for the synchronous operation and drops retained values on success and failure. It has no global callback state.

@@ -47,3 +47,50 @@ fn indirect_guard_effects_are_checked_after_all_bodies() {
     assert_eq!(check(src), Err(3106));
     assert_eq!(check(&src.replace("تم_شه(x)", "وليکه(x)")), Ok(()));
 }
+
+const FIRST: &str = "کار_وکړه first(xs: لړۍ[ليک], i: پوره شمېره) -> ليک\n    نقل(xs[i])\n";
+const LOCAL: &str = "بدلېدونکی xs = [\"حسن\"]\nf = کار(first, قرض(xs))\n";
+
+#[test]
+fn borrowed_captures_are_scoped_to_their_last_call() {
+    for (body, want) in [
+        ("وليکه(f(0))\nورزيات_کړه(xs,\"a\")", Ok(())),
+        ("ورزيات_کړه(xs,\"a\")\nوليکه(f(0))", Err(3006)),
+        ("xs = [\"a\"]\nوليکه(f(0))", Err(3006)),
+        ("ys = xs\nوليکه(f(0))", Err(3006)),
+        ("بدلېدونکی edit = حواله(xs)\nوليکه(f(0))", Err(3006)),
+        ("g = f", Err(2055)),
+        ("g = نقل(f)", Err(2055)),
+        ("g = قرض(f)", Err(2055)),
+        ("values = [f]", Err(2055)),
+        ("که سم نو\n    xs = []\nوليکه(f(0))", Err(3006)),
+    ] {
+        assert_eq!(check(&format!("{FIRST}{LOCAL}{body}")), want, "{body}");
+    }
+}
+
+#[test]
+fn explicit_captures_and_escape() {
+    let hold = "کار_وکړه hold(names: لړۍ[ليک]) -> کار(پوره شمېره) -> ليک\n    ";
+    for (body, want) in [
+        ("کار(first, قرض(names))", Err(2055)),
+        ("f = کار(first, قرض(names))\n    f", Err(2055)),
+        ("کار(first, انتقال(names))", Err(3002)),
+        ("کار(first, نقل(names))", Ok(())),
+        ("کار(first, names)", Err(2054)),
+        ("کار(first, حواله(names))", Err(2054)),
+        ("کار(first, نقل(1))", Err(2003)),
+    ] {
+        assert_eq!(check(&format!("{FIRST}{hold}{body}")), want, "{body}");
+    }
+    assert_eq!(
+        check(&format!(
+            "{FIRST}xs = [\"x\"]\nf = کار(first,انتقال(xs))\nوليکه(xs[0])"
+        )),
+        Err(3001)
+    );
+    assert_eq!(
+        check(include_str!("../../../examples/closures.jaba")),
+        Ok(())
+    );
+}

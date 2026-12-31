@@ -100,3 +100,12 @@ functionType = "کار" "(" [ valueType { comma valueType } ] ")" "->" resultTyp
 ```
 
 A local name can be called using the ordinary argument syntax. Pass all arguments positionally when calling through a value. Use a standalone function name without parentheses to obtain its value. The contextual word `کار` in a type leaves existing identifiers with that spelling valid.
+
+## Development extension · v0.7 closures
+
+```text
+closure = "کار" "(" NAME comma capture { comma capture } ")"
+capture = "قرض" "(" NAME ")" | ( "نقل" | "انتقال" ) "(" expression ")"
+```
+
+The first name selects a standalone function. Each explicit capture fills one leading parameter. Call the resulting value with the remaining arguments. The form is contextual. A declared function or local named `کار` keeps its ordinary meaning.

@@ -210,7 +210,7 @@ fn guards(bodies: &[Body]) -> Res<()> {
                     suspends[i] = true;
                     pending.push(i)
                 }
-                if let Op::Call(k, _) | Op::Apply(k, _) = op {
+                if let Op::Call(k, _) | Op::Apply(k, _, _) = op {
                     incoming[*k].push(i)
                 }
             }
@@ -260,7 +260,7 @@ fn guards(bodies: &[Body]) -> Res<()> {
                     False(_, l) | Supplied(_, l) => work.push(labels[l]),
                     Set(_, op)
                         if direct(op)
-                            || matches!(op,Op::Call(k,_)|Op::Apply(k,_) if suspends[*k]) =>
+                            || matches!(op,Op::Call(k,_)|Op::Apply(k,_,_) if suspends[*k]) =>
                     {
                         return Err(err(*pos, 3106, "په تالا کښې انتظار نه شي کېدے")
                             .related(*p)

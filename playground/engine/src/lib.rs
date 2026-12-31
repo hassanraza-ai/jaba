@@ -221,7 +221,16 @@ impl Machine<'_> {
                 let args: Vec<_> = ids.iter().map(|i| s[i].clone()).collect();
                 self.builtin(name, &args, ty)?
             }
-            Op::Apply(k, ids) => self.apply(*k, &s[&ids[0]], &s[&ids[1]], &s[&ids[2]], depth)?,
+            Op::Apply(k, ids, env) => {
+                let prefix = match env {
+                    Some((id, n)) => match &s[id] {
+                        Record(_, fields) if fields.len() == *n => fields.as_ref(),
+                        _ => return Err(BUG),
+                    },
+                    None => &[],
+                };
+                self.apply(*k, &s[&ids[0]], &s[&ids[1]], &s[&ids[2]], prefix, depth)?
+            }
             _ => return Err(UNSUPPORTED),
         })
     }
@@ -319,9 +328,18 @@ impl Machine<'_> {
         id: &Value,
         items: &Value,
         param: &Value,
+        prefix: &[Value],
         depth: usize,
     ) -> Result<Value> {
         let op = ENTRIES[number(id)? as usize].op;
+        let args_with = |values: &[Value]| {
+            prefix
+                .iter()
+                .chain(values)
+                .cloned()
+                .map(Some)
+                .collect::<Vec<_>>()
+        };
         let Array(xs) = items else {
             return Err(UNSUPPORTED);
         };
@@ -348,7 +366,7 @@ impl Machine<'_> {
                             || (!b.is_empty()
                                 && self.call(
                                     k,
-                                    vec![Some(b[0].clone()), Some(a[0].clone())],
+                                    args_with(&[b[0].clone(), a[0].clone()]),
                                     depth + 1,
                                 )? == Bool(true));
                         let side = if right { &mut b } else { &mut a };
@@ -363,9 +381,9 @@ impl Machine<'_> {
         }
         for x in xs.iter().take(limit) {
             let args = if op == Fold {
-                vec![Some(acc.clone()), Some(x.clone())]
+                args_with(&[acc.clone(), x.clone()])
             } else {
-                vec![Some(x.clone())]
+                args_with(std::slice::from_ref(x))
             };
             let y = self.call(k, args, depth + 1)?;
             match op {

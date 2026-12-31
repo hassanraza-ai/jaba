@@ -28,3 +28,5 @@ S2 and S3 passed with [one shared session](../examples/roster/commands.txt) in [
 The v0.7 report now separates counting from printing. `حساب_راپور` returns the present, absent and ungraded counts followed by the mark sum. `راپور` unpacks all four once. The same native and browser session transcript still passes, including the no-marks branch.
 
 The v0.7 [register](../examples/roster/README.md) takes a typed grade predicate in its ordering function. `ترتيب` keeps all graded pupils, `لوړې` keeps marks of 80 or higher and `ټيټې` keeps marks below 80. These are example filters, with no assumption about a school's pass mark. The shared session checks equal marks, zero, missing and absent marks, and an empty filtered class.
+
+`لوړې،۹۰` now creates a filter with a captured threshold. The [shared commands](../examples/roster/commands.txt) exercise 90, 100 and 0 and reject 101 and −1. The [transcript](../examples/roster/session.txt) checks that the next report still averages 65.0. A filter changes the printed selection only.

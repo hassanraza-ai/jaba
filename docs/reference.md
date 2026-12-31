@@ -160,6 +160,30 @@ This prints `سم` and then `ناسم`. Writing `لوړې` selects the function.
 
 Calls through a value take all the arguments in order and borrow them. Assignment transfers the value. Write `بله = نقل(قاعده)` to keep both names. Use a direct call to select named arguments, omit default arguments or transfer ownership to a parameter.
 
+### Keep a value for the next call
+
+To make a filter with a configurable threshold, give the threshold to a two-argument function once. The result is a closure, a function that remembers the supplied value.
+
+```text
+کار_وکړه حد_پوره_دے(حد: پوره شمېره، نمرې: پوره شمېره) -> هو_نه
+    نمرې >= حد
+
+حد = ۹۰
+شرط = کار(حد_پوره_دے، قرض(حد))
+وليکه(شرط(۸۹))
+وليکه(شرط(۹۰))
+```
+
+The output is `ناسم` followed by `سم`. The closure remembers the first argument. Each call supplies the second. Capture more leading arguments by adding a capture for each one.
+
+| Capture | When to use it |
+| --- | --- |
+| `قرض(حد)` | Call locally or pass directly to a synchronous library algorithm. Keep the original unchanged until the last call. |
+| `نقل(حد)` | Store a copy so later changes to the original have no effect. You can return this closure. |
+| `انتقال(نوم)` | Give the closure ownership of a text value that you no longer need. You can return this closure too. |
+
+Use a fresh immutable name for a borrowing closure. If you want a filter that another Jaba function can store or use later, capture with `نقل` or `انتقال`. The current form uses a named function as its body.
+
 ## Outcomes and input in v0.2
 
 Use `نتيجه[T، E]` for successful data or an error. `نتيجه[T]` defaults to text errors. Use `امکان[T]` for values that may be missing. Supply the complete type on a declaration or return signature when constructing a failure or absence. For example, `x: امکان[ليک] = نشته`. Handle it in the same scope or pass it on.

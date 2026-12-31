@@ -6,6 +6,8 @@ use std::collections::BTreeSet;
 
 #[derive(Default)]
 pub(super) struct Functions {
+    // Local callback binding to each captured root and its loan marker.
+    pub(super) borrowed: BTreeMap<Id, Vec<(Id, Id)>>,
     targets: BTreeMap<Ty, BTreeSet<usize>>,
     indices: BTreeMap<(Ty, Option<usize>), usize>,
     pending: Vec<Dispatch>,
@@ -35,7 +37,13 @@ impl Lower<'_, '_> {
             .any(|s| s.locals.contains_key(name) || s.constants.contains_key(name))
     }
 
-    pub(super) fn function_value(&mut self, p: usize, k: usize, expected: Ty) -> Res<Id> {
+    pub(super) fn function_value(
+        &mut self,
+        p: usize,
+        k: usize,
+        expected: Ty,
+        captures: Vec<Id>,
+    ) -> Res<Id> {
         let sig = &self.w.sigs[k];
         let declared = sig.f.p;
         if let Some(param) = sig.f.params.iter().find(|a| a.owns) {
@@ -43,7 +51,7 @@ impl Lower<'_, '_> {
                 .related(param.p)
                 .hint("د قرض اخيستونکي کار نوم وليکه"));
         }
-        let mut slots = sig.args.clone();
+        let mut slots = sig.args[captures.len()..].to_vec();
         slots.push(sig.result);
         if self.w.types.callable(expected).is_some() {
             let want = self.w.types.arguments[&expected].clone();
@@ -88,11 +96,11 @@ impl Lower<'_, '_> {
             t
         };
         self.w.functions.targets.entry(ty).or_default().insert(k);
-        Ok(self.set(p, ty, Op::Record(k, vec![])))
+        Ok(self.set(p, ty, Op::Record(k, captures)))
     }
 
     pub(super) fn invoke(&mut self, p: usize, n: &str, args: &Args) -> Res<Id> {
-        let callee = self.expr(&E(p, X::Name(n.to_owned())), false)?;
+        let callee = self.callback(p, n)?;
         let ty = self.w.types.domain[callee];
         let (&result, params) = self
             .w
@@ -173,11 +181,23 @@ pub(super) fn finish(w: &mut World<'_>, bodies: &mut Vec<Body>) {
             let matched = l.set(p, BOOL, Op::Binary("==", tag, target));
             let next = l.label();
             l.emit(p, False(matched, next));
-            let args = &l.body.params[1..];
+            let env = l.body.params[0];
+            let arity = l.w.types.arguments[&d.signature].len() - 1;
+            let bound = l.w.sigs[k].args.len() - arity;
             let call = if d.library {
-                Op::Apply(k, args.to_vec())
+                Op::Apply(
+                    k,
+                    l.body.params[1..].to_vec(),
+                    (bound > 0).then_some((env, bound)),
+                )
             } else {
-                Op::Call(k, args.iter().copied().map(Some).collect())
+                let mut inputs = Vec::new();
+                for i in 0..bound {
+                    let ty = l.w.types.domain[l.w.sigs[k].args[i]];
+                    inputs.push(Some(l.field(p, env, i, ty)));
+                }
+                inputs.extend(l.body.params[1..].iter().copied().map(Some));
+                Op::Call(k, inputs)
             };
             l.emit(p, Set(result, call));
             l.emit(p, Return(result));
@@ -185,5 +205,131 @@ pub(super) fn finish(w: &mut World<'_>, bodies: &mut Vec<Body>) {
         }
         l.emit(p, Trap);
         bodies.push(l.body);
+    }
+}
+
+pub(super) fn escape(p: usize) -> Error {
+    err(p, 2055, "قرض لرونکے کار يوازې دلته چلولے شې").hint("د ساتلو دپاره نقل يا انتقال وکاروه")
+}
+
+impl Lower<'_, '_> {
+    pub(super) fn is_closure(&self, n: &str) -> bool {
+        n == "کار"
+            && !self.local_name(n)
+            && !self.w.names.contains_key(n)
+            && self.w.registry.lookup(n).is_none()
+    }
+
+    // Binding a prefix of a named function creates a closure. An explicitly
+    // borrowed environment can be created only by a fresh local binding.
+    pub(super) fn capture(
+        &mut self,
+        p: usize,
+        args: &Args,
+        expected: Ty,
+        mut loans: Option<&mut Vec<(Id, Id)>>,
+    ) -> Res<Id> {
+        let bad = || err(p, 2054, "د کار نوم او قيمتونه وليکه").hint("کار(f، قرض(x))");
+        let [(None, E(_, X::Name(name))), values @ ..] = args.as_slice() else {
+            return Err(bad());
+        };
+        if self.local_name(name) || values.is_empty() {
+            return Err(bad());
+        }
+        let k = *self.w.names.get(name).ok_or_else(bad)?;
+        if values.len() > self.w.sigs[k].args.len() {
+            return Err(bad());
+        }
+        let mut fields = Vec::with_capacity(values.len());
+        for (i, (label, e)) in values.iter().enumerate() {
+            let X::Call(mode, items) = &e.1 else {
+                return Err(bad());
+            };
+            let [(None, x)] = items.as_slice() else {
+                return Err(bad());
+            };
+            if label.is_some()
+                || self.local_name(mode)
+                || self.w.names.contains_key(mode)
+                || self.w.registry.lookup(mode).is_some()
+            {
+                return Err(bad());
+            }
+            let slot = self.w.sigs[k].args[i];
+            let want = self.w.types.domain[slot];
+            let field = match mode.as_str() {
+                "قرض" => {
+                    let loans = loans.as_deref_mut().ok_or_else(|| escape(e.0))?;
+                    let X::Name(n) = &x.1 else {
+                        return Err(bad());
+                    };
+                    let b = self
+                        .scopes
+                        .iter()
+                        .rev()
+                        .find_map(|scope| {
+                            if scope.constants.contains_key(n) {
+                                Some(None)
+                            } else {
+                                scope.locals.get(n).map(Some)
+                            }
+                        })
+                        .flatten()
+                        .cloned()
+                        .ok_or_else(bad)?;
+                    if b.root.is_some() {
+                        return Err(bad());
+                    }
+                    let value = self.expr_as(x, false, want)?;
+                    let alias = self.reg(x.0, want);
+                    self.same(alias, b.id, x.0)?;
+                    self.emit(
+                        x.0,
+                        Loan {
+                            root: b.id,
+                            alias,
+                            exclusive: false,
+                        },
+                    );
+                    loans.push((b.id, alias));
+                    value
+                }
+                "انتقال" => self.expr_as(x, true, want)?,
+                "نقل" => self.expr(e, true)?,
+                _ => return Err(bad()),
+            };
+            self.same(slot, field, x.0)?;
+            let ty = self.w.types.domain[field];
+            if !ty.is_concrete() || matches!(ty, UNIT | TASK | GUARD | LOCK | CHANNEL) {
+                return Err(bad());
+            }
+            fields.push(field);
+        }
+        self.function_value(p, k, expected, fields)
+    }
+
+    // A loan is used at each invocation, including a synchronous catalog
+    // callback. Ordinary value reads cannot make that environment escape.
+    pub(super) fn callback(&mut self, p: usize, n: &str) -> Res<Id> {
+        for scope in self.scopes.iter().rev() {
+            if scope.constants.contains_key(n) {
+                break;
+            }
+            if let Some(b) = scope.locals.get(n) {
+                let id = b.id;
+                let Some(loans) = self.w.functions.borrowed.get(&id).cloned() else {
+                    break;
+                };
+                if let Some(ix) = &mut self.w.index {
+                    ix.locals.entry(id).or_default().push((p, n.to_owned()));
+                }
+                for (root, alias) in loans {
+                    self.held.push(root);
+                    self.emit(p, Through(alias));
+                }
+                return Ok(self.set(p, self.w.types.domain[id], Op::Read(id, false)));
+            }
+        }
+        self.expr(&E(p, X::Name(n.to_owned())), false)
     }
 }

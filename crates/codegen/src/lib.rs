@@ -81,7 +81,14 @@ fn op(
                 matches!(x, Op::Format(_)) as i32
             )
         }
-        Op::Apply(k, args) => format!(
+        Op::Apply(k, args, Some((env, n))) => format!(
+            "jb_apply_bound(f{k},{},{},{},{},{n})",
+            r(args[0]),
+            r(args[1]),
+            r(args[2]),
+            r(*env)
+        ),
+        Op::Apply(k, args, None) => format!(
             "jb_apply(f{k},{},{},{})",
             r(args[0]),
             r(args[1]),

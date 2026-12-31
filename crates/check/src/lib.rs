@@ -482,6 +482,9 @@ impl<'w, 'a> Lower<'w, 'a> {
                                 .related(self.w.types.at[b.id]));
                         }
                         let root = b.root.unwrap_or(b.id);
+                        if self.w.functions.borrowed.contains_key(&root) {
+                            return Err(callable::escape(p).related(self.w.types.at[root]));
+                        }
                         if take && (b.borrowed || self.held.contains(&root)) {
                             self.protect(b.id, p)
                         }
@@ -497,7 +500,7 @@ impl<'w, 'a> Lower<'w, 'a> {
                     }
                 }
                 if let Some(&target) = self.w.names.get(n) {
-                    return self.function_value(p, target, expected);
+                    return self.function_value(p, target, expected, vec![]);
                 }
                 let length = n.chars().count();
                 let near: Vec<_> = self
@@ -647,7 +650,9 @@ impl<'w, 'a> Lower<'w, 'a> {
             X::Specialize(_, _, _) => return Err(err(p, 2045, "عمومي کار نشته")),
             X::Call(n, args) => {
                 let h = self.held.len();
-                let r = if self.local_name(n) {
+                let r = if self.is_closure(n) {
+                    self.capture(p, args, expected, None)?
+                } else if self.local_name(n) {
                     self.invoke(p, n, args)?
                 } else {
                     self.call(p, n, args, None, expected)?
@@ -931,6 +936,22 @@ impl<'w, 'a> Lower<'w, 'a> {
                     let source = self.expr(expr, true)?;
                     self.unpack(pattern, source)?;
                 }
+                St::Bind(n, k, t, E(at, X::Call(fun, args)))
+                    if self.is_closure(fun)
+                        && args.iter().skip(1).any(|(_, e)| self.is_reference(e)) =>
+                {
+                    if !k.is_empty() || self.local_name(n) {
+                        return Err(callable::escape(*at));
+                    }
+                    let want = self.w.registry.annotation(p, t.as_deref(), VALUE)?;
+                    let mut loans = vec![];
+                    let value = self.capture(*at, args, want, Some(&mut loans))?;
+                    self.req(value, want, p)?;
+                    let id = self.reg(p, self.w.types.domain[value]);
+                    self.bind(p, n, id, false, true)?;
+                    self.assign(p, id, value)?;
+                    self.w.functions.borrowed.insert(id, loans);
+                }
                 St::Bind(n, k, t, e) if self.is_reference(e) => {
                     self.reference(p, n, k, t.as_deref(), e)?;
                 }
@@ -1165,6 +1186,9 @@ impl Lower<'_, '_> {
             return Err(
                 err(*pos, 3104, "د تالا ساتونکے په قرض مه اخله").related(self.w.types.at[b.id])
             );
+        }
+        if self.w.functions.borrowed.contains_key(&b.id) {
+            return Err(callable::escape(*pos).related(self.w.types.at[b.id]));
         }
         if b.root.is_some() || k == "ټاکلے" || n == name {
             return Err(invalid());

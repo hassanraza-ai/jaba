@@ -1,5 +1,6 @@
 //! Higher-order algorithms call a checked Jaba function synchronously. Every
-//! argument and return value crossing this private boundary is a scalar.
+//! algorithm argument and result is a scalar. A bound callback also has a
+//! borrowed prefix retained in the caller frame throughout the operation.
 use super::*;
 use crate::input::outcome;
 use crate::standard::{ints, list};
@@ -7,9 +8,15 @@ use Data::{Array, Int};
 use jaba_catalog::{ENTRIES, Operation::*};
 type Callback = extern "C" fn(*mut V) -> V;
 type Checked<T> = Result<T, V>;
-fn apply(f: Callback, x: i64, y: i64, boolean: bool) -> Checked<i64> {
-    let mut args = [put(Int(x)), put(Int(y))];
-    let v = f(args.as_mut_ptr());
+struct Invocation<'a> {
+    function: Callback,
+    slots: &'a mut [V],
+}
+fn apply(f: &mut Invocation<'_>, x: i64, y: i64, boolean: bool) -> Checked<i64> {
+    let start = f.slots.len() - 2;
+    f.slots[start] = put(Int(x));
+    f.slots[start + 1] = put(Int(y));
+    let v = (f.function)(f.slots.as_mut_ptr());
     if v.tag == 6 {
         return Err(v);
     }
@@ -20,7 +27,7 @@ fn apply(f: Callback, x: i64, y: i64, boolean: bool) -> Checked<i64> {
     Ok(v.n)
 }
 // A bounded stable merge works even if a user comparator is inconsistent.
-fn ordered(f: Callback, mut v: Vec<i64>) -> Checked<Vec<i64>> {
+fn ordered(f: &mut Invocation<'_>, mut v: Vec<i64>) -> Checked<Vec<i64>> {
     let mut scratch = v.clone();
     let mut width = 1;
     while width < v.len() {
@@ -39,7 +46,7 @@ fn ordered(f: Callback, mut v: Vec<i64>) -> Checked<Vec<i64>> {
     }
     Ok(v)
 }
-fn run(f: Callback, id: V, items: V, param: V) -> Checked<V> {
+fn run(f: &mut Invocation<'_>, id: V, items: V, param: V) -> Checked<V> {
     let Some(spec) = ENTRIES.get(id.n as usize) else {
         return Err(fault(9));
     };
@@ -110,5 +117,43 @@ fn run(f: Callback, id: V, items: V, param: V) -> Checked<V> {
 }
 #[unsafe(no_mangle)]
 pub extern "C" fn jb_apply(f: Callback, id: V, items: V, param: V) -> V {
-    run(f, id, items, param).unwrap_or_else(|v| v)
+    let mut call = Invocation {
+        function: f,
+        slots: &mut [EMPTY; 2],
+    };
+    run(&mut call, id, items, param).unwrap_or_else(|v| v)
+}
+
+/// Keep the environment alive for the entire synchronous operation, including
+/// nested calls. Never hold a heap borrow while calling generated code.
+#[unsafe(no_mangle)]
+pub extern "C" fn jb_apply_bound(
+    f: Callback,
+    id: V,
+    items: V,
+    param: V,
+    env: V,
+    bound: usize,
+) -> V {
+    let Some(Data::Record(_, fields)) = read(env) else {
+        return fault(9);
+    };
+    if fields.len() != bound {
+        return fault(9);
+    }
+    let mut slots = Vec::new();
+    if slots.try_reserve_exact(bound + 2).is_err() {
+        return fault(7);
+    }
+    slots.extend(fields.iter().cloned().map(put));
+    slots.extend([EMPTY; 2]);
+    let mut call = Invocation {
+        function: f,
+        slots: &mut slots,
+    };
+    let result = run(&mut call, id, items, param).unwrap_or_else(|v| v);
+    for value in &slots[..bound] {
+        jb_drop(*value);
+    }
+    result
 }

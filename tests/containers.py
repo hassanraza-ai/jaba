@@ -96,10 +96,24 @@ plain("لړۍ.جوړې(xs,[11,12])[3]",12)
 plain("لړۍ.نښلوه(xs,xs)[4]",1)
 plain("لړۍ.ډلې([2,2,3,1,1])[1]",2)
 branch("لړۍ.واخله(xs,100)",4,"اوږدوالے(v)")
-program.append("""twice = double
+program.append("""کار_وکړه minimum(cut: پوره شمېره, x: پوره شمېره) -> هو_نه
+    x >= cut
+کار_وکړه bump(xs: لړۍ[پوره شمېره], x: پوره شمېره) -> پوره شمېره
+    x + xs[0]
+کار_وکړه sum_with(xs: لړۍ[پوره شمېره], x: پوره شمېره, y: پوره شمېره) -> پوره شمېره
+    x + y + xs[0]
+threshold = 3
+higher = کار(minimum,قرض(threshold))
+steps = [2]
+raise_by = کار(bump,نقل(steps))
+plus = کار(sum_with,انتقال(steps))
+twice = double
 accept = even
 combine = add
 before = by_key""")
+plain("مجموعه(لړۍ.چاڼ(xs,higher))",7)
+plain("لړۍ.واړوه(xs,raise_by)[3]",6)
+plain("لړۍ.راټول_کړه(xs,0,plus)",18)
 plain("لړۍ.واړوه(xs,twice)[3]",8)
 plain("مجموعه(لړۍ.چاڼ(xs,accept))",6)
 plain("لړۍ.راټول_کړه(xs,100,combine)",110)
@@ -177,4 +191,14 @@ with tempfile.TemporaryDirectory() as tmp:
     file.write_text("\n".join(program[:6])+"\ninv = reciprocal\nوليکه(لړۍ.واړوه([0],inv)[0])")
     failure=sp.run([cli,"wachalawa"],cwd=path,capture_output=True,text=True)
     assert failure.returncode==3 and "J5002" in failure.stderr,failure
-print(2*len(expected),"collection results, two lookup sessions,",len(invalid)+3,"rejections or faults and four memory checks passed")
+    file.write_text("""راوړه لړۍ
+کار_وکړه divide(xs: لړۍ[پوره شمېره], n: پوره شمېره) -> پوره شمېره
+    xs[0] / n
+values = [12]
+callback = کار(divide,انتقال(values))
+وليکه(لړۍ.واړوه([3,0,4],callback)[0])""")
+    for flags in ([],["--release"]):
+        sp.run([cli,"jor","kra","-o",exe,*flags],cwd=path,check=True,timeout=40)
+        failure=sp.run(["valgrind","--quiet","--leak-check=full","--errors-for-leak-kinds=definite,indirect,possible","--error-exitcode=99",exe],capture_output=True,text=True,timeout=40)
+        assert failure.returncode==3 and "J5002" in failure.stderr and failure.stdout=="",failure
+print(2*len(expected),"collection results, two lookup sessions,",len(invalid)+5,"rejections or faults and six memory checks passed")

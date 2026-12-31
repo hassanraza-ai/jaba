@@ -138,7 +138,7 @@ impl Lower<'_, '_> {
                     INT
                 };
                 if self.local_name(n) {
-                    let callback = self.expr(e, false)?;
+                    let callback = self.callback(e.0, n)?;
                     let (&ret, params) = self
                         .w
                         .types
@@ -169,7 +169,7 @@ impl Lower<'_, '_> {
                     inputs.push(self.lit(p, Lit::Unit))
                 }
                 let t = self.shape(p, spec.result)?;
-                return Ok(self.set(p, t, Op::Apply(k, inputs)));
+                return Ok(self.set(p, t, Op::Apply(k, inputs, None)));
             }
             let needed = self.shape(p, *ty)?;
             let v = self.expr_as(e, false, needed)?;
