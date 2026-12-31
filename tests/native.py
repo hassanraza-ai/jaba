@@ -4,6 +4,7 @@ import subprocess as sp
 import sys
 import os
 import tempfile
+import json
 
 cli = Path(sys.argv[1]).resolve()
 examples = Path(__file__).resolve().parents[1] / 'examples'
@@ -320,8 +321,9 @@ arr = [Status.Away, Status.Present("حسن")]
 """, "2\n1\nحسن"),
     ('جوړ_کړه Box\n    ښکاره text: ليک\nxs = [Box("حسن")]\nوليکه(xs[1].text)', 4),
 ])
+pairs = json.loads(Path(__file__).with_name("ownership.json").read_text())
+cases.extend((pair["valid"], pair["output"]) for pair in pairs)
 if sys.argv[1] == "--practice-cases":
-    import json
     print(json.dumps(cases, ensure_ascii=False))
     sys.exit(0)
 
@@ -329,6 +331,11 @@ memory_checks = 0
 with tempfile.TemporaryDirectory() as folder:
     path = Path(folder)/"د ژبې مثال.jaba"
     exe = path.with_suffix(".exe" if os.name=="nt" else "")
+    for pair in pairs:
+        path.write_bytes(pair["invalid"].encode("utf-8"))
+        bad = sp.run([cli,"wagora",path,"--diagnostics=machine"],capture_output=True,text=True,timeout=15)
+        assert bad.returncode==1 and json.loads(bad.stderr.splitlines()[0])["code"]==pair["code"],(pair["name"],bad)
+    print(len(pairs),"paired ownership rejections passed",flush=True)
     for i,(src,want) in enumerate(cases):
         path.write_bytes(src.encode("utf-8"))
         for flags in ([],["--release"]):

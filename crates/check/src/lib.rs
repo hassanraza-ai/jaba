@@ -368,11 +368,12 @@ fn lower<'a>(ast: &'a Ast, w: &mut World<'a>) -> Res<jaba_ir::Program> {
         bodies,
         entry,
     };
-    prog.verify()?;
+    // Prefer actionable source diagnostics to the IR safety backstop.
     for b in &prog.bodies {
         flow::moves(b, &prog.types)?;
         flow::loans(b, &prog.types)?
     }
+    prog.verify()?;
     Ok(prog)
 }
 impl<'w, 'a> Lower<'w, 'a> {

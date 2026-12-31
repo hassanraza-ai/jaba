@@ -4,6 +4,7 @@ use jaba_source::{Res, err};
 use std::collections::HashSet;
 pub type Id = usize;
 mod types;
+mod verify;
 pub use types::*;
 #[derive(Debug, Clone, PartialEq)]
 pub enum Lit {
@@ -91,67 +92,75 @@ impl Program {
         if self.entry.is_some_and(|i| i >= self.bodies.len()) {
             return Err(err(0, 9001, "ناسم پيل"));
         }
-        for b in &self.bodies {
-            let regs: HashSet<_> = b.regs.iter().copied().collect();
-            let labels: HashSet<_> = b
-                .code
-                .iter()
-                .filter_map(|(_, i)| {
-                    if let Inst::Label(l) = i {
-                        Some(l)
-                    } else {
-                        None
-                    }
-                })
-                .collect();
-            if regs
-                .iter()
-                .any(|i| !self.types.get(*i).is_some_and(|t| t.is_concrete()))
-                || !b.params.iter().all(|i| regs.contains(i))
-            {
+        let frames = self
+            .bodies
+            .iter()
+            .map(|b| verify::Frame::new(b, &self.types))
+            .collect::<Res<Vec<_>>>()?;
+        // Reuse one table across bodies. Global register ids may be sparse
+        // within a body, but the initializer only needs a bit per local slot.
+        let mut slots = vec![usize::MAX; self.types.len()];
+        for (b, frame) in self.bodies.iter().zip(frames.iter()) {
+            let labels = &frame.labels;
+            for (local, &id) in b.regs.iter().enumerate() {
+                if !self.types.get(id).is_some_and(|t| t.is_concrete()) {
+                    return Err(err(0, 9002, "ناسم قسم"));
+                }
+                if slots[id] != usize::MAX {
+                    return Err(err(0, 9003, "ناسم منځنی کوډ"));
+                }
+                slots[id] = local;
+            }
+            let member = |id: &Id| slots.get(*id).is_some_and(|&i| i != usize::MAX);
+            if !b.params.iter().all(member) || b.locals.iter().any(|(r, _)| !member(r)) {
                 return Err(err(0, 9002, "ناسم قسم"));
             }
             for (p, i) in &b.code {
                 let ok = match i {
                     Inst::Label(_) | Inst::Trap => true,
-                    Inst::Jump(l) => labels.contains(l),
+                    Inst::Jump(l) => labels.contains_key(l),
                     Inst::False(a, l) => {
-                        regs.contains(a) && self.types[*a] == BOOL && labels.contains(l)
+                        member(a) && self.types[*a] == BOOL && labels.contains_key(l)
                     }
-                    Inst::Supplied(a, l) => *a < b.params.len() && labels.contains(l),
+                    Inst::Supplied(a, l) => *a < b.params.len() && labels.contains_key(l),
                     Inst::Loan { root, alias, .. } => {
-                        regs.contains(root)
-                            && regs.contains(alias)
+                        member(root)
+                            && member(alias)
                             && root != alias
                             && self.types[*root] == self.types[*alias]
                     }
-                    Inst::Through(a) | Inst::Drop(a) | Inst::Return(a) => regs.contains(a),
+                    Inst::Through(a) | Inst::Drop(a) | Inst::Return(a) => member(a),
                     Inst::Set(a, op) => {
-                        regs.contains(a)
+                        member(a)
                             && match op {
                                 Op::Literal(x) => self.types[*a] == x.ty(),
-                                Op::Read(r, _) => {
-                                    regs.contains(r) && self.types[*a] == self.types[*r]
-                                }
-                                Op::Unary(_, r) => regs.contains(r),
+                                Op::Read(r, _) => member(r) && self.types[*a] == self.types[*r],
+                                Op::Unary(_, r) => member(r),
                                 Op::Index(x, y) => {
-                                    regs.contains(x)
-                                        && regs.contains(y)
+                                    member(x)
+                                        && member(y)
                                         && self.types[*y] == INT
                                         && self.types[*x].element() == self.types[*a]
                                 }
-                                Op::Binary(_, x, y) => regs.contains(x) && regs.contains(y),
+                                Op::Binary(_, x, y) => member(x) && member(y),
                                 Op::Call(k, v) | Op::Spawn(k, v) => {
                                     self.bodies.get(*k).is_some_and(|f| {
-                                        v.len() == f.params.len()
-                                            && v.iter().flatten().all(|r| regs.contains(r))
+                                        let spawn = matches!(op, Op::Spawn(..));
+                                        (!spawn || self.types[*a] == TASK)
+                                            && v.iter().flatten().all(member)
+                                            && frames[*k].accepts(
+                                                f,
+                                                v,
+                                                &self.types,
+                                                if spawn { INT } else { self.types[*a] },
+                                            )
                                     })
                                 }
                                 Op::Apply(k, v, env) => {
                                     let bound = env.map_or(0, |(_, n)| n);
                                     env.is_none_or(|(id, n)| {
                                         n > 0
-                                            && regs.contains(&id)
+                                            && member(&id)
                                             && self.types[id] & NOMINAL != Ty::EMPTY
                                     }) && self.bodies.get(*k).is_some_and(|body| {
                                         body.params.get(bound..).is_some_and(|args| {
@@ -161,32 +170,32 @@ impl Program {
                                                     .all(|id| self.types.get(*id) == Some(&INT))
                                         })
                                     }) && v.len() == 3
-                                        && v.iter().all(|id| regs.contains(id))
+                                        && v.iter().all(member)
                                 }
                                 Op::Foreign(f, args) => {
                                     args.len() == f.params.len()
-                                        && args.iter().all(|id| regs.contains(id))
+                                        && args.iter().all(member)
                                         && f.result.native_tag().is_some()
                                 }
                                 Op::Record(_, v) => {
-                                    self.types[*a] & NOMINAL != Ty::EMPTY
-                                        && v.iter().all(|r| regs.contains(r))
+                                    self.types[*a] & NOMINAL != Ty::EMPTY && v.iter().all(member)
                                 }
                                 Op::Array(v) => {
                                     let elem = self.types[*a].element();
                                     elem != Ty::EMPTY
-                                        && v.iter()
-                                            .all(|id| regs.contains(id) && self.types[*id] == elem)
+                                        && v.iter().all(|id| member(id) && self.types[*id] == elem)
                                 }
-                                Op::Builtin(_, v) | Op::Format(v) => {
-                                    v.iter().all(|r| regs.contains(r))
-                                }
+                                Op::Builtin(_, v) | Op::Format(v) => v.iter().all(member),
                             }
                     }
                 };
                 if !ok {
                     return Err(err(*p, 9003, "ناسم منځنی کوډ"));
                 }
+            }
+            frame.check(b, &self.types, &slots)?;
+            for &id in &b.regs {
+                slots[id] = usize::MAX;
             }
         }
         Ok(())
@@ -205,9 +214,11 @@ mod tests {
             types: vec![t, t.array(), INT, t],
             bodies: vec![Body {
                 regs: vec![0, 1, 2, 3],
+                params: vec![0, 2],
                 code: vec![
                     (10, Inst::Set(1, Op::Array(vec![0]))),
                     (20, Inst::Set(3, Op::Index(1, 2))),
+                    (30, Inst::Return(3)),
                 ],
                 ..Body::default()
             }],

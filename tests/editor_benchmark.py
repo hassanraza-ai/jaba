@@ -106,4 +106,7 @@ with tempfile.TemporaryDirectory(prefix="ژبه ") as tmp:
         subprocess.check_output([cli, "--version"], text=True).strip(),
     )
     for name, values in [("diagnostics", diag), ("completion", complete)]:
-        print(name, "p95 ms", round(sorted(values)[94], 2))
+        ordered = sorted(values)
+        print(name, "p50 ms", round(ordered[49], 2), "p95 ms", round(ordered[94], 2))
+    if "--samples" in sys.argv:
+        print(json.dumps({"diagnostics_ms": diag, "completion_ms": complete}))

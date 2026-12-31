@@ -1,6 +1,6 @@
 # Build and test
 
-Use Ubuntu 24.04 x86-64, rustup, Clang 18, build-essential, Python 3 with venv, GNU time, Valgrind, OpenSSL and the fonts-dejavu-core and fonts-noto-core packages. Run the following from the repository root. The first commands download pinned dependencies.
+Use Ubuntu 24.04 x86-64, rustup, Clang 18, build-essential, libasan8, libubsan1, Python 3 with venv, GNU time, Valgrind, OpenSSL and the fonts-dejavu-core and fonts-noto-core packages. Run the following from the repository root. The first commands download pinned dependencies.
 
 ```sh
 cargo fetch --locked

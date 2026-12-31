@@ -1,0 +1,58 @@
+[
+  {
+    "name": "branch join",
+    "valid": "x = \"حسن\"\nکه سم نو\n    y = نقل(x)\n    وليکه(y)\nوليکه(x)",
+    "invalid": "x = \"حسن\"\nکه سم نو\n    y = x\n    وليکه(y)\nوليکه(x)",
+    "output": "حسن\nحسن",
+    "code": "J3001"
+  },
+  {
+    "name": "loop back edge",
+    "valid": "بدلېدونکی x = \"الف\"\nد ۱ نه تر ۲ پورې\n    y = x\n    وليکه(y)\n    x = \"ب\"",
+    "invalid": "بدلېدونکی x = \"الف\"\nد ۱ نه تر ۲ پورې\n    y = x\n    وليکه(y)",
+    "output": "الف\nب",
+    "code": "J3001"
+  },
+  {
+    "name": "early return",
+    "valid": "کار_وکړه choose(مالک name: ليک، early: هو_نه) -> ليک\n    که early نو\n        local = name\n        واپس ورکړه local\n    name\nوليکه(choose(\"علي\"، سم))\nوليکه(choose(\"مريم\"، ناسم))",
+    "invalid": "کار_وکړه choose(مالک name: ليک، early: هو_نه) -> ليک\n    که early نو\n        local = name\n        واپس ورکړه name\n    name\nوليکه(choose(\"علي\"، سم))\nوليکه(choose(\"مريم\"، ناسم))",
+    "output": "علي\nمريم",
+    "code": "J3001"
+  },
+  {
+    "name": "fallible call",
+    "valid": "کار_وکړه parse(s: ليک) -> نتيجه[پوره شمېره]\n    x = شمېره_ولوله(s)\n    n = کوشش_وکړه(x)\n    کامياب(n)\nد هر value په [\"۲\"، \"a\"] کښې\n    وګوره parse(value)\n        کامياب(n)\n            وليکه(n)\n        غلطي(e)\n            وليکه(\"غلطي\")",
+    "invalid": "کار_وکړه parse(s: ليک) -> نتيجه[پوره شمېره]\n    x = شمېره_ولوله(s)\n    n = ۰\n    کامياب(n)\nد هر value په [\"۲\"، \"a\"] کښې\n    وګوره parse(value)\n        کامياب(n)\n            وليکه(n)\n        غلطي(e)\n            وليکه(\"غلطي\")",
+    "output": "2\nغلطي",
+    "code": "J2034"
+  },
+  {
+    "name": "nested return",
+    "valid": "کار_وکړه first(rows: لړۍ[لړۍ[ليک]]) -> ليک\n    نقل(rows[۰][۰])\nوليکه(first([[\"مريم\"]]))",
+    "invalid": "کار_وکړه first(rows: لړۍ[لړۍ[ليک]]) -> ليک\n    rows[۰][۰]\nوليکه(first([[\"مريم\"]]))",
+    "output": "مريم",
+    "code": "J3002"
+  },
+  {
+    "name": "last invocation",
+    "valid": "کار_وکړه read(names: لړۍ[ليک]، i: پوره شمېره) -> ليک\n    نقل(names[i])\nبدلېدونکی xs = [\"حسن\"]\nf = کار(read، قرض(xs))\nوليکه(f(۰))\nxs = [\"علي\"]\nوليکه(xs[۰])",
+    "invalid": "کار_وکړه read(names: لړۍ[ليک]، i: پوره شمېره) -> ليک\n    نقل(names[i])\nبدلېدونکی xs = [\"حسن\"]\nf = کار(read، قرض(xs))\nxs = [\"علي\"]\nوليکه(f(۰))\nوليکه(xs[۰])",
+    "output": "حسن\nعلي",
+    "code": "J3006"
+  },
+  {
+    "name": "closure escape",
+    "valid": "کار_وکړه read(names: لړۍ[ليک]، i: پوره شمېره) -> ليک\n    نقل(names[i])\nکار_وکړه hold(names: لړۍ[ليک]) -> کار(پوره شمېره) -> ليک\n    کار(read، نقل(names))\nf = hold([\"حسن\"])\nوليکه(f(۰))",
+    "invalid": "کار_وکړه read(names: لړۍ[ليک]، i: پوره شمېره) -> ليک\n    نقل(names[i])\nکار_وکړه hold(names: لړۍ[ليک]) -> کار(پوره شمېره) -> ليک\n    کار(read، قرض(names))\nf = hold([\"حسن\"])\nوليکه(f(۰))",
+    "output": "حسن",
+    "code": "J2055"
+  },
+  {
+    "name": "exclusive loan",
+    "valid": "بدلېدونکی x = ۲\nبدلېدونکی edit = حواله(x)\nedit = edit + ۱\nوليکه(x)",
+    "invalid": "بدلېدونکی x = ۲\nبدلېدونکی edit = حواله(x)\nوليکه(x)\nedit = edit + ۱",
+    "output": "3",
+    "code": "J3006"
+  }
+]

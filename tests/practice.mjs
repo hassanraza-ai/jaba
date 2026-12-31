@@ -45,6 +45,13 @@ for (const [i, [src, want]] of cases.entries()) {
 assert.equal(failed, 0);
 console.log(cases.length, "native language cases passed in WebAssembly");
 
+const pairs = JSON.parse(fs.readFileSync("tests/ownership.json", "utf8"));
+for (const { name, invalid, code } of pairs) {
+  const { error } = run(invalid);
+  assert.ok(error?.includes(code), JSON.stringify({ name, error, code }));
+}
+console.log(pairs.length, "paired ownership rejections passed in WebAssembly");
+
 // Use the same register session and expected report as the native project.
 const roster = (file) =>
   fs.readFileSync("examples/roster/" + file, "utf8").replaceAll("\r\n", "\n");
