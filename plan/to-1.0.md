@@ -25,7 +25,7 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 | --- | --- | --- | --- | --- |
 | [D9.2](v0.9.md) · host packages, desktop workflow, tests and instructions | Active | jaba-kit · 2026-12-31 13:15 | [Ubuntu, Windows and Apple Silicon passed](v0.9.md#development-package-evidence). [Intel Mac retest](https://github.com/hassanraza-ai/jaba/actions/runs/52964605602) running. | Inspect each installation and removal job, repair failures and record checksums. |
 | [D9.4](v0.9.md) · project creation in crates/project and crates/jaba, template fixtures and tests | Active | jaba-kit · 2026-12-31 13:15 | [42f32a9 retest](https://github.com/hassanraza-ai/jaba/actions/runs/52965029088) for normalized paths. | Check formatting, Clippy, independent release builds and desktop tests. |
-| [D9.5](v0.9.md) · runtime debug display, terminal and adapter preview fixtures | Active | jaba-kit · 2026-12-31 13:15 | Base 42f32a9. Terminal and adapter preview code and checks added. | Verify nested containers, limits and Unicode values. |
+| [D9.5](v0.9.md) · runtime debug display, checker record diagnostics, LSP assistance and tests | Active | jaba-kit · 2026-12-31 13:15 | [309b4f5 preview checks](https://github.com/hassanraza-ai/jaba/actions/runs/52965272180) running. | Verify previews. Test completion and safe rename of generic record fields, including ambiguous suggestions. |
 
 ## How to execute and record work
 
