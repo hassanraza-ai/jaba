@@ -1,0 +1,59 @@
+name: Desktop package checks
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/kits.yml', 'scripts/desktop_package.py', 'scripts/kit.py', 'scripts/notices.py', 'scripts/editor_doctor.py', 'tests/desktop_package.py', 'tests/kit.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - host: windows-2025
+            kit: windows-x86_64
+          - host: macos-15-intel
+            kit: macos-x86_64
+          - host: macos-15
+            kit: macos-aarch64
+    runs-on: ${{ matrix.host }}
+    timeout-minutes: 40
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Load MSVC and Windows SDK
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (!$vs) { throw "Missing Visual C++" }
+          $setup = Join-Path $vs 'Common7\Tools\VsDevCmd.bat'
+          cmd /c "`"$setup`" -no_logo -arch=x64 -host_arch=x64 && set" |
+            Where-Object { $_ -match '^(INCLUDE|LIB|LIBPATH|PATH|WindowsSdkDir|WindowsSDKVersion|VCToolsInstallDir)=' } |
+            Out-File -Encoding utf8 -Append $env:GITHUB_ENV
+      - name: Build host compiler and static runtime
+        shell: bash
+        run: |
+          clang --version
+          rustup toolchain install 1.88.0 --profile minimal
+          cargo fetch --locked
+          cargo build --release --workspace --locked --offline
+          cargo rustc --release -p jaba-runtime --locked --offline -- --print native-static-libs
+      - name: Build offline guide and test native installers
+        shell: bash
+        run: |
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            python -m venv .guide-env
+            py=.guide-env/Scripts/python.exe
+          else
+            python3 -m venv .guide-env
+            py=.guide-env/bin/python
+          fi
+          "$py" -m pip install -r docs-requirements.txt
+          "$py" -m mkdocs build --strict
+          "$py" tests/desktop_package.py "${{ matrix.kit }}"

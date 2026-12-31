@@ -1,0 +1,85 @@
+"""Exercise freshly built installers only on disposable GitHub-hosted runners."""
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import zipfile
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import kit
+from desktop_package import package, receipt
+
+
+def run(*args, **kwargs):
+    return subprocess.run(args, check=True, timeout=240, **kwargs)
+
+
+def smoke(root, home, expected):
+    kit.verify(root, expected)
+    env = dict(os.environ, PATH=str(root / "bin") + os.pathsep + os.environ["PATH"])
+    assert Path(shutil.which("jaba", path=env["PATH"])).resolve() == root / kit.CLI
+    run(sys.executable, root / "scripts/editor_doctor.py", "--compiler", root / kit.CLI,
+        "--native", env=env, cwd=home)
+    exe = home / ("hello.exe" if os.name == "nt" else "hello")
+    run(root / kit.CLI, "jor", "kra", root / "examples/salam.jaba", "-o", exe,
+        cwd=home, env=env)
+    result = run(exe, cwd=home, env=env, stdout=subprocess.PIPE)
+    assert result.stdout.decode().strip() == "سلام دنيا", result.stdout
+    exe.unlink()
+    kit.verify(root, expected)
+
+
+def test(work):
+    source = work / "kit"
+    out = work / "packages"
+    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    run(sys.executable, "scripts/notices.py", work / "notices")
+    kit.stage(source, Path("target/release"), work / "notices", revision)
+    expected = kit.digest(source / kit.MANIFEST)
+    info = kit.verify(source, expected)
+    print("Kit", info["id"], expected, "editor", info["editor_assets"], flush=True)
+    run(sys.executable, "tests/kit.py", source)
+    package(source, expected, out)
+    name = "jaba-" + info["id"]
+    for line in (out / "SHA256SUMS").read_text().splitlines():
+        checksum, filename = line.split("  ")
+        assert kit.digest(out / filename) == checksum
+    if kit.SYSTEM == "windows":
+        with zipfile.ZipFile(out / f"{name}.zip") as archive:
+            archive.extractall(work)
+        smoke(work / name, work, expected)
+        shutil.rmtree(work / name)
+        app = work / "Jaba نصب"
+        flags = ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"]
+        run(out / f"{name}-setup.exe", *flags, f"/DIR={app}")
+        smoke(app / "kit", work, expected)
+        run(app / "unins000.exe", *flags)
+        for _ in range(100):
+            if not app.exists():
+                break
+            time.sleep(0.1)
+        assert not app.exists()
+    else:
+        dest = Path("/opt") / name
+        if dest.exists() or dest.is_symlink() or subprocess.call(["pkgutil", "--pkg-info", receipt(info)]) == 0:
+            raise RuntimeError("Expected a clean runner")
+        run("sudo", "installer", "-pkg", out / f"{name}.pkg", "-target", "/")
+        run("pkgutil", "--pkg-info", receipt(info))
+        smoke(dest, work, expected)
+        # Only remove this revision's newly verified payload on the runner.
+        run("sudo", "rm", "-r", str(dest))
+        run("sudo", "pkgutil", "--forget", receipt(info))
+        assert not dest.exists()
+    print("Verified desktop installation, native greeting and removal", info["id"])
+
+
+if __name__ == "__main__":
+    if os.environ.get("RUNNER_ENVIRONMENT") != "github-hosted" or os.environ.get("GITHUB_ACTIONS") != "true":
+        sys.exit("Use a disposable GitHub-hosted runner")
+    if kit.HOST != sys.argv[1]:
+        sys.exit(f"Expected {sys.argv[1]}, found {kit.HOST}")
+    with tempfile.TemporaryDirectory(prefix="Jaba ژبه ") as tmp:
+        test(Path(tmp).resolve())

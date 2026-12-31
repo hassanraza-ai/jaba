@@ -293,3 +293,18 @@ The test runs a native greeting from both formats and purges the Debian package 
 Choose one format on a test machine with the same prerequisites. For the archive, unpack with `tar -xzf jaba-*.tar.gz` in an empty directory containing just the selected archive. For the Debian package, run `sudo apt install ./jaba-dev-kit_*.deb` from the verified output directory. Use only one development Debian package at a time. Revision hashes do not encode upgrade order.
 
 Set `KIT` to the absolute extracted directory or the installed `/opt/jaba-0.9.0-dev.<revision>-linux-x86_64` directory. In a new shell run `export PATH="$KIT/bin:$PATH"`, then `python3 "$KIT/scripts/editor_doctor.py" --native`. Copy projects to a writable folder before editing. Close the shell and remove only the extracted kit, or run `sudo apt purge jaba-dev-kit` for the Debian installation. Neither package replaces the published v0.6.0 archive.
+
+### Windows and macOS development packages
+
+Build each unsigned candidate on the intended host using the desktop source prerequisites above, Python 3.11+, a strict offline guide and a freshly staged kit. On Windows add Inno Setup 6 with ISCC on PATH. On macOS use the native developer tools with pkgbuild and lipo. From the checkout run the following with the original manifest digest in place of DIGEST.
+
+```text
+python scripts/desktop_package.py dist/kit dist/desktop --sha256 DIGEST
+```
+
+Use your Python 3 interpreter. Compare the file digest against the build record using Get-FileHash on Windows or shasum -a 256 on macOS. Use only your own trusted local builds. The packages are unsigned and these steps do not establish trust in downloads.
+
+- Windows x64. Extract the ZIP into an empty folder or run the per-user setup EXE, which places the kit in the chosen application's `kit` folder. Add the kit's `bin` directory to PATH for the current x64 developer prompt. To remove, close the prompt and use the installed uninstaller or delete only the extracted copy.
+- Intel or Apple Silicon macOS. Select the native package for this machine. Use Installer to install under `/opt/jaba-0.9.0-dev.<revision>-macos-<architecture>`. Administrator access is needed. Add that directory's `bin` subfolder to PATH in a temporary shell. Close that shell to stop using the kit. To uninstall, check the manifest, preserve any user files, remove only that kit directory as administrator and forget the matching receipt with `sudo pkgutil --forget io.github.hassanraza-ai.jaba.dev.<revision>`. The revision here is the first twelve characters of the source SHA. Forgetting a receipt alone does not remove files.
+
+Keep personal projects outside the kit. Run the native doctor from the installed scripts directory before using the compiler. The disposable host checks cover a generated local installer, not a signed download or an upgrade.
