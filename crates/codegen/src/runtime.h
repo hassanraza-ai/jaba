@@ -67,7 +67,17 @@ static void show_trace(void){
     }
 }
 static V move_out(V *s){V v=*s; *s=ZERO; return v;}
-static void replace(V *slot,V v){jb_drop(*slot); *slot=v;}
+// Only heap handles require a new slot or a release. Guard by the live
+// tag even when a static register type is known (partial paths and faults).
+#ifdef JB_FAST_SLOTS
+static inline int owns_slot(V v){return v.tag==4 || v.tag==5 || v.tag==7;}
+static inline void slot_drop(V v){if(owns_slot(v))jb_drop(v);}
+static inline V slot_copy(V v){return owns_slot(v)?jb_copy(v):v;}
+#else
+#define slot_drop jb_drop
+#define slot_copy jb_copy
+#endif
+static void replace(V *slot,V v){slot_drop(*slot); *slot=v;}
 static V calc(char op,int64_t a,int64_t b){
     int64_t n;
     switch(op){

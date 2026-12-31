@@ -240,3 +240,9 @@ Use the separate [window example](reference.md#optional-windows-and-audio-device
 The desktop matrix passed on Windows Server 2025 x64 and macOS 15 Intel. Install the pinned Rust toolchain and Python 3.10 or newer for the Python checks. On macOS use Apple Clang from the developer tools. On Windows use the Rust MSVC target and LLVM Clang in the x64 Visual Studio developer prompt with the Windows SDK loaded. Run `cargo build --workspace --release --locked`. Keep the static runtime next to the compiler. The Windows files are `jaba.exe` and `jaba_runtime.lib`. The macOS files are `jaba` and `libjaba_runtime.a`.
 
 Windows builds append `.exe` to executable paths that lack it. Shared library bundles use `jaba.dll` and its import library on Windows, `libjaba.dylib` on macOS and `libjaba.so` on Linux. Recompile a bundle on its target platform. The Linux archive and optional Linux GTK and SDL helpers have separate checks.
+
+## Inspect slot ownership on Ubuntu
+
+Run `scripts/slots.sh` from the repository root with the native build prerequisites above. It builds a temporary matching compiler and runtime pair using the optional `slot-metrics` feature, restores the ordinary workspace build and compares a synthetic 256-pupil report and a bounds fault. Use `scripts/slots.sh --samples /tmp/school.json` to collect 30 timings per mode after three warmups. Choose a new output path.
+
+Set `JABA_NO_SLOT_OPT=1` when compiling for the original slot handling. The interactive debugger always uses it. Only the instrumented runtime reports counters when an executable runs with `JABA_SLOT_METRICS=1`. Its standard error summarizes the main thread's slot allocations, releases, copy and drop calls, explicit deep copies, peak simultaneously live slots and the highest reference count observed when storing shared data. These counts describe runtime slots. Operating system memory is measured separately using GNU time on the ordinary executable.

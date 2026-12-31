@@ -34,3 +34,6 @@ rusqlite={version="0.37",features=["bundled","limits","hooks","extra_check"]}
 libloading = "0.8"
 [lib]
 crate-type=["staticlib","rlib"]
+
+[features]
+slot-metrics = []

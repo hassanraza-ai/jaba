@@ -34,6 +34,8 @@ mod formats;
 mod graphics;
 mod input;
 mod library;
+#[cfg(feature = "slot-metrics")]
+mod metrics;
 #[cfg(not(target_arch = "wasm32"))]
 mod network;
 mod numeric;
@@ -131,6 +133,8 @@ fn put(value: Data) -> V {
                 Data::Record(..) => 7,
                 _ => 5,
             };
+            #[cfg(feature = "slot-metrics")]
+            metrics::allocation(&value, h.values.len() - h.free.len() + 1);
             let id = if let Some(i) = h.free.pop() {
                 h.values[i] = Some(value);
                 i
@@ -155,16 +159,22 @@ mod native_exports {
     }
 }
 pub fn jb_drop(v: V) {
+    #[cfg(feature = "slot-metrics")]
+    metrics::drop_call();
     if matches!(v.tag, 4 | 5 | 7) {
         HEAP.with_borrow_mut(|h| {
             let id = v.n as usize;
             if h.values.get_mut(id).and_then(Option::take).is_some() {
+                #[cfg(feature = "slot-metrics")]
+                metrics::release();
                 h.free.push(id)
             }
         })
     }
 }
 pub fn jb_copy(v: V) -> V {
+    #[cfg(feature = "slot-metrics")]
+    metrics::copy();
     if v.tag < 4 {
         v
     } else {
@@ -174,7 +184,10 @@ pub fn jb_copy(v: V) -> V {
 #[cfg(not(target_arch = "wasm32"))]
 #[unsafe(no_mangle)]
 pub extern "C" fn jb_live() -> usize {
-    HEAP.with_borrow(|h| h.values.len() - h.free.len())
+    let live = HEAP.with_borrow(|h| h.values.len() - h.free.len());
+    #[cfg(feature = "slot-metrics")]
+    metrics::report(live);
+    live
 }
 /// # Safety
 /// The generated caller passes a non-null address of a live byte array
@@ -347,5 +360,7 @@ impl Data {
 #[cfg(not(target_arch = "wasm32"))]
 #[unsafe(no_mangle)]
 pub extern "C" fn jb_duplicate(v: V) -> V {
+    #[cfg(feature = "slot-metrics")]
+    metrics::duplicate();
     read(v).map_or(fault(9), |x| put(x.duplicate()))
 }

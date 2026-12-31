@@ -44,3 +44,19 @@ diff -u session.txt actual.txt
 ```
 
 The same command file and [expected output](session.txt) run against both native modes and the browser engine. The packaged v0.6 compiler and previously deployed website are versioned separately.
+
+## Try a group of corrections
+
+Use `پيل` before changing several records. The register keeps a snapshot in memory. Lookups, reports and sorting show your proposed changes. Use `لغوه` to restore every original entry, including absences, zeros and duplicate names. Use `منل` to accept the current list as the starting point for the next group. Starting again during an open group leaves its snapshot intact. An invalid command changes nothing.
+
+For example, try these lines in a new session.
+
+```text
+پيل
+نمرې،۱،۹۹
+لټون،۱
+لغوه
+لټون،۱
+```
+
+The first lookup shows 99. The second shows 0. Outside a group, each valid command still takes effect immediately. Leaving the application ends the in-memory session. These commands do not save anything on disk.

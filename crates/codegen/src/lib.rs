@@ -10,6 +10,7 @@ use std::{
 };
 mod bridge;
 mod link;
+mod slots;
 pub use bridge::build_library;
 fn bytes(v: &[u8]) -> String {
     let mut s = String::from("(const unsigned char[]){");
@@ -43,7 +44,7 @@ fn op(
             if *m && ty & OWNED != Ty::EMPTY {
                 format!("move_out(&{})", r(*a))
             } else {
-                format!("jb_copy({})", r(*a))
+                format!("slot_copy({})", r(*a))
             }
         }
         Op::Unary("!", a) => format!("BOOL(!{}.n)", r(*a)),
@@ -145,7 +146,7 @@ pub fn executable_source(
         .entry
         .ok_or_else(|| io::Error::other("شروع يا يوه چلېدونکې کرښه وليکه"))?;
     let mut s = translation_unit(pr, files, debug)?;
-    writeln!(s,"int main(void){{V result=f{entry}(NULL);if(result.tag==6 && result.n>=1000 && result.n<=1255)return (int)result.n-1000;if(result.tag==6){{fprintf(stderr,\"%s:%d:%d J500%d غلطي — %s\\n\",fault_file ? fault_file : file0,fault_line,fault_col,(int)result.n,message(result.n));show_trace();return 3;}}jb_drop(result);return jb_live()?4:0;}}").unwrap();
+    writeln!(s,"int main(void){{V result=f{entry}(NULL);if(result.tag==6)(void)jb_live();if(result.tag==6 && result.n>=1000 && result.n<=1255)return (int)result.n-1000;if(result.tag==6){{fprintf(stderr,\"%s:%d:%d J500%d غلطي — %s\\n\",fault_file ? fault_file : file0,fault_line,fault_col,(int)result.n,message(result.n));show_trace();return 3;}}jb_drop(result);return jb_live()?4:0;}}").unwrap();
     Ok(s)
 }
 fn translation_unit(
@@ -154,7 +155,12 @@ fn translation_unit(
     debug: bool,
 ) -> io::Result<String> {
     pr.verify().map_err(|e| io::Error::other(e.msg))?;
-    let mut s = include_str!("runtime.h").to_string();
+    let optimize = !debug && std::env::var_os("JABA_NO_SLOT_OPT").is_none();
+    let mut s = String::new();
+    if optimize {
+        s.push_str("#define JB_FAST_SLOTS 1\n");
+    }
+    s.push_str(include_str!("runtime.h"));
     let mut positions: HashMap<_, _> = pr
         .bodies
         .iter()
@@ -245,7 +251,7 @@ fn translation_unit(
         }
         let mut seen = std::collections::HashSet::new();
         for (idx, &a) in b.params.iter().enumerate() {
-            writeln!(s, "if(args[{idx}].tag>=0){}=jb_copy(args[{idx}]);", r(a)).unwrap()
+            writeln!(s, "if(args[{idx}].tag>=0){}=slot_copy(args[{idx}]);", r(a)).unwrap()
         }
         let mut points = b.statements.iter().peekable();
         if debug {
@@ -264,7 +270,15 @@ fn translation_unit(
             }
             s.push_str("};\n");
         }
+        let forward = if optimize {
+            slots::forward(b, &pr.types)
+        } else {
+            HashMap::new()
+        };
         for (pc, (p, inst)) in b.code.iter().enumerate() {
+            if forward.contains_key(&(pc + 1)) {
+                continue;
+            }
             if debug {
                 while let Some(&(_, at)) = points.next_if(|&&(i, _)| i == pc) {
                     let (line, _, file) = positions[&at];
@@ -273,13 +287,35 @@ fn translation_unit(
             }
             let st = match inst {
                 Set(dst, x) => {
+                    // A borrowed read can transfer this frame's handle when
+                    // the very next instruction returns the copy or clears
+                    // its source. No intervening label, probe or other use.
+                    let moved;
+                    let x = if optimize
+                        && let Op::Read(src, false) = x
+                        && src != dst
+                        && pr.types[*src] & OWNED != Ty::EMPTY
+                        && b.code.get(pc + 1).is_some_and(|(_, next)| {
+                            matches!(next,Return(r) if r == dst)
+                                || matches!(next, Drop(r) if r == src)
+                        }) {
+                        moved = Op::Read(*src, true);
+                        &moved
+                    } else {
+                        x
+                    };
                     let v = r(*dst);
+                    let direct = forward.get(&pc);
+                    let operand = |id| match direct {
+                        Some(&(tmp, src)) if tmp == id => r(src),
+                        _ => r(id),
+                    };
                     let (l, c, file) = positions.get(p).copied().unwrap_or((1, 1, 0));
                     format!(
                         "replace(&{v},{}); if({v}.tag==6){{note_fault(file{file},{l},{c});out={v};goto cleanup;}}",
                         op(
                             x,
-                            &r,
+                            &operand,
                             &mut s,
                             &literals,
                             pr.types[*dst],
@@ -306,7 +342,7 @@ fn translation_unit(
         }
         writeln!(
             s,
-            "cleanup: for(size_t i={n};i>0;i--)jb_drop(r[i-1]);free(r);{}--depth;return out;}}",
+            "cleanup: for(size_t i={n};i>0;i--)slot_drop(r[i-1]);free(r);{}--depth;return out;}}",
             if parent { "jb_group_end(group);" } else { "" }
         )
         .unwrap()
