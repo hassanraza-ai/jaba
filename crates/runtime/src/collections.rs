@@ -24,7 +24,7 @@ impl Key {
             _ => Err(BAD.into()),
         }
     }
-    fn data(&self) -> Data {
+    pub(super) fn data(&self) -> Data {
         match self {
             Self::Int(n) => Data::Int(*n),
             Self::Decimal(n) => Data::Decimal(*n),

@@ -1,4 +1,5 @@
 """Clean terminal workflow including source-level debugging without an IDE."""
+import json
 import os
 from pathlib import Path
 import shutil
@@ -63,3 +64,42 @@ with tempfile.TemporaryDirectory() as tmp:
     p=run("palatana",data="b حساب.jaba:8\nc\np a\nclear\nc\n")
     assert "a = 16" in p.stderr and p.stdout=="18\n20\n",p
     print("Steps, inspection, early quit and imported breakpoints passed")
+
+    source = root / "preview.jaba"
+    source.write_text("""راوړه قاموس
+راوړه ټولګه
+جوړ_کړه زده_کوونکے
+    ښکاره نوم: ليک
+    ښکاره نمرې: لړۍ[پوره شمېره]
+
+student = زده_کوونکے("مريم"، [0، 18])
+marks: قاموس[ليک، پوره شمېره] = قاموس.وساته(قاموس.نوے(), "عمر", 8)
+empty: ټولګه[ليک] = ټولګه.نوے()
+names = ټولګه.ورزيات_کړه(empty, "حسن")
+items = [1,2,3,4,5,6,7,8,9]
+longtext = "LONG_TEXT"
+وليکه(اوږدوالے(items))
+وليکه(student.نوم)
+وليکه(اوږدوالے(قاموس.کيلۍ(marks)))
+وليکه(اوږدوالے(ټولګه.ارزښتونه(names)))
+وليکه(اوږدوالے(longtext))
+""".replace("LONG_TEXT", "ژ" * 800), encoding="utf-8")
+    line = source.read_text().splitlines().index("وليکه(اوږدوالے(items))") + 1
+    commands = f"b {line}\nc\np student\np marks\np names\np items\np longtext\nc\n"
+    terminal = run("palatana", source, data=commands)
+    for part in ("مريم", "[0, 18]", "عمر", "حسن", "7, 8, …]", "ژ"*511+"…"):
+        assert part in terminal.stderr, (part, terminal)
+    env["JABA_DEBUG_PROTOCOL"] = "1"
+    commands = [{"command": "continue", "breaks": [[str(source), line]]},
+                {"command": "continue", "breaks": []}]
+    adapter = run("palatana", source, data="".join(json.dumps(c)+"\n" for c in commands))
+    frames = [json.loads(s[6:]) for s in adapter.stderr.splitlines() if s.startswith("@jaba ")]
+    assert [f["reason"] for f in frames] == ["entry", "breakpoint"], frames
+    values = frames[1]["frames"][-1]["locals"]
+    assert values["marks"] == 'قاموس {"عمر": 8}', values
+    assert values["names"] == 'ټولګه {"حسن"}', values
+    assert '"مريم", [0, 18]' in values["student"], values
+    assert values["items"] == "[1, 2, 3, 4, 5, 6, 7, 8, …]", values
+    assert values["longtext"] == "ژ"*511+"…", values
+    assert terminal.stdout == adapter.stdout
+    print("Bounded record, dictionary, set, list and Unicode previews passed")

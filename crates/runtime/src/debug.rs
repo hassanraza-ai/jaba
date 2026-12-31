@@ -32,6 +32,75 @@ fn show(d: Data) -> String {
         value => value.render(),
     }
 }
+// The debugger needs a preview even for nested or shared containers.
+// Limit traversal before rendering. Truncating only the finished string
+// would still visit every element and copy unbounded text.
+fn preview(data: &Data) -> String {
+    fn clipped(text: &str, limit: usize) -> String {
+        let mut chars = text.chars();
+        let mut value: String = chars.by_ref().take(limit).collect();
+        if chars.next().is_some() {
+            value.pop();
+            value.push('…');
+        }
+        value
+    }
+    fn visit(data: &Data, depth: usize, left: &mut usize) -> String {
+        if depth > 4 || *left == 0 {
+            return "…".into();
+        }
+        *left -= 1;
+        let mut items = Vec::new();
+        let next = depth + 1;
+        let (open, close, count) = match data {
+            Data::Text(text) => {
+                let value = clipped(text, if depth == 0 { 512 } else { 64 });
+                return if depth == 0 {
+                    value
+                } else {
+                    format!("{value:?}")
+                };
+            }
+            Data::Resource(_) => return "وسيله".into(),
+            Data::Array(values) => {
+                for value in values.iter().take(8) {
+                    items.push(visit(value, next, left));
+                }
+                ("[", "]", values.len())
+            }
+            Data::Record(tag, fields) => {
+                for value in fields.iter().take(8) {
+                    items.push(visit(value, next, left));
+                }
+                if fields.len() > items.len() {
+                    items.push("…".into());
+                }
+                return format!("جوړښت {tag} ({})", items.join(", "));
+            }
+            Data::Set(keys) => {
+                for key in keys.iter().take(8) {
+                    items.push(visit(&key.data(), next, left));
+                }
+                ("ټولګه {", "}", keys.len())
+            }
+            Data::Dictionary(values) => {
+                for (key, value) in values.iter().take(8) {
+                    let k = visit(&key.data(), next, left);
+                    let v = visit(value, next, left);
+                    items.push(format!("{k}: {v}"));
+                }
+                ("قاموس {", "}", values.len())
+            }
+            other => return other.render(),
+        };
+        if count > items.len() {
+            items.push("…".into());
+        }
+        format!("{open}{}{close}", items.join(", "))
+    }
+    clipped(&visit(data, 0, &mut 48), 512)
+}
+
 impl Debugger {
     fn command(
         &mut self,
@@ -79,7 +148,7 @@ impl Debugger {
                 "clear" | "لرې" => self.breaks.clear(),
                 "p" | "وښيه" => {
                     if let Some(data) = lookup(arg) {
-                        let value = show(data);
+                        let value = preview(&data);
                         let safe: String = value
                             .chars()
                             .take(512)
@@ -147,9 +216,8 @@ pub unsafe extern "C" fn jb_debug(
                             )
                         };
                         if let Some(value) = data {
-                            vars.entry(name.to_string()).or_insert_with(|| {
-                                show(value).chars().take(512).collect::<String>()
-                            });
+                            vars.entry(name.to_string())
+                                .or_insert_with(|| preview(&value));
                         }
                     }
                     serde_json::json!(vars)
