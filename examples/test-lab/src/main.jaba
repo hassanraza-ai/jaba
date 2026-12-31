@@ -1,0 +1,6 @@
+راوړه scores
+
+کار_وکړه mark(id: پوره شمېره) -> پوره شمېره
+    id * ۶
+
+وليکه(scores.total(mark))

@@ -81,4 +81,17 @@ with tempfile.TemporaryDirectory() as tmp:
     dest.write_text("user page")
     run("sanaduna",status=2)
     assert dest.read_text()=="user page"
+with tempfile.TemporaryDirectory(prefix="ازموينه ") as tmp:
+    project = Path(tmp) / "test lab"
+    shutil.copytree(Path(__file__).resolve().parents[1] / "examples/test-lab", project)
+    run("taza_ka", "--offline")
+    flags = ["--locked", "--offline"]
+    assert run("wachalawa", *flags).stdout == "18\n"
+    assert run("wazmoya", *flags, "--repeat", "2").stdout.count(" — سم") == 6
+    assert run("wazmoya", *flags, "--release", "--filter", "mock", "--bench").stdout.endswith(" ns\n")
+    mock = project / "tests/mock.jaba"
+    mock.write_text(mock.read_text().replace("شمېره(20", "شمېره(19"))
+    failure = run("wazmoya", *flags, "--filter", "mock", status=1).stderr
+    assert "تمه «19»" in failure and "«20»" in failure and "mock.jaba:" in failure, failure
+    assert "files.jaba" in run("wazmoya", *flags, "--filter", "files").stdout
 print(checks,"tooling checks passed")
