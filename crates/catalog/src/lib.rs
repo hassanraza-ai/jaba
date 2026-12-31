@@ -207,6 +207,7 @@ catalog! {
     ByteSlice "UTF8" "برخه_واخله" "barkha_wakhla" [Text,Int,Int] Checked(&Text);
     ScalarSlice "ليک" "د_حرفونو_برخه" "da_harfoono_barkha" [Text,Int,Int] Checked(&Text);
     FileReplace "فايل" "بدل_کړه" "badal_ka" [Text,Text] Checked(&Int);
+    FileChunk "فايل" "برخه_واخله" "barkha_wakhla" [Text,Int,Int] Checked(&Text);
 }
 pub fn spelling(t: Shape) -> String {
     match t {

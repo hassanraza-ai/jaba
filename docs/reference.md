@@ -489,3 +489,9 @@ Use this operation for an application-owned file. It creates a new file with tem
 ```
 
 Run in a new writable project with the development compiler. The example writes a two-digit score and prints 3 because the first digit occupies two UTF-8 bytes.
+
+### Read large UTF-8 files in bounded pieces
+
+For a stable regular file on a native host, call `فايل.برخه_واخله(path, byte_offset, byte_limit)` · barkha_wakhla. The checked result contains text. Start at zero. Choose a limit of 4 to 1,048,576 bytes. At the end of each call, advance by `UTF8.اوږدوالے(piece)`. Empty text marks EOF. An offset inside a character, invalid text, a truncated final character or an offset beyond EOF returns an error.
+
+For example, the first four-byte request on `1۲🙂۳` returns `1۲`. Resume at byte 3 to get the emoji. The next offset is 7. Each call reopens the file. Changes between calls can invalidate offsets. A complete Unicode scalar can still be part of a larger grapheme or line. Preserve that context when splitting records. Browser practice has no access to host files.

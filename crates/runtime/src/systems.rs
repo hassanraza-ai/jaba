@@ -85,11 +85,38 @@ fn replace_file(
     Ok(())
 }
 
+fn chunk(path: &Path, offset: i64, limit: i64) -> io::Result<Data> {
+    if offset < 0 || !(4..=1_048_576).contains(&limit) || !path.is_file() {
+        return Err(io::Error::other(RANGE));
+    }
+    let mut file = fs::File::open(path)?;
+    let length = file.metadata()?.len();
+    let start = offset as u64;
+    if start > length {
+        return Err(io::Error::other(RANGE));
+    }
+    file.seek(io::SeekFrom::Start(start))?;
+    let mut bytes = Vec::new();
+    file.take(limit as u64).read_to_end(&mut bytes)?;
+    let more = bytes.len() == limit as usize && start + (bytes.len() as u64) < length;
+    let text = match std::str::from_utf8(&bytes) {
+        Ok(text) => text,
+        Err(e) if more && e.error_len().is_none() => {
+            // Leave the partial scalar for the next read. A four-byte
+            // minimum means a valid nonempty chunk always makes progress.
+            std::str::from_utf8(&bytes[..e.valid_up_to()]).map_err(io::Error::other)?
+        }
+        Err(e) => return Err(io::Error::other(e)),
+    };
+    Ok(string(text))
+}
+
 fn files(op: Operation, p: &Path, tail: &[Data]) -> io::Result<Data> {
     match (op, tail) {
         (FileRead, []) => String::from_utf8(bounded(fs::File::open(p)?, LIMIT)?)
             .map(string)
             .map_err(io::Error::other),
+        (FileChunk, [Int(start), Int(limit)]) => chunk(p, *start, *limit),
         (FileReplace, [Text(s)]) => {
             if s.len() > LIMIT {
                 return Err(io::Error::other(RANGE));
@@ -276,7 +303,7 @@ pub(super) fn execute(op: Operation, args: &[Data]) -> Answer {
     match (op, args) {
         (
             FileRead | FileWrite | FileAppend | FileSize | FileList | FileTemp | FileWatch
-            | Directory | FileRemove | PathRoot | FileReplace,
+            | Directory | FileRemove | PathRoot | FileReplace | FileChunk,
             [Text(s), rest @ ..],
         ) => files(op, Path::new(s.as_ref()), rest).map_err(|e| format!("«{s}» — {e}")),
         (PathJoin, [Text(a), Text(b)]) => path_text(&Path::new(a.as_ref()).join(b.as_ref())),

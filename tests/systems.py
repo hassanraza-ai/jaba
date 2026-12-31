@@ -4,6 +4,19 @@ import subprocess as sp
 
 for mode in ([], ["--release"]):
     t = Cases("فايل لار نظام TOML اختيارونه ليک")
+    large = t.root / "large"
+    offset = 17 * 1024 * 1024
+    with large.open("wb") as stream:
+        stream.seek(offset)
+        stream.write("1۲🙂۳".encode())
+    (t.root / "bad").write_bytes(b"abc\xf0")
+    t.add(f'فايل.برخه_واخله("large",{offset},4)', "1۲")
+    t.add(f'فايل.برخه_واخله("large",{offset+3},4)', "🙂")
+    t.add(f'فايل.برخه_واخله("large",{offset+7},4)', "۳")
+    t.add(f'فايل.برخه_واخله("large",{offset+9},4)', "0", 'اوږدوالے(x)')
+    for start, limit in [(offset+2,4), (offset+10,4), (-1,4), (0,3), (0,1048577)]:
+        t.add(f'فايل.برخه_واخله("large",{start},{limit})', "سم", fail='ليک.پيل(e,"«large»")')
+    t.add('فايل.برخه_واخله("bad",0,4)', "سم", fail='ليک.پيل(e,"«bad»")')
     saved = t.root / "نمرې.txt"
     link = t.root / "link"
     link.symlink_to(saved)
