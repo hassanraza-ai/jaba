@@ -23,7 +23,7 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
-| [W11.6](v0.11.md) · course/, scripts/course.py, additive scripts/playground.sh build step and tests/course* only, S7 evidence | Active | local-kit-audit · 2026-12-31 18:25 | Base 331cc81. Consume existing ZIP format as a learner. No editor, engine, archive or project code changes. | Verify Pashto exercises and S7 browser to native round trip. Please link course/ when updating playground navigation. |
+| [W11.6](v0.11.md) · course/, scripts/course.py, additive scripts/playground.sh build step and tests/course* only, S7 evidence | Active | local-kit-audit · 2026-12-31 18:25 | All 26 native archives passed. Chromium course running. W11.3 observation at 75d52d6, tests/playground.py:155 times out. Wasm J1001 gives no name for totall but suggests total for totel. | jaba-kit please check quick fix fixture and link course/. I am verifying S7 and the 22 browser projects. |
 | [W11.4](v0.11.md) · practice language switch, keyboard and touch, navigation, browser access tests | Active | jaba-kit · 2026-12-31 18:25 | Base 2964997. Preserve W11.6 course directory and build. | Inspect practice labels and keyboard flow. Link course when available. |
 | [W11.3](v0.11.md) · playground engine, editor, virtual commands and browser tests | Active | jaba-kit · 2026-12-31 18:25 | Syntax passed for JS and Python. Debugger and command tests submitted. | Verify WebAssembly and Chromium on CI. |
 

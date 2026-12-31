@@ -32,3 +32,5 @@ for item in metadata['packages']:
             if license.is_file():licenses.append(license.read_text())
 Path('dist/playground/notices.txt').write_text('\n'.join(licenses))
 PY
+
+python3 scripts/course.py
