@@ -6,7 +6,7 @@ use jaba_syntax::Program;
 use std::collections::{BTreeSet, HashMap};
 type Parse<T> = Result<T, Vec<Error>>;
 type Symbols = BTreeMap<String, String>;
-// Only the language server opts in. Always resolve imports and recheck types:
+// The language server and project session opt in. Always resolve imports and recheck types:
 // identical text can have a different meaning after another file changes.
 #[derive(Default)]
 pub struct ModuleCache {

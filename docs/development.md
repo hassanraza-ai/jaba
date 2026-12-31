@@ -246,3 +246,18 @@ Windows builds append `.exe` to executable paths that lack it. Shared library bu
 Run `scripts/slots.sh` from the repository root with the native build prerequisites above. It builds a temporary matching compiler and runtime pair using the optional `slot-metrics` feature, restores the ordinary workspace build and compares a synthetic 256-pupil report and a bounds fault. Use `scripts/slots.sh --samples /tmp/school.json` to collect 30 timings per mode after three warmups. Choose a new output path.
 
 Set `JABA_NO_SLOT_OPT=1` when compiling for the original slot handling. The interactive debugger always uses it. Only the instrumented runtime reports counters when an executable runs with `JABA_SLOT_METRICS=1`. Its standard error summarizes the main thread's slot allocations, releases, copy and drop calls, explicit deep copies, peak simultaneously live slots and the highest reference count observed when storing shared data. These counts describe runtime slots. Operating system memory is measured separately using GNU time on the ordinary executable.
+
+## Repeat checks and builds in one project
+
+From a project containing `jaba.toml`, run `jaba jor kra --session`. Enter one request per line. This experimental mode is available in development builds.
+
+| Request | Operation |
+| --- | --- |
+| `وګوره` or `wagora` | Resolve, parse and check the project. |
+| `جوړ کړه` or `jor kra` | Check and build the normal project executable. |
+| `جوړ کړه --release` or `jor kra --release` | Build it with optimization. |
+| `بس` or `bas` | End the session. EOF also exits. |
+
+Add ` --locked` at the end of a check or build to require an up-to-date lock. Dependencies are resolved offline. A request never runs the resulting program. Each check or build prints one line of JSON. `ok` reports success. Look for `diagnostics` or `error` on failure. `reuse_check` means an identical resolved program was previously checked. `reuse_build` is null for checks and true only for a verified executable reused from this session. Try the same build twice, edit a module, then build again.
+
+Only the most recent successful result is retained in memory. The module cache reuses unchanged text and linked tokens. An edit invalidates whole-program type checking. Use separate processes for different projects. Restart after replacing tools, system headers, SDKs or linker inputs. This prototype assumes a stable host toolchain during a session. Ordinary one-shot builds remain the reference. Preserve any locally edited executable under another name before rebuilding.

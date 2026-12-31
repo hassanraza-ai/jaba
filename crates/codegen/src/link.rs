@@ -1,7 +1,7 @@
 //! Select the host driver, archive and linker policy together. Never pass
 //! user-supplied paths via a shell or a comma-separated linker option.
 use super::*;
-const CC: &str = if cfg!(target_os = "linux") {
+pub(super) const CC: &str = if cfg!(target_os = "linux") {
     "clang-18"
 } else {
     "clang"
@@ -19,7 +19,7 @@ pub(super) const LIB: &str = if cfg!(target_env = "msvc") {
     "libjaba.so"
 };
 
-fn archive() -> io::Result<PathBuf> {
+pub(super) fn archive() -> io::Result<PathBuf> {
     let exe = std::env::current_exe()?;
     let dir = exe.parent().unwrap();
     [dir.join(RUNTIME), dir.join("../lib").join(RUNTIME)]

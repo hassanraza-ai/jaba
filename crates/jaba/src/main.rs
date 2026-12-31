@@ -1,6 +1,7 @@
 mod migrate;
 mod repl;
 mod server;
+mod session;
 mod tooling;
 use jaba_source::{Error, err};
 use std::{
@@ -30,6 +31,7 @@ const HELP: &str = "Jaba · ژبه
 وليکه       jaba walika salam.jaba
 وګوره       jaba wagora salam.jaba
 جوړ کړه     jaba jor kra salam.jaba [-o app] [--release] [--library]
+جوړ کړه     jaba jor kra --session
 وچلوه      jaba wachalawa salam.jaba [--release] [-- ...]
 --diagnostics=normal|beginner|expert|machine
 --version";
@@ -115,6 +117,9 @@ fn cli() -> io::Result<i32> {
         "وليکه" | "walika" => "input",
         _ => return Err(io::Error::other(HELP)),
     };
+    if action == "build" && args.as_slice() == ["--session"] {
+        return session::run();
+    }
     let mut file = None;
     let mut mode = "normal".to_owned();
     let mut out = None;

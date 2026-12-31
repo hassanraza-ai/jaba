@@ -10,8 +10,10 @@ use std::{
 };
 mod bridge;
 mod link;
+mod session;
 mod slots;
 pub use bridge::build_library;
+pub use session::BuildSession;
 fn bytes(v: &[u8]) -> String {
     let mut s = String::from("(const unsigned char[]){");
     for b in v {

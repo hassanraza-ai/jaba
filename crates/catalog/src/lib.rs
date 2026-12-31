@@ -261,7 +261,7 @@ mod tests {
     }
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Foreign {
     pub python: Option<String>,
     pub timeout_ms: u32,
