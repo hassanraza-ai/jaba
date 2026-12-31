@@ -57,8 +57,9 @@ def package(source, expected, destination):
         if kit.SYSTEM == "windows":
             windows(root, work, out, name)
         else:
-            subprocess.run(["lipo", "-verify_arch", "arm64" if kit.ARCH == "aarch64" else "x86_64",
-                            root / kit.CLI], check=True)
+            arch = "arm64" if kit.ARCH == "aarch64" else "x86_64"
+            for binary in (kit.CLI, kit.RUNTIME):
+                subprocess.run(["lipo", root / binary, "-verify_arch", arch], check=True)
             subprocess.run(["pkgbuild", "--root", root, "--identifier", receipt(info),
                             "--version", "0.9.0", "--install-location", "/opt/" + name,
                             "--ownership", "recommended", out / f"{name}.pkg"], check=True)
