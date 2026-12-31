@@ -1,0 +1,26 @@
+راوړه نظام
+راوړه فايل
+
+کار_وکړه run() -> نتيجه[ليک]
+    args = کوشش_وکړه(نظام.ارزښتونه())
+    که اوږدوالے(args) == ۲ نو
+        که args[۱] == "migrate" يا args[۱] == "report" نو
+            واپس ورکړه چلوه(args[۰]، args[۱]، "")
+    که اوږدوالے(args) == ۳ نو
+        که args[۱] == "insert" نو
+            data = کوشش_وکړه(فايل.ولوله(args[۲]))
+            واپس ورکړه چلوه(args[۰]، "insert"، data)
+        که args[۱] == "find" نو
+            واپس ورکړه چلوه(args[۰]، "find"، args[۲])
+    غلطي("sqlite | postgres | mysql — migrate | insert FILE | report | find NAME")
+
+وګوره run()
+    کامياب(output)
+        وليکه(output)
+    غلطي(reason)
+        وليکه(reason)
+        وګوره نظام.وتل(۱)
+            کامياب(ok)
+                وليکه(ok)
+            غلطي(problem)
+                وليکه(problem)

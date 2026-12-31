@@ -1,0 +1,34 @@
+name: Optional database adapters
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'examples/databases/**'
+      - 'examples/roster/storage/expected.json'
+      - 'tests/databases.py'
+      - '.github/workflows/databases.yml'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build the unmodified native toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-18 libpq5 python3-venv
+          cargo build --release --locked --workspace
+      - name: Check the standard-library adapter without server drivers
+        run: python3 tests/databases.py target/release/jaba
+      - name: Exercise disposable servers
+        run: |
+          python3 -m venv "$RUNNER_TEMP/drivers"
+          export PATH="$RUNNER_TEMP/drivers/bin:$PATH"
+          python3 -m pip install -r examples/databases/requirements.txt
+          python3 -m pip list
+          python3 tests/databases.py target/release/jaba --containers
