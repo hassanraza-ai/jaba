@@ -13,8 +13,8 @@ These are proposed development milestones. The published version remains v0.6.0.
 | [v0.7](v0.7.md) | Developed on main | Use structured collections, functions and clearer errors to build the [register](school-application.md) |
 | [v0.8](v0.8.md) | Developed on main | Test ownership, concurrency and runtime boundaries and measure native costs |
 | [v0.9](v0.9.md) | D9.1–D9.5 and D9.7 developed, D9.6 license pending | Install, update, debug, test, package and roll back on declared platforms |
-| [v0.10](v0.10.md) | B10.2, B10.4 and B10.7 developed, B10.5 physical pending, others in progress | Deliver tested libraries and optional packages used by complete applications |
-| [v0.11](v0.11.md) | Planned | Take a learner from a blank browser file to a portable native project |
+| [v0.10](v0.10.md) | B10.2, B10.4, B10.6–7 developed, B10.5 physical pending, others in progress | Deliver tested libraries and optional packages used by complete applications |
+| [v0.11](v0.11.md) | W11.1 in progress | Take a learner from a blank browser file to a portable native project |
 | [v1.0](v1.0.md) | Planned | Freeze documented behavior after compatibility, reliability and release review |
 
 ## Live claims and handoffs
@@ -23,8 +23,8 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
-| [B10.8](v0.10.md) · local index, examples/package-client, packages tests and guide | Active | jaba-kit · 2026-12-31 14:10 | Base 4a559a3. Existing lock and archive fixtures. | Verify withdrawal, conflict recovery and two dependent libraries offline. |
-| [B10.6](v0.10.md) · examples/ledger, spreadsheet and scheduler checks and workflow | Active | jaba-kit · 2026-12-31 14:10 | [Ledger tests](https://github.com/hassanraza-ai/jaba/actions/runs/52972031480) at e826a3b. | Reconcile round-trip totals and verify zone and cancellation handling. |
+| [W11.1](v0.11.md) · catalog matrix, practice engine, shared fixtures and browser checks | Active | jaba-kit · 2026-12-31 14:10 | Base b791666. Native packages and HTTP tests running separately. | Compare diagnostics and deterministic operations across both engines. |
+| [B10.8](v0.10.md) · local index, examples/package-client, packages tests and guide | Active | jaba-kit · 2026-12-31 14:10 | [Client CI](https://github.com/hassanraza-ai/jaba/actions/runs/52972369797) at b791666. | Verify withdrawal, conflict recovery and two dependent libraries offline. |
 | [B10.3](v0.10.md) · HTTP routes, web runtime, catalog, reference and loopback tests | Active | jaba-kit · 2026-12-31 14:10 | J3002 in the response list at cf84c0e. Applied an explicit copy. | [Rerun](https://github.com/hassanraza-ai/jaba/actions/runs/52971900680) at 4a559a3. |
 | [B10.1](v0.10.md) · catalog, file I/O, dates, text, reference and tests | Active | jaba-kit · 2026-12-31 14:10 | [Bounded reads](https://github.com/hassanraza-ai/jaba/actions/runs/52968102393) passed. [Browser calendar](https://github.com/hassanraza-ai/jaba/actions/runs/52969363639) passed. | [Guide passed](https://github.com/hassanraza-ai/jaba/actions/runs/52970658166). Confirm final link checks after B10.3. |
 
