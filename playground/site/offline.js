@@ -55,7 +55,12 @@ async function settled(worker, final) {
   });
 }
 async function inspect(reg) {
-  await settled(reg?.installing, ["installed", "activating", "activated"]);
+  // A first installation also enters "installed" briefly. Without a prior
+  // active worker it will activate on its own, so never offer Apply there.
+  const incoming = reg?.installing || reg?.waiting;
+  if (incoming) {
+    await settled(incoming, reg.active ? ["installed", "activating", "activated"] : ["activated"]);
+  }
   if (reg?.waiting) return report("pending", await send(reg.waiting, "version"));
   if (!reg?.active) return report("empty");
   await settled(reg.active, ["activated"]);

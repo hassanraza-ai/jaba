@@ -73,6 +73,8 @@ with TemporaryDirectory() as root, sync_playwright() as pw:
     status("empty")
     page.click("#updateCache")
     status("ready")
+    expect(page.locator("#applyCache")).to_be_hidden()
+    assert page.evaluate("!!navigator.serviceWorker.controller")
     expect(state).to_contain_text(old[:12])
     page.keyboard.press("Escape")
     context.set_offline(True)
