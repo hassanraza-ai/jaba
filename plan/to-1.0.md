@@ -15,7 +15,7 @@ These are proposed development milestones. The published version remains v0.6.0.
 | [v0.9](v0.9.md) | D9.1–D9.5 and D9.7 developed, D9.6 license pending | Install, update, debug, test, package and roll back on declared platforms |
 | [v0.10](v0.10.md) | B10.1–4 and B10.6–8 developed, B10.5 physical checks pending | Deliver tested libraries and optional packages used by complete applications |
 | [v0.11](v0.11.md) | Automated checks passed, real-device and human review pending | Take a learner from a blank browser file to a portable native project |
-| [v1.0](v1.0.md) | [Candidate review ready](release-review.md). [Local replay passed, runner comparison differs](candidate.md#comparing-the-runner-record). Publication on hold for independent review and owner decisions | Freeze documented behavior after compatibility, reliability and release review |
+| [v1.0](v1.0.md) | [Candidate review ready](release-review.md). [Local and CI replays passed separately. Hosts differ](candidate.md#relocated-clean-runner). Publication on hold for independent review and owner decisions | Freeze documented behavior after compatibility, reliability and release review |
 
 ## Live claims and handoffs
 
@@ -23,7 +23,6 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
-| [S1.0.6](v1.0.md) · .github/workflows/path-replay.yml and runner replay evidence | Active | jaba-kit · 2026-12-31 18:55 | Base 3032e8f. Local GCC differs. Keep both records and the hold decision. | Test the pinned runner reference from two changed paths on a fresh Ubuntu worker. |
 
 ## How to execute and record work
 
