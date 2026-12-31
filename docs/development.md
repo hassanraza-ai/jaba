@@ -308,3 +308,23 @@ Use your Python 3 interpreter. Compare the file digest against the build record 
 - Intel or Apple Silicon macOS. Select the native package for this machine. Use Installer to install under `/opt/jaba-0.9.0-dev.<revision>-macos-<architecture>`. Administrator access is needed. Add that directory's `bin` subfolder to PATH in a temporary shell. Close that shell to stop using the kit. To uninstall, check the manifest, preserve any user files, remove only that kit directory as administrator and forget the matching receipt with `sudo pkgutil --forget io.github.hassanraza-ai.jaba.dev.<revision>`. The revision here is the first twelve characters of the source SHA. Forgetting a receipt alone does not remove files.
 
 Keep personal projects outside the kit. Run the native doctor from the installed scripts directory before using the compiler. The disposable host checks cover a generated local installer, not a signed download or an upgrade.
+
+### Keep several development kits offline
+
+Use Python 3.11+ from the checkout. Keep your existing compiler and personal projects outside the private store (default `~/.jaba-kits`). Use `--store PATH` before the command to choose another private local directory. Start with a staged or unpacked kit built for your host and a manifest digest from a trusted build record. Replace the uppercase placeholders below.
+
+```text
+python3 scripts/kit_manager.py install FIRST_KIT --sha256 FIRST_MANIFEST_SHA
+python3 scripts/kit_manager.py current
+python3 scripts/kit_manager.py update SECOND_KIT --sha256 SECOND_MANIFEST_SHA
+python3 scripts/kit_manager.py list
+python3 scripts/kit_manager.py rollback
+python3 scripts/kit_manager.py select FIRST_ID
+python3 scripts/kit_manager.py uninstall SECOND_ID
+```
+
+Run the absolute compiler path printed by `current`, or set that path in your editor. Selection does not rewrite PATH, editor settings or project files. The first install selects its kit. Later installs add a version without changing the selection. Update adds and selects the new kit. Rollback swaps the latest two selections. To uninstall the selected kit when others remain, select another first. The manager refuses to remove a kit containing extra files or changed contents.
+
+The manager verifies a private copy before replacing the selection file. After a failed update, check `current` and retry with the same trusted source and digest. A completed but unselected copy can be reused. A hard stop may leave temporary files. Check them before removing them manually. Do not edit the store while a command is running.
+
+For the original v0.6 archive, keep its runtime and executable together outside the store. Follow the v0.6 project-copy procedure above and switch back using the original absolute path. On Ubuntu 24.04, run `python3 tests/kit_manager.py dist/kit PATH_TO_ORIGINAL_ARCHIVE` for the offline rehearsal. The old archive has no development manifest and is never imported as a new kit.
