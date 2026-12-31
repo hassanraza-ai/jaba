@@ -555,7 +555,9 @@ impl<'w, 'a> Lower<'w, 'a> {
                 let mut ids = vec![];
                 for x in v {
                     let a = self.expr(x, !fmt)?;
-                    self.req(a, if fmt { SCALAR } else { ELEMENT }, x.0)?;
+                    if fmt {
+                        self.req(a, SCALAR, x.0)?;
+                    }
                     ids.push(a)
                 }
                 if fmt {
@@ -564,9 +566,13 @@ impl<'w, 'a> Lower<'w, 'a> {
                     let r = self.set(p, ARRAY, Op::Array(ids.clone()));
                     for (x, expr) in ids.into_iter().zip(v) {
                         self.w.types.element(r, x, expr.0).map_err(|error| {
-                            error
-                                .related(v[0].0)
-                                .hint("په يوه لړۍ کښې د يو قسم قيمتونه وليکه")
+                            if error.code == 2003 {
+                                error
+                                    .related(v[0].0)
+                                    .hint("په يوه لړۍ کښې د يو قسم قيمتونه وليکه")
+                            } else {
+                                error
+                            }
                         })?
                     }
                     r

@@ -49,3 +49,14 @@ comma = "," | "،"
 - Bind `ګنې` to the conditional at the same indentation. Read `ګنې که` as its continuation. Consume an assignment only at a statement head or in a parameter or argument list. No chained assignments.
 - Treat a function name as a callable only, with no first-class function values in this preview. A type annotation is contextual. `تش` means unit and is legal only as a result type. The six Boolean spellings are literal tokens even when they appear after an assignment.
 - See the [later milestones](roadmap.md) for module, enum, match, structure, trait, async and interoperability forms. They are outside the preview grammar.
+
+## Development extension · v0.7 arrays
+
+Retain the earlier grammar for released programs. Development builds extend the array production as follows.
+
+```text
+arrayType = "لړۍ" "[" elementType "]"
+elementType = scalar | namedValueType | arrayType
+```
+
+Here a named value type is a resolved structure or enumeration. A nested annotation and an inferred literal follow the same [depth and identity rules](spec-semantics.md). Index expressions chain left to right.

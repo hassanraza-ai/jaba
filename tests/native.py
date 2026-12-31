@@ -216,6 +216,15 @@ cases.extend([
 roster = examples/"roster"
 aggregate_start = len(cases)
 cases.extend([
+    ((examples/"matrix.jaba").read_text(), "50\n30\n0\n16\n18"),
+    ("""جوړ_کړه Student
+    ښکاره name: ليک
+rows = [[], [Student("مريم")]]
+وليکه(اوږدوالے(rows[0]))
+وليکه(rows[1][0].name)
+deep = [[[[7]]]]
+وليکه(deep[0][0][0][0])""", "0\nمريم\n7"),
+    ('rows: لړۍ[لړۍ[ليک]] = [[]]\nوليکه(rows[0][0])', 4),
     ((roster/"src/main.jaba").read_text(), (roster/"expected.txt").read_text().rstrip("\n")),
     ("""انتخاب Status
     Present(ليک)

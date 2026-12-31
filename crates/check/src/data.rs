@@ -23,7 +23,11 @@ impl Registry {
     }
     pub fn resolve(&self, p: usize, n: &str) -> Res<Ty> {
         let ty = if let Some(inner) = n.strip_prefix('[').and_then(|s| s.strip_suffix(']')) {
-            self.resolve(p, inner)?.array()
+            let value = self.resolve(p, inner)?;
+            if value & ELEMENT == Ty::EMPTY {
+                return Err(types::invalid_element(p));
+            }
+            value.array()
         } else if let Some(n) = n.strip_prefix('@') {
             self.names.get(n).copied().unwrap_or_default()
         } else {
@@ -58,7 +62,7 @@ impl Registry {
                 }
                 for ty in types {
                     let resolved = self.resolve(p, ty)?;
-                    contains |= (resolved | resolved.element()) & NOMINAL;
+                    contains |= resolved.leaves() & NOMINAL;
                     if resolved & VALUE == Ty::EMPTY {
                         return Err(err(p, 2005, "د قيمت قسم وليکه"));
                     }

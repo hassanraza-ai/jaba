@@ -63,3 +63,9 @@ Print Booleans as `سم` and `ناسم`. Interpolation uses the same scalar rend
 The following rules extend the preview for builds containing [L7.1](v0.7.md). A one-dimensional array may contain a single named structure or enumeration type, including distinct variants of that same enumeration. Identity follows the declaration. Matching field names alone do not make two types interchangeable. An empty literal still needs a type constraint. An array in a field or variant payload participates in the check for recursive layouts.
 
 A literal or append consumes owned elements. Indexing and iteration provide read access. Use an explicit copy to retain an owned value. Length and reverse work on all supported element types. Existing scalar comparison, sorting, counting, arithmetic, task transfer and foreign ABI restrictions remain in force. Index bounds use the same J5004 diagnostic as scalar arrays.
+
+## Development amendment · v0.7 L7.2 arrays
+
+An element may itself be an array. Limit a contiguous sequence of array constructors to four levels in this implementation. This bounds the type solver's storage per expression. Report J4001 when the limit is exceeded. Each array level has one element type. Rows may have different lengths. Inference propagates inward and outward, so `[[], [1]]` has type `لړۍ[لړۍ[پوره شمېره]]`. A list of empty rows alone requires an annotation or another constraint.
+
+Indexing checks each bound independently. An indexed row is borrowed. Explicitly copying a row before mutation leaves the original matrix unchanged. Append consumes an owned row. Arithmetic and sorting still require suitable scalar elements. Follow nested field dependencies when rejecting cyclic layouts.

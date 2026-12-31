@@ -25,6 +25,15 @@ pub fn named(t: &str) -> Ty {
         _ => Ty::EMPTY,
     }
 }
+pub(super) fn invalid_element(p: usize) -> jaba_source::Error {
+    err(
+        p,
+        4001,
+        format!(
+            "د لړۍ دننه ساده قيمت، جوړښت، انتخاب يا بله لړۍ وليکه. د لړيو حد {MAX_ARRAY_DEPTH} دے"
+        ),
+    )
+}
 impl Types {
     fn show(&self, t: Ty) -> String {
         if let Some(name) = self.names.get(&t) {
@@ -63,6 +72,9 @@ impl Types {
     }
     pub fn element(&mut self, a: Id, elem: Id, p: usize) -> Res<()> {
         self.require(a, ARRAY, p)?;
+        if self.domain[elem] & ELEMENT == Ty::EMPTY {
+            return Err(invalid_element(p));
+        }
         self.require(elem, ELEMENT, p)?;
         self.link(a, elem, -1, p)
     }

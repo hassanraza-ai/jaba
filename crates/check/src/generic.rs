@@ -176,9 +176,6 @@ impl Expand<'_> {
         }
         if let Some(inner) = s.strip_prefix('[').and_then(|v| v.strip_suffix(']')) {
             let inner = self.ty(inner, vars)?;
-            if !inner.starts_with('@') && named(&inner) & SCALAR == Ty::EMPTY {
-                return Err(err(0, 4001, "لړۍ ته ساده قسم ورکړه"));
-            }
             return Ok(format!("[{inner}]"));
         }
         Ok(s.to_owned())

@@ -73,6 +73,8 @@ A development build from main also accepts `لړۍ[زده_کوونکی]` for a c
 
 Use `د هر` to read the elements, `اوږدوالے` to get the length and `ورزيات_کړه` to append to a mutable list. Indexing starts at zero. An indexed student is borrowed. Use `نقل(کسان[0])` for an independent owner. Reverse is supported. To sort by marks, order the numeric keys and read the corresponding students by index.
 
+For a matrix, write `ټولګي: لړۍ[لړۍ[پوره شمېره]] = [[۱۲، ۱۸]، []]`. Read the second mark of the first row with `ټولګي[0][1]`. Rows can differ in length. To edit a row separately, start with `بدلېدونکی قطار = نقل(ټولګي[0])`. The development compiler accepts up to four consecutive array levels.
+
 ## Outcomes and input in v0.2
 
 Use `نتيجه[T، E]` for successful data or an error. `نتيجه[T]` defaults to text errors. Use `امکان[T]` for values that may be missing. Supply the complete type on a declaration or return signature when constructing a failure or absence. For example, `x: امکان[ليک] = نشته`. Handle it in the same scope or pass it on.

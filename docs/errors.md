@@ -37,7 +37,7 @@ You should see `حسن`. Suggestions never change the file.
 | J2009 | Add `بدلېدونکی` to the first declaration if the value should change |
 | J2010, J2012, J2013 | Check constant arithmetic, keep one entry point and annotate recursive functions |
 | J3001, J3002 | Use the new owner after transfer. Keep borrowed values inside the call |
-| J4001, J4002 | Use a one-dimensional array and whole numbers for indices |
+| J4001, J4002 | Use whole numbers for indices. The v0.6 release accepts one dimension. Development builds accept up to four array levels with a matching element type |
 | J5001, J5002, J5003 | Check for overflow, a zero divisor or a negative exponent |
 | J5004 | Use an index from zero through length minus one |
 | J5005, J5007, J5008 | Check the output destination, reduce allocation or bound recursion |

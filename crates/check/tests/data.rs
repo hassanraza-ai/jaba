@@ -109,3 +109,19 @@ fn last_nominal_slot_keeps_array_identity() {
     jaba_check::check(&ast).unwrap().verify().unwrap();
     assert_eq!(error(&src.replace("[T111(7)]", "[T0(7)]")).code, 2003);
 }
+
+#[test]
+fn nested_array_constraints() {
+    for (src, code) in [
+        ("xs = [[1], [\"two\"]]", 2003),
+        ("xs = [[1], 2]", 2003),
+        ("xs = [[], []]", 2006),
+        ("xs = [[1]]\nrow = xs[0]", 3002),
+        ("xs = [[1]]\nوليکه(مجموعه(xs))", 2003),
+        ("xs = [[[[[1]]]]]", 4001),
+        ("xs: لړۍ[لړۍ[لړۍ[لړۍ[لړۍ[ليک]]]]] = []", 4001),
+        ("جوړ_کړه Node\n    children: لړۍ[لړۍ[Node]]", 4011),
+    ] {
+        assert_eq!(error(src).code, code, "{src}");
+    }
+}

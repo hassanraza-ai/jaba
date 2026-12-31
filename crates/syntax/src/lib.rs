@@ -228,10 +228,9 @@ impl Parser {
             }
             "لړۍ" => {
                 self.need("[")?;
-                if self.s() == "لړۍ" {
-                    return Err(err(p, 4001, "يوه لړۍ په بله کښې نه شي راتلے"));
-                }
+                self.guard()?;
                 let t = self.ty()?;
+                self.depth -= 1;
                 if t == "unit" {
                     return Err(err(p, 2005, "تش يوازې د کار د نتيجې دپاره دے"));
                 }
