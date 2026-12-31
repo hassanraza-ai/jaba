@@ -13,7 +13,7 @@ These are proposed development milestones. The published version remains v0.6.0.
 | [v0.7](v0.7.md) | Developed on main | Use structured collections, functions and clearer errors to build the [register](school-application.md) |
 | [v0.8](v0.8.md) | Developed on main | Test ownership, concurrency and runtime boundaries and measure native costs |
 | [v0.9](v0.9.md) | D9.1–D9.5 and D9.7 developed, D9.6 license pending | Install, update, debug, test, package and roll back on declared platforms |
-| [v0.10](v0.10.md) | B10.7 developed, B10.1–3 in progress | Deliver tested libraries and optional packages used by complete applications |
+| [v0.10](v0.10.md) | B10.7 developed, B10.1–4 in progress | Deliver tested libraries and optional packages used by complete applications |
 | [v0.11](v0.11.md) | Planned | Take a learner from a blank browser file to a portable native project |
 | [v1.0](v1.0.md) | Planned | Freeze documented behavior after compatibility, reliability and release review |
 
@@ -23,9 +23,10 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
+| [B10.4](v0.10.md) · examples/frames, dataframe and inference checks and workflow | Active | jaba-kit · 2026-12-31 13:55 | Base cf84c0e, S6 JSON fixture. | Reproduce class totals with missing values and run offline inference with provider notices. |
 | [B10.3](v0.10.md) · HTTP routes, web runtime, catalog, reference and loopback tests | Active | jaba-kit · 2026-12-31 13:55 | [Router and cancellation](https://github.com/hassanraza-ai/jaba/actions/runs/52970579001) at 31c08e1. | Exercise routing, cancellation, disconnects and listener cleanup. |
-| [B10.2](v0.10.md) · S6 storage, examples/databases, provider tests and databases workflow | Active | jaba-kit · 2026-12-31 13:55 | [S6](https://github.com/hassanraza-ai/jaba/actions/runs/52969782211) under test, adapter base 43ef099. | Check [three database providers](https://github.com/hassanraza-ai/jaba/actions/runs/52970220845) on disposable fixtures. |
-| [B10.1](v0.10.md) · catalog, file I/O, dates, text, reference and tests | Active | jaba-kit · 2026-12-31 13:55 | [Bounded reads](https://github.com/hassanraza-ai/jaba/actions/runs/52968102393) passed. [Browser calendar](https://github.com/hassanraza-ai/jaba/actions/runs/52969363639) passed. | Recheck offline guide after the missing source directory link at 05dd728. |
+| [B10.2](v0.10.md) · S6 storage, examples/databases, provider tests and databases workflow | Active | jaba-kit · 2026-12-31 13:55 | [S6](https://github.com/hassanraza-ai/jaba/actions/runs/52969782211) under test, adapter base 43ef099. | [All three providers passed](https://github.com/hassanraza-ai/jaba/actions/runs/52970220845). Verify S6 in the base suite. |
+| [B10.1](v0.10.md) · catalog, file I/O, dates, text, reference and tests | Active | jaba-kit · 2026-12-31 13:55 | [Bounded reads](https://github.com/hassanraza-ai/jaba/actions/runs/52968102393) passed. [Browser calendar](https://github.com/hassanraza-ai/jaba/actions/runs/52969363639) passed. | [Guide passed](https://github.com/hassanraza-ai/jaba/actions/runs/52970658166). Confirm full [Ubuntu rerun](https://github.com/hassanraza-ai/jaba/actions/runs/52970657962). |
 
 ## How to execute and record work
 
