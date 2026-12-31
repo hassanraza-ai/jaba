@@ -65,7 +65,11 @@ with tempfile.TemporaryDirectory() as tmp:
     assert "a = 16" in p.stderr and p.stdout=="18\n20\n",p
     print("Steps, inspection, early quit and imported breakpoints passed")
 
-    source = root / "preview.jaba"
+    # Imports are resolved by the project loader, not single-file mode.
+    root = Path(tmp)
+    run("naway", "preview")
+    root = root / "preview"
+    source = root / "src/main.jaba"
     source.write_text("""راوړه قاموس
 راوړه ټولګه
 جوړ_کړه زده_کوونکے
@@ -86,13 +90,13 @@ longtext = "LONG_TEXT"
 """.replace("LONG_TEXT", "ژ" * 800), encoding="utf-8")
     line = source.read_text().splitlines().index("وليکه(اوږدوالے(items))") + 1
     commands = f"b {line}\nc\np student\np marks\np names\np items\np longtext\nc\n"
-    terminal = run("palatana", source, data=commands)
+    terminal = run("palatana", data=commands)
     for part in ("مريم", "[0, 18]", "عمر", "حسن", "7, 8, …]", "ژ"*511+"…"):
         assert part in terminal.stderr, (part, terminal)
     env["JABA_DEBUG_PROTOCOL"] = "1"
     commands = [{"command": "continue", "breaks": [[str(source), line]]},
                 {"command": "continue", "breaks": []}]
-    adapter = run("palatana", source, data="".join(json.dumps(c)+"\n" for c in commands))
+    adapter = run("palatana", data="".join(json.dumps(c)+"\n" for c in commands))
     frames = [json.loads(s[6:]) for s in adapter.stderr.splitlines() if s.startswith("@jaba ")]
     assert [f["reason"] for f in frames] == ["entry", "breakpoint"], frames
     values = frames[1]["frames"][-1]["locals"]
