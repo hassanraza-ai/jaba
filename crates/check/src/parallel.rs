@@ -82,7 +82,7 @@ impl Lower<'_, '_> {
                     } else {
                         self.lit(p, Lit::Int(-1))
                     };
-                    let result = self.w.registry.wrapper(p, INT, Some(TEXT))?;
+                    let result = self.w.wrapper(p, INT, Some(TEXT))?;
                     Ok(self.set(p, result, Op::Builtin("await", vec![child, ms])))
                 }
                 ("لغوه_کړه", [(_, child)]) => {
@@ -138,12 +138,12 @@ impl Lower<'_, '_> {
                 }
                 ("ولېږه", [(_, q), (_, x), (_, ms)]) => {
                     let inputs = self.channel_args(p, q, Some(x), ms)?;
-                    let result = self.w.registry.wrapper(p, BOOL, Some(TEXT))?;
+                    let result = self.w.wrapper(p, BOOL, Some(TEXT))?;
                     Ok(self.set(p, result, Op::Builtin("send", inputs)))
                 }
                 ("واخله", [(_, q), (_, ms)]) => {
                     let inputs = self.channel_args(p, q, None, ms)?;
-                    let result = self.w.registry.wrapper(p, INT, Some(TEXT))?;
+                    let result = self.w.wrapper(p, INT, Some(TEXT))?;
                     Ok(self.set(p, result, Op::Builtin("recv", inputs)))
                 }
                 ("بند_کړه", [(_, q)]) => {

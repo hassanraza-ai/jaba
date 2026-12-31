@@ -88,6 +88,16 @@ assert.equal(sliced.error, undefined);
 assert.equal(sliced.output, units("expected.txt"));
 console.log("UTF-8 byte, scalar and grapheme ranges passed in WebAssembly");
 
+const diagnostics = JSON.parse(fs.readFileSync("tests/diagnostics.json", "utf8"));
+for (const { source, code, words, token, repair } of diagnostics) {
+  const { error } = run(source);
+  for (const text of [code, ...words, "«" + token + "»", "مرسته"]) {
+    assert.ok(error?.includes(text), JSON.stringify({ source, error, text }));
+  }
+  assert.equal(run(repair).error, undefined, repair);
+}
+console.log(diagnostics.length, "diagnostics and repairs passed in WebAssembly");
+
 // Solve each challenge with the edit suggested by its hint.
 const examples = JSON.parse(fs.readFileSync("dist/playground/examples.json"));
 const edits = {

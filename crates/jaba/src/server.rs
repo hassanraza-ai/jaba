@@ -113,6 +113,7 @@ struct Server {
 // to a publication batch so quick fixes and disk changes never reuse stale data.
 struct Analysis {
     files: BTreeMap<PathBuf, usize>,
+    sources: Vec<(usize, String, String)>,
     errors: Vec<Error>,
 }
 type ProjectReport = Result<Analysis, Error>;
@@ -140,12 +141,16 @@ impl Server {
                 }
                 let files = sources
                     .files
-                    .into_iter()
-                    .map(|(base, name, _)| (PathBuf::from(name), base))
+                    .iter()
+                    .map(|(base, name, _)| (PathBuf::from(name), *base))
                     .collect();
                 let mut errors = sources.warnings;
                 errors.extend(outcome.err().unwrap_or_default());
-                Ok(Analysis { files, errors })
+                Ok(Analysis {
+                    files,
+                    sources: sources.files,
+                    errors,
+                })
             })
             .map_err(|e| {
                 let msg = e.to_string();
@@ -168,6 +173,7 @@ impl Server {
     fn report(&self, uri: &str, src: &str, report: Option<&ProjectReport>) -> Vec<Value> {
         let mut errors = vec![];
         let mut in_project = false;
+        let mut snapshot = None;
         match report {
             Some(Err(e)) => {
                 in_project = true;
@@ -176,6 +182,7 @@ impl Server {
             Some(Ok(check)) => {
                 if let Some(&base) = path(uri).and_then(|p| check.files.get(&p)) {
                     in_project = true;
+                    snapshot = Some((check, base));
                     let range = base..=base + src.len();
                     for mut d in check
                         .errors
@@ -185,7 +192,6 @@ impl Server {
                     {
                         d.p -= base;
                         d.later_use = d.later_use.filter(|r| range.contains(r)).map(|r| r - base);
-                        d.related = d.related.filter(|r| range.contains(r)).map(|r| r - base);
                         errors.push(d);
                     }
                 }
@@ -204,26 +210,48 @@ impl Server {
             }
         }
         errors.sort_by_key(|e| e.p);
-        errors.into_iter().take(20).map(|d|{
-            let machine:Value=serde_json::from_str(&d.render(uri,src,"machine")).unwrap_or_default();
-            let end=machine["end"].as_u64().unwrap_or(d.p as u64) as usize;
-            let msg=if d.hint.is_empty(){d.msg}else{format!("{}\n{}",d.msg,d.hint)};
-            let mut reported=json!({"range":span(src,d.p,end),"severity":if d.warning{2}else{1},"code":machine["code"],"source":"jaba","message":msg,"data":machine["suggestions"]});
-            if self.related && let Some(at)=d.related.filter(|at|src.is_char_boundary(*at)){
-                let message = match d.code {
-                    3001 => "انتقال · Ownership moved here",
-                    3002 => "قرض · Borrowed value originates here",
-                    3006 => "حواله · Borrow starts here",
-                    _ => "اړوند ځای · Related binding or earlier use"
-                };
-                let mut links=vec![json!({"location":{"uri":uri,"range":span(src,at,end_name(src,at))},"message":message})];
-                if let Some(last)=d.later_use.filter(|at|src.is_char_boundary(*at)) {
-                    links.push(json!({"location":{"uri":uri,"range":span(src,last,end_name(src,last))},"message":"حواله · This use keeps the borrow active"}));
+        errors
+            .into_iter()
+            .take(20)
+            .map(|d| {
+                let end = jaba_source::token_end(src, d.p);
+                let mut msg = d.msg;
+                let mut suggestions = Vec::new();
+                if !d.hint.is_empty() {
+                    msg.push('\n');
+                    msg.push_str(&d.hint);
+                    suggestions.push(d.hint);
                 }
-                reported["relatedInformation"]=json!(links);
-            }
-            reported
-        }).collect()
+                let mut reported = json!({
+                    "range": span(src, d.p, end),
+                    "severity": if d.warning { 2 } else { 1 },
+                    "code": format!("J{:04}", d.code),
+                    "source": "jaba",
+                    "message": msg,
+                    "data": suggestions,
+                });
+                if self.related
+                    && let Some(at) = d.related
+                    && let Some(location) = related_location(uri, src, snapshot, at)
+                {
+                    let message = match d.code {
+                        3001 => "انتقال · Ownership moved here",
+                        3002 => "قرض · Borrowed value originates here",
+                        3006 => "حواله · Borrow starts here",
+                        _ => "اړوند ځای · Related binding or earlier use",
+                    };
+                    let mut links = vec![json!({"location": location, "message": message})];
+                    if let Some(last) = d.later_use.filter(|at| src.is_char_boundary(*at)) {
+                        links.push(json!({
+                            "location": {"uri": uri, "range": span(src, last, end_name(src, last))},
+                            "message": "حواله · This use keeps the borrow active",
+                        }));
+                    }
+                    reported["relatedInformation"] = json!(links);
+                }
+                reported
+            })
+            .collect()
     }
     fn definition(&self, uri: &str, p: usize) -> Option<Value> {
         let root = self.project_root(uri)?;
@@ -320,6 +348,32 @@ impl Server {
         }
         Value::Null
     }
+}
+// Resolve the related position in the same compiler snapshot as the
+// error. A parameter declaration may be in an unsaved imported file.
+fn related_location(
+    uri: &str,
+    src: &str,
+    snapshot: Option<(&Analysis, usize)>,
+    at: usize,
+) -> Option<Value> {
+    let location = |uri: &str, text: &str, p: usize| {
+        text.is_char_boundary(p)
+            .then(|| json!({"uri":uri,"range":span(text,p,jaba_source::token_end(text,p))}))
+    };
+    let Some((check, base)) = snapshot else {
+        return location(uri, src, at);
+    };
+    if (base..=base + src.len()).contains(&at) {
+        return location(uri, src, at - base);
+    }
+    let i = check
+        .sources
+        .partition_point(|(offset, _, _)| *offset <= at)
+        .checked_sub(1)?;
+    let (offset, path, text) = &check.sources[i];
+    let url = url::Url::from_file_path(path).ok()?;
+    location(url.as_str(), text, at - offset)
 }
 fn end_name(src: &str, at: usize) -> usize {
     let mut end = at;

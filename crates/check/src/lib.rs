@@ -154,6 +154,10 @@ fn lower<'a>(ast: &'a Ast, w: &mut World<'a>) -> Res<jaba_ir::Program> {
     w.registry.prepare(&ast.defs)?;
     for d in &ast.defs {
         if let Some(ty) = w.registry.lookup(&d.name) {
+            if let Some((ok, reason)) = w.registry.outcome(ty) {
+                w.types.describe_outcome(ty, ok, reason);
+                continue;
+            }
             if let Some(fields) = d.tuple_fields() {
                 let types = fields
                     .iter()
@@ -317,12 +321,14 @@ fn lower<'a>(ast: &'a Ast, w: &mut World<'a>) -> Res<jaba_ir::Program> {
     }
     for (id, p, from) in std::mem::take(&mut w.borrow_checks) {
         if w.types.domain[id] & OWNED != Ty::EMPTY {
-            return Err(err(p, 3002, "قرض شوے قيمت انتقال کېدے نه شي").related(from));
+            return Err(err(p, 3002, "قرض شوے قيمت انتقال کېدے نه شي")
+                .related(from)
+                .hint("د بېل قيمت دپاره نقل وکاروه"));
         }
     }
     for &(id, p) in &w.discarded {
         if w.registry.outcome(w.types.domain[id]).is_some() {
-            return Err(flow::unhandled(p));
+            return Err(flow::unhandled(w, id, p));
         }
     }
     parallel::check(&bodies, w)?;
@@ -696,36 +702,84 @@ impl<'w, 'a> Lower<'w, 'a> {
                 self.same(arg, r, p)?;
                 ordered[0] = Some(r);
             }
+            let skip = usize::from(receiver.is_some());
+            let parameters = || {
+                f.params
+                    .iter()
+                    .skip(skip)
+                    .map(|a| a.name.as_str())
+                    .collect::<Vec<_>>()
+                    .join("، ")
+            };
             let mut named_seen = false;
             for (i, (key, e)) in args.iter().enumerate() {
+                let at = self.w.labels.get(&e.0).copied().unwrap_or(e.0);
                 let j = if let Some(label) = key {
                     named_seen = true;
                     f.params
                         .iter()
                         .position(|a| a.name == *label)
-                        .ok_or_else(bad)?
+                        .filter(|&j| j >= skip)
+                        .ok_or_else(|| {
+                            err(at, 2008, format!("د «{label}» په نوم قيمت نشته"))
+                                .related(f.p)
+                                .hint(if f.params.len() == skip {
+                                    "دا کار بې له قيمتونو وکاروه".to_owned()
+                                } else {
+                                    format!("دا نومونه وکاروه — {}", parameters())
+                                })
+                        })?
                 } else if named_seen {
-                    return Err(bad());
+                    return Err(err(e.0, 2008, "د نوم لرونکي قيمت نه پس نوم پکار دے")
+                        .related(f.p)
+                        .hint("بې نومه قيمتونه اول وليکه"));
                 } else {
-                    i + usize::from(receiver.is_some())
+                    i + skip
                 };
-                if j >= ordered.len() || ordered[j].is_some() {
-                    return Err(bad());
+                let Some(param) = f.params.get(j) else {
+                    return Err(err(
+                        e.0,
+                        2008,
+                        format!(
+                            "تر {} پورې قيمتونه پکار دي، {} ورکړے شوي دي",
+                            f.params.len() - skip,
+                            args.len()
+                        ),
+                    )
+                    .related(f.p)
+                    .hint("زيات قيمت لرې کړه"));
+                };
+                if ordered[j].is_some() {
+                    return Err(err(at, 2008, format!("«{}» دوه ځله راغلے دے", param.name))
+                        .related(param.p)
+                        .hint("هر قيمت يو ځل وليکه"));
                 }
-                let a = self.expr_as(
-                    e,
-                    f.params[j].owns,
-                    self.w.types.domain[self.w.sigs[k].args[j]],
-                )?;
-                self.same(self.w.sigs[k].args[j], a, e.0)?;
+                let arg = self.w.sigs[k].args[j];
+                let a = self.expr_as(e, param.owns, self.w.types.domain[arg])?;
+                self.same(arg, a, e.0).map_err(|mut d| {
+                    if d.code == 2003 {
+                        d.msg = format!("«{}» — {}", param.name, d.msg);
+                        d.related = Some(param.p);
+                    }
+                    d
+                })?;
                 ordered[j] = Some(a)
             }
-            if ordered
+            if let Some((j, param)) = f
+                .params
                 .iter()
-                .zip(&f.params)
-                .any(|(v, a)| v.is_none() && a.default.is_none())
+                .enumerate()
+                .find(|(j, a)| ordered[*j].is_none() && a.default.is_none())
             {
-                return Err(bad());
+                let ty = self
+                    .w
+                    .types
+                    .show(self.w.types.domain[self.w.sigs[k].args[j]]);
+                return Err(
+                    err(p, 2008, format!("د «{}» قيمت پاتې دے — {ty}", param.name))
+                        .related(param.p)
+                        .hint(format!("د «{}» قيمت هم ورکړه", param.name)),
+                );
             }
             let r = self.set(p, ANY, Op::Call(k, ordered));
             self.same(self.w.sigs[k].result, r, p)?;
@@ -760,7 +814,7 @@ impl<'w, 'a> Lower<'w, 'a> {
                 inputs.push(id)
             }
             let result = self.shape(p, f.result)?;
-            let ty = self.w.registry.wrapper(p, result, Some(TEXT))?;
+            let ty = self.w.wrapper(p, result, Some(TEXT))?;
             return Ok(self.set(p, ty, Op::Foreign(Box::new(f), inputs)));
         }
         if let Some(result) = self.parallel(p, n, args) {
@@ -791,7 +845,7 @@ impl<'w, 'a> Lower<'w, 'a> {
             if !element.is_concrete() {
                 return Err(err(p, 2006, "د لړۍ قسم وليکه"));
             }
-            let ty = self.w.registry.wrapper(p, element, None)?;
+            let ty = self.w.wrapper(p, element, None)?;
             return Ok(self.set(
                 p,
                 ty,
@@ -803,11 +857,9 @@ impl<'w, 'a> Lower<'w, 'a> {
             "صفا_کړه" => Some(("trim", TEXT, &[TEXT])),
             "جلا_کړه" => Some(("split", TEXT.array(), &[TEXT, TEXT])),
             "يوځاے_کړه" => Some(("join", TEXT, &[const { TEXT.array() }, TEXT])),
-            "شمېره_ولوله" => Some((
-                "parse_int",
-                self.w.registry.wrapper(p, INT, Some(TEXT))?,
-                &[TEXT],
-            )),
+            "شمېره_ولوله" => {
+                Some(("parse_int", self.w.wrapper(p, INT, Some(TEXT))?, &[TEXT]))
+            }
             "اعشاري_کړه" => Some(("decimal", DECIMAL, &[INT])),
             "پوره_کړه" => Some(("integer", INT, &[DECIMAL, TEXT])),
             "ګرد_کړه" => Some(("round", DECIMAL, &[DECIMAL, INT, TEXT])),
@@ -833,19 +885,15 @@ impl<'w, 'a> Lower<'w, 'a> {
             if !args.is_empty() {
                 return Err(bad());
             }
-            let maybe = self.w.registry.wrapper(p, TEXT, None)?;
-            let ty = self.w.registry.wrapper(p, maybe, Some(TEXT))?;
+            let maybe = self.w.wrapper(p, TEXT, None)?;
+            let ty = self.w.wrapper(p, maybe, Some(TEXT))?;
             return Ok(self.set(p, ty, Op::Builtin("input", vec![])));
         }
         let (fun, ty, want) = match n {
-            "فايل_ولوله" => (
-                "read_file",
-                self.w.registry.wrapper(p, TEXT, Some(TEXT))?,
-                TEXT,
-            ),
+            "فايل_ولوله" => ("read_file", self.w.wrapper(p, TEXT, Some(TEXT))?, TEXT),
             "د_ترتيب_شمېرې" => ("order", INT.array(), SCALAR_ARRAY),
             "کرښې" => ("lines", TEXT.array(), TEXT),
-            "ولټوه" => ("find", self.w.registry.wrapper(p, INT, None)?, SCALAR_ARRAY),
+            "ولټوه" => ("find", self.w.wrapper(p, INT, None)?, SCALAR_ARRAY),
             "وليکه" => ("print", UNIT, SCALAR),
             "اوږدوالے" => ("len", INT, TEXT | ARRAY),
             "شمېر" => ("count", INT, SCALAR_ARRAY),

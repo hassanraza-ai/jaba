@@ -48,3 +48,25 @@ print(
     len(words),
     "dictionary rows passed",
 )
+
+# Keep the vocabulary used by diagnostic repairs reachable on a Latin
+# keyboard. Format a copy of each repair and recheck it through both aliases.
+for pair in [
+    ("wagora", "وګوره"), ("kar_oka", "کار_وکړه"), ("ghalti", "غلطي"),
+    ("kamyab", "کامياب"), ("shta", "شته"), ("nishta", "نشته"),
+    ("shmera_walola", "شمېره_ولوله"), ("intiqal", "انتقال"),
+    ("naqal", "نقل"), ("leek", "ليک"), ("pora", "پوره"),
+]:
+    assert pair in dictionary, pair
+cases = json.loads(Path(__file__).with_name("diagnostics.json").read_text())
+with tempfile.TemporaryDirectory(prefix="غلطي ") as tmp:
+    program = Path(tmp) / "سم.jaba"
+    for case in cases:
+        program.write_text(case["repair"] + "\n")
+        subprocess.run([cli, "سينګار_کړه", program], check=True, stdout=subprocess.DEVNULL)
+        once = program.read_bytes()
+        subprocess.run([cli, "singar_ka", program], check=True, stdout=subprocess.DEVNULL)
+        assert program.read_bytes() == once
+        for command in ("wagora", "وګوره"):
+            subprocess.run([cli, command, program], check=True)
+print(len(cases), "repairs passed formatting, repeat formatting and both check commands")

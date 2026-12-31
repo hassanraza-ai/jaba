@@ -57,6 +57,51 @@ pub fn err(p: usize, code: u16, msg: impl Into<String>) -> Error {
         warning: false,
     }
 }
+/// Return the exclusive byte boundary for a diagnostic, preserving the
+/// original spelling of an identifier, quoted literal or decimal number.
+pub fn token_end(src: &str, start: usize) -> usize {
+    let Some(tail) = src.get(start..) else {
+        return src.len();
+    };
+    let Some(first) = tail.chars().next() else {
+        return start;
+    };
+    if matches!(first, '"' | '\'') {
+        let mut escaped = false;
+        for (i, c) in tail.char_indices().skip(1) {
+            if matches!(c, '\r' | '\n') {
+                return start + i;
+            }
+            if c == first && !escaped {
+                return start + i + 1;
+            }
+            escaped = !escaped && c == '\\';
+        }
+        return src.len();
+    }
+    if digit(first).is_some() {
+        let mut digits = tail.char_indices().peekable();
+        let mut decimal = false;
+        while let Some((i, c)) = digits.next() {
+            if digit(c).is_some() {
+                continue;
+            }
+            if !decimal && c == '.' && digits.peek().is_some_and(|(_, c)| digit(*c).is_some()) {
+                decimal = true;
+            } else {
+                return start + i;
+            }
+        }
+        return src.len();
+    }
+    start
+        + tail
+            .chars()
+            .take_while(|c| unicode_ident::is_xid_continue(*c))
+            .map(char::len_utf8)
+            .sum::<usize>()
+            .max(first.len_utf8())
+}
 impl Error {
     pub fn hint(mut self, s: impl Into<String>) -> Self {
         self.hint = s.into();
@@ -78,12 +123,7 @@ impl Error {
         let p = src.floor_char_boundary_compat(self.p);
         let (l, c) = loc(src, p);
         let tail = &src[p..];
-        let len = tail
-            .chars()
-            .take_while(|x| unicode_ident::is_xid_continue(*x))
-            .map(char::len_utf8)
-            .sum::<usize>()
-            .max(tail.chars().next().map_or(0, char::len_utf8));
+        let len = token_end(src, p) - p;
         let token = &tail[..len];
         let code = format!("J{:04}", self.code);
         let label = if self.warning {
@@ -98,7 +138,10 @@ impl Error {
         let path = visible(path);
         let mut s = format!("{path}:{l}:{c} {code} {label} — {}", self.msg);
         if mode != "expert" {
-            for line in [related.map(|x| x.0), Some(l)].into_iter().flatten() {
+            for line in [related.map(|x| x.0).filter(|line| *line != l), Some(l)]
+                .into_iter()
+                .flatten()
+            {
                 if let Some(row) = src.lines().nth(line - 1) {
                     s += &format!("\n {line:>4} | {}", visible(row));
                 }
@@ -132,11 +175,15 @@ impl Error {
             if mode == "beginner" {
                 s += &format!(
                     "\nلومړی کرښه {l}، ځای {c} وګوره. د سمولو نه پس بیا وګوره.\n{}",
-                    match self.code / 1000 {
-                        0 => "که سم نو\n    وليکه(\"سلام\")",
-                        1 => "نوم = \"حسن\"\nوليکه(نوم)",
-                        2 => "بدلېدونکی عمر = 25\nعمر = 26",
-                        3 => "نوم = \"حسن\"\nوليکه(نوم)\nبل = نوم",
+                    match self.code {
+                        2003 => "نمرې: لړۍ[پوره شمېره] = [۰، ۱۸]",
+                        2008 => "کار_وکړه وښيه(نوم: ليک)\n    وليکه(نوم)\nوښيه(نوم = \"حسن\")",
+                        2030 | 2034 =>
+                            "وګوره شمېره_ولوله(\"۲\")\n    کامياب(n)\n        وليکه(n)\n    غلطي(e)\n        وليکه(e)",
+                        0..=999 => "که سم نو\n    وليکه(\"سلام\")",
+                        1000..=1999 => "نوم = \"حسن\"\nوليکه(نوم)",
+                        2000..=2999 => "بدلېدونکی عمر = 25\nعمر = 26",
+                        3000..=3999 => "نوم = \"حسن\"\nوليکه(نوم)\nبل = نوم",
                         _ => "د ژبې لارښود وګوره.",
                     }
                 )
@@ -533,6 +580,17 @@ mod tests {
         ] {
             assert!(scan(s).is_err(), "{s}")
         }
+    }
+    #[test]
+    fn literal_ranges() {
+        for literal in [r#""a\"👋""#, "'ب'", "۳.۵", "e\u{301}", "1"] {
+            let src = format!("نوم = {literal}، ۱");
+            let p = "نوم = ".len();
+            assert_eq!(&src[p..token_end(&src, p)], literal);
+        }
+        let open = "\"ب\r\nnext";
+        assert_eq!(token_end(open, 0), "\"ب".len());
+        assert_eq!(token_end("", 0), 0);
     }
     #[test]
     fn span() {

@@ -146,6 +146,28 @@ with tempfile.TemporaryDirectory(prefix="پښتو ") as tmp:
             assert [d["location"]["range"]["start"]["line"] for d in conflict["relatedInformation"]]==[1,3],conflict
             moved=show('x = "hello"\ny = x\nوليکه(x)',uri,True)[0]
             assert moved["code"]=="J3001" and moved["relatedInformation"][0]["location"]["range"]["start"]["line"]==1,moved
+            for case in json.loads(Path(__file__).with_name("diagnostics.json").read_text()):
+                raw=case["source"].encode()
+                source.write_bytes(raw)
+                cmd=[cli,"wagora",source,"--diagnostics=machine"]
+                result=sp.run(cmd,capture_output=True,text=True)
+                assert result.returncode==1,result
+                d=json.loads(result.stderr.splitlines()[0])
+                diag=show(case["source"],uri,True)[0]
+                assert d["code"]==diag["code"]==case["code"],(case,d,diag)
+                assert raw[d["start"]:d["end"]].decode()==case["token"],(case,d)
+                for key in ("start","end"):
+                    before=raw[:d[key]].decode()
+                    pos={"line":before.count("\n"),"character":len(before.split("\n")[-1].encode("utf-16-le"))//2}
+                    assert diag["range"][key]==pos,(diag,pos)
+                if case["relatedLine"]:
+                    line=diag["relatedInformation"][0]["location"]["range"]["start"]["line"]
+                    assert line+1==d["related"][0]==case["relatedLine"],(case,d,diag)
+                assert diag["data"]==d["suggestions"] and diag["data"],diag
+                assert all(word in diag["message"] for word in case["words"]),(case,diag)
+                source.write_bytes(case["repair"].encode())
+                assert not show(case["repair"],uri,True),case
+                sp.run(cmd,check=True)
             borrowed='x = "حسن"\ny = قرض(x)\nوليکه(y)'
             assert not show(borrowed,uri,True)
             edits=send("textDocument/rename",{**td,"position":{"line":0,"character":0},"newName":"نوم"},True)
@@ -178,6 +200,13 @@ with tempfile.TemporaryDirectory(prefix="پښتو ") as tmp:
             assert sum(len(d["edits"]) for d in changed["documentChanges"])==2
             assert send("textDocument/rename",{**callsite,"newName":"f"},True) is None
             assert show("راوړه حساب\nوليکه(حساب.حد())",src.as_uri(),True)[0]["code"]=="J6018"
+            imported_error=show('راوړه حساب\nوليکه(حساب.جمع("۲"، 3))',src.as_uri(),True)[0]
+            assert imported_error["code"]=="J2003" and "«a»" in imported_error["message"],imported_error
+            decl=imported_error["relatedInformation"][0]["location"]
+            module=project/"src/حساب.jaba"
+            assert decl["uri"]==module.as_uri(),decl
+            pos=decl["range"]["start"]
+            assert module.read_text().splitlines()[pos["line"]][pos["character"]:].startswith("a:"),decl
             outside=Path(tmp)/"outside.jaba"
             outside.write_text("ښکاره برخه outside\nښکاره کار_وکړه hidden()\n    1\n")
             link=project/"src/outside.jaba"

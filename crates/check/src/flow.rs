@@ -54,9 +54,19 @@ pub fn moves(b: &Body, types: &[Ty]) -> Res<()> {
     Ok(())
 }
 
-pub(super) fn unhandled(p: usize) -> jaba_source::Error {
-    err(p, 2034, "نتيجه يا امکان بې ځوابه پاتې شوے دے")
-        .hint("په «وګوره» کښې ټولې برخې وليکه يا قيمت واپس ورکړه")
+pub(super) fn unhandled(w: &super::World<'_>, id: Id, p: usize) -> jaba_source::Error {
+    let ty = w.types.domain[id];
+    let arms = if w
+        .registry
+        .outcome(ty)
+        .is_some_and(|(_, reason)| reason.is_some())
+    {
+        "کامياب او غلطي"
+    } else {
+        "شته او نشته"
+    };
+    err(p, 2034, format!("«{}» بې ځوابه پاتې دے", w.types.show(ty)))
+        .hint(format!("په «وګوره» کښې {arms} وليکه يا قيمت واپس ورکړه"))
 }
 
 /// A new outcome in a local slot must reach a read on every path before
@@ -98,9 +108,16 @@ pub(super) fn outcomes(b: &Body, w: &super::World<'_>) -> Res<()> {
                 continue;
             }
             let Some((p, op)) = b.code.get(pc) else {
-                return Err(unhandled(w.types.at[id]));
+                return Err(unhandled(w, id, w.types.at[id]));
             };
-            let missed = || unhandled(w.types.at[id]).related(*p);
+            let missed = || {
+                let e = unhandled(w, id, w.types.at[id]);
+                if *p == 0 || *p == e.p {
+                    e
+                } else {
+                    e.related(*p)
+                }
+            };
             match op {
                 Set(_, Op::Read(r, _)) if *r == id => continue,
                 Set(r, _) | Drop(r) if *r == id => return Err(missed()),

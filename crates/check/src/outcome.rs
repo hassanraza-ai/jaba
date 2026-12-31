@@ -1,5 +1,13 @@
 use super::*;
 
+impl World<'_> {
+    pub(super) fn wrapper(&mut self, p: usize, ok: Ty, error: Option<Ty>) -> Res<Ty> {
+        let ty = self.registry.wrapper(p, ok, error)?;
+        self.types.describe_outcome(ty, ok, error);
+        Ok(ty)
+    }
+}
+
 impl Lower<'_, '_> {
     pub(super) fn expr_as(&mut self, e: &E, take: bool, expected: Ty) -> Res<Id> {
         let p = e.0;
@@ -37,7 +45,8 @@ impl Lower<'_, '_> {
             let mut ids = vec![];
             if let Some(want) = if failure { reason } else { Some(ok) } {
                 let value = self.expr_as(&args[0].1, true, want)?;
-                self.req(value, want, p)?;
+                self.req(value, want, args[0].1.0)
+                    .map_err(|d| d.related(p))?;
                 ids.push(value);
             }
             (expected, ids)
@@ -50,7 +59,7 @@ impl Lower<'_, '_> {
             if !ok.is_concrete() || ok == UNIT {
                 return Err(ambiguous());
             }
-            let wrapper = self.w.registry.wrapper(p, ok, result.then_some(TEXT))?;
+            let wrapper = self.w.wrapper(p, ok, result.then_some(TEXT))?;
             (wrapper, vec![value])
         };
         Ok(self.set(p, ty, Op::Record(usize::from(failure), ids)))

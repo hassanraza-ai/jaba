@@ -89,7 +89,6 @@ impl Lower<'_, '_> {
             Maybe(inner) | Checked(inner) => {
                 let value = self.shape(p, *inner)?;
                 self.w
-                    .registry
                     .wrapper(p, value, matches!(t, Checked(_)).then_some(TEXT))?
             }
         })
@@ -292,7 +291,7 @@ impl Lower<'_, '_> {
         }
         match op {
             DictKeys => Ok(key.array()),
-            DictGet => self.w.registry.wrapper(p, value, None),
+            DictGet => self.w.wrapper(p, value, None),
             DictPut | DictRemove => Ok(ty),
             _ => Err(err(p, 2008, "د قاموس کار وګوره")),
         }

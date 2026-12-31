@@ -37,6 +37,16 @@ pub(super) fn invalid_element(p: usize) -> jaba_source::Error {
     )
 }
 impl Types {
+    pub(super) fn describe_outcome(&mut self, t: Ty, ok: Ty, reason: Option<Ty>) {
+        let name = if reason.is_some() {
+            "نتيجه"
+        } else {
+            "امکان"
+        };
+        self.names.insert(t, name.into());
+        self.arguments
+            .insert(t, std::iter::once(ok).chain(reason).collect());
+    }
     pub(super) fn show(&self, t: Ty) -> String {
         if let Some(fields) = self.tuples.get(&t) {
             let items = fields.iter().map(|ty| self.show(*ty)).collect::<Vec<_>>();
@@ -109,7 +119,7 @@ impl Types {
         Ok(())
     }
     fn mismatch(&self, a: Id, t: Ty, p: usize) -> jaba_source::Error {
-        err(
+        let mut e = err(
             p,
             2003,
             format!(
@@ -118,14 +128,15 @@ impl Types {
                 self.show(self.domain[a])
             ),
         )
-        .related(self.at[a])
-        .hint(
-            if matches!((t, self.domain[a]), (INT, TEXT) | (TEXT, INT)) {
-                "شمېره بې له نښو وليکه. د ليک نه شمېره جوړول به په بله نسخه کښې راشي"
-            } else {
-                "د دواړو قيمتونو قسمونه وګوره"
-            },
-        )
+        .hint(match (t, self.domain[a]) {
+            (INT, TEXT) => "شمېره بې له نښو وليکه يا د «شمېره_ولوله» نتيجه په «وګوره» کښې وګوره",
+            (TEXT, INT) => "د ليک دپاره شمېره په نښو کښې وليکه، لکه \"۲\"",
+            _ => "دواړه قيمتونه د يو قسم کړه",
+        });
+        if self.at[a] != p {
+            e.related = Some(self.at[a]);
+        }
+        e
     }
     fn propagate(&mut self, mut q: VecDeque<Id>, p: usize) -> Res<()> {
         while let Some(i) = q.pop_front() {

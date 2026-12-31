@@ -104,3 +104,19 @@ For typed dictionaries and sets in development builds, J2050 means that keys or 
 In development builds, J2052 means the selected function takes ownership of an argument. A function value currently borrows its arguments. Keep a direct call for an ownership transfer. J2053 means the compiler still needs a function signature. Add parameter and result types to the declaration or write the type on the binding. J2036 checks the complete callback type required by a standard library operation.
 
 For closures in development builds, J2054 asks you to select a named function and an explicit capture mode. Try `کار(f، نقل(x))`. J2055 means a borrowed closure would leave its local scope or be stored somewhere else. Give it a fresh immutable local name, or capture a copy of the source if you need to return the closure. For J3006, finish using the borrowing closure before changing its source.
+
+## Development build · reading an argument error
+
+Save these three lines and run `jaba wagora` on the file.
+
+```text
+کار_وکړه وښيه(نمرې: پوره شمېره)
+    وليکه(نمرې)
+وښيه("۲")
+```
+
+J2003 highlights the full quoted value on line three. The message names `نمرې`, gives the required type `پوره شمېره` and the supplied type `ليک`, and points back to the parameter on line one. Write `وښيه(۲)` to pass a number. For text typed by a person, use `شمېره_ولوله` and handle both possible results with `وګوره`.
+
+Calling `وښيه()` instead gives J2008 and names the missing parameter. With `وښيه(نوم = ۲)`, J2008 marks `نوم`. Replace that name with `نمرې`. A duplicate name is marked where it occurs again. Keep positional arguments before named ones.
+
+In an editor with related locations enabled, follow the link to the declaration even if it is in an imported file. The CLI reports UTF-8 byte offsets in machine output. An editor may request UTF-16 positions. Both refer to the same source token, including when an emoji occurs earlier on the line.
