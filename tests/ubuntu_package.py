@@ -44,22 +44,27 @@ def test(source, work):
     archive, = out.glob("*.tar.gz")
     deb, = out.glob("*.deb")
     run("tar", "-xzf", archive, "-C", work)
-    exercise(work / name, work, expected)
+    with tempfile.TemporaryDirectory(dir=work) as home:
+        exercise(work / name, Path(home), expected)
     shutil.rmtree(work / name)
     assert not (work / name).exists()
 
-    # Use a private dpkg root. Copy only the installed package inventory for
+    # Use a private dpkg root. Copy the installed package inventory for
     # dependency resolution. No maintainer scripts or host filesystem changes.
     root = work / "system"
     db = root / "var/lib/dpkg"
     db.mkdir(parents=True)
     shutil.copyfile("/var/lib/dpkg/status", db / "status")
+    (db / "info").mkdir()
+    for listing in Path("/var/lib/dpkg/info").glob("*.list"):
+        shutil.copyfile(listing, db / "info" / listing.name)
     if b"Package: jaba-dev-kit\n" in (db / "status").read_bytes():
         raise RuntimeError("Use a clean host without jaba-dev-kit")
     dpkg = ["dpkg", f"--root={root}", "--force-not-root", "--no-triggers"]
     run(*dpkg, "--install", deb)
     installed = root / "opt" / name
-    exercise(installed, work, expected)
+    with tempfile.TemporaryDirectory(dir=work) as home:
+        exercise(installed, Path(home), expected)
     run(*dpkg, "--purge", "jaba-dev-kit")
     assert not installed.exists()
     assert (source / kit.MANIFEST).is_file()

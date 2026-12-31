@@ -23,8 +23,8 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
-| [D9.2](v0.9.md) · host packages, desktop workflow, tests and instructions | Active | jaba-kit · 2026-12-31 13:15 | Base 1075f49. [Desktop CI](https://github.com/hassanraza-ai/jaba/actions/runs/52963229390) and [Ubuntu CI](https://github.com/hassanraza-ai/jaba/actions/runs/52962970359) pending. | Inspect each installation and removal job, repair failures and record checksums. |
-| [D9.3](v0.9.md) · offline kit selection and rollback, scripts/kit_manager.py and tests | Active | jaba-kit · 2026-12-31 13:15 | Base 78253c8. Manager, fixtures and pinned legacy CI added. | Check Offline kit recovery for interrupted updates and legacy project replay. |
+| [D9.2](v0.9.md) · host packages, desktop workflow, tests and instructions | Active | jaba-kit · 2026-12-31 13:15 | Base 9cc6372. Ubuntu fixture collision corrected, [desktop checks](https://github.com/hassanraza-ai/jaba/actions/runs/52963229390) running. | Inspect each installation and removal job, repair failures and record checksums. |
+| [D9.3](v0.9.md) · offline kit selection and rollback, scripts/kit_manager.py and tests | Active | jaba-kit · 2026-12-31 13:15 | [9cc6372 recovery run](https://github.com/hassanraza-ai/jaba/actions/runs/52963610325) passed failure injection. Legacy replay running. | Check Offline kit recovery for interrupted updates and legacy project replay. |
 
 ## How to execute and record work
 
