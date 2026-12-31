@@ -283,6 +283,15 @@ aside {
   padding: 15px 0;
   caret-color: var(--accent);
 }
+#code .jaba-direction {
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  padding: 0 0.2em;
+  font-size: 0.85em;
+  font-weight: bold;
+  color: var(--ink);
+  background: var(--bg);
+}
 #code .cm-cursor {
   border-color: var(--accent);
 }
@@ -668,11 +677,34 @@ dialog pre {
   }
 }
 @media (max-width: 400px) {
-  header .wrap, nav, .tools, .status, .row { flex-wrap: wrap; height: auto; }
-  header .wrap { min-height: 62px; }
-  .tools, .picker, aside, .panel { min-width: 0; }
-  .tools #run, .tools #stop { padding-inline: 7px; }
-  .tools #run svg { display: none; }
-  .tools button { min-width: 60px; }
-  .status { min-height: 40px; }
+  header .wrap,
+  nav,
+  .tools,
+  .status,
+  .row {
+    flex-wrap: wrap;
+    height: auto;
+  }
+  header .wrap {
+    min-height: 62px;
+  }
+  .tools,
+  .picker,
+  aside,
+  .panel {
+    min-width: 0;
+  }
+  .tools #run,
+  .tools #stop {
+    padding-inline: 7px;
+  }
+  .tools #run svg {
+    display: none;
+  }
+  .tools button {
+    min-width: 60px;
+  }
+  .status {
+    min-height: 40px;
+  }
 }

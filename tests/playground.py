@@ -167,6 +167,25 @@ with (
         'وګوره فايل_ولوله("demo.txt")\n    کامياب(x)\n        وليکه(x)\n    غلطي(e)\n        وليکه(e)',
         "Jaba test",
     )
+    # Direction markers belong to the display only. Preserve joiners and marks.
+    points = [0x061C, 0x200E, 0x200F, *range(0x202A, 0x202F), *range(0x2066, 0x206A)]
+    marked = "# پښتو حَسن \u200c\u200d " + "".join(map(chr, points))
+    edit(marked)
+    markers = code.locator(".jaba-direction")
+    expect(markers).to_have_text([f"U+{point:04X}" for point in points])
+    for index, point in enumerate(points):
+        expect(markers.nth(index)).to_have_accessible_name(
+            f"Text direction control U+{point:04X}"
+        )
+    code.press("Control+a")
+    code.press("Control+c")
+    code.press("Backspace")
+    expect(markers).to_have_count(0)
+    code.press("Control+v")
+    expect(markers).to_have_count(len(points))
+    with page.expect_download() as marked_download:
+        page.click("#download")
+    assert marked_download.value.path().read_bytes() == marked.encode()
     common = Path(__file__).with_name("editor-input.jaba")
     run(common.read_text(), "سلام پښتو حَسن 👋\n19")
     with page.expect_download() as fixture_download:

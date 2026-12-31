@@ -3,6 +3,7 @@ import {
   Decoration,
   keymap,
   lineNumbers,
+  highlightSpecialChars,
   highlightActiveLine,
   highlightActiveLineGutter,
   drawSelection,
@@ -34,6 +35,23 @@ import {
   indentUnit,
 } from "@codemirror/language";
 import { tags } from "@lezer/highlight";
+
+// Label explicit direction controls without inserting text into the document.
+// Joining characters and ordinary Pashto letters remain untouched.
+const controls = highlightSpecialChars({
+  specialChars: /[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/gu,
+  render(code) {
+    const label = "U+" + code.toString(16).padStart(4, "0").toUpperCase();
+    const marker = document.createElement("bdi");
+    marker.className = "jaba-direction";
+    marker.dir = "ltr";
+    marker.textContent = label;
+    marker.title = "Text direction control " + label;
+    marker.setAttribute("role", "img");
+    marker.setAttribute("aria-label", marker.title);
+    return marker;
+  },
+});
 
 // Isolate Pashto identifiers independently of punctuation. Use one
 // direction for an entire quoted string so its words still read naturally.
@@ -203,6 +221,7 @@ export function createEditor(words, onEdit, onMove, execute, find) {
       doc,
       extensions: [
         lineNumbers(),
+        controls,
         bidi,
         highlightActiveLine(),
         highlightActiveLineGutter(),
