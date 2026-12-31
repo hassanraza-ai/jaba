@@ -48,7 +48,7 @@ const phrases = {
   "Reset this lesson and discard its local edits?": "د دې سبق بدلونونه لرې او سبق بيا شروع کړم؟",
 };
 const labels = {
-  "#offline":"افلاين", "#offlineTitle":"د انټرنېټ نه بغېر تمرين",
+  "#suggestTitle":"وړانديزونه", "#offline":"افلاين", "#offlineTitle":"د انټرنېټ نه بغېر تمرين",
   "#offlineHelp":"تمرين، سبقونه او کتابتون دلته وساته. پاکول يوازې دا افلاين نقل لرې کوي. د پروژې ZIP جلا وساته. براؤزر فايلونه لرې کولے شي.",
   "#backupCache":"د پروژې ZIP ښکته کړه", "#updateCache":"نقل وساته يا تازه کړه",
   "#applyCache":"نوے نقل وکاروه او بيا خلاص کړه", "#clearCache":"افلاين نقل پاک کړه",

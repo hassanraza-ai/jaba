@@ -523,7 +523,27 @@ function dictionary() {
   const count = $("choices").childElementCount;
   $("matches").textContent = count + (document.documentElement.lang === "ps" ? " ټکي" : " matches");
 }
-$("complete").onclick = () => editor.complete();
+// Use explicit controls for touch. A virtual keyboard may obscure the
+// floating completion tooltip or dismiss it between focus and a tap.
+$("complete").onclick = () => {
+  const items = editor.suggestions();
+  if (!items.length) return $("words").click();
+  const dialog = $("suggestions");
+  $("options").replaceChildren(...items.map(item => {
+    const option = button(item.label, () => {
+      dialog.close();
+      item.choose();
+    });
+    if (item.detail) {
+      const extra = document.createElement("bdi");
+      extra.textContent = item.detail;
+      option.append(extra);
+    }
+    return option;
+  }));
+  dialog.showModal();
+  $("options").firstElementChild.focus();
+};
 $("order").onclick = () => {
   const s = editor.snapshot();
   const line = s.doc.lineAt(s.selection.main.head).text;

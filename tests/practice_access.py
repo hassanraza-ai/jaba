@@ -68,20 +68,27 @@ def exercise(browser, origin, profile, options):
     code.press("Control+a")
     page.keyboard.insert_text("walik")
     activate("#complete")
-    suggestion = page.locator(".cm-tooltip-autocomplete li").first
+    suggestion = page.locator("#options button").first
     expect(suggestion).to_contain_text("walika")
-    # CodeMirror initially attaches a hidden list and measures on the next paint.
-    # WebKit can find the label before it has a layout box.
-    expect(suggestion).to_be_visible()
-    page.wait_for_timeout(200)  # CodeMirror's completion acceptance delay
     expect(suggestion).to_be_visible()
     box = suggestion.bounding_box()
     assert box and box["height"] >= 44, (profile, box)
     if touch:
         suggestion.tap()
     else:
-        code.press("Enter")
+        expect(suggestion).to_be_focused()
+        suggestion.press("Enter")
     expect(code).to_have_text("وليکه")
+    expect(code).to_be_focused()
+    if not touch:
+        code.press("Control+a")
+        page.keyboard.insert_text("walik")
+        code.press("Control+Space")
+        popup = page.locator(".cm-tooltip-autocomplete li").first
+        expect(popup).to_be_visible()
+        page.wait_for_timeout(200)
+        code.press("Enter")
+        expect(code).to_have_text("وليکه")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert not errors, errors
     print(profile, browser.version, "Pashto, Roman, token order, status and draft passed")

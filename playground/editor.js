@@ -286,10 +286,24 @@ export function createEditor(words, onEdit, onMove, execute, find) {
     },
     snapshot: () => editor.state,
     focus: () => editor.focus(),
-    complete() {
-      editor.focus();
-      editor.dispatch({ scrollIntoView: true });
-      startCompletion(editor);
+    suggestions() {
+      const state = editor.state, pos = state.selection.main.head;
+      const list = options({ state, pos, view: editor });
+      if (!list) return [];
+      return list.options.map(({ label, detail, apply }) => ({
+        label, detail,
+        choose() {
+          if (editor.state.doc !== state.doc) return;
+          const insert = apply || label;
+          editor.dispatch({
+            changes: { from: list.from, to: pos, insert },
+            selection: { anchor: list.from + insert.length },
+            scrollIntoView: true,
+            userEvent: "input.complete",
+          });
+          editor.focus();
+        },
+      }));
     },
     fix(from, to, text) {
       editor.dispatch({ changes: { from, to, insert: text }, userEvent: "input.complete" });

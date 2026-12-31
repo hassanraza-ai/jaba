@@ -36,7 +36,11 @@ self.addEventListener("activate", event => event.waitUntil((async () => {
 })()));
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
-  const key = home.get(event.request.url) || event.request.url;
+  // Navigation requests can include a #lesson or #p-UUID. The fragment is
+  // local UI state, never part of the static asset or a reason to go online.
+  const target = new URL(event.request.url);
+  target.hash = "";
+  const key = home.get(target.href) || target.href;
   if (!assets.has(key)) return;
   event.respondWith((async () => {
     const saved = await caches.match(key, { cacheName, ignoreVary: true });
