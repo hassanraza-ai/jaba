@@ -1,0 +1,38 @@
+راوړه نظام
+راوړه فايل
+
+کار_وکړه video(path: ليک) -> نتيجه[ليک]
+    options = ["-v"، "error"، "-protocol_whitelist"، "file"، "-f"، "matroska"، "-select_streams"، "v:0"، "-show_entries"، "stream=width,height,codec_name"، "-of"، "json"، "-i"، نقل(path)]
+    output = کوشش_وکړه(نظام.چلوه("ffprobe"، options، ""، ۵۰۰۰))
+    که output[۰] != "0" نو
+        واپس ورکړه غلطي("د ويډيو فايل وګوره")
+    واپس ورکړه کامياب(نقل(output[۱]))
+
+کار_وکړه run() -> نتيجه[ليک]
+    args = کوشش_وکړه(نظام.ارزښتونه())
+    که اوږدوالے(args) == ۲ نو
+        که args[۰] == "video" نو
+            واپس ورکړه video(args[۱])
+        که args[۰] == "open" نو
+            واپس ورکړه فايل.ولوله(args[۱])
+    که اوږدوالے(args) == ۴ نو
+        که args[۰] == "save" نو
+            original = کوشش_وکړه(فايل.ولوله(args[۲]))
+            edited = کوشش_وکړه(فايل.ولوله(args[۳]))
+            current = کوشش_وکړه(فايل.ولوله(args[۱]))
+            که current != original نو
+                واپس ورکړه غلطي("فايل بدل شو")
+            size = کوشش_وکړه(فايل.بدل_کړه(args[۱]، edited))
+            واپس ورکړه کامياب("{size}")
+    غلطي("open FILE | video MKV | save FILE ORIGINAL EDITED")
+
+وګوره run()
+    کامياب(output)
+        وليکه(output)
+    غلطي(reason)
+        وليکه(reason)
+        وګوره نظام.وتل(۱)
+            کامياب(ok)
+                وليکه(ok)
+            غلطي(problem)
+                وليکه(problem)
