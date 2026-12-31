@@ -14,8 +14,8 @@ These are proposed development milestones. The published version remains v0.6.0.
 | [v0.8](v0.8.md) | Developed on main | Test ownership, concurrency and runtime boundaries and measure native costs |
 | [v0.9](v0.9.md) | D9.1–D9.5 and D9.7 developed, D9.6 license pending | Install, update, debug, test, package and roll back on declared platforms |
 | [v0.10](v0.10.md) | B10.1–4 and B10.6–8 developed, B10.5 physical checks pending | Deliver tested libraries and optional packages used by complete applications |
-| [v0.11](v0.11.md) | W11.1–3 verified, W11.6 developed, W11.7 assessed, W11.4–5 in progress | Take a learner from a blank browser file to a portable native project |
-| [v1.0](v1.0.md) | S1.0.1 draft and S1.0.2 developed, S1.0.3 automated checks passed, S1.0.4 in progress, S1.0.5 review prepared, S1.0.6 repeatable on Ubuntu, independent verification pending, owner decisions pending | Freeze documented behavior after compatibility, reliability and release review |
+| [v0.11](v0.11.md) | W11.1–3 and W11.5–7 developed, W11.4 in progress | Take a learner from a blank browser file to a portable native project |
+| [v1.0](v1.0.md) | S1.0.1 draft and S1.0.2 developed, S1.0.3 automated checks passed, S1.0.4 clean-host checks passed, S1.0.5 review prepared, S1.0.6 repeatable with pinned paths, independent verification pending, owner decisions pending | Freeze documented behavior after compatibility, reliability and release review |
 
 ## Live claims and handoffs
 
@@ -23,11 +23,8 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
-| [S1.0.6](v1.0.md) · second Ubuntu builder, compare recorded components using GitHub CI | Active | jaba-kit · 2026-12-31 18:35 | 92f1e8f clean runners matched one another but differed from local compiler and runtime. | Isolate source and registry paths on one host. Independent operator review remains pending. |
 | [S1.0.8](v1.0.md) · plan/release-review.md and board decision | Active | jaba-kit · 2026-12-31 18:35 | v0.6.0 published. Current checks use development revisions only. | Consolidate passed, failed, pending, deferred and external gates. No publication. |
-| [S1.0.4](v1.0.md) · installed guide links, register replay, tests/first_session.py, host and guide checks | Active | jaba-kit · 2026-12-31 18:35 | 2129976 passed guide, Ubuntu, Windows and macOS Intel. Apple Silicon pkg queued. | Verify fresh Ubuntu, Windows, macOS and offline browser jobs. |
-| [W11.5](v0.11.md) · practice offline cache, controls, build manifest, tests and browser CI | Active | jaba-kit · 2026-12-31 18:25 | d6828cd activated the first worker but offline navigation failed on a named project. Strip route fragments for cached assets. Six route cases passed locally. | Verify offline reload, upgrade, recovery and clear. |
-| [W11.4](v0.11.md) · practice language switch, keyboard and touch, navigation, browser access tests | Active | jaba-kit · 2026-12-31 18:25 | d6828cd iPhone profile lost the floating completion list. Use explicit suggestion buttons with the same candidates. | Verify touch selection and keyboard completion separately. |
+| [W11.4](v0.11.md) · practice language switch, keyboard and touch, navigation, browser access tests | Active | jaba-kit · 2026-12-31 18:45 | 0aa1dcc touch inserted the suggested word on iPhone. Control+A left the previous text intact. Start with a checked empty fixture on all five profiles. | Verify exact source and focus. |
 
 ## How to execute and record work
 

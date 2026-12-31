@@ -64,9 +64,14 @@ def exercise(browser, origin, profile, options):
     expect(code).to_have_text("وليکه(۱۶ + 2)")
     activate("#language")
     expect(page.locator("#state")).to_contain_text("ليکنه")
+    # Start from the same empty fixture on every platform. Control+A is not
+    # Select All on iOS and previously left the restored program after walik.
+    page.once("dialog", lambda dialog: dialog.accept())
+    activate("#reset")
+    expect(code).to_have_text("")
     code.focus()
-    code.press("Control+a")
     page.keyboard.insert_text("walik")
+    expect(code).to_have_text("walik")
     activate("#complete")
     suggestion = page.locator("#options button").first
     expect(suggestion).to_contain_text("walika")
