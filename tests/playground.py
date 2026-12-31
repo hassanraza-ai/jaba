@@ -27,7 +27,7 @@ with (
     browser = pw.chromium.launch(
         executable_path=os.getenv("CHROMIUM") or shutil.which("chromium"), headless=True
     )
-    page = browser.new_page()
+    page = browser.new_context().new_page()
     failures = []
     page.set_default_timeout(6500)
     page.on("pageerror", lambda exc: failures.append(str(exc)))
@@ -207,6 +207,76 @@ with (
         page.click("#zip")
     download.value.save_as(target.with_suffix(".zip"))
     page.keyboard.press("Escape")
+    # Import is preview-only until the explicit save. Keep the original lesson.
+    import io
+    import zipfile
+
+    bundle = target.with_suffix(".zip")
+    original = page.evaluate("JSON.stringify(localStorage)")
+    page.click("#projects")
+    page.set_input_files("#bundle", bundle)
+    expect(page.locator("#preview")).to_contain_text("حساب.jaba")
+    page.click("#cancelImport")
+    assert page.evaluate("JSON.stringify(localStorage)") == original
+    with zipfile.ZipFile(bundle) as archive:
+        valid = [(name, archive.read(name)) for name in archive.namelist()]
+    for bad in [[("practice/src/../outside.jaba", b"x")],
+                [("practice/src/Main.jaba", b"x")],
+                [("practice/big.txt", b"x" * 65537)],
+                [("practice/a.txt", b"\xff")],
+                [("practice/src/e\u0301.jaba", b"x")],
+                [("practice/" + str(i) + ".txt", b"") for i in range(33)]]:
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+            for filename, data in valid + bad:
+                archive.writestr(filename, data)
+        page.set_input_files("#bundle", {"name": "bad.zip", "mimeType": "application/zip",
+                                       "buffer": buf.getvalue()})
+        expect(page.locator("#projectMessage")).to_contain_text("Cannot import")
+        expect(page.locator("#saveProject")).to_be_disabled()
+        page.click("#cancelImport")
+        assert page.evaluate("JSON.stringify(localStorage)") == original
+    page.set_input_files("#bundle", bundle)
+    expect(page.locator("#preview")).to_contain_text("main.jaba")
+    page.fill("#projectName", "زما ټولګی")
+    page.click("#saveProject")
+    expect(page.locator("#topic")).to_have_text("زما ټولګی")
+    page.click("#run")
+    expect(output).to_have_text("18\n20")
+    page.click("#add")
+    page.fill("#filename", "notes/نمرې.txt")
+    page.click("#newFile .primary")
+    edit("یادښت ۸۰")
+    expect(page.locator("#saved")).to_have_text("Saved locally")
+    page.reload()
+    expect(page.locator("#tabs")).to_contain_text("notes/نمرې.txt")
+    page.click("#native")
+    with page.expect_download() as new_zip:
+        page.click("#zip")
+    with zipfile.ZipFile(new_zip.value.path()) as archive:
+        assert archive.read("practice/notes/نمرې.txt").decode() == "یادښت ۸۰"
+        assert all(archive.read(name) == data for name, data in valid)
+    page.keyboard.press("Escape")
+    other = page.context.new_page()
+    other.on("pageerror", lambda exc: failures.append(str(exc)))
+    other.goto(page.url)
+    expect(other.locator("#topic")).to_have_text("زما ټولګی")
+    edit('وليکه("first")')
+    expect(page.locator("#saved")).to_have_text("Saved locally")
+    second = other.locator("#code .cm-content")
+    second.click()
+    second.press("Control+a")
+    other.keyboard.insert_text('وليکه("second")')
+    expect(other.locator("#topic")).to_contain_text("recovered")
+    expect(other.locator("#saved")).to_have_text("Saved locally")
+    assert page.url != other.url
+    page.reload()
+    other.reload()
+    expect(code).to_contain_text("first")
+    expect(second).to_contain_text("second")
+    other.close()
+    page.select_option("#lesson", "school")
+    expect(output).to_have_text("18\n20")
     page.select_option("#lesson", "blank")
     page.on("dialog", lambda dialog: dialog.accept())
     page.set_input_files("#upload", target)

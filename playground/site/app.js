@@ -1,4 +1,6 @@
 import "../icons.js";
+import { manifest, valid, validate } from "./archive.js";
+import { loadProject, persist, projects } from "./projects.js";
 import { createEditor } from "../editor.js";
 import { lessons } from "../lessons.js";
 import { zipSync, strToU8 } from "fflate";
@@ -10,7 +12,7 @@ const keys = Object.keys(lessons),
   main = "main.jaba",
   storage = "jaba.practice.v1.";
 const enc = new TextEncoder();
-let id,
+let project, id,
   file,
   files,
   examples,
@@ -70,7 +72,27 @@ for (const t of ["outTab", "inTab", "fileTab"])
     tab(t);
     if (t === "inTab") stdin.focus();
   };
+function snapshot() {
+  return { files: { ...files }, stdin: stdin.value };
+}
 function save() {
+  if (project) {
+    const row = project;
+    $("saved").textContent = "Saving…";
+    persist(row, snapshot()).then((recovered) => {
+      if (row !== project) return;
+      $("saved").textContent = "Saved locally";
+      if (recovered) {
+        window.history.replaceState(null, "", "#" + row.key);
+        $("topic").textContent = row.title;
+        show("Another tab saved first. Your edits are in a recovered copy.");
+      }
+    }).catch(() => {
+      if (row === project) $("saved").textContent = "Unsaved";
+      show("Not saved. Check the size limit or download your project.");
+    });
+    return;
+  }
   const ok = put(id, JSON.stringify({ files, stdin: stdin.value }));
   $("saved").textContent = ok ? "Saved locally" : "Unsaved";
   if (!ok) show("Storage unavailable. Download your work before leaving.");
@@ -118,11 +140,13 @@ function changeFile(name) {
   editor.show(files[file], file.endsWith(".jaba"), history.get(file));
   editor.mark(1, 1, null, false);
 }
-function choose(name, reset = false) {
+function choose(name, reset = false, row = null) {
+  project = row;
+  $("reset").hidden = !!row;
   clear();
   id = lesson.value = name;
   try {
-    window.history.replaceState(null, "", "#" + name);
+    window.history.replaceState(null, "", "#" + (row?.key || name));
   } catch {}
   file = null;
   history.clear();
@@ -130,7 +154,7 @@ function choose(name, reset = false) {
     lessons[id];
   let draft;
   try {
-    draft = JSON.parse(get(id));
+    draft = row?.draft || JSON.parse(get(id));
   } catch {}
   if (reset) {
     draft = null;
@@ -146,7 +170,7 @@ function choose(name, reset = false) {
   $("help").textContent = hint;
   $("hint").setAttribute("aria-expanded", "false");
   $("help").hidden = true;
-  $("topic").textContent = topic;
+  $("topic").textContent = row?.title || topic;
   $("number").textContent =
     String(keys.indexOf(id) + 1).padStart(2, "0") + " / " + keys.length;
   $("next").textContent = id === "blank" ? "First lesson →" : "Next lesson →";
@@ -309,10 +333,13 @@ $("reset").onclick = () => {
 };
 $("download").onclick = () => download(file, files[file]);
 $("zip").onclick = () => {
+  try {
+    validate(files, stdin.value);
+  } catch {
+    return show("Check file names and the 64 KiB limits before exporting.");
+  }
   const entries = {
-    "practice/jaba.toml": strToU8(
-      '[package]\nname = "practice"\nversion = "0.1.0"\ncompiler = "0.6.0"\nentry = "src/main.jaba"\n',
-    ),
+    "practice/jaba.toml": strToU8(manifest),
     "practice/stdin.txt": strToU8(stdin.value),
   };
   for (const [n, src] of Object.entries(files)) {
@@ -322,18 +349,9 @@ $("zip").onclick = () => {
   }
   download("practice.zip", zipSync(entries));
 };
-function valid(n) {
-  return (
-    /^[\p{L}\p{N}_-][\p{L}\p{N}\p{M}_-]*\.(jaba|txt|json|csv|toml|md)$/u.test(
-      n,
-    ) &&
-    !["stdin.txt", "jaba.toml"].includes(n.toLowerCase()) &&
-    enc.encode(n).length <= 120
-  );
-}
 function add(n, text) {
   if (!valid(n))
-    return "Use a simple name ending in .jaba, .txt, .json, .csv, .toml or .md. stdin.txt and jaba.toml are reserved.";
+    return "Use an optional folder/ and a name ending in .jaba, .txt, .json, .csv, .toml or .md. stdin.txt and jaba.toml are reserved.";
   if (Object.keys(files).length >= 32) return "Limit of 32 files.";
   if (Object.keys(files).some((x) => x.toLowerCase() === n.toLowerCase()))
     return "That file already exists.";
@@ -464,7 +482,10 @@ async function init() {
       b.disabled = false;
     lesson.disabled = false;
     const initial = location.hash.slice(1);
-    choose(keys.includes(initial) ? initial : "score");
+    projects(snapshot, (row) => choose("blank", false, row), () => project, show);
+    const row = loadProject(initial);
+    if (row) choose("blank", false, row);
+    else choose(keys.includes(initial) ? initial : "score");
   } catch (e) {
     status("Loading failed · Reload", "error");
     output.textContent = "Could not load the practice files. Reload this page.";

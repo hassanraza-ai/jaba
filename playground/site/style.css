@@ -708,3 +708,12 @@ dialog pre {
     min-height: 40px;
   }
 }
+
+#projectList, #projectForm { display: grid; gap: 10px; margin-block: 16px; }
+#projectList button { white-space: normal; height: auto; justify-content: start; overflow-wrap: anywhere; }
+#projectForm input { margin: 0; min-width: 0; max-width: 100%; }
+#projectForm > div { display: flex; gap: 8px; flex-wrap: wrap; }
+#preview { max-height: 9rem; overflow: auto; }
+#preview:empty, #projectMessage:empty, #projectList:empty { display: none; }
+#projectMessage { color: var(--muted); }
+#topic { overflow-wrap: anywhere; }

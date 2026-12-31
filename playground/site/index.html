@@ -171,6 +171,7 @@
       </div>
       <footer>
         <span>Jaba 0.6.0 · WebAssembly</span
+        ><button id="projects">Projects · پروژې</button
         ><button id="limits">Browser limits</button
         ><a href="catalog.html" target="_blank" rel="noopener">کتابتون</a
         ><a href="notices.txt">Notices</a
@@ -254,6 +255,27 @@ jaba wachalawa &lt; stdin.txt</pre>
         Only run code you trust. Use <code>jaba wachalawa</code> without
         redirection for interactive input.
       </p>
+    </dialog>
+    <dialog id="projectDialog" aria-labelledby="projectsHeading">
+      <form method="dialog"><button aria-label="Close">×</button></form>
+      <h2 id="projectsHeading">پروژې · Local projects</h2>
+      <p>Choose a draft or save the current files and input as a new project.
+        Your browser stores projects on this device. Avoid secrets.</p>
+      <div id="projectList"></div>
+      <form id="projectForm">
+        <label for="bundle">Preview a playground ZIP</label>
+        <input type="file" id="bundle" accept=".zip" />
+        <pre id="preview" dir="auto"></pre>
+        <div id="projectMessage" role="status"></div>
+        <label for="projectName">Project name</label>
+        <input id="projectName" maxlength="80" dir="auto" required />
+        <div>
+          <button type="button" id="cancelImport" hidden>Cancel import</button>
+          <button class="primary" id="saveProject">Save a copy</button>
+        </div>
+      </form>
+      <p>Use + to create files such as tools/score.jaba. Download a project
+        ZIP from Native tools for a separate backup.</p>
     </dialog>
     <dialog id="addDialog">
       <form id="newFile">
