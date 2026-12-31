@@ -4,6 +4,15 @@ import subprocess as sp
 
 for mode in ([], ["--release"]):
     t = Cases("فايل لار نظام TOML اختيارونه ليک")
+    saved = t.root / "نمرې.txt"
+    link = t.root / "link"
+    link.symlink_to(saved)
+    t.add('فايل.بدل_کړه("نمرې.txt","پښتو ۰1")', len("پښتو ۰1".encode()))
+    t.add('فايل.ولوله("نمرې.txt")', "پښتو ۰1")
+    t.add('فايل.بدل_کړه("نمرې.txt","۸0")', 3)
+    t.add('فايل.بدل_کړه("link","changed")', "سم", fail='ليک.پيل(e,"«link»")')
+    t.add('فايل.ولوله("نمرې.txt")', "۸0")
+    t.add('فايل.بدل_کړه("absent/scores","x")', "سم", fail='ليک.پيل(e,"«absent/scores»")')
     t.add('فايل.پوښۍ("زما ټولګی")', "سم")
     t.plain('لار.يوځاے_کړه("زما ټولګی","ټول.txt")', "زما ټولګی/ټول.txt")
     t.plain('لار.برخې("زما ټولګی/ټول.txt")[0]', "زما ټولګی")
@@ -53,6 +62,7 @@ for mode in ([], ["--release"]):
     t.build(*mode)
     out = t.run("./app", "--input", "زما ټولګی/ټول.txt", code=23, stdin="\n", stderr="پام\n", env={"DEMO":"حسن"})
     t.check(out)
+    assert saved.read_text() == "۸0" and link.is_symlink()
     assert len(list((t.root / "زما ټولګی").iterdir())) == 1
     print(len(t.expected), "system checks passed", mode, flush=True)
     t.close()

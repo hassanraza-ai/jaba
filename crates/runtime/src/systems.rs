@@ -58,11 +58,45 @@ fn normalize(p: &Path) -> PathBuf {
     }
     result
 }
+// Keep the destination untouched until the new bytes are complete. A
+// caller interrupting the write gets an error and drops the staged file.
+fn replace_file(
+    path: &Path,
+    write: impl FnOnce(&mut fs::File) -> io::Result<()>,
+) -> io::Result<()> {
+    let exists = match path.symlink_metadata() {
+        Ok(m) if m.is_file() && !m.permissions().readonly() => true,
+        Ok(_) => return Err(io::Error::other("د ليکلو وړ عادي فايل وټاکه")),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => false,
+        Err(e) => return Err(e),
+    };
+    let parent = path
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or(Path::new("."));
+    let mut stage = tempfile::NamedTempFile::new_in(parent)?;
+    write(stage.as_file_mut())?;
+    stage.as_file().sync_all()?;
+    if exists {
+        stage.persist(path).map_err(|e| e.error)?;
+    } else {
+        stage.persist_noclobber(path).map_err(|e| e.error)?;
+    }
+    Ok(())
+}
+
 fn files(op: Operation, p: &Path, tail: &[Data]) -> io::Result<Data> {
     match (op, tail) {
         (FileRead, []) => String::from_utf8(bounded(fs::File::open(p)?, LIMIT)?)
             .map(string)
             .map_err(io::Error::other),
+        (FileReplace, [Text(s)]) => {
+            if s.len() > LIMIT {
+                return Err(io::Error::other(RANGE));
+            }
+            replace_file(p, |file| file.write_all(s.as_bytes()))?;
+            Ok(Int(s.len() as i64))
+        }
         (FileWrite | FileAppend, [Text(s)]) => {
             if s.len() > LIMIT {
                 return Err(io::Error::other(RANGE));
@@ -242,7 +276,7 @@ pub(super) fn execute(op: Operation, args: &[Data]) -> Answer {
     match (op, args) {
         (
             FileRead | FileWrite | FileAppend | FileSize | FileList | FileTemp | FileWatch
-            | Directory | FileRemove | PathRoot,
+            | Directory | FileRemove | PathRoot | FileReplace,
             [Text(s), rest @ ..],
         ) => files(op, Path::new(s.as_ref()), rest).map_err(|e| format!("«{s}» — {e}")),
         (PathJoin, [Text(a), Text(b)]) => path_text(&Path::new(a.as_ref()).join(b.as_ref())),
@@ -312,5 +346,41 @@ pub(super) fn execute(op: Operation, args: &[Data]) -> Answer {
             texts(xs)?.join(" ")
         ))),
         _ => Err(BAD.into()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn interrupted_replacement_preserves_original() -> io::Result<()> {
+        let dir = tempfile::tempdir()?;
+        let path = dir.path().join("زما ټولګی.txt");
+        replace_file(&path, |file| file.write_all(b"original"))?;
+        let result = replace_file(&path, |file| {
+            file.write_all(b"partial")?;
+            Err(io::ErrorKind::Interrupted.into())
+        });
+        assert_eq!(result.unwrap_err().kind(), io::ErrorKind::Interrupted);
+        assert_eq!(fs::read(&path)?, b"original");
+        assert_eq!(fs::read_dir(dir.path())?.count(), 1);
+        replace_file(&path, |file| file.write_all("پښتو ۰1".as_bytes()))?;
+        assert_eq!(fs::read_to_string(&path)?, "پښتو ۰1");
+        Ok(())
+    }
+
+    #[test]
+    fn concurrent_creation_is_not_overwritten() -> io::Result<()> {
+        let dir = tempfile::tempdir()?;
+        let path = dir.path().join("new");
+        let result = replace_file(&path, |file| {
+            fs::write(&path, b"other")?;
+            file.write_all(b"staged")
+        });
+        assert!(result.is_err());
+        assert_eq!(fs::read(&path)?, b"other");
+        assert_eq!(fs::read_dir(dir.path())?.count(), 1);
+        Ok(())
     }
 }

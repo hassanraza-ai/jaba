@@ -286,6 +286,7 @@ Run `jaba kitabtoon فايل` for typed signatures. Most operations return `نت
 
 | Module | Calls and behavior |
 | --- | --- |
+| فايل | Development builds add `بدل_کړه(path, text)` · badal_ka. In a trusted directory, stage up to 16 MiB of UTF-8 beside the destination, sync it, then replace the directory entry. Returns a checked byte count. Refuses an existing symbolic link, directory or read-only file. A write failure before replacement preserves the previous file. |
 | فايل | `ولوله` reads UTF-8. `وليکه` replaces file content and `ورزيات_کړه` appends. Both return the byte count. Each transfer is limited to 16 MiB. `اندازه` reports bytes. |
 | فايل | `پوښۍ` creates directories. `فهرست` lists at most 65536 immediate names in sorted order. `لنډمهاله` creates a private file in the chosen directory. Remove it with `لرې_کړه` when finished. `بدلون` polls size and modification time until a change, deletion or deadline. It may miss short-lived changes. |
 | لار | `يوځاے_کړه` joins path components. `برخې` returns parent and filename. `وروستاړی` returns the final extension. `سمه_کړه` simplifies dot components lexically without following links. `پروژه` locates the nearest enclosing project manifest's directory. |
@@ -472,3 +473,19 @@ For `s = "بِ"`, the letter and its mark take four UTF-8 bytes, two Unicode sca
 | Grapheme clusters | `اوږدوالے(s)` | `ليک.برخه_واخله(s، a، b)` | Selecting whole letters with their marks |
 
 Start at zero and leave out position b. Each selection returns `نتيجه[ليک]`. A negative, reversed or out-of-bounds range gives `غلطي`. A byte range must also begin and end on complete scalar boundaries. An empty range at the end succeeds. Text keeps its original sequence of code points until you explicitly normalize it with `ليک.يو_شان`.
+
+### Save a complete file on a native host
+
+Use this operation for an application-owned file. It creates a new file with temporary-file permissions and replaces the path. Other hard links still name the previous file. It does not preserve ownership, extended attributes or ACLs. Coordinate writers separately. Ordinary failures clean up the staged file. A killed process may leave a temporary file and a power failure may lose an unsynced directory change. Browser practice has no filesystem access.
+
+```text
+راوړه فايل
+
+وګوره فايل.بدل_کړه("marks.txt"، "۸0")
+    کامياب(شمېرې)
+        وليکه(شمېرې)
+    غلطي(وجه)
+        وليکه(وجه)
+```
+
+Run in a new writable project with the development compiler. The example writes a two-digit score and prints 3 because the first digit occupies two UTF-8 bytes.
