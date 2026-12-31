@@ -1,5 +1,7 @@
 # Delivery sequence
 
+[**Next milestones · v0.7 to v1.0**](to-1.0.md)
+
 [Plan](../PLAN.md) · [First release](v0.1.md) · [Release checks](v0.1-tests.md)
 
 **Published [v0.6.0](https://github.com/hassanraza-ai/jaba/releases/tag/v0.6.0).** Read the [GitHub Pages guide](https://hassanraza-ai.github.io/jaba/). See the [ecosystem review](v0.6.md) for the scope of the Linux archive, optional integrations and platform limits.

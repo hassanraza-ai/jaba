@@ -1,0 +1,18 @@
+# School register written in Jaba
+
+[Board](to-1.0.md) · [School modules](../examples/school) · [CSV and database example](../examples/classroom)
+
+Keep existing examples small and runnable. Build a separate application under examples with a manifest, reusable domain code, terminal entry point, deterministic tests and a walkthrough. Use fictional pupils and local files only. Names may repeat. A stable positive student number identifies a pupil. Never treat an absence as a zero.
+
+| Step | User task | Acceptance |
+| --- | --- | --- |
+| S1 · In progress | Display a roster of typed pupils with present and absent variants | Print each student once in input order. Show a mark of 0 separately from absence. Reject a different record type mixed into the list. |
+| S2 · Planned | Enrol, search and update marks and attendance | Reject a duplicate ID or marks outside 0–100 without changing the register. Handle missing IDs, duplicate names, 0, 100 and Pashto digits. Confirm a correction persists in the new state. |
+| S3 · Planned | Produce a class report | Count present, absent and ungraded pupils separately. For marks 0 and 80 plus one absence, show two graded pupils and mean 40. Handle no marks without division. Test filtering, stable sorting and deterministic output. |
+| S4 · v0.8 | Exercise large classes and interrupted work | Generate a fixed test set. Compare totals with a simple reference. Measure allocations, cleanup and timings. Preserve the last valid state on cancellation. |
+| S5 · v0.9 | Hand another user a runnable school project | Create, build, test and run offline from a path with spaces and Pashto. Step into the report module and inspect a student. |
+| S6 · v0.10 | Import CSV, save to SQLite, reopen and export reports | Validate before committing. Roll back a bad row. Reopen twice without duplicates. Test quoted commas and mixed-script names. Add a local read-only HTTP report with synthetic fixtures and no automatic network service. |
+| S7 · v0.11 | Use the same lessons in a browser | Start with a virtual file, edit, diagnose, run, export and re-import. Compare the result with native execution. Explain provider-only steps. |
+| S8 · v1.0 | Upgrade an earlier project | Run against a copy of an older dataset. Compare records and output, restore a backup and verify the old toolchain still opens it. |
+
+Use program behavior to file small compiler or library regressions before changing the language. Keep persistence and presentation separate from calculations so the terminal, browser and optional GUI share one model.
