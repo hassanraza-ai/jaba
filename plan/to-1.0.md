@@ -11,8 +11,8 @@ These are proposed development milestones. The published version remains v0.6.0.
 | Stage | State | Outcome needed to advance |
 | --- | --- | --- |
 | [v0.7](v0.7.md) | Developed on main | Use structured collections, functions and clearer errors to build the [register](school-application.md) |
-| [v0.8](v0.8.md) | R8.1–R8.6 developed, R8.7 in progress | Test ownership, concurrency and runtime boundaries and measure native costs |
-| [v0.9](v0.9.md) | Planned | Install, update, debug, test, package and roll back on declared platforms |
+| [v0.8](v0.8.md) | Developed on main | Test ownership, concurrency and runtime boundaries and measure native costs |
+| [v0.9](v0.9.md) | D9.1 in progress | Install, update, debug, test, package and roll back on declared platforms |
 | [v0.10](v0.10.md) | Planned | Deliver tested libraries and optional packages used by complete applications |
 | [v0.11](v0.11.md) | Planned | Take a learner from a blank browser file to a portable native project |
 | [v1.0](v1.0.md) | Planned | Freeze documented behavior after compatibility, reliability and release review |
