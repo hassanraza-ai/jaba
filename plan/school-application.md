@@ -12,7 +12,7 @@ Keep existing examples small and runnable. Build a separate application under ex
 | S4 · v0.8 · Developed | Exercise large classes and interrupted work | Generate a fixed test set. Compare totals with a simple reference. Measure allocations, cleanup and timings. Preserve the last valid state on cancellation. |
 | S5 · v0.9 · Developed | Hand another user a runnable school project | Create, build, test and run offline from a path with spaces and Pashto. Step into the report module and inspect a student. |
 | S6 · v0.10 · Developed | Import CSV, save to SQLite, reopen and export reports | Validate before committing. Roll back a bad row. Reopen twice without duplicates. Test quoted commas and mixed-script names. Add a local read-only HTTP report with synthetic fixtures and no automatic network service. |
-| S7 · v0.11 | Use the same lessons in a browser | Start with a virtual file, edit, diagnose, run, export and re-import. Compare the result with native execution. Explain provider-only steps. |
+| S7 · v0.11 · In progress | Use the same lessons in a browser | Start with a virtual file, edit, diagnose, run, export and re-import. Compare the result with native execution. Explain provider-only steps. |
 | S8 · v1.0 · Developed | Upgrade an earlier project | Run against a copy of an older dataset. Compare records and output, restore a backup and verify the old toolchain still opens it. |
 
 Use program behavior to file small compiler or library regressions before changing the language. Keep persistence and presentation separate from calculations so the terminal, browser and optional GUI share one model.
