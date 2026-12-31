@@ -6,7 +6,7 @@ This exercise builds two private copies of an existing development kit. No new J
 
 ## Scope and inputs
 
-Use a trusted Ubuntu 24.04 x86-64 host, Python 3.12, Git, Rust 1.88.0, GCC 13, Clang 18, GNU tar and dpkg. The [record](candidate-linux.json) pins the tested source commit, Git tree, tar export, build tools, source inventory, native lock, guide, runtime, notice index and package hashes. [Cargo.lock](../Cargo.lock) and [docs-requirements.txt](../docs-requirements.txt) at the selected revision provide dependency versions. Use the recorded source revision when resolving these links. Check the trusted revision independently before running any code.
+Use a trusted Ubuntu 24.04 x86-64 host, Python 3.12, Git, Rust 1.88.0, GCC 13, Clang 18, GNU tar and dpkg. The [record](candidate-linux.json) pins the tested source commit, Git tree, tar export, build tools, source inventory, native lock, guide, runtime, notice index and package hashes. [Cargo.lock](https://github.com/hassanraza-ai/jaba/blob/1bb25f6e9efc878b0d3d170ef87fd7bda5ef561e/Cargo.lock) and [docs-requirements.txt](https://github.com/hassanraza-ai/jaba/blob/1bb25f6e9efc878b0d3d170ef87fd7bda5ef561e/docs-requirements.txt) at the selected revision provide dependency versions. Use the recorded source revision when resolving these links. Check the trusted revision independently before running any code.
 
 For this rehearsal a separate host process exported the source with Git and built the strict guide using MkDocs 1.6.1. The Ubuntu container used an offline dependency cache and a separate empty Cargo target per run. The path inside the container was `/src/dist/candidate-rehearsal/source`. The two attempts share a host, toolchain and dependency cache. A second operator and independently provisioned builders remain separate checks. Compiler paths, packaging tools and platform versions can affect reproducibility.
 
@@ -22,13 +22,15 @@ python3 scripts/candidate.py prepare "$work" --revision "$rev"
 (
   cd "$work/source"
   export CARGO_TARGET_DIR="$PWD/target"
+  SOURCE_DATE_EPOCH=1798675200 mkdocs build --strict
   export SOURCE_DATE_EPOCH=0
-  mkdocs build --strict
   cargo build --workspace --release --offline --locked
 )
 python3 scripts/candidate.py assemble "$work" \
   --sha256 ee7f18fdf3b9796c986924af9df12deaba2ac914f5873be3602f635200509243
 ```
+
+MkDocs records a timestamp in the compressed sitemap. Both original guide builds took place on the source commit's UTC day. Setting the guide epoch to that day at midnight (1798675200) reproduced every guide byte. Setting it to zero instead changed the gzip header. For a different revision compute its UTC midnight using integer seconds from Git, review the new hashes and retain them for that revision. Use epoch zero for the package step as implemented in the Ubuntu packager.
 
 The preparation step exports the exact Git commit without local edits. Review the source index before accepting its digest on a new revision. Assembly rechecks source files before and after packaging, excluding generated target and guide directories and Python bytecode caches. It consumes trusted local build outputs. It has no means to authenticate an arbitrary compiler supplied by a third party. The notice check reads the pinned lock directly because an exported source tree has no Git index. It checks text presence for indexed dependencies. Separate legal review and a completeness audit are still necessary.
 
@@ -52,7 +54,7 @@ kit=$(realpath "$work"/installed/jaba-*)
   cd "$work/source"
   python3 tests/kit.py "$kit"
   python3 tests/guide.py "$kit/bin/jaba" "$kit/guide"
-  python3 tests/ubuntu_package.py "$kit"
+  PATH="$PATH:/usr/sbin:/sbin" python3 tests/ubuntu_package.py "$kit"
 )
 ```
 
