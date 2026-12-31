@@ -23,6 +23,7 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
+| [S1.0.6](v1.0.md) · .github/workflows/path-replay.yml and runner replay evidence | Active | jaba-kit · 2026-12-31 18:55 | Base 3032e8f. Local GCC differs. Keep both records and the hold decision. | Test the pinned runner reference from two changed paths on a fresh Ubuntu worker. |
 
 ## How to execute and record work
 
