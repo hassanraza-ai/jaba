@@ -1,6 +1,7 @@
 """Exercise actual LSP frames and compare positions against the CLI."""
 from pathlib import Path
 import json
+import os
 import shutil
 import subprocess as sp
 import sys
@@ -170,13 +171,21 @@ with tempfile.TemporaryDirectory(prefix="پښتو ") as tmp:
             assert sum(len(d["edits"]) for d in changed["documentChanges"])==2
             assert send("textDocument/rename",{**callsite,"newName":"f"},True) is None
             assert show("راوړه حساب\nوليکه(حساب.حد())",src.as_uri(),True)[0]["code"]=="J6018"
-            if sys.platform!="win32":
-                outside=Path(tmp)/"outside.jaba"
-                outside.write_text("ښکاره برخه outside\nښکاره کار_وکړه hidden()\n    1\n")
-                (project/"src/outside.jaba").symlink_to(outside)
+            outside=Path(tmp)/"outside.jaba"
+            outside.write_text("ښکاره برخه outside\nښکاره کار_وکړه hidden()\n    1\n")
+            link=project/"src/outside.jaba"
+            try:
+                link.symlink_to(outside)
+            except OSError as exc:
+                # Personal Windows profiles can lack Create symbolic links.
+                if getattr(exc,"winerror",None)!=1314 or os.getenv("GITHUB_ACTIONS"):
+                    raise
+                print("Skipped symlink test: Windows profile lacks permission")
+            else:
                 assert show("راوړه outside\nوليکه(outside.hidden())",src.as_uri(),True)[0]["code"]=="J6017"
                 assert send("workspace/symbol",{"query":"hidden"},True)==[]
-                (project/"src/outside.jaba").unlink()
+                link.unlink()
+                print("External import rejected and hidden from workspace search")
             lib=project/"src/حساب.jaba"
             assert not show(src.read_text(),src.as_uri(),True)
             send("textDocument/didOpen",{"textDocument":{"uri":lib.as_uri(),"version":1,"languageId":"jaba","text":lib.read_text().replace("a + b","missing + b")}})
