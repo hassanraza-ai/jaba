@@ -13,7 +13,7 @@ use std::{
 
 const HELP: &str = "Jaba · ژبه
 مرسته       jaba mrasta
-نوی          jaba naway salam
+نوی          jaba naway salam [--template minimal|library|test|school|service]
 وازمويه     jaba wazmoya [--locked] [--release]
 سينګار_کړه  jaba singar_ka [--check] [file.jaba]
 کره_کړه     jaba kara_ka [file.jaba]
@@ -68,10 +68,14 @@ fn cli() -> io::Result<i32> {
         }
         "نوی" | "naway" => {
             let name = args.next().ok_or_else(|| io::Error::other(HELP))?;
-            if args.next().is_some() {
-                return Err(io::Error::other(HELP));
+            let rest = args.collect::<Vec<_>>();
+            match rest.as_slice() {
+                [] => jaba_project::create(&name)?,
+                [flag, kind] if flag == "--template" => {
+                    jaba_project::create_template(&name, kind)?;
+                }
+                _ => return Err(io::Error::other(HELP)),
             }
-            jaba_project::create(&name)?;
             println!("«{name}» جوړ شو");
             return Ok(0);
         }

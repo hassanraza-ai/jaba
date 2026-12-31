@@ -328,3 +328,21 @@ Run the absolute compiler path printed by `current`, or set that path in your ed
 The manager verifies a private copy before replacing the selection file. After a failed update, check `current` and retry with the same trusted source and digest. A completed but unselected copy can be reused. A hard stop may leave temporary files. Check them before removing them manually. Do not edit the store while a command is running.
 
 For the original v0.6 archive, keep its runtime and executable together outside the store. Follow the v0.6 project-copy procedure above and switch back using the original absolute path. On Ubuntu 24.04, run `python3 tests/kit_manager.py dist/kit PATH_TO_ORIGINAL_ARCHIVE` for the offline rehearsal. The old archive has no development manifest and is never imported as a new kit.
+
+### Start a project from a development template
+
+The development compiler embeds five offline starters. Run these commands from a writable folder.
+
+```sh
+jaba naway gradebook --template school
+cd gradebook
+jaba taza_ka --offline
+jaba wazmoya --offline --locked
+jaba wachalawa --offline --locked
+```
+
+The small school example imports a score helper and prints 18 and 20. See the separate roster example for attendance and reports. The default `minimal` starter prints a greeting. Choose `test` for a greeting with an expected-output fixture. For a local library, run `jaba naway numbers --template library` inside another project, then `jaba shamil_ka numbers --path numbers`. Import it with `راوړه numbers` and print `numbers.value()` to see 42.
+
+For a one-request loopback service, create a project with `--template service`. From its directory run `jaba wachalawa -- 127.0.0.1:8050`. Within ten seconds of startup request `http://127.0.0.1:8050/hello` from a second terminal. Expect the JSON array `[1]`. Use an unused local port.
+
+Both `نوی` and `naway` accept the same option. Use a new project name each time. The compiler refuses to overwrite an existing directory.

@@ -49,7 +49,42 @@ fn version(s: &str) -> io::Result<Version> {
     Version::parse(s).map_err(|_| io::Error::other(format!("J6002 ناسمه نسخه «{s}»")))
 }
 pub fn create(name: &str) -> io::Result<()> {
+    create_template(name, "minimal")
+}
+
+pub fn create_template(name: &str, kind: &str) -> io::Result<()> {
+    use std::io::Write;
     validate_name(name)?;
+    const GREETING: &str = "وليکه(\"سلام دنيا\")\n";
+    let files: &[(&str, &str)] = match kind {
+        "minimal" => &[("src/main.jaba", GREETING)],
+        "library" => &[("src/lib.jaba", include_str!("library.jaba"))],
+        "test" => &[
+            ("src/main.jaba", GREETING),
+            ("tests/greeting.jaba", GREETING),
+            ("tests/greeting.stdout", "سلام دنيا\n"),
+        ],
+        "school" => &[
+            (
+                "src/main.jaba",
+                include_str!("../../../examples/school/src/main.jaba"),
+            ),
+            (
+                "src/حساب.jaba",
+                include_str!("../../../examples/school/src/حساب.jaba"),
+            ),
+            (
+                "tests/score.jaba",
+                include_str!("../../../examples/school/tests/score.jaba"),
+            ),
+            (
+                "tests/score.stdout",
+                include_str!("../../../examples/school/tests/score.stdout"),
+            ),
+        ],
+        "service" => &[("src/main.jaba", include_str!("service.jaba"))],
+        _ => return Err(io::Error::other("J6001 د پروژې سمه نمونه وټاکه")),
+    };
     let path = Path::new(name);
     let manifest = Manifest {
         foreign: Default::default(),
@@ -57,7 +92,7 @@ pub fn create(name: &str) -> io::Result<()> {
             name: name.to_string(),
             version: "0.1.0".into(),
             compiler: VERSION.into(),
-            entry: "src/main.jaba".into(),
+            entry: files[0].0.into(),
         },
         dependencies: Default::default(),
     };
@@ -65,9 +100,15 @@ pub fn create(name: &str) -> io::Result<()> {
     fs::create_dir(path)
         .map_err(|e| io::Error::other(format!("J6003 «{name}» جوړ نه شو — {e}")))?;
     fs::create_dir(path.join("src"))?;
-    use std::io::Write;
+    if files.iter().any(|(file, _)| file.starts_with("tests/")) {
+        fs::create_dir(path.join("tests"))?;
+    }
     fs::File::create_new(path.join("jaba.toml"))?.write_all(data.as_bytes())?;
-    fs::File::create_new(path.join("src/main.jaba"))?.write_all("وليکه(\"سلام دنيا\")\n".as_bytes())
+    for (file, contents) in files {
+        let text = contents.replace("__MODULE__", name);
+        fs::File::create_new(path.join(file))?.write_all(text.as_bytes())?;
+    }
+    Ok(())
 }
 pub fn source_path(root: &Path, path: &Path) -> io::Result<PathBuf> {
     let invalid = || {

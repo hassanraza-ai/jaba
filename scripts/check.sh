@@ -11,6 +11,7 @@ fi
 cli="${CARGO_TARGET_DIR:-target}/release/jaba"
 python3 tests/cli.py "$cli"
 python3 tests/projects.py "$cli"
+python3 tests/templates.py "$cli"
 python3 tests/modules.py "$cli"
 timeout 300 python3 tests/incremental.py "$cli"
 python3 tests/packages.py "$cli"
