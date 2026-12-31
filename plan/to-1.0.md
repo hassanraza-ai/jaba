@@ -13,7 +13,7 @@ These are proposed development milestones. The published version remains v0.6.0.
 | [v0.7](v0.7.md) | Developed on main | Use structured collections, functions and clearer errors to build the [register](school-application.md) |
 | [v0.8](v0.8.md) | Developed on main | Test ownership, concurrency and runtime boundaries and measure native costs |
 | [v0.9](v0.9.md) | D9.1–D9.5 and D9.7 developed, D9.6 license pending | Install, update, debug, test, package and roll back on declared platforms |
-| [v0.10](v0.10.md) | B10.1 and B10.7 in progress | Deliver tested libraries and optional packages used by complete applications |
+| [v0.10](v0.10.md) | B10.1–3 and B10.7 in progress | Deliver tested libraries and optional packages used by complete applications |
 | [v0.11](v0.11.md) | Planned | Take a learner from a blank browser file to a portable native project |
 | [v1.0](v1.0.md) | Planned | Freeze documented behavior after compatibility, reliability and release review |
 
@@ -23,7 +23,8 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
-| [B10.2](v0.10.md) · S6 storage, examples/databases, provider tests and databases workflow | Active | jaba-kit · 2026-12-31 13:55 | [S6](https://github.com/hassanraza-ai/jaba/actions/runs/52969782211) under test, adapter base 43ef099. | Compare SQLite, PostgreSQL and MySQL on disposable fixtures. |
+| [B10.3](v0.10.md) · HTTP routes, web runtime, catalog, reference and loopback tests | Active | jaba-kit · 2026-12-31 13:55 | Base 762f701. Single path and blocking accept wait. | Exercise routing, cancellation, disconnects and listener cleanup. |
+| [B10.2](v0.10.md) · S6 storage, examples/databases, provider tests and databases workflow | Active | jaba-kit · 2026-12-31 13:55 | [S6](https://github.com/hassanraza-ai/jaba/actions/runs/52969782211) under test, adapter base 43ef099. | Check [three database providers](https://github.com/hassanraza-ai/jaba/actions/runs/52970220845) on disposable fixtures. |
 | [B10.7](v0.10.md) · test runner, quality fixtures and examples/test-lab | Active | jaba-kit · 2026-12-31 13:55 | [27 tooling checks passed](https://github.com/hassanraza-ai/jaba/actions/runs/52967200186). | Review [mock and cleanup fixture](https://github.com/hassanraza-ai/jaba/actions/runs/52968987974) at bac91bb. |
 | [B10.1](v0.10.md) · catalog, file I/O, dates, text, reference and tests | Active | jaba-kit · 2026-12-31 13:55 | [Bounded reads](https://github.com/hassanraza-ai/jaba/actions/runs/52968102393) passed. [Browser calendar](https://github.com/hassanraza-ai/jaba/actions/runs/52969363639) passed. | Check [calendar project](https://github.com/hassanraza-ai/jaba/actions/runs/52969363590) at 05dd728 on Ubuntu. |
 
