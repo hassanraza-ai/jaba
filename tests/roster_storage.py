@@ -39,6 +39,18 @@ def request(method, path, status):
             for _ in range(150):
                 client = http.client.HTTPConnection(host, port, timeout=2)
                 try:
+                    if method == "partial":
+                        client.connect()
+                        client.sock.sendall(b"GET /report HTTP/1.1\r\n")
+                        client.sock.shutdown(socket.SHUT_WR)
+                        with closing(client):
+                            response = http.client.HTTPResponse(client.sock)
+                            response.begin()
+                            assert response.status == 400
+                            assert json.loads(response.read()) == {"status": 400}
+                        assert server.communicate(timeout=4) == ("400\n", "")
+                        assert server.returncode == 0
+                        return
                     client.request(method, path)
                     break
                 except ConnectionRefusedError:
@@ -52,7 +64,10 @@ def request(method, path, status):
                 response = client.getresponse()
                 assert response.status == status
                 body = json.loads(response.read())
-                assert body == (expected if status == 200 else {"status": status})
+                if path == "/health":
+                    assert body is True
+                else:
+                    assert body == (expected if status == 200 else {"status": status})
             assert server.communicate(timeout=4) == (f"{status}\n", "")
             assert server.returncode == 0
         finally:
@@ -96,8 +111,9 @@ for flags in ([], ["--release"]):
         assert "SQL قطار 2" in run("import", csv.name, status=1)
         assert report() == before
         original = db.read_bytes()
-        for method, path, status in [("GET", "/report", 200), ("GET", "/bad", 404),
-                                     ("POST", "/report", 405)]:
+        for method, path, status in [("GET", "/report", 200), ("GET", "/health", 200),
+                                     ("GET", "/report?class=1", 200), ("GET", "/bad", 404),
+                                     ("POST", "/report", 405), ("partial", "/report", 400)]:
             request(method, path, status)
         run("serve", "0.0.0.0:0", status=1)
         assert db.read_bytes() == original

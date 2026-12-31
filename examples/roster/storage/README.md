@@ -30,6 +30,6 @@ For disposable data only. Running the commands above opens no network service. T
 ./roster serve 127.0.0.1:8080
 ```
 
-Within ten seconds, use another terminal to run `curl http://127.0.0.1:8080/report`. The process prints the HTTP status and exits after one request. The endpoint is unauthenticated. Other processes on the same machine could read it. A different path returns 404. A bodyless POST returns 405. No query parameters are interpreted.
+Within ten seconds, use another terminal to run `curl http://127.0.0.1:8080/report`. The process prints the HTTP status and exits after one request. The endpoint is unauthenticated. Other processes on the same machine could read it. The [route module](src/routes.jaba) also exposes `/health`, which returns the JSON value `true` after the snapshot loads. Other paths return 404. A bodyless POST returns 405. No query parameters are interpreted.
 
 The [native fixture](../../../tests/roster_storage.py) uses temporary copies and ephemeral loopback ports. It injects a database error on the second row after changing the first, then verifies the old report. Uses the toolchain's bundled SQLite and existing CSV, JSON, file and HTTP operations. No external database or new package is required. Browser practice uses the [in-memory register](..) and cannot open this database, write host files or serve HTTP.

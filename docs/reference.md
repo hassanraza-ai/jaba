@@ -507,3 +507,9 @@ Run [the calendar example](../examples/calendar) on a native host or in browser 
 | `لار.ورزيات_کړه(base, name)` · warzyaat_ka | Append one component to a trusted directory. A checked error rejects empty names, either directory separator, colons, control characters, a final space or a final dot (including . and ..). Other host rules such as reserved device names still apply. The operation only builds text and cannot check symlinks or enforce a filesystem boundary. |
 
 For file replacement, cancellation observed after syncing the staged file and before renaming discards the staged data. Cancellation can race with publication. Reopen the destination when the outcome is uncertain. A bounded read checks cancellation at the call boundary. A blocked operating system call can delay either check.
+
+### Select a local JSON route
+
+Use `HTTP.پتې(address, paths, responses, ms)` (pate) on a native host. See [the register route module](../examples/roster/storage/src/routes.jaba). Supply 1 to 32 distinct paths with an equal number of JSON response texts and a 1 to 60,000 ms timeout. The combined JSON limit is 16 MiB. A route starts with a slash, uses at most 8,192 bytes and omits spaces, line breaks, query and fragment. Match the literal request path before the first question mark. A path such as `/report` matches `/report?class=1`.
+
+One call handles one request on a loopback socket. Use only synthetic data. Select an exact GET route, return 404 for an unknown path, 405 for a bodyless POST or 413 for a declared request body. An invalid table or bind failure produces a checked error. A peer ending an incomplete request can receive 400 if still reading. Disconnects can prevent any response. The listener closes on return. Inside a scheduled task, the accept wait yields to siblings and checks for cancellation. The existing single-route `HTTP.خدمت` uses the same implementation. Browser practice has no host socket capability.

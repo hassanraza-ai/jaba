@@ -211,6 +211,7 @@ catalog! {
     DateShift "وخت" "ورزيات_کړه" "warzyaat_ka" [Text,Int] Checked(&Text);
     LatinDigits "ليک" "شمېرې" "shmere" [Text] Text;
     PathChild "لار" "ورزيات_کړه" "warzyaat_ka" [Text,Text] Checked(&Text);
+    Routes "HTTP" "پتې" "pate" [Text,Texts,Texts,Int] Checked(&Int);
 }
 pub fn spelling(t: Shape) -> String {
     match t {

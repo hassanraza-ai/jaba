@@ -129,6 +129,9 @@ with ExitStack() as stack:
     t.add(f'WebSocket.ليک("{ws}/","پښتو",2000,256)', "text|پښتو",'يوځاے_کړه(x,"|")')
     t.add(f'WebSocket.ليک("{ws}/bye","a",2000,256)', "close|1000",'يوځاے_کړه(x,"|")')
     t.add(f'WebSocket.بايټونه("{ws}/",[0,255],2000,256)',255,"x[1]")
+    for paths, bodies in [('[]','[]'), ('["/a"]','[]'), ('["/a","/a"]','["1","2"]'),
+                          ('["bad"]','["1"]'), ('["/a?b"]','["1"]'), ('["/a"]','["invalid"]')]:
+        t.add(f'HTTP.پتې("{unused}",{paths},{bodies},10000)',"rejected",fail='"rejected"')
     for flags in ([], ["--release"]):
         t.build(*flags)
         t.check(t.run("./app"))
@@ -136,3 +139,35 @@ with ExitStack() as stack:
             probe.bind(("127.0.0.1",int(unused.split(":")[1])))
         print(len(t.expected), "network checks and port reuse passed",flags,flush=True)
     t.close()
+
+# A blocked listener must yield before its sibling can run on the only worker.
+t = Cases("HTTP")
+t.program.append(f'''کار_وکړه listen(ready: چينل) -> پوره شمېره
+    وګوره ولېږه(ready, 1, 5000)
+        کامياب(sent)
+            وګوره HTTP.پتې("{unused}", ["/report"], ["[]"], 20000)
+                کامياب(status)
+                    واپس ورکړه status
+                غلطي(error)
+                    واپس ورکړه -1
+        غلطي(error)
+            واپس ورکړه -2
+
+کار_وکړه sibling() -> پوره شمېره
+    42
+
+ready = چينل(1)
+server = بې_انتظاره(listen(ready))''')
+t.add("واخله(ready, 5000)", 1)
+t.program.append("تم_شه(20)\nother = بې_انتظاره(sibling())")
+t.add("انتظار(other, 2000)", 42)
+t.plain("لغوه_کړه(server)", "سم")
+t.add("انتظار(server)", "کار لغوه شو")
+for flags in ([], ["--release"]):
+    t.build(*flags)
+    for workers in ("1", "2"):
+        t.check(t.run("./app", env={"JABA_WORKERS": workers}, timeout=8))
+        with socket.socket() as probe:
+            probe.bind(("127.0.0.1", int(unused.split(":")[1])))
+    print("HTTP cancellation, sibling and listener cleanup passed", flags, flush=True)
+t.close()

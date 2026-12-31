@@ -1,7 +1,7 @@
 راوړه register
 راوړه فايل
 راوړه نظام
-راوړه HTTP
+راوړه routes
 
 کار_وکړه run() -> نتيجه[پوره شمېره]
     args = کوشش_وکړه(نظام.ارزښتونه())
@@ -10,7 +10,7 @@
             واپس ورکړه register.save("class.db"، args[۱])
         که args[۰] == "serve" نو
             body = کوشش_وکړه(register.report("class.db"))
-            واپس ورکړه HTTP.خدمت(args[۱]، "/report"، body، ۱۰۰۰۰)
+            واپس ورکړه routes.serve(args[۱]، body)
     که اوږدوالے(args) == ۱ نو
         که args[۰] == "export" نو
             body = کوشش_وکړه(register.report("class.db"))

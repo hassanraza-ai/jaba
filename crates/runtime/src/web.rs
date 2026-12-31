@@ -57,13 +57,18 @@ fn request(url: &str, params: &Data, ms: i64, max: usize) -> Answer {
     ]))
 }
 
-fn inspect(io: &mut Timed, route: &str) -> io::Result<i64> {
+enum Reply {
+    Found(usize),
+    Error(i64),
+}
+
+fn inspect(io: &mut Timed, routes: &[&str]) -> io::Result<Reply> {
     let mut input = [0_u8; 16384];
     let mut used = 0;
     loop {
         let n = io.read(&mut input[used..])?;
         if n == 0 {
-            return Ok(400);
+            return Ok(Reply::Error(400));
         }
         used += n;
         let mut fields = [httparse::EMPTY_HEADER; 64];
@@ -74,33 +79,49 @@ fn inspect(io: &mut Timed, route: &str) -> io::Result<i64> {
                     h.name.eq_ignore_ascii_case("Transfer-Encoding")
                         || (h.name.eq_ignore_ascii_case("Content-Length") && h.value != b"0")
                 }) {
-                    return Ok(413);
+                    return Ok(Reply::Error(413));
                 }
                 if req.method != Some("GET") {
-                    return Ok(405);
+                    return Ok(Reply::Error(405));
                 }
-                return Ok(
-                    if req.path.and_then(|p| p.split('?').next()) == Some(route) {
-                        200
-                    } else {
-                        404
-                    },
-                );
+                let path = req.path.and_then(|p| p.split('?').next()).unwrap_or("");
+                return Ok(match routes.iter().position(|&route| route == path) {
+                    Some(index) => Reply::Found(index),
+                    None => Reply::Error(404),
+                });
             }
-            Ok(httparse::Status::Partial) if used == input.len() => return Ok(431),
+            Ok(httparse::Status::Partial) if used == input.len() => return Ok(Reply::Error(431)),
             Ok(httparse::Status::Partial) => (),
-            Err(_) => return Ok(400),
+            Err(_) => return Ok(Reply::Error(400)),
         }
     }
 }
-fn serve(address: SocketAddr, route: &str, body: &str, timeout: Duration) -> io::Result<i64> {
+fn serve(
+    address: SocketAddr,
+    routes: &[&str],
+    bodies: &[&str],
+    timeout: Duration,
+) -> io::Result<i64> {
     if !address.ip().is_loopback()
-        || !route.starts_with('/')
-        || route.contains(['?', '#', '\n', '\r', ' '])
+        || routes.len() != bodies.len()
+        || !(1..=32).contains(&routes.len())
     {
         return Err(io::Error::other("HTTP — ځايي پته او لار وليکه"));
     }
-    crate::formats::json(body).map_err(io::Error::other)?;
+    let mut left = LIMIT;
+    for (i, (&route, &body)) in routes.iter().zip(bodies).enumerate() {
+        if !route.starts_with('/')
+            || route.len() > 8192
+            || route.contains(['?', '#', '\n', '\r', ' '])
+            || routes[..i].contains(&route)
+        {
+            return Err(io::Error::other("HTTP — لار وګوره"));
+        }
+        left = left
+            .checked_sub(body.len())
+            .ok_or_else(|| io::Error::other(RANGE))?;
+        crate::formats::json(body).map_err(io::Error::other)?;
+    }
     let listener = TcpListener::bind(address)?;
     listener.set_nonblocking(true)?;
     let end = Instant::now() + timeout;
@@ -112,12 +133,19 @@ fn serve(address: SocketAddr, route: &str, body: &str, timeout: Duration) -> io:
                 break Timed(socket, end);
             }
             Err(e) if e.kind() == io::ErrorKind::WouldBlock => {
-                std::thread::sleep(Duration::from_millis(2))
+                if crate::tasks::running() {
+                    crate::tasks::yield_task(true)
+                } else {
+                    std::thread::sleep(Duration::from_millis(2))
+                }
             }
             Err(e) => return Err(e),
         }
     };
-    let status = inspect(&mut stream, route)?;
+    let (status, payload) = match inspect(&mut stream, routes)? {
+        Reply::Found(i) => (200, bodies[i].to_owned()),
+        Reply::Error(code) => (code, format!("{{\"status\":{code}}}")),
+    };
     let phrase = match status {
         200 => "OK",
         404 => "Not Found",
@@ -125,11 +153,6 @@ fn serve(address: SocketAddr, route: &str, body: &str, timeout: Duration) -> io:
         413 => "Content Too Large",
         431 => "Request Header Fields Too Large",
         _ => "Bad Request",
-    };
-    let payload = if status == 200 {
-        body.to_owned()
-    } else {
-        format!("{{\"status\":{status}}}")
     };
     write!(
         stream,
@@ -145,7 +168,19 @@ pub(super) fn execute(op: Operation, args: &[Data]) -> Answer {
             request(url, params, *ms, limit(*n)?)
         }
         (Serve, [Text(addr), Text(route), Text(body), Int(ms)]) => {
-            serve(addr.parse().map_err(err)?, route, body, duration(*ms)?)
+            let address = addr.parse().map_err(err)?;
+            serve(address, &[route], &[body], duration(*ms)?)
+                .map(Int)
+                .map_err(err)
+        }
+        (Routes, [Text(addr), Array(paths), Array(bodies), Int(ms)]) => {
+            if paths.len() > 32 || bodies.len() != paths.len() {
+                return Err(RANGE.into());
+            }
+            let address = addr.parse().map_err(err)?;
+            let routes = texts(paths)?;
+            let payloads = texts(bodies)?;
+            serve(address, &routes, &payloads, duration(*ms)?)
                 .map(Int)
                 .map_err(err)
         }
