@@ -233,7 +233,7 @@ impl Lower<'_, '_> {
             .enumerate()
             .find(|(_, f)| f.name == name)
             .ok_or_else(|| {
-                err(
+                let missing = err(
                     p,
                     2024,
                     format!(
@@ -241,7 +241,14 @@ impl Lower<'_, '_> {
                         self.w.types.show(self.w.types.domain[r])
                     ),
                 )
-                .related(d.p)
+                .related(d.p);
+                let mut matches = fields
+                    .iter()
+                    .filter(|f| f.public && f.name.starts_with(name));
+                match (matches.next(), matches.next()) {
+                    (Some(field), None) => missing.hint(format!("«{}» وګوره", field.name)),
+                    _ => missing,
+                }
             })?;
         let own_method = self
             .w

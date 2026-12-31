@@ -28,8 +28,45 @@ pub(super) fn prefix(src: &str, p: usize) -> Option<String> {
             .to_lowercase()
     })
 }
+// Ask the checker which record owns the incomplete field. A diagnostic
+// elsewhere in the file must never nominate an unrelated declaration.
+fn record_fields(src: &str, p: usize, key: &str) -> Option<Vec<Value>> {
+    if src.len() > 65536 {
+        return None;
+    }
+    let start = src[..p]
+        .trim_end_matches(unicode_ident::is_xid_continue)
+        .len();
+    if !src[..start].ends_with('.') {
+        return None;
+    }
+    let mut probe = src.to_owned();
+    probe.replace_range(start..end_name(src, p), "jabaFieldProbeD95");
+    let ast = jaba_syntax::parse(jaba_source::scan(&probe).ok()?.0).ok()?;
+    let errors = jaba_check::check_all(&ast).err()?;
+    let owner = errors
+        .iter()
+        .find(|d| d.code == 2024 && d.p == start)?
+        .related?;
+    let record = ast.defs.iter().find(|d| d.p == owner)?;
+    let jaba_syntax::Kind::Record(fields) = &record.kind else {
+        return None;
+    };
+    let mut items = Vec::new();
+    for field in fields {
+        if field.public && field.name.to_lowercase().starts_with(key) {
+            let detail = format!("{}.{} · {}", record.name, field.name, field.ty);
+            items.push(json!({"label":field.name,"kind":5,"detail":detail}));
+        }
+    }
+    Some(items)
+}
+
 pub(super) fn completions(src: &str, ts: &[Token], p: usize, typed: &str, lists: bool) -> Value {
     let key = jaba_source::canonical(typed);
+    if let Some(items) = record_fields(src, p, &key) {
+        return completion_result(items, lists);
+    }
     let mut candidates = vec![];
     let mut scopes = vec![vec![]];
     let mut decls = declarations(ts).peekable();
@@ -96,6 +133,9 @@ pub(super) fn completions(src: &str, ts: &[Token], p: usize, typed: &str, lists:
             items.push(json!({"label":word,"kind":6,"sortText":order}));
         }
     }
+    completion_result(items, lists)
+}
+fn completion_result(mut items: Vec<Value>, lists: bool) -> Value {
     if lists {
         let incomplete = items.len() > 16;
         items.truncate(16);

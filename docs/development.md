@@ -346,3 +346,9 @@ The small school example imports a score helper and prints 18 and 20. See the se
 For a one-request loopback service, create a project with `--template service`. From its directory run `jaba wachalawa -- 127.0.0.1:8050`. Within ten seconds of startup request `http://127.0.0.1:8050/hello` from a second terminal. Expect the JSON array `[1]`. Use an unused local port.
 
 Both `نوی` and `naway` accept the same option. Use a new project name each time. The compiler refuses to overwrite an existing directory.
+
+### Inspect records in development builds
+
+In a single file, type a dot after a record value to request public fields. The server checks a temporary copy of a buffer up to 64 KiB. A partial name narrows the list. When a field is missing, J2024 suggests a matching public field only if the prefix is unique. Invalid surrounding code or unresolved imports can prevent these suggestions. The server does not run the program. Rename uses compiler-resolved sites and checks the edited copy before returning edits.
+
+In the debugger, use `p name` at a stop or open the editor's variables view. A preview shows up to eight elements per container, four levels below the root, 48 values and 512 Unicode scalars before terminal escaping. Record fields appear in storage order. Nested text is quoted and limited to 64 scalars. An ellipsis indicates omitted content. The normal program output is unchanged.

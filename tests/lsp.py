@@ -57,6 +57,7 @@ with tempfile.TemporaryDirectory(prefix="پښتو ") as tmp:
         try:
             init=send("initialize",{"rootUri":project.as_uri(),"capabilities":{"textDocument":{"synchronization":{},"completion":{},"publishDiagnostics":{"relatedInformation":True}}}},True)
             assert init["capabilities"]["textDocumentSync"]==2
+            assert "." in init["capabilities"]["completionProvider"]["triggerCharacters"]
             assert init["capabilities"]["positionEncoding"]=="utf-16"
             send("initialized")
             source=Path(tmp)/"single.jaba"
@@ -134,6 +135,25 @@ with tempfile.TemporaryDirectory(prefix="پښتو ") as tmp:
             assert len(send("textDocument/references",{**site,"context":{"includeDeclaration":False}},True))==1
             changed=send("textDocument/rename",{**site,"newName":"ډول"},True)
             assert len(changed["documentChanges"][0]["edits"])==2,changed
+            # The checker resolves the receiver even with the field unfinished.
+            for suffix in ("", "val"):
+                partial=container.replace("b.values", "b."+suffix)
+                diagnostics=show(partial,uri,True)
+                if suffix:
+                    assert any(d["code"]=="J2024" and "values" in d["message"] for d in diagnostics),diagnostics
+                pos={"line":3,"character":len("وليکه(b."+suffix)}
+                fields=send("textDocument/completion",{**td,"position":pos},True)["items"]
+                assert [(f["label"],f["kind"]) for f in fields]==[("values",5)],fields
+            assert not show(container,uri,True)
+            fieldsite={**td,"position":{"line":3,"character":8}}
+            assert send("textDocument/rename",{**fieldsite,"newName":"b"},True) is None
+            renamed=send("textDocument/rename",{**fieldsite,"newName":"scores"},True)
+            assert len(renamed["documentChanges"][0]["edits"])==2,renamed
+            ambiguous='جوړ_کړه Pair\n    ښکاره item: ليک\n    ښکاره items: ليک\n    itemSecret: ليک\np = Pair("a", "b", "c")\nوليکه(p.it)'
+            diagnostics=show(ambiguous,uri,True)
+            assert any(d["code"]=="J2024" and not d["data"] for d in diagnostics),diagnostics
+            fields=send("textDocument/completion",{**td,"position":{"line":5,"character":10}},True)["items"]
+            assert [f["label"] for f in fields]==["item","items"],fields
             records='جوړ_کړه A\n    ښکاره n: پوره شمېره\nجوړ_کړه B\n    ښکاره n: پوره شمېره\na = A(n = 1)\nb = B(n = 2)\nوليکه(a.n + b.n) # n'
             assert not show(records,uri,True)
             site={**td,"position":{"line":6,"character":8}}
