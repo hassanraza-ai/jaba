@@ -4,25 +4,7 @@ import { lessons } from "../playground/lessons.js";
 import fs from "node:fs";
 import { execFileSync } from "node:child_process";
 import assert from "node:assert/strict";
-const mod = new WebAssembly.Module(
-  fs.readFileSync("dist/playground/jaba.wasm"),
-);
-assert.deepEqual(WebAssembly.Module.imports(mod), []);
-function run(src, other = {}, stdin = "") {
-  const bytes = Buffer.from(
-    JSON.stringify({ files: { "main.jaba": src, ...other }, stdin }),
-  );
-  const e = new WebAssembly.Instance(mod, {}).exports;
-  new Uint8Array(e.memory.buffer, e.input(), bytes.length).set(bytes);
-  const a = e.run(bytes.length);
-  return JSON.parse(
-    Buffer.from(
-      e.memory.buffer,
-      Number(a & 0xffffffffn),
-      Number(a >> 32n),
-    ).toString(),
-  );
-}
+import { run } from "./wasm-run.mjs";
 const cases = JSON.parse(
   execFileSync("python3", ["tests/native.py", "--practice-cases"]),
 );

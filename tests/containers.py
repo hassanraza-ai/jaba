@@ -138,6 +138,9 @@ for xs,want in [("[1,2,2,3]",1),("[3,2]","err"),("[]","missing")]:
     غلطي(e)
         وليکه("err")''')
     expected.append(str(want))
+if cli.name == "--matrix":
+    print("\n".join(program))
+    sys.exit(0)
 for module, signature in [("ټولګه","ټولګه[T]"),("قاموس","قاموس[K، V]")]:
     assert signature in sp.check_output([cli,"kitabtoon",module],text=True)
 with tempfile.TemporaryDirectory() as tmp:

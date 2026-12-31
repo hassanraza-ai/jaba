@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['tests/editor-input.jaba', 'crates/**', 'examples/**', 'playground/**', 'scripts/playground.sh', 'tests/playground.py', 'tests/native.py', 'tests/practice.mjs', '.github/workflows/playground.yml']
+    paths: ['tests/editor-input.jaba', 'crates/**', 'examples/**', 'playground/**', 'scripts/playground.sh', 'tests/playground.py', 'tests/native.py', 'tests/practice.mjs', 'tests/wasm-run.mjs', 'tests/matrix.*', 'tests/containers.py', 'tests/standard.py', 'scripts/catalog_matrix.py', '.github/workflows/playground.yml']
 permissions:
   contents: read
 jobs:
@@ -24,6 +24,8 @@ jobs:
           scripts/playground.sh
           node tests/practice.mjs
           cargo build --workspace --release --locked
+      - name: Compare catalog calls and diagnostic spans
+        run: node tests/matrix.mjs
       - name: Run browser lessons and compile the download on Linux
         run: |
           python3 -m venv "$RUNNER_TEMP/browser"

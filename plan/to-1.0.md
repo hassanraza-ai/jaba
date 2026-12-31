@@ -14,7 +14,7 @@ These are proposed development milestones. The published version remains v0.6.0.
 | [v0.8](v0.8.md) | Developed on main | Test ownership, concurrency and runtime boundaries and measure native costs |
 | [v0.9](v0.9.md) | D9.1–D9.5 and D9.7 developed, D9.6 license pending | Install, update, debug, test, package and roll back on declared platforms |
 | [v0.10](v0.10.md) | B10.2, B10.4, B10.6–7 developed, B10.5 physical pending, others in progress | Deliver tested libraries and optional packages used by complete applications |
-| [v0.11](v0.11.md) | W11.1 in progress | Take a learner from a blank browser file to a portable native project |
+| [v0.11](v0.11.md) | W11.1–2 in progress | Take a learner from a blank browser file to a portable native project |
 | [v1.0](v1.0.md) | Planned | Freeze documented behavior after compatibility, reliability and release review |
 
 ## Live claims and handoffs
@@ -23,6 +23,7 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
+| [W11.2](v0.11.md) · playground project UI, draft storage, archive validation and tests | Active | jaba-kit · 2026-12-31 14:10 | Base a4c0623. Existing flat virtual files. | Exercise two tabs, cancellation, hostile archives and source round trips. |
 | [W11.1](v0.11.md) · catalog matrix, practice engine, shared fixtures and browser checks | Active | jaba-kit · 2026-12-31 14:10 | Base b791666. Native packages and HTTP tests running separately. | Compare diagnostics and deterministic operations across both engines. |
 | [B10.8](v0.10.md) · local index, examples/package-client, packages tests and guide | Active | jaba-kit · 2026-12-31 14:10 | [Client CI](https://github.com/hassanraza-ai/jaba/actions/runs/52972369797) at b791666. | Verify withdrawal, conflict recovery and two dependent libraries offline. |
 | [B10.3](v0.10.md) · HTTP routes, web runtime, catalog, reference and loopback tests | Active | jaba-kit · 2026-12-31 14:10 | J3002 in the response list at cf84c0e. Applied an explicit copy. | [Rerun](https://github.com/hassanraza-ai/jaba/actions/runs/52971900680) at 4a559a3. |

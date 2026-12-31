@@ -444,6 +444,14 @@ fn evaluate(request: Json) -> Json {
         .and_then(|ast| jaba_check::check_all(&ast));
     let pr = match checked {
         Ok(pr) => pr,
+        Err(ds) if mode == "diagnostics" => {
+            let diagnostics = ds
+                .into_iter()
+                .take(5)
+                .map(|e| sources.render(e, "machine"))
+                .collect::<Vec<_>>();
+            return json!({"diagnostics":diagnostics});
+        }
         Err(ds) => {
             let errors = ds
                 .into_iter()
@@ -453,6 +461,9 @@ fn evaluate(request: Json) -> Json {
             return json!({"error":errors.join("\n")});
         }
     };
+    if mode == "diagnostics" {
+        return json!({"diagnostics":[]});
+    }
     if mode == "check" {
         return json!({"output":"سم دے · Check passed"});
     }
