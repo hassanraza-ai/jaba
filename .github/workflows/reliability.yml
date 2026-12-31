@@ -1,0 +1,31 @@
+name: Packaged reliability
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/reliability.yml', 'scripts/reliability.sh']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Prepare pinned build inputs
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-18 build-essential valgrind time python3-venv fonts-dejavu-core fonts-noto-core openssl
+          rustup toolchain install 1.88.0 --profile minimal
+          cargo fetch --locked
+          python3 -m venv "$RUNNER_TEMP/guide"
+          "$RUNNER_TEMP/guide/bin/pip" install -r docs-requirements.txt
+          "$RUNNER_TEMP/guide/bin/mkdocs" build --strict
+      - name: Check mutations and assemble a private archive from this checkout
+        run: |
+          cargo test --workspace --locked --offline --test mutations
+          scripts/package.sh
+      - name: Exercise extracted compiler and runtime, then measure checked results
+        run: scripts/reliability.sh
