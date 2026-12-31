@@ -72,7 +72,7 @@ jobs:
           cargo build --locked --manifest-path editors/zed/Cargo.toml --target wasm32-wasip2 --release
       - name: Load the component in Zed 1.33.0 and check the diagnostic range
         run: |
-          sudo apt-get install -y mesa-vulkan-drivers libvulkan1 libasound2t64 dbus-x11 xvfb xauth
+          sudo apt-get install -y mesa-vulkan-drivers libvulkan1 libasound2t64 dbus-x11 xvfb xauth fonts-noto-color-emoji xdotool
           curl -fsSL --retry 2 https://github.com/zed-industries/zed/releases/download/v1.33.0/zed-linux-x86_64.tar.gz -o "$RUNNER_TEMP/zed.tar.gz"
           echo "6faf1458d6b77315b9db8d1e5d2ce8d38bf0b0ed31b70d546abc040760da3eba  $RUNNER_TEMP/zed.tar.gz" | sha256sum -c -
           tar xzf "$RUNNER_TEMP/zed.tar.gz" -C "$RUNNER_TEMP"
