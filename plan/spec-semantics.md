@@ -116,3 +116,9 @@ Evaluate the subject of `وګوره` once. Visit arms in source order. Compare e
 A pattern is unreachable if previous unguarded patterns cover every combination it could accept, or its guard is a literal false. A guarded pattern contributes no coverage, even with a literal true. Each outer case must have complete unguarded coverage of all its nested choices. A binding covers every value at its position. A failed test leaves nested outcomes for later arms. A selected arm must handle an outcome it binds, including before returning early.
 
 The checker partitions uncovered choices at tested field paths. It limits splitting to a shared budget of 65,536 units per match, counting copied paths and tag entries, with a further limit of 4,096 saved regions per split pass. Split large cases into a second match if J4013 appears.
+
+## v0.7 development · expected types
+
+A type annotation on a binding, a parameter default or a function result can determine the specialization of a direct call. Use the function result at an explicit return, including inside a branch, and at a final implicit return. A record constructor requires the same declared template. For a function, match the declared result structure against the expected type. Compare concrete parts exactly, bind parameters in declaration order for specialization, require consistency at every repeated occurrence and require every parameter to be determined. A missing or conflicting substitution gives J2045. Retain explicit brackets for nested calls and ambiguous sites. An explicit specialization always takes precedence.
+
+Reuse the explicit implementation's bound checks, specialization cache and ownership rules. The resulting parameter types flow into the supplied arguments, including named method arguments, tuple members, array elements and option payloads. Copy and transfer preserve this context. See the [class and report example](../examples/context.jaba).

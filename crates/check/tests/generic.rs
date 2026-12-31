@@ -143,3 +143,62 @@ fn collection_layouts_and_aliases() {
         Ok(1)
     );
 }
+
+#[test]
+fn declared_shapes_select_complete_specializations() {
+    assert!(check(include_str!("../../../examples/context.jaba")).is_ok());
+    for (body, want) in [
+        ("a: ليک = copy(\"a\")\nb = copy[ليک](\"b\")", Ok(2)),
+        ("a: لړۍ[ليک] = copy([])", Ok(2)),
+        ("a: ليک = copy(1)", Err(2003)),
+        ("a: ليک = copy[پوره شمېره](1)", Err(2003)),
+        (
+            "کار_وکړه f(a: ليک = copy(\"x\")) -> ليک\n    copy(a)\nوليکه(f())",
+            Ok(3),
+        ),
+        (
+            "کار_وکړه f() -> ليک\n    که سم نو\n        واپس ورکړه copy(\"x\")\n    copy(\"y\")",
+            Ok(3),
+        ),
+        (
+            "کار_وکړه f[T,U](a:T,b:U) -> T\n    نقل(a)\nx: ليک = f(\"a\",1)",
+            Err(2045),
+        ),
+        (
+            "کار_وکړه f[T](a:T) -> (T,T)\n    (نقل(a),نقل(a))\nx: (ليک,پوره شمېره) = f(\"a\")",
+            Err(2045),
+        ),
+        (
+            "کار_وکړه f[T](a:T) -> لړۍ[T]\n    [نقل(a)]\nx: لړۍ[ليک] = f(\"a\")",
+            Ok(2),
+        ),
+        (
+            "کار_وکړه f[T](a:T) -> امکان[T]\n    شته(نقل(a))\nx: امکان[ليک] = f(\"a\")\nوګوره x\n    شته(n)\n        وليکه(n)\n    نشته\n        وليکه(0)",
+            Ok(2),
+        ),
+    ] {
+        assert_eq!(check(&format!("{COPY}{body}")), want, "{body}");
+    }
+    assert_eq!(
+        check(&format!(
+            "{CONTRACT}کار_وکړه f[T: Show](x:T) -> T\n    نقل(x)\ny: Data = f(Data(\"x\"))"
+        )),
+        Err(2046)
+    );
+}
+
+#[test]
+fn method_arguments_preserve_nested_expected_types_and_ownership() {
+    let method = "جوړ_کړه Test\n    item: ليک\n    کار_وکړه f(خپل، x: (ليک، امکان[ليک])) -> ليک\n        نقل(x[0])\nt = Test(\"x\")\n";
+    for (case, want) in [
+        ("وليکه(t.f(x = (\"y\", نقل(نشته))))", Ok(2)),
+        ("وليکه(t.f((\"y\", انتقال(نشته))))", Ok(2)),
+        ("وليکه(t.f((\"y\", نقل(شته(0)))))", Err(2003)),
+        (
+            "a = \"y\"\nوليکه(t.f((انتقال(a), نشته)))\nوليکه(a)",
+            Err(3001),
+        ),
+    ] {
+        assert_eq!(check(&format!("{method}{case}")), want, "{case}");
+    }
+}

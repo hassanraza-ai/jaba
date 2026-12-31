@@ -216,6 +216,7 @@ cases.extend([
 roster = examples/"roster"
 aggregate_start = len(cases)
 cases.extend([
+    ((examples/"context.jaba").read_text(), "0\n2\nمريم\n5"),
     ((examples/"patterns.jaba").read_text(), "صفر\n80\nغيرحاضر\nنشته\nمريم\n18"),
     ("""انتخاب Bit
     A

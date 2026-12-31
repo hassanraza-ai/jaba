@@ -97,6 +97,8 @@ with tempfile.TemporaryDirectory() as tmp:
     assert run("wachalawa").stdout=="حسن\n9\n"
     main.write_text('راوړه حساب\nrow: حساب.Row[ليک] = حساب.Row[ليک](["مريم"])\nوليکه(حساب.first[ليک](row))')
     assert run("wachalawa").stdout=="مريم\n"
+    main.write_text('راوړه حساب\nrow: حساب.Row[ليک] = حساب.Row(["حسن"])\nname: ليک = حساب.first(row)\nوليکه(name)')
+    assert run("wachalawa").stdout=="حسن\n"
     error("راوړه حساب\nx: حساب.Row[ليک] = حساب.Row[پوره شمېره]([1])","J2003",line=2)
     error("راوړه حساب\nx = حساب.Box(9)\nوليکه(x.secret())","J6018",line=3)
     error("راوړه حساب\nx = حساب.Box(9)\nوليکه(x.value)","J2025",line=3)

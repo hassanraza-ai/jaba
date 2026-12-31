@@ -769,9 +769,9 @@ impl<'w, 'a> Lower<'w, 'a> {
         if matches!(n, "نقل" | "انتقال") {
             let [(None, x)] = args else { return Err(bad()) };
             if n == "انتقال" {
-                return self.expr(x, true);
+                return self.expr_as(x, true, expected);
             }
-            let value = self.expr(x, false)?;
+            let value = self.expr_as(x, false, expected)?;
             self.req(value, VALUE & !TASK, p)?;
             let copy = self.set(p, VALUE, Op::Builtin("duplicate", vec![value]));
             self.same(value, copy, p)?;

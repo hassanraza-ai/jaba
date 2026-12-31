@@ -148,20 +148,20 @@ pub(super) fn expand(ast: &Ast) -> Res<Ast> {
             }
         }
     }
-    cx.block(&mut out.top, &Subst::new())?;
+    cx.block(&mut out.top, &Subst::new(), None, false)?;
     while let Some((mut f, subst)) = cx.todo.pop_front() {
         for a in &mut f.params {
             if let Some(t) = &mut a.ty {
                 *t = cx.ty(t, &subst)?;
             }
             if let Some(e) = &mut a.default {
-                cx.expr(e, &subst)?;
+                cx.contextual(e, &subst, a.ty.as_deref())?;
             }
         }
         if let Some(t) = &mut f.result {
             *t = cx.ty(t, &subst)?;
         }
-        cx.block(&mut f.body, &subst)?;
+        cx.block(&mut f.body, &subst, f.result.as_deref(), true)?;
         out.funcs.push(f)
     }
     out.funcs.sort_by_key(|f| f.p);
@@ -412,6 +412,98 @@ impl Expand<'_> {
         }
         Ok(key)
     }
+    // Use only declared result structure as evidence. Never select a type
+    // from the first element of a literal or guess a missing parameter.
+    fn match_result(
+        &self,
+        form: &str,
+        want: &str,
+        params: &[TypeParam],
+        found: &mut Subst,
+    ) -> bool {
+        if let Some(n) = form.strip_prefix('@') {
+            if params.iter().any(|v| v.name == n) {
+                return found
+                    .entry(form.to_owned())
+                    .or_insert_with(|| want.to_owned())
+                    == want;
+            }
+        }
+        if let Some(a) = form.strip_prefix('[').and_then(|s| s.strip_suffix(']')) {
+            return want
+                .strip_prefix('[')
+                .and_then(|s| s.strip_suffix(']'))
+                .is_some_and(|b| self.match_result(a, b, params, found));
+        }
+        if let Some(a) = self.applications.get(form) {
+            return self.instances.get(want).is_some_and(|b| {
+                a.name == b.name
+                    && a.args.len() == b.args.len()
+                    && a.args
+                        .iter()
+                        .zip(&b.args)
+                        .all(|(x, y)| self.match_result(x, y, params, found))
+            });
+        }
+        if let Some(a) = self.wrappers.get(form) {
+            let Some(b) = self.concrete.get(want) else {
+                return false;
+            };
+            return match (&a.kind, &b.kind) {
+                (Kind::Record(xs), Kind::Record(ys)) if b.tuple_fields().is_some() => {
+                    xs.len() == ys.len()
+                        && xs
+                            .iter()
+                            .zip(ys)
+                            .all(|(x, y)| self.match_result(&x.ty, &y.ty, params, found))
+                }
+                (Kind::Enum(xs), Kind::Enum(ys)) => {
+                    xs.len() == ys.len()
+                        && xs.iter().zip(ys).all(|(x, y)| {
+                            x.name == y.name
+                                && x.payload.len() == y.payload.len()
+                                && x.payload
+                                    .iter()
+                                    .zip(&y.payload)
+                                    .all(|(a, b)| self.match_result(a, b, params, found))
+                        })
+                }
+                _ => false,
+            };
+        }
+        form == want
+    }
+
+    fn inferred(&self, name: &str, want: &str) -> Option<Vec<String>> {
+        if self.records.contains_key(name) {
+            let app = self.instances.get(want)?;
+            return (app.name == name).then(|| app.args.clone());
+        }
+        let f = self.templates.get(name)?;
+        let mut found = Subst::new();
+        if !self.match_result(f.result.as_deref()?, want, &f.generics, &mut found) {
+            return None;
+        }
+        f.generics
+            .iter()
+            .map(|v| found.remove(&format!("@{}", v.name)))
+            .collect()
+    }
+
+    fn contextual(&mut self, e: &mut E, vars: &Subst, expected: Option<&str>) -> Res<()> {
+        if let (Some(want), X::Call(n, _)) = (expected, &mut e.1) {
+            if let Some(types) = self.inferred(n, want) {
+                // These arguments have already been resolved in the caller.
+                // Keep explicit specialization's bound checks and cache keys.
+                *n = if self.records.contains_key(n.as_str()) {
+                    self.record(e.0, n, &types, &Subst::new())?[1..].to_owned()
+                } else {
+                    self.request(e.0, n, &types, &Subst::new())?
+                };
+            }
+        }
+        self.expr(e, vars)
+    }
     fn expr(&mut self, E(p, x): &mut E, vars: &Subst) -> Res<()> {
         if let X::Specialize(n, types, args) = x {
             let name = if self.records.contains_key(n.as_str()) {
@@ -455,20 +547,23 @@ impl Expand<'_> {
         }
         Ok(())
     }
-    fn block(&mut self, b: &mut Block, vars: &Subst) -> Res<()> {
-        for S(_, s) in b {
+    fn block(&mut self, b: &mut Block, vars: &Subst, result: Option<&str>, tail: bool) -> Res<()> {
+        let len = b.len();
+        for (i, S(_, s)) in b.iter_mut().enumerate() {
             match s {
                 St::Bind(_, _, t, e) => {
                     if let Some(t) = t {
                         *t = self.ty(t, vars)?
                     }
-                    self.expr(e, vars)?
+                    self.contextual(e, vars, t.as_deref())?
                 }
-                St::Unpack(_, e) | St::Expr(e) | St::Ret(Some(e)) => self.expr(e, vars)?,
+                St::Ret(Some(e)) => self.contextual(e, vars, result)?,
+                St::Expr(e) if tail && i + 1 == len => self.contextual(e, vars, result)?,
+                St::Unpack(_, e) | St::Expr(e) => self.expr(e, vars)?,
                 St::If(e, a, b) => {
                     self.expr(e, vars)?;
-                    self.block(a, vars)?;
-                    self.block(b, vars)?
+                    self.block(a, vars, result, false)?;
+                    self.block(b, vars, result, false)?
                 }
                 St::Match(e, arms) => {
                     self.expr(e, vars)?;
@@ -476,17 +571,17 @@ impl Expand<'_> {
                         if let Some(guard) = &mut arm.guard {
                             self.expr(guard, vars)?;
                         }
-                        self.block(&mut arm.body, vars)?
+                        self.block(&mut arm.body, vars, result, false)?
                     }
                 }
                 St::While(e, b) | St::For(_, e, b) | St::Lock(_, e, b) => {
                     self.expr(e, vars)?;
-                    self.block(b, vars)?
+                    self.block(b, vars, result, false)?
                 }
                 St::Range(a, c, b) => {
                     self.expr(a, vars)?;
                     self.expr(c, vars)?;
-                    self.block(b, vars)?
+                    self.block(b, vars, result, false)?
                 }
                 St::Ret(None) | St::Break | St::Continue => (),
             }

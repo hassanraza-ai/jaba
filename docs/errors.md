@@ -42,6 +42,10 @@ You should see `حسن`. Suggestions never change the file.
 | J5004 | Use an index from zero through length minus one |
 | J5005, J5007, J5008 | Check the output destination, reduce allocation or bound recursion |
 
+## J2045 — missing type arguments
+
+For a generic call that needs one type, write it directly, as in `جوړول[ليک]([])`. With a development compiler a [complete declaration](reference.md#development-build-expected-types) can provide those types instead. If a type parameter only occurs in the inputs, keep all the brackets. A trait requirement still applies to each inferred type (J2046).
+
 ## More detail
 
 Append `--diagnostics=beginner` for examples, `normal` for the default explanation, `expert` for one line or `machine` for JSON lines on stderr. Machine schema 1 uses a half-open UTF-8 byte range, one-based line and scalar column, severity, related location and suggestions. A terminal may visually reorder text. Compare logical positions using `:tokens`.

@@ -107,7 +107,7 @@ Give a field a type parameter when several structures would otherwise differ onl
 وليکه(مجموعه(نمرې.کسان))
 ```
 
-The program prints `حسن` and `38`. Write the type arguments at each construction, even for an empty class. For example, `ټولګے[ليک]([])` is a class ready to hold names. You can pass one to a standalone function with a parameter such as `ډله: ټولګے[T]` and a matching `[T]` after the function name. A class of marks cannot be passed where a class of names is required.
+The program prints `حسن` and `38`. If the declaration leaves the type open, write the type arguments at construction. For example, `ټولګے[ليک]([])` is a class ready to hold names. You can pass one to a standalone function with a parameter such as `ډله: ټولګے[T]` and a matching `[T]` after the function name. A class of marks cannot be passed where a class of names is required.
 
 Multiple parameters and trait bounds follow the generic function rules. Each concrete record type uses one layout slot. Up to 32 record applications may be active while resolving a type. Put operations in standalone functions for now. Generic enums and methods inside generic records are unsupported.
 
@@ -232,7 +232,7 @@ A reference stays local. The compiler checks each path to the last use, includin
 
 Use `خاصيت` to declare a set of method signatures. Each one needs a first parameter `خپل`, types for additional parameters and an explicit return type. Use `-> تش` for a method with no result. Implement each signature once inside `عملي_کړه Trait د Type`. Keep the parameter names, ownership and types identical. The receiver is a shared borrow. Only locally declared structures and enumerations can implement traits.
 
-Use `کار_وکړه f[T: Trait, U](x: T, y: U)` to require a trait on T and leave U unconstrained. Supply concrete types in brackets at every call. See the [student and teacher example](learn.md). The compiler checks the body for each requested combination of types. Unused generic bodies are parsed but may still have type errors. Calls use static dispatch. This version supports up to 256 distinct function specializations and 112 named or outcome types in a compilation.
+Use `کار_وکړه f[T: Trait, U](x: T, y: U)` to require a trait on T and leave U unconstrained. Supply concrete types in brackets at every call in released versions. See the [student and teacher example](learn.md). The compiler checks the body for each requested combination of types. Unused generic bodies are parsed but may still have type errors. Calls use static dispatch. This version supports up to 256 distinct function specializations and 112 named or outcome types in a compilation.
 
 ## Collections and text in v0.4
 
@@ -442,3 +442,21 @@ A zero mark counts as a grade. Absence and a missing entry need separate message
 ```
 
 The first matching arm wins. A false condition continues to the next arm. Keep the second arm for every other mark. Inside parentheses a single name binds a value, so qualify a nested case without fields or write `غيرحاضر()`. For an option holding a pair, use `شته((نوم، نمرې))`. The guard and body can read both names. Use `نقل(نوم)` to keep a copy after the arm ends.
+
+## Development build · expected types
+
+When a declaration gives the full type, omit repeated brackets on a direct call. Both lines below the declarations describe a class of names. The first starts empty and the second gets a copy.
+
+```text
+جوړ_کړه ټولګے[T]
+    ښکاره کسان: لړۍ[T]
+
+کار_وکړه جوړول[T](کسان: لړۍ[T]) -> ټولګے[T]
+    ټولګے(نقل(کسان))
+
+خالي: ټولګے[ليک] = جوړول([])
+بل: ټولګے[ليک] = ټولګے(نقل(خالي.کسان))
+وليکه(اوږدوالے(بل.کسان))
+```
+
+This prints zero. If you omit the annotation, use `خالي = جوړول[ليک]([])`. With multiple type parameters, the declared output must determine every one. This also works on a direct call returned from a function with a declared result. Use explicit brackets for calls nested in other expressions. A method parameter can supply the shape of a literal containing empty lists or `نشته`, including inside `نقل` or `انتقال`.
