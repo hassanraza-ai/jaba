@@ -4,8 +4,12 @@ input.addEventListener('input', () => {
   results.replaceChildren();
   const q = input.value.trim().normalize().toLowerCase();
   if (!q) return;
-  for (const [url, title, body] of window.guide) {
-    if (!body.normalize().toLowerCase().includes(q)) continue;
+  // Put a page that introduces a term before an incidental later mention.
+  const matches = window.guide
+    .map(([url, title, body]) => [url, title, body.normalize().toLowerCase().indexOf(q)])
+    .filter(([, , position]) => position >= 0)
+    .sort((a, b) => a[2] - b[2]);
+  for (const [url, title] of matches) {
     const item = document.createElement('li');
     const link = document.createElement('a');
     link.href = url;

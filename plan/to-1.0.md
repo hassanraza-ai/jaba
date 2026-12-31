@@ -24,8 +24,8 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
 | [D9.5](v0.9.md) · runtime debug display, checker record diagnostics, LSP assistance and tests | Active | jaba-kit · 2026-12-31 13:15 | [9c39ab3 project retest](https://github.com/hassanraza-ai/jaba/actions/runs/52966075547) running. | Verify previews and [field checks](https://github.com/hassanraza-ai/jaba/actions/runs/52965660287). |
-| [D9.7](v0.9.md) · school handoff example, kit, installed package checks, guide and cards | Active | jaba-kit · 2026-12-31 13:15 | [Desktop](https://github.com/hassanraza-ai/jaba/actions/runs/52966662297) and [Ubuntu](https://github.com/hassanraza-ai/jaba/actions/runs/52966662349) checks pending. | Time greeting, error repair, school test, build and report breakpoint per package. |
-| [B10.7](v0.10.md) · catalog inventory and CLI test filtering, repetition and timing | Active | jaba-kit · 2026-12-31 13:15 | Base e036103. Independent while native checks run. | Inventory existing operations. Test filters, quotas, repeat exit status and timing. |
+| [D9.7](v0.9.md) · school handoff example, kit, package checks, input CRLF handling, guide and cards | Active | jaba-kit · 2026-12-31 13:15 | [Desktop](https://github.com/hassanraza-ai/jaba/actions/runs/52966662297) and [Ubuntu](https://github.com/hassanraza-ai/jaba/actions/runs/52966662349) checks pending. | Fix Windows CRLF save confirmation. Check greeting, repair and report timing. |
+| [B10.7](v0.10.md) · catalog inventory and CLI test filtering, repetition and timing | Active | jaba-kit · 2026-12-31 13:15 | [c9dd8ce runner checks](https://github.com/hassanraza-ai/jaba/actions/runs/52967200186) pending. | Verify filter and timing tests, extend mock and cleanup coverage. |
 
 ## How to execute and record work
 
