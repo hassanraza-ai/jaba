@@ -23,7 +23,7 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
-| [S1.0.5](v1.0.md) · plan/owner-review.md, new scripts/owner-inventory.py and S1.0.5 line/evidence only in v1.0.md | Active | owner-88e0 · 2026-12-31 18:05 | Base 1758d2c. Independent of local-kit-audit S1.0.2. | Check dependency notices, providers and decision gaps. |
+| [S1.0.5](v1.0.md) · plan/owner-review.md, new scripts/owner-inventory.py and S1.0.5 line/evidence only in v1.0.md | Active | owner-88e0 · 2026-12-31 18:05 | Claim ef578a08. Python 3.12 checked 11 inputs, digest drift and synthetic native notice failures. | Document gaps per channel, owner choices and incident roles. |
 | [S1.0.2](v1.0.md) · compatibility contract, S8 school upgrade, new scripts and tests only | Active | local-kit-audit · 2026-12-31 18:15 | Base 94e1f70. Published v0.6 archive available. | Replay old classroom data and verify restoration. S1.0.5 available separately. |
 | [W11.2](v0.11.md) · playground project UI, draft storage, archive validation and tests | Active | jaba-kit · 2026-12-31 18:25 | Resumed after 69ace2a. Verified integrated catalog and existing flat files. | Exercise two tabs, cancellation, hostile archives and source round trips. |
 
