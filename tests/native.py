@@ -216,6 +216,17 @@ cases.extend([
 roster = examples/"roster"
 aggregate_start = len(cases)
 cases.extend([
+    ((examples/"tuples.jaba").read_text(), "راپور\nحسن\n18\nسم\nحسن\n38"),
+    ("""before: (ليک, لړۍ[ليک]) = ("مريم", [])
+(name, values) برابر کړه نقل(before)
+وليکه(before[0])
+وليکه(name)
+وليکه(اوږدوالے(values))
+pair = (("a", "b"), (2 + 3))
+(first, second) = نقل(pair[0])
+وليکه(second)
+وليکه(pair[1])""", "مريم\nمريم\n0\nb\n5"),
+    ('(x,y) = ("حسن",[1])\nوليکه(y[1])', 4),
     ((examples/"matrix.jaba").read_text(), "50\n30\n0\n16\n18"),
     ("""جوړ_کړه Student
     ښکاره name: ليک

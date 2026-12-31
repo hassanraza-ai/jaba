@@ -6,6 +6,7 @@ mod generic;
 mod library;
 mod outcome;
 mod parallel;
+mod tuple;
 mod types;
 use jaba_ir::{Inst::*, *};
 use jaba_source::{Error, Res, err};
@@ -143,6 +144,14 @@ fn lower<'a>(ast: &'a Ast, w: &mut World<'a>) -> Res<jaba_ir::Program> {
     w.registry.prepare(&ast.defs)?;
     for d in &ast.defs {
         if let Some(ty) = w.registry.lookup(&d.name) {
+            if let Some(fields) = d.tuple_fields() {
+                let types = fields
+                    .iter()
+                    .map(|f| w.registry.resolve(f.p, &f.ty))
+                    .collect::<Res<_>>()?;
+                w.types.tuples.insert(ty, types);
+                continue;
+            }
             let name = d
                 .name
                 .strip_prefix("__jaba_")
@@ -433,7 +442,7 @@ impl<'w, 'a> Lower<'w, 'a> {
     fn expr(&mut self, e: &E, take: bool) -> Res<Id> {
         self.expr_as(e, take, ANY)
     }
-    fn ordinary(&mut self, e: &E, take: bool) -> Res<Id> {
+    fn ordinary(&mut self, e: &E, take: bool, expected: Ty) -> Res<Id> {
         let p = e.0;
         let r = match &e.1 {
             X::Num(x) => self.lit(p, Lit::Int(*x)),
@@ -550,11 +559,17 @@ impl<'w, 'a> Lower<'w, 'a> {
                     r
                 }
             }
+            X::Tuple(items) => self.tuple(p, items, expected)?,
             X::Format(v) | X::Array(v) => {
                 let fmt = matches!(e.1, X::Format(_));
                 let mut ids = vec![];
+                let item = if !fmt && expected.is_concrete() && expected & ARRAY != Ty::EMPTY {
+                    expected.element()
+                } else {
+                    ANY
+                };
                 for x in v {
-                    let a = self.expr(x, !fmt)?;
+                    let a = self.expr_as(x, !fmt, item)?;
                     if fmt {
                         self.req(a, SCALAR, x.0)?;
                     }
@@ -580,6 +595,24 @@ impl<'w, 'a> Lower<'w, 'a> {
             }
             X::Index(a, b) => {
                 let a = self.expr(a, false)?;
+                if let Some(fields) = self.w.registry.tuple_fields(self.w.types.domain[a]) {
+                    let index = match b.1 {
+                        X::Num(i) if (0..fields.len() as i64).contains(&i) => i as usize,
+                        _ => {
+                            return Err(err(
+                                b.0,
+                                2049,
+                                format!("د 0 نه تر {} پورې ثابته شمېره وليکه", fields.len() - 1),
+                            ));
+                        }
+                    };
+                    let ty = self.w.registry.resolve(p, &fields[index].ty)?;
+                    let r = self.field(p, a, index, ty);
+                    if take {
+                        self.protect(r, p);
+                    }
+                    return Ok(r);
+                }
                 let b = self.expr(b, false)?;
                 self.req(b, INT, p)?;
                 let r = self.set(p, ELEMENT, Op::Index(a, b));
@@ -874,6 +907,10 @@ impl<'w, 'a> Lower<'w, 'a> {
                     let v = self.lit(p, Lit::Unit);
                     self.emit(p, Return(v));
                     ends = true
+                }
+                St::Unpack(pattern, expr) => {
+                    let source = self.expr(expr, true)?;
+                    self.unpack(pattern, source)?;
                 }
                 St::Bind(n, k, t, e) if self.is_reference(e) => {
                     self.reference(p, n, k, t.as_deref(), e)?;

@@ -125,3 +125,43 @@ fn nested_array_constraints() {
         assert_eq!(error(src).code, code, "{src}");
     }
 }
+
+#[test]
+fn tuple_identity_and_ownership() {
+    for (src, code) in [
+        ("(a,b) = 1", 2047),
+        ("(a,b,c) = (1,2)", 2048),
+        ("(a,(b,c)) = (1,(2,3,4))", 2048),
+        ("v: (ليک، ليک) = (\"x\", \"y\", \"z\")", 2048),
+        ("(a,a) = (1,2)", 1003),
+        ("v = (1,2)\n(a,b) = v\nوليکه(v[0])", 3001),
+        ("v = (1,\"x\")\ns = v[1]", 3002),
+        ("کار_وکړه f(v: (ليک، ليک))\n    (a,b) = v", 3002),
+        ("v = (1,2)\ni = 1\nوليکه(v[i])", 2049),
+        ("v = (1,2)\nوليکه(v[2])", 2049),
+        ("v = (1, [])", 2006),
+        ("جوړ_کړه Node\n    f: (ليک، Node)", 4011),
+    ] {
+        assert_eq!(error(src).code, code, "{src}");
+    }
+    let e = error("a: (ليک، پوره شمېره) = (\"x\",1)\nb = (1,\"y\")\nxs = [a,b]");
+    assert_eq!(e.code, 2003);
+    assert!(e.msg.contains("(ليک، پوره شمېره)") && e.msg.contains("(پوره شمېره، ليک)"));
+    let tokens = jaba_source::scan("(1,b) = (1,2)").unwrap().0;
+    assert_eq!(jaba_syntax::parse(tokens).err().unwrap()[0].code, 113);
+}
+
+#[test]
+fn expected_tuple_members_reach_empty_literals() {
+    let src = r#"جوړ_کړه Box
+    row: (ليک، لړۍ[پوره شمېره])
+انتخاب Group
+    Row((ليک، لړۍ[پوره شمېره]))
+بدلېدونکی rows: لړۍ[(ليک، لړۍ[پوره شمېره])] = [("a", [])]
+ورزيات_کړه(rows، ("b", []))
+x = Box(("c", []))
+y = Group.Row(("d", []))
+"#;
+    let ast = jaba_syntax::parse(jaba_source::scan(src).unwrap().0).unwrap();
+    jaba_check::check(&ast).unwrap().verify().unwrap();
+}

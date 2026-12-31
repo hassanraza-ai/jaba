@@ -6,7 +6,7 @@ impl Lower<'_, '_> {
         let (n, args) = match &e.1 {
             X::Call(n, args) => (n.as_str(), args.as_slice()),
             X::Name(n) if n == "نشته" => (n.as_str(), &[][..]),
-            _ => return self.ordinary(e, take),
+            _ => return self.ordinary(e, take, expected),
         };
         if !matches!(
             n,
@@ -17,7 +17,7 @@ impl Lower<'_, '_> {
                 .iter()
                 .any(|s| s.locals.contains_key(n) || s.constants.contains_key(n))
         {
-            return self.ordinary(e, take);
+            return self.ordinary(e, take, expected);
         }
         if args.len() != usize::from(n != "نشته") || args.iter().any(|(k, _)| k.is_some()) {
             return Err(err(p, 2008, "د قيمتونو شمېر وګوره"));

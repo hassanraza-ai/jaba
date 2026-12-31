@@ -47,7 +47,7 @@ impl Lower<'_, '_> {
         )?;
         let mut inputs = vec![a];
         let fun = if append {
-            let v = self.expr(&args[1].1, true)?;
+            let v = self.expr_as(&args[1].1, true, self.w.types.domain[a].element())?;
             self.w.types.element(a, v, p)?;
             // The ownership check above holds the root through evaluation.
             // End the temporary read before the runtime checks uniqueness.

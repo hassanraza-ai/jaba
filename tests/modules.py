@@ -78,9 +78,13 @@ with tempfile.TemporaryDirectory() as tmp:
     ښکاره کار_وکړه get(خپل)
         خپل.secret()
 ښکاره کار_وکړه same[T](x:T) -> T
-    نقل(x)""")
+    نقل(x)
+ښکاره کار_وکړه pair[T](x:T) -> (ليک، T)
+    ("حسن"، نقل(x))""")
     main.write_text("راوړه حساب\nx: حساب.Box = حساب.Box(8)\nوليکه(حساب.same[پوره شمېره](x.get()))")
     assert run("wachalawa").stdout=="8\n"
+    main.write_text("راوړه حساب\n(name, box) = حساب.pair[حساب.Box](حساب.Box(9))\nوليکه(name)\nوليکه(box.get())")
+    assert run("wachalawa").stdout=="حسن\n9\n"
     error("راوړه حساب\nx = حساب.Box(9)\nوليکه(x.secret())","J6018",line=3)
     error("راوړه حساب\nx = حساب.Box(9)\nوليکه(x.value)","J2025",line=3)
     math.write_text("ښکاره برخه حساب\nکار_وکړه f()\n    وليکه(hidden)")

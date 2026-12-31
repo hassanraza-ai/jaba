@@ -75,6 +75,24 @@ Use `د هر` to read the elements, `اوږدوالے` to get the length and `و
 
 For a matrix, write `ټولګي: لړۍ[لړۍ[پوره شمېره]] = [[۱۲، ۱۸]، []]`. Read the second mark of the first row with `ټولګي[0][1]`. Rows can differ in length. To edit a row separately, start with `بدلېدونکی قطار = نقل(ټولګي[0])`. The development compiler accepts up to four consecutive array levels.
 
+## Development preview · Returning several values
+
+When a function returns a name and a mark together, write the types in the same order as the values. Use parentheses and either comma spelling.
+
+```text
+کار_وکړه راپور() -> (ليک، پوره شمېره)
+    ("حسن"، ۱۸)
+
+جوړه = راپور()
+وليکه(جوړه[۰])
+(نوم، نمرې) = جوړه
+وليکه(نمرې)
+```
+
+This prints `حسن` and then `18`. The first line of output reads position zero. A position must be a literal so the compiler knows the member type. The next statement consumes the tuple and gives each value a new name. Use `(نوم، نمرې) = نقل(جوړه)` to keep the original. A nested pattern like `(نوم، (نمرې، حاضر))` works too.
+
+A tuple has two or more members. Their order and types matter. Parentheses around one expression still group it. Give an empty array member a type, for example `قطار: (ليک، لړۍ[پوره شمېره]) = ("حسن"، [])`. Each distinct tuple shape shares the compiler's 112-type limit with records, enums and outcomes.
+
 ## Outcomes and input in v0.2
 
 Use `نتيجه[T، E]` for successful data or an error. `نتيجه[T]` defaults to text errors. Use `امکان[T]` for values that may be missing. Supply the complete type on a declaration or return signature when constructing a failure or absence. For example, `x: امکان[ليک] = نشته`. Handle it in the same scope or pass it on.

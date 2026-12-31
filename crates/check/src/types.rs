@@ -6,6 +6,7 @@ use std::collections::{BTreeMap, VecDeque};
 #[derive(Default)]
 pub struct Types {
     pub names: BTreeMap<Ty, String>,
+    pub tuples: BTreeMap<Ty, Vec<Ty>>,
     pub domain: Vec<Ty>,
     pub at: Vec<usize>,
     edges: Vec<Vec<(Id, i8)>>,
@@ -36,6 +37,10 @@ pub(super) fn invalid_element(p: usize) -> jaba_source::Error {
 }
 impl Types {
     fn show(&self, t: Ty) -> String {
+        if let Some(fields) = self.tuples.get(&t) {
+            let items = fields.iter().map(|ty| self.show(*ty)).collect::<Vec<_>>();
+            return format!("({})", items.join("، "));
+        }
         if let Some(name) = self.names.get(&t) {
             return name.clone();
         }

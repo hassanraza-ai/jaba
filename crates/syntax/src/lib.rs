@@ -17,6 +17,7 @@ pub enum X {
     Text(String),
     Name(Name),
     Array(Vec<E>),
+    Tuple(Vec<E>),
     Format(Vec<E>),
     Call(Name, Args),
     Specialize(Name, Vec<String>, Args),
@@ -27,10 +28,28 @@ pub enum X {
 }
 #[derive(Debug, Clone)]
 pub struct S(pub usize, pub St);
+#[derive(Debug, Clone)]
+pub enum Pattern {
+    Name(usize, Name),
+    Tuple(usize, Vec<Pattern>),
+}
+impl Pattern {
+    fn parse(E(p, expr): E) -> Res<Self> {
+        match expr {
+            X::Name(n) => Ok(Self::Name(p, n)),
+            X::Tuple(v) => Ok(Self::Tuple(
+                p,
+                v.into_iter().map(Self::parse).collect::<Res<_>>()?,
+            )),
+            _ => Err(err(p, 113, "د قوسونو دننه يوازې نومونه وليکه")),
+        }
+    }
+}
 pub type Block = Vec<S>;
 #[derive(Debug, Clone)]
 pub enum St {
     Bind(Name, String, Option<String>, E),
+    Unpack(Pattern, E),
     Expr(E),
     Ret(Option<E>),
     Break,
@@ -222,6 +241,23 @@ impl Parser {
                 self.need("]")?;
                 self.depth -= 1;
                 let d = Definition::outcome(p, ok, error);
+                let code = format!("@{}", d.name);
+                self.wrappers.entry(d.name.clone()).or_insert(d);
+                Ok(code)
+            }
+            "(" => {
+                self.guard()?;
+                let mut types = vec![self.ty()?];
+                self.need(",")?;
+                loop {
+                    types.push(self.ty()?);
+                    if self.eat(")") {
+                        break;
+                    }
+                    self.need(",")?;
+                }
+                self.depth -= 1;
+                let d = Definition::tuple(p, types)?;
                 let code = format!("@{}", d.name);
                 self.wrappers.entry(d.name.clone()).or_insert(d);
                 Ok(code)
@@ -441,7 +477,12 @@ impl Parser {
             ) {
                 return Err(err(p, 4000, "دا ځانګړنه په دې نسخه کښې نشته"));
             } else {
-                St::Expr(self.expr()?)
+                let expr = self.expr()?;
+                if matches!(expr.1, X::Tuple(_)) && self.assign()? {
+                    St::Unpack(Pattern::parse(expr)?, self.expr()?)
+                } else {
+                    St::Expr(expr)
+                }
             };
             self.need("<nl>")?;
             a
@@ -573,7 +614,9 @@ impl Parser {
                         }
                     }
                     X::Unary(_, v) => nodes.push((v, child)),
-                    X::Array(v) | X::Format(v) => nodes.extend(v.iter().map(|e| (e, child))),
+                    X::Array(v) | X::Tuple(v) | X::Format(v) => {
+                        nodes.extend(v.iter().map(|e| (e, child)))
+                    }
                     X::Call(_, v) | X::Specialize(_, _, v) => {
                         nodes.extend(v.iter().map(|(_, e)| (e, child)))
                     }
@@ -592,8 +635,20 @@ impl Parser {
         let mut a = match s.as_str() {
             "(" => {
                 let e = self.expr()?;
-                self.need(")")?;
-                e
+                if self.eat(",") {
+                    let mut items = vec![e];
+                    loop {
+                        items.push(self.expr()?);
+                        if self.eat(")") {
+                            break;
+                        }
+                        self.need(",")?;
+                    }
+                    E(p, X::Tuple(items))
+                } else {
+                    self.need(")")?;
+                    e
+                }
             }
             "[" => {
                 let mut data = vec![];

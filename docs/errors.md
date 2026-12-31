@@ -81,3 +81,12 @@ J3100 requires a named function call inside `بې_انتظاره`. J3101 require
 J3104 means a guard would be copied, borrowed or moved outside its protected block. J3105 means a read or write needs the guard from `تالا_کړه`. Use the name after `په_نوم`. A guard released with `خلاص_کړه` cannot be used again (J3001).
 
 J3106 points to a possible suspension or nested lock while a guard is live. Move that operation after the block or release the guard on every path leading to it. J3108 points to an exclusive reference passed to another task. Pass an independent value, a channel or a [protected counter](reference.md#shared-counters).
+
+## Tuples in development builds
+
+| Code | How to fix it |
+| --- | --- |
+| J0113 | Use fresh names on the left, as in `(نوم، نمرې) = راپور`. Move expressions to the right. |
+| J2047 | Check that you unpack a tuple. Give it at least two ordinary values. Keep task and synchronization handles separate. |
+| J2048 | Match the number of names, types and values at each level of parentheses. |
+| J2049 | Use a literal position starting at zero. A pair accepts `[۰]` and `[۱]`. Use an array for an index computed at runtime. |

@@ -156,6 +156,43 @@ impl Parser {
 }
 
 impl Definition {
+    /// Structural tuples share the existing record layout. Brackets keep
+    /// their canonical names distinct from user-defined identifiers.
+    pub fn tuple(p: usize, types: Vec<String>) -> Res<Self> {
+        if types.len() < 2 || types.iter().any(|t| t == "unit") {
+            return Err(err(p, 2047, "په قوسونو کښې دوه يا زيات قيمتونه وليکه"));
+        }
+        if types.iter().map(|s| s.len() + 1).sum::<usize>() > 8192 {
+            return Err(err(p, 4012, "د قسم جوړښت ډېر لوے دے"));
+        }
+        let name = format!("tuple[{}]", types.join(","));
+        let fields = types
+            .into_iter()
+            .enumerate()
+            .map(|(i, ty)| Field {
+                p,
+                name_at: p,
+                name: i.to_string(),
+                ty,
+                public: false,
+            })
+            .collect();
+        Ok(Self {
+            p,
+            name,
+            public: true,
+            doc: String::new(),
+            kind: Kind::Record(fields),
+        })
+    }
+
+    pub fn tuple_fields(&self) -> Option<&[Field]> {
+        match &self.kind {
+            Kind::Record(fields) if self.name.starts_with("tuple[") => Some(fields),
+            _ => None,
+        }
+    }
+
     /// Canonical shape used by the parser and by inferred library results.
     pub fn outcome(p: usize, ok: String, error: Option<String>) -> Self {
         let (name, a, b) = if let Some(e) = &error {

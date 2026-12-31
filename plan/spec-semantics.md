@@ -69,3 +69,11 @@ A literal or append consumes owned elements. Indexing and iteration provide read
 An element may itself be an array. Limit a contiguous sequence of array constructors to four levels in this implementation. This bounds the type solver's storage per expression. Report J4001 when the limit is exceeded. Each array level has one element type. Rows may have different lengths. Inference propagates inward and outward, so `[[], [1]]` has type `لړۍ[لړۍ[پوره شمېره]]`. A list of empty rows alone requires an annotation or another constraint.
 
 Indexing checks each bound independently. An indexed row is borrowed. Explicitly copying a row before mutation leaves the original matrix unchanged. Append consumes an owned row. Arithmetic and sorting still require suitable scalar elements. Follow nested field dependencies when rejecting cyclic layouts.
+
+## Development extension · v0.7 tuples
+
+Evaluate members from left to right and form an immutable, owned value. Identity follows the number, order and exact types of the members. A tuple of two integers differs from a record with two integer fields. Each distinct shape uses one of the 112 nominal layout slots. Bound the sum of the internal member type lengths plus one byte per member to 8192 bytes. Reject recursive layouts. Task handles, channels, locks, guards and unit cannot be direct tuple members.
+
+Pass an expected tuple shape to its member expressions. An empty array member needs a concrete element type when the tuple is formed. For example, `v: (ليک، لړۍ[ليک]) = ("حسن"، [])` works. Omitting the annotation here gives J2006.
+
+Destructuring consumes its right side once. Match the shape recursively, then bind fresh immutable names in source order. A consumed binding cannot be reused. To retain it, unpack an explicit copy. A zero-based literal index reads a member without consuming the tuple. The normal indexed borrow rules apply, including explicit copy for an owned result. The [tuple example](../examples/tuples.jaba) uses both forms.

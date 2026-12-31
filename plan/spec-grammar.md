@@ -60,3 +60,15 @@ elementType = scalar | namedValueType | arrayType
 ```
 
 Here a named value type is a resolved structure or enumeration. A nested annotation and an inferred literal follow the same [depth and identity rules](spec-semantics.md). Index expressions chain left to right.
+
+## Development extension · v0.7 tuples
+
+```text
+tupleType = "(" type comma type { comma type } ")"
+tuple = "(" expression comma expression { comma expression } ")"
+unpack = tuplePattern assignOp expression
+tuplePattern = "(" binding comma binding { comma binding } ")"
+binding = NAME | tuplePattern
+```
+
+Allow a tuple wherever an ordinary value expression is accepted and a tuple type wherever a value type is expected, including an array element or a generic argument. Require at least two members and omit trailing commas. A single parenthesized expression remains grouping. Destructuring is a statement. Both assignment spellings work. A tuple index must be a nonnegative integer literal within the shape.

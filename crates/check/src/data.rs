@@ -145,15 +145,16 @@ impl Lower<'_, '_> {
                     if ids[idx].is_some() {
                         return Err(bad());
                     }
-                    let r = self.expr(e, true)?;
                     let f = &fields[idx];
+                    let expected = self.w.registry.resolve(f.p, &f.ty)?;
+                    let r = self.expr_as(e, true, expected)?;
                     if key.is_some()
                         && let Some(index) = &mut self.w.index
                         && let Some(&at) = self.w.labels.get(&e.0)
                     {
                         index.fields.entry(f.name_at).or_default().insert(at);
                     }
-                    self.req(r, self.w.registry.resolve(f.p, &f.ty)?, e.0)?;
+                    self.req(r, expected, e.0)?;
                     ids[idx] = Some(r);
                 }
                 0
@@ -173,8 +174,9 @@ impl Lower<'_, '_> {
                     if key.is_some() {
                         return Err(bad());
                     }
-                    let r = self.expr(e, true)?;
-                    self.req(r, self.w.registry.resolve(variant.p, t)?, e.0)?;
+                    let expected = self.w.registry.resolve(variant.p, t)?;
+                    let r = self.expr_as(e, true, expected)?;
+                    self.req(r, expected, e.0)?;
                     ids[i] = Some(r);
                 }
                 tag
@@ -187,7 +189,7 @@ impl Lower<'_, '_> {
             .ok_or_else(bad)?;
         Ok(self.set(p, ty, Op::Record(tag, values)))
     }
-    fn field(&mut self, p: usize, r: Id, i: usize, ty: Ty) -> Id {
+    pub(super) fn field(&mut self, p: usize, r: Id, i: usize, ty: Ty) -> Id {
         let index = self.lit(p, Lit::Int(i as i64));
         self.set(p, ty, Op::Builtin("field", vec![r, index]))
     }
@@ -323,7 +325,7 @@ impl Lower<'_, '_> {
 }
 
 impl Registry {
-    fn key(&self, p: usize, t: Ty) -> Res<String> {
+    pub(super) fn key(&self, p: usize, t: Ty) -> Res<String> {
         Ok(match t {
             DICT => "dictionary".into(),
             INT => "int".into(),
@@ -348,6 +350,9 @@ impl Registry {
         } else {
             self.register(d)
         }
+    }
+    pub(super) fn tuple_fields(&self, ty: Ty) -> Option<&[Field]> {
+        self.defs.get(&ty)?.tuple_fields()
     }
     pub fn outcome(&self, t: Ty) -> Option<(Ty, Option<Ty>)> {
         let d = self.defs.get(&t)?;

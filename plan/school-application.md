@@ -24,3 +24,5 @@ S1 passed in native debug and release, the project resolver and WebAssembly. Com
 
 
 S2 and S3 passed with [one shared session](../examples/roster/commands.txt) in [native projects](../tests/modules.py) and [WebAssembly](../tests/practice.mjs). The [expected transcript](../examples/roster/session.txt) covers duplicate names and IDs, lookup, invalid edits, marks 0 and 100, equal marks, withdrawals of marks, no graded pupils, two comma forms and both digit families. The initial mean is 40.0. A tie retains enrolment order. The final report has no numeric mean. Ubuntu passed 23 module checks and the interactive session under Valgrind. Edits are session-local until S6.
+
+The v0.7 report now separates counting from printing. `حساب_راپور` returns the present, absent and ungraded counts followed by the mark sum. `راپور` unpacks all four once. The same native and browser session transcript still passes, including the no-marks branch.

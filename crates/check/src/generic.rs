@@ -143,6 +143,9 @@ pub(super) fn expand(ast: &Ast) -> Res<Ast> {
 impl Expand<'_> {
     fn known(&self, s: &str) -> bool {
         if let Some(d) = self.wrappers.get(s) {
+            if let Some(fields) = d.tuple_fields() {
+                return fields.iter().all(|f| self.known(&f.ty));
+            }
             if let Kind::Enum(v) = &d.kind {
                 return v.iter().flat_map(|x| &x.payload).all(|ty| self.known(ty));
             }
@@ -160,6 +163,16 @@ impl Expand<'_> {
             return Ok(ty.clone());
         }
         if let Some(d) = self.wrappers.get(s).copied() {
+            if let Some(fields) = d.tuple_fields() {
+                let types = fields
+                    .iter()
+                    .map(|f| self.ty(&f.ty, vars))
+                    .collect::<Res<_>>()?;
+                let d = Definition::tuple(d.p, types)?;
+                let key = format!("@{}", d.name);
+                self.concrete.entry(key.clone()).or_insert(d);
+                return Ok(key);
+            }
             let Kind::Enum(v) = &d.kind else {
                 unreachable!()
             };
@@ -240,7 +253,7 @@ impl Expand<'_> {
                     self.expr(e, vars)?
                 }
             }
-            X::Array(v) | X::Format(v) => {
+            X::Array(v) | X::Tuple(v) | X::Format(v) => {
                 for e in v {
                     self.expr(e, vars)?
                 }
@@ -269,7 +282,7 @@ impl Expand<'_> {
                     }
                     self.expr(e, vars)?
                 }
-                St::Expr(e) | St::Ret(Some(e)) => self.expr(e, vars)?,
+                St::Unpack(_, e) | St::Expr(e) | St::Ret(Some(e)) => self.expr(e, vars)?,
                 St::If(e, a, b) => {
                     self.expr(e, vars)?;
                     self.block(a, vars)?;
