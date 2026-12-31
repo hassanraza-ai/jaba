@@ -24,7 +24,30 @@ with tempfile.TemporaryDirectory() as tmp:
     run("wazmoya")
     test=project/"tests/score.jaba"
     expected=test.with_suffix(".stdout")
+    run("taza_ka", "--offline")
+    nested = project / "tests" / "زما کار"
+    nested.mkdir()
+    case = nested / "سلام.jaba"
+    case.write_text('وليکه("سلام")\n', encoding="utf-8")
+    golden = case.with_suffix(".stdout")
+    golden.write_bytes("سلام\n".encode())
     expected.write_text("wrong\n")
+    timed = run("وازمويه", "--locked", "--offline", "--filter", "زما کار/سلام",
+                "--repeat", "2", "--bench", "--release").stdout.splitlines()
+    assert len(timed) == 2 and all("سلام.jaba" in line for line in timed), timed
+    for n, line in enumerate(timed, 1):
+        assert f"[{n}/2]" in line and line.endswith(" ns") and int(line.split()[-2]) > 0
+    assert run("wazmoya", "--repeat", "3", "--filter", "سلام").stdout.count("سم") == 3
+    for args in (["--repeat", "0"], ["--repeat", "101"], ["--repeat", "x"],
+                 ["--filter", ""], ["--filter", "none"], ["--bench", "--bench"],
+                 ["--filter", "سلام", "--filter", "score"], ["--repeat", "2", "--repeat", "1"]):
+        run("wazmoya", *args, status=2)
+    run("wagora", "--bench", status=2)
+    mismatch = run("wazmoya", "--repeat", "2", "--bench", status=1)
+    assert mismatch.stderr.count("score.jaba") == 1 and mismatch.stdout.count("سلام.jaba") == 2
+    golden.unlink()
+    case.unlink()
+    nested.rmdir()
     assert "score.jaba" in run("وازمويه","--release",status=1).stderr
     test.write_text("وليکه(bad)")
     assert "J1001" in run("wazmoya",status=1).stderr

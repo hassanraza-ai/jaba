@@ -14,7 +14,7 @@ use std::{
 const HELP: &str = "Jaba · ژبه
 مرسته       jaba mrasta
 نوی          jaba naway salam [--template minimal|library|test|school|service]
-وازمويه     jaba wazmoya [--locked] [--release]
+وازمويه     jaba wazmoya [--locked] [--release] [--filter TEXT] [--repeat N] [--bench]
 سينګار_کړه  jaba singar_ka [--check] [file.jaba]
 کره_کړه     jaba kara_ka [file.jaba]
 سندونه      jaba sanaduna [file.jaba]
@@ -129,6 +129,7 @@ fn cli() -> io::Result<i32> {
     let mut out = None;
     let mut opt = false;
     let mut check = false;
+    let mut tests = tooling::TestOptions::default();
     let mut locked = false;
     let mut library = false;
     let mut forwarded = vec![];
@@ -143,6 +144,22 @@ fn cli() -> io::Result<i32> {
                 forwarded.extend(args);
                 break;
             }
+            "--filter" if action == "test" && tests.filter.is_none() => {
+                let value = args
+                    .next()
+                    .filter(|s| !s.is_empty() && !s.starts_with("--"))
+                    .ok_or_else(|| io::Error::other(HELP))?;
+                tests.filter = Some(value);
+            }
+            "--repeat" if action == "test" && tests.repeat.is_none() => {
+                let count = args
+                    .next()
+                    .and_then(|n| n.parse::<usize>().ok())
+                    .filter(|n| (1..=100).contains(n))
+                    .ok_or_else(|| io::Error::other("--repeat 1..100"))?;
+                tests.repeat = Some(count);
+            }
+            "--bench" if action == "test" && !tests.bench => tests.bench = true,
             "--check" if action == "fmt" => check = true,
             "--library" if action == "build" => library = true,
             "--release" => opt = true,
@@ -165,7 +182,7 @@ fn cli() -> io::Result<i32> {
         if file.is_some() {
             return Err(io::Error::other(HELP));
         }
-        return tooling::tests(locked, opt, &mode);
+        return tooling::tests(locked, opt, &mode, tests);
     }
     let project = if action != "input" && file.is_none() {
         Some(jaba_project::Project::open(std::path::Path::new("."))?)

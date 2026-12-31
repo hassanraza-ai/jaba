@@ -376,3 +376,11 @@ jaba palatana --offline --locked
 ```
 
 The program prints `مريم` and `18` on separate lines. At the debugger prompt enter `b راپور.jaba:8`, then `c`. Inspect the pupil with `p کس`. Check the name and the mark in the record. Enter `s` to step and `c` to finish. In an editor open the copied project and set the same breakpoint in the report module. Inspect Locals when stopped. Keep the original sample for comparison.
+
+### Select and repeat project tests
+
+From a project with a lock, run `jaba wazmoya --locked --offline --filter score --repeat 3 --bench --release`. The filter is a case-sensitive substring of the file path relative to `tests`, with forward slashes. Use a Pashto filename or quote paths with spaces. Without a filter all tests run in sorted order.
+
+Each selected source compiles once. Each repetition runs in a fresh process in the same project directory. Files written by a test can persist between runs. Expect between 1 and 100 runs per test, with at most 4096 runs in a command. A failing test stops its own repetitions and the runner moves to the next test. A mismatch or compilation diagnostic yields status 1. Bad arguments, no matches and setup errors yield status 2.
+
+The optional `--bench` reports elapsed nanoseconds for each successful process including startup, execution and output capture. Compilation is excluded. Compare identical inputs, host and build settings. Timings have no pass threshold.

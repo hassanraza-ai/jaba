@@ -198,10 +198,30 @@ pub fn tools(action: &str, file: Option<String>, check: bool, mode: &str) -> Res
     }
     Ok(i32::from(failed))
 }
-pub fn tests(locked: bool, opt: bool, mode: &str) -> Result<i32> {
+#[derive(Default)]
+pub struct TestOptions {
+    pub filter: Option<String>,
+    pub repeat: Option<usize>,
+    pub bench: bool,
+}
+
+pub fn tests(locked: bool, opt: bool, mode: &str, options: TestOptions) -> Result<i32> {
     let mut project = jaba_project::Project::open(Path::new("."))?;
     let deps = project.packages(locked)?;
-    let tests = files(Path::new("tests"))?;
+    let mut tests = files(Path::new("tests"))?;
+    if let Some(filter) = &options.filter {
+        tests.retain(|path| {
+            path.strip_prefix("tests")
+                .is_ok_and(|p| p.to_string_lossy().replace('\\', "/").contains(filter))
+        });
+        if tests.is_empty() {
+            return Err(io::Error::other("د دې نوم ازموينه نشته"));
+        }
+    }
+    let repeat = options.repeat.unwrap_or(1);
+    if tests.len() * repeat > 4096 {
+        return Err(io::Error::other("د ازموينو شمېر کم کړه"));
+    }
     if tests.is_empty() {
         return Err(io::Error::other("tests کښې .jaba فايل وليکه"));
     }
@@ -233,20 +253,33 @@ pub fn tests(locked: bool, opt: bool, mode: &str) -> Result<i32> {
             .path()
             .join(format!("{i}{}", std::env::consts::EXE_SUFFIX));
         jaba_codegen::build(&code, &exe, opt)?;
-        let output = Command::new(exe).output()?;
         let expected = path.with_extension("stdout");
-        let ok = output.status.success()
-            && (!expected.try_exists()? || fs::read(expected)? == output.stdout);
-        if !ok {
-            failed = true;
-            eprintln!(
-                "{} — غلطي\n{}{}",
-                path.display(),
-                String::from_utf8_lossy(&output.stdout),
-                String::from_utf8_lossy(&output.stderr)
-            )
+        let wanted = if expected.try_exists()? {
+            Some(fs::read(expected)?)
         } else {
-            println!("{} — سم", path.display())
+            None
+        };
+        for n in 1..=repeat {
+            let start = std::time::Instant::now();
+            let output = Command::new(&exe).output()?;
+            let nanos = start.elapsed().as_nanos();
+            let ok = output.status.success()
+                && wanted.as_ref().is_none_or(|bytes| *bytes == output.stdout);
+            if !ok {
+                failed = true;
+                eprintln!(
+                    "{} — غلطي\n{}{}",
+                    path.display(),
+                    String::from_utf8_lossy(&output.stdout),
+                    String::from_utf8_lossy(&output.stderr)
+                );
+                break;
+            }
+            if options.bench {
+                println!("{} — سم [{n}/{repeat}] {nanos} ns", path.display());
+            } else {
+                println!("{} — سم", path.display());
+            }
         }
     }
     Ok(i32::from(failed))
