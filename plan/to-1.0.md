@@ -12,7 +12,7 @@ These are proposed development milestones. The published version remains v0.6.0.
 | --- | --- | --- |
 | [v0.7](v0.7.md) | Developed on main | Use structured collections, functions and clearer errors to build the [register](school-application.md) |
 | [v0.8](v0.8.md) | Developed on main | Test ownership, concurrency and runtime boundaries and measure native costs |
-| [v0.9](v0.9.md) | D9.1 developed, D9.2 and D9.3 in progress | Install, update, debug, test, package and roll back on declared platforms |
+| [v0.9](v0.9.md) | D9.1 developed, D9.2–D9.4 in progress | Install, update, debug, test, package and roll back on declared platforms |
 | [v0.10](v0.10.md) | Planned | Deliver tested libraries and optional packages used by complete applications |
 | [v0.11](v0.11.md) | Planned | Take a learner from a blank browser file to a portable native project |
 | [v1.0](v1.0.md) | Planned | Freeze documented behavior after compatibility, reliability and release review |
@@ -23,8 +23,9 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
-| [D9.2](v0.9.md) · host packages, desktop workflow, tests and instructions | Active | jaba-kit · 2026-12-31 13:15 | Base 9cc6372. Ubuntu fixture collision corrected, [desktop checks](https://github.com/hassanraza-ai/jaba/actions/runs/52963229390) running. | Inspect each installation and removal job, repair failures and record checksums. |
+| [D9.2](v0.9.md) · host packages, desktop workflow, tests and instructions | Active | jaba-kit · 2026-12-31 13:15 | [Ubuntu retest](https://github.com/hassanraza-ai/jaba/actions/runs/52963749717) and [desktop retest](https://github.com/hassanraza-ai/jaba/actions/runs/52963907459) running. | Inspect each installation and removal job, repair failures and record checksums. |
 | [D9.3](v0.9.md) · offline kit selection and rollback, scripts/kit_manager.py and tests | Active | jaba-kit · 2026-12-31 13:15 | [9cc6372 recovery run](https://github.com/hassanraza-ai/jaba/actions/runs/52963610325) passed failure injection. Legacy replay running. | Check Offline kit recovery for interrupted updates and legacy project replay. |
+| [D9.4](v0.9.md) · project creation in crates/project and crates/jaba, template fixtures and tests | Active | jaba-kit · 2026-12-31 13:15 | Base a8530e5. Independent of host CI. | Exercise five project types and locked local dependencies in Unicode paths. |
 
 ## How to execute and record work
 
