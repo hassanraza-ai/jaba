@@ -117,3 +117,29 @@ fn container_parameters_and_bounds() {
     let src = format!("{BOX}{COPY}x = Box[ليک](\"x\")\ny = copy[Box[ليک]](x)\nوليکه(y.item)");
     assert_eq!(check(&src), Ok(2));
 }
+
+#[test]
+fn collection_layouts_and_aliases() {
+    let deep = format!("x: {}ليک{} = 0", "قاموس[ليک، ".repeat(33), "]".repeat(33));
+    assert_eq!(check(&deep), Err(4012));
+    for (ty, expected) in [
+        ("قاموس[ليک، پوره شمېره]", Ok(1)),
+        ("قاموس[پوره شمېره، (ليک، لړۍ[ليک])]", Ok(1)),
+        ("قاموس[ليک، ټولګه[حرف]]", Ok(1)),
+        ("ټولګه[اعشاري شمېره]", Ok(1)),
+        ("ټولګه[لړۍ[ليک]]", Err(2050)),
+        ("قاموس[ليک]", Err(2045)),
+        ("قاموس[ليک، تالا]", Err(2051)),
+        ("قاموس[ليک، Unknown]", Err(2001)),
+    ] {
+        assert_eq!(
+            check(&format!("xs: لړۍ[{ty}] = []\nوليکه(اوږدوالے(xs))")),
+            expected,
+            "{ty}"
+        );
+    }
+    assert_eq!(
+        check("xs: لړۍ[قاموس] = []\nys: لړۍ[قاموس[ليک، پوره شمېره]] = xs"),
+        Ok(1)
+    );
+}

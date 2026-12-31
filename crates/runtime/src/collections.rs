@@ -1,8 +1,40 @@
 use super::*;
 use crate::standard::{Answer, BAD, RANGE, decode, ints, list, maybe};
-use Data::{Array, Bool, Dictionary, Int, Text};
+use Data::{Array, Bool, Dictionary, Int, Set};
 use jaba_catalog::Operation::{self, *};
 use std::collections::BTreeSet;
+/// Ordered scalar keys exclude resources and recursively owned containers.
+/// Plain text retains its original Unicode scalar sequence.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Key {
+    Int(i64),
+    Decimal(i64),
+    Bool(bool),
+    Char(char),
+    Text(Rc<str>),
+}
+impl Key {
+    fn read(x: &Data) -> Result<Self, String> {
+        match x {
+            Data::Int(n) => Ok(Self::Int(*n)),
+            Data::Decimal(n) => Ok(Self::Decimal(*n)),
+            Data::Char(c) => Ok(Self::Char(*c)),
+            Data::Bool(b) => Ok(Self::Bool(*b)),
+            Data::Text(s) => Ok(Self::Text(s.clone())),
+            _ => Err(BAD.into()),
+        }
+    }
+    fn data(&self) -> Data {
+        match self {
+            Self::Int(n) => Data::Int(*n),
+            Self::Decimal(n) => Data::Decimal(*n),
+            Self::Char(c) => Data::Char(*c),
+            Self::Bool(b) => Data::Bool(*b),
+            Self::Text(s) => Data::Text(s.clone()),
+        }
+    }
+}
+
 pub(super) fn execute(op: Operation, args: &[Data]) -> Answer {
     match (op, args) {
         (DecodeParts, [Array(a), Array(b)]) => {
@@ -22,18 +54,39 @@ pub(super) fn execute(op: Operation, args: &[Data]) -> Answer {
             Ok(list(view[..end].iter().cloned()))
         }
         (DictNew, []) => Ok(Dictionary(Default::default())),
-        (DictGet, [Dictionary(d), Text(k)]) => Ok(maybe(d.get(k).copied().map(Int))),
-        (DictPut, [Dictionary(d), Text(k), Int(n)]) => {
+        (DictGet, [Dictionary(d), k]) => Ok(maybe(d.get(&Key::read(k)?).cloned())),
+        (DictPut, [Dictionary(d), k, value]) => {
             let mut m = d.as_ref().clone();
-            m.insert(k.clone(), *n);
+            m.insert(Key::read(k)?, value.clone());
             Ok(Dictionary(m.into()))
         }
-        (DictRemove, [Dictionary(d), Text(k)]) => {
+        (DictRemove, [Dictionary(d), k]) => {
             let mut m = d.as_ref().clone();
-            m.remove(k);
+            m.remove(&Key::read(k)?);
             Ok(Dictionary(m.into()))
         }
-        (DictKeys, [Dictionary(d)]) => Ok(list(d.keys().cloned().map(Text))),
+        (DictKeys, [Dictionary(d)]) => Ok(list(d.keys().map(Key::data))),
+        (SetNew, []) => Ok(Set(Default::default())),
+        (SetAdd | SetRemove, [Set(items), value]) => {
+            let mut next = items.as_ref().clone();
+            let key = Key::read(value)?;
+            if op == SetAdd {
+                next.insert(key);
+            } else {
+                next.remove(&key);
+            }
+            Ok(Set(next.into()))
+        }
+        (SetItems, [Set(items)]) => Ok(list(items.iter().map(Key::data))),
+        (Member, [Set(items), value]) => Ok(Bool(items.contains(&Key::read(value)?))),
+        (Union | Intersect | Difference, [Set(a), Set(b)]) => {
+            let items = match op {
+                Union => a.as_ref() | b.as_ref(),
+                Intersect => a.as_ref() & b.as_ref(),
+                _ => a.as_ref() - b.as_ref(),
+            };
+            Ok(Set(items.into()))
+        }
         (Member, [Array(a), Int(x)]) => Ok(Bool(a.contains(&Int(*x)))),
         (Union | Intersect | Difference, [Array(a), Array(b)]) => {
             let left: BTreeSet<_> = ints(a)?.into_iter().collect();

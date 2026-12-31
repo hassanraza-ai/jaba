@@ -218,7 +218,7 @@ impl Lower<'_, '_> {
         let d = self.w.registry.definition(p, self.w.types.domain[r])?;
         if let Some(args) = args {
             let n = format!("{}.{name}", d.name);
-            let result = self.call(p, &n, args, Some(r))?;
+            let result = self.call(p, &n, args, Some(r), ANY)?;
             self.held.truncate(h);
             return Ok(result);
         }
@@ -359,6 +359,35 @@ impl Registry {
         } else {
             self.register(d)
         }
+    }
+    pub(super) fn dictionary(&self, ty: Ty) -> Option<(Ty, Ty)> {
+        if ty == DICT {
+            return Some((TEXT, INT));
+        }
+        let d = self.defs.get(&ty)?;
+        if !d.name.starts_with("قاموس![") {
+            return None;
+        }
+        let Kind::Record(fields) = &d.kind else {
+            return None;
+        };
+        let [k, v] = fields.as_slice() else {
+            return None;
+        };
+        Some((
+            self.resolve(d.p, &k.ty).ok()?,
+            self.resolve(d.p, &v.ty).ok()?,
+        ))
+    }
+    pub(super) fn set_item(&self, ty: Ty) -> Option<Ty> {
+        let d = self.defs.get(&ty)?;
+        if !d.name.starts_with("ټولګه![") {
+            return None;
+        }
+        let Kind::Record(fields) = &d.kind else {
+            return None;
+        };
+        self.resolve(d.p, &fields.first()?.ty).ok()
     }
     pub(super) fn tuple_fields(&self, ty: Ty) -> Option<&[Field]> {
         self.defs.get(&ty)?.tuple_fields()

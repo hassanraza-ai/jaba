@@ -51,7 +51,8 @@ mod values {
         Char(char),
         Text(Rc<str>),
         Array(Rc<Vec<Data>>),
-        Dictionary(Rc<std::collections::BTreeMap<Rc<str>, i64>>),
+        Set(Rc<std::collections::BTreeSet<collections::Key>>),
+        Dictionary(Rc<std::collections::BTreeMap<collections::Key, Data>>),
         Record(i64, Rc<[Data]>),
     }
 }
@@ -65,7 +66,7 @@ impl Data {
             Self::Text(s) => s.to_string(),
             #[cfg(not(target_arch = "wasm32"))]
             Self::Resource(_) => String::new(),
-            Self::Array(_) | Self::Dictionary(_) | Self::Record(..) => String::new(),
+            Self::Array(_) | Self::Set(_) | Self::Dictionary(_) | Self::Record(..) => String::new(),
         }
     }
 }
@@ -294,7 +295,10 @@ impl Data {
         match self {
             Self::Text(s) => Self::Text(Rc::from(s.as_ref())),
             Self::Array(xs) => Self::Array(Rc::new(xs.iter().map(Self::duplicate).collect())),
-            Self::Dictionary(d) => Self::Dictionary(Rc::new((**d).clone())),
+            Self::Set(items) => Self::Set(Rc::new((**items).clone())),
+            Self::Dictionary(d) => Self::Dictionary(Rc::new(
+                d.iter().map(|(k, v)| (k.clone(), v.duplicate())).collect(),
+            )),
             Self::Record(tag, xs) => Self::Record(*tag, xs.iter().map(Self::duplicate).collect()),
             _ => self.clone(),
         }

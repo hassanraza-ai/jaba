@@ -225,7 +225,7 @@ impl Parser {
             }
             "تالا" => Ok("lock".into()),
             "چينل" => Ok("channel".into()),
-            "قاموس" => Ok("dictionary".into()),
+            "قاموس" if self.s() != "[" => Ok("dictionary".into()),
             "ليک" => Ok("text".into()),
             "حرف" => Ok("char".into()),
             "هو_نه" => Ok("bool".into()),

@@ -196,6 +196,15 @@ impl Expand<'_> {
             return Ok(ty.clone());
         }
         if let Some(a) = self.applications.get(s).copied() {
+            if matches!(a.name.as_str(), "قاموس" | "ټولګه") {
+                if self.depth >= 32 {
+                    return Err(err(a.p, 4012, "د قسم جوړښت ډېر ژور دے"));
+                }
+                self.depth += 1;
+                let code = self.collection(a, vars)?;
+                self.depth -= 1;
+                return Ok(code);
+            }
             return self.record(a.p, &a.name, &a.args, vars);
         }
         if let Some(d) = self.wrappers.get(s).copied() {
@@ -281,6 +290,48 @@ impl Expand<'_> {
             }
         }
         Ok(())
+    }
+
+    fn collection(&mut self, a: &TypeApplication, vars: &Subst) -> Res<String> {
+        let p = a.p;
+        let map = a.name == "قاموس";
+        if a.args.len() != if map { 2 } else { 1 } {
+            return Err(err(p, 2045, "د قسمونو شمېر وګوره").hint(if map {
+                "قاموس[ليک، پوره شمېره]"
+            } else {
+                "ټولګه[ليک]"
+            }));
+        }
+        let key = self.ty(&a.args[0], vars)?;
+        if named(&key) & SCALAR == Ty::EMPTY {
+            return Err(err(p, 2050, "د کيلۍ يا د ټولګې دپاره ساده قسم وليکه")
+                .hint("ليک، شمېره، حرف يا هو_نه"));
+        }
+        let mut args = vec![key];
+        if map {
+            let value = self.ty(&a.args[1], vars)?;
+            if matches!(value.as_str(), "lock" | "channel" | "unit") {
+                return Err(err(p, 2051, "دا قيمت په قاموس کښې نه شي راتلے"));
+            }
+            if args[0] == "text" && value == "int" {
+                return Ok("dictionary".into());
+            }
+            args.push(value);
+        }
+        let app = TypeApplication {
+            p,
+            name: a.name.clone(),
+            args,
+        };
+        let code = app.key()?;
+        if !self.concrete.contains_key(&code) {
+            // The private slots describe dependencies for layout validation.
+            // Only the standard library can create the runtime collection.
+            let d = Definition::structural(p, code[1..].to_owned(), app.args.clone());
+            self.concrete.insert(code.clone(), d);
+            self.instances.insert(code.clone(), app);
+        }
+        Ok(code)
     }
 
     fn record(&mut self, p: usize, n: &str, types: &[String], vars: &Subst) -> Res<String> {

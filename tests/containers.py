@@ -35,6 +35,46 @@ def branch(expr,want,show="v",option=False):
 for key,out in [('d','none'),('m',0),('u',8),('قاموس.لرې_کړه(u,"عمر")','none')]:
     branch('قاموس.راواخله('+key+',"عمر")',out,option=True)
 plain("قاموس.کيلۍ(m)[0]","عمر")
+program.append("""alias: قاموس[ليک، پوره شمېره] = نقل(m)
+snapshots: لړۍ[قاموس] = [نقل(alias), نقل(u)]
+names: قاموس[ليک، ليک] = قاموس.وساته(قاموس.نوے(), "مريم", "")
+more = قاموس.وساته(names, "حسن", "زده کوونکے")
+chars: قاموس[حرف، هو_نه] = قاموس.نوے()
+flags = قاموس.وساته(chars, 'پ', غلط)
+decimals: قاموس[اعشاري شمېره، حرف] = قاموس.نوے()
+letters = قاموس.وساته(decimals, 1.50, 'ب')
+states: قاموس[هو_نه، (ليک، لړۍ[ليک])] = قاموس.نوے()
+items = قاموس.وساته(states, سم, ("علي", []))
+بدلېدونکی copy = نقل(more)
+د هر name په قاموس.کيلۍ(copy) کښې
+    copy = قاموس.لرې_کړه(copy,name)""")
+plain("اوږدوالے(قاموس.کيلۍ(copy))",0)
+plain("قاموس.کيلۍ(more)[0]","حسن")
+plain("قاموس.کيلۍ(more)[1]","مريم")
+branch('قاموس.راواخله(more,"مريم")',"",option=True)
+branch('قاموس.راواخله(alias,"عمر")',0,option=True)
+branch('قاموس.راواخله(snapshots[1],"عمر")',8,option=True)
+branch("قاموس.راواخله(flags,'پ')","ناسم",option=True)
+branch("قاموس.راواخله(letters,1.5)","ب",option=True)
+branch("قاموس.راواخله(items,سم)","علي","v[0]",option=True)
+branch("قاموس.راواخله(items,غلط)","none","v[0]",option=True)
+program.append("""empty: ټولګه[ليک] = ټولګه.نوے()
+one = ټولګه.ورزيات_کړه(empty,"مريم")
+two = ټولګه.ورزيات_کړه(one,"حسن")
+same = ټولګه.ورزيات_کړه(two,"حسن")
+other = ټولګه.ورزيات_کړه(one,"علي")
+بدلېدونکی current = نقل(same)
+د هر name په ټولګه.ارزښتونه(current) کښې
+    current = ټولګه.لرې_کړه(current,name)""")
+plain("اوږدوالے(ټولګه.ارزښتونه(empty))",0)
+plain("اوږدوالے(ټولګه.ارزښتونه(same))",2)
+plain("اوږدوالے(ټولګه.ارزښتونه(current))",0)
+plain('ټولګه.شته(two,"حسن")',"سم")
+plain('ټولګه.شته(one,"حسن")',"ناسم")
+plain('ټولګه.ارزښتونه(ټولګه.لرې_کړه(one,"حسن"))[0]',"مريم")
+plain('يوځاے_کړه(ټولګه.ارزښتونه(ټولګه.ګډ(two,other)),",")',"حسن,علي,مريم")
+plain("ټولګه.ارزښتونه(ټولګه.شريک(two,other))[0]","مريم")
+plain("ټولګه.ارزښتونه(ټولګه.فرق(two,other))[0]","حسن")
 plain("ټولګه.شته(xs,1)","سم")
 plain("اوږدوالے(ټولګه.ګډ([1,1,2],[2,3]))",3)
 plain("ټولګه.شريک([1,2],[2,2])[0]",2)
@@ -76,6 +116,8 @@ for xs,want in [("[1,2,2,3]",1),("[3,2]","err"),("[]","missing")]:
     غلطي(e)
         وليکه("err")''')
     expected.append(str(want))
+for module, signature in [("ټولګه","ټولګه[T]"),("قاموس","قاموس[K، V]")]:
+    assert signature in sp.check_output([cli,"kitabtoon",module],text=True)
 with tempfile.TemporaryDirectory() as tmp:
     path=Path(tmp)/"lists"
     sp.run([cli,"naway","lists"],cwd=tmp,check=True,stdout=sp.DEVNULL)
@@ -88,10 +130,40 @@ with tempfile.TemporaryDirectory() as tmp:
         for i,(x,y) in enumerate(zip(result,expected,strict=True)):
             assert x==y,(i,x,y)
         sp.run(["valgrind","--quiet","--leak-check=full","--error-exitcode=99",exe],check=True,stdout=sp.DEVNULL,timeout=40)
+    lookup=Path(__file__).resolve().parents[1]/"examples/lookup"
+    file.write_text((lookup/"src/main.jaba").read_text())
+    for flags in ([],["--release"]):
+        sp.run([cli,"jor","kra","-o",exe,*flags],cwd=path,check=True,timeout=40)
+        result=sp.check_output(["valgrind","--quiet","--leak-check=full","--error-exitcode=99",exe],text=True,timeout=40)
+        assert result==(lookup/"expected.txt").read_text(),result
+    typed="d: قاموس[پوره شمېره، ليک] = قاموس.نوے()\n"
+    sets="s: ټولګه[ليک] = ټولګه.نوے()\n"
+    invalid=[
+        ("s = ټولګه.نوے()","J2006"),
+        ("s: ټولګه[ليک,ليک] = ټولګه.نوے()","J2045"),
+        ("s: ټولګه[لړۍ[ليک]] = ټولګه.نوے()","J2050"),
+        (sets+"v = ټولګه.ورزيات_کړه(s,1)","J2003"),
+        (sets+"v = ټولګه.ګډ(s,[1])","J2003"),
+        (sets+"د هر k په ټولګه.ارزښتونه(s) کښې\n    s = ټولګه.لرې_کړه(s,k)","J2009"),
+        ("d: قاموس[ليک] = قاموس.نوے()","J2045"),
+        ("d: قاموس[لړۍ[ليک],ليک] = قاموس.نوے()","J2050"),
+        ("d: قاموس[ليک,تالا] = قاموس.نوے()","J2051"),
+        ("جوړ_کړه Loop\n    d: قاموس[ليک، Loop]","J4011"),
+        (typed+'m = قاموس.وساته(d,"text","a")',"J2003"),
+        (typed+"m = قاموس.وساته(d,1,3)","J2003"),
+        (typed+'m = قاموس.راواخله(d,"a")',"J2003"),
+        (typed+'m = قاموس.لرې_کړه(d,"a")',"J2003"),
+        (typed+"m: قاموس = d","J2003"),
+        (typed+"د هر k په قاموس.کيلۍ(d) کښې\n    d = قاموس.لرې_کړه(d,k)","J2009"),
+    ]
+    for source,code in invalid:
+        file.write_text("راوړه قاموس\nراوړه ټولګه\n"+source)
+        failure=sp.run([cli,"wagora"],cwd=path,capture_output=True,text=True)
+        assert failure.returncode==1 and code in failure.stderr,(source,failure)
     file.write_text("\n".join(program[:6])+"\nوليکه(لړۍ.واړوه(xs,even)[0])")
     failure=sp.run([cli,"wagora"],cwd=path,capture_output=True,text=True)
     assert failure.returncode==1 and "J2036" in failure.stderr,failure
     file.write_text("\n".join(program[:6])+"\nوليکه(لړۍ.واړوه([0],reciprocal)[0])")
     failure=sp.run([cli,"wachalawa"],cwd=path,capture_output=True,text=True)
     assert failure.returncode==3 and "J5002" in failure.stderr,failure
-print(2*len(expected),"collection results, two rejected calls or faults and two memory checks passed")
+print(2*len(expected),"collection results, two lookup sessions,",len(invalid)+2,"rejections or faults and four memory checks passed")

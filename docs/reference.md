@@ -111,6 +111,35 @@ The program prints `حسن` and `38`. Write the type arguments at each construct
 
 Multiple parameters and trait bounds follow the generic function rules. Each concrete record type uses one layout slot. Up to 32 record applications may be active while resolving a type. Put operations in standalone functions for now. Generic enums and methods inside generic records are unsupported.
 
+## Development preview · Keys and unique values
+
+In a project, import the dictionary and set modules. A dictionary lets you find a pupil by number. A set lets you list each name once.
+
+```text
+راوړه قاموس
+راوړه ټولګه
+
+تش_لست: قاموس[پوره شمېره، ليک] = قاموس.نوے()
+کسان = قاموس.وساته(تش_لست، ۲، "حسن")
+وګوره قاموس.راواخله(کسان، ۲)
+    شته(نوم)
+        وليکه(نوم)
+    نشته
+        وليکه("دا نمبر نشته")
+
+نومونه: ټولګه[ليک] = ټولګه.نوے()
+لومړے = ټولګه.ورزيات_کړه(نومونه، "حسن")
+دويم = ټولګه.ورزيات_کړه(لومړے، "حسن")
+وليکه(اوږدوالے(ټولګه.ارزښتونه(دويم)))
+```
+
+This prints `حسن` and `1`. In the terminal catalog, `K` means the key type, `V` the stored value type and `T` the set item type. Choose an integer, decimal, character, Boolean or text for a key or set item. The stored value may also be a record or a list. A bare `قاموس` still maps text to integers.
+
+- `وساته` replaces an existing entry. `راواخله` returns an option, so a stored zero stays distinct from a missing mark.
+- For a set, test membership with `شته` and combine sets with `ګډ`, `شريک` or `فرق`. These operations still accept integer arrays.
+- Both modules use `لرې_کړه` to remove an entry. Updates return a new collection and keep the original intact.
+- Use `د هر` on `قاموس.کيلۍ(کسان)` or `ټولګه.ارزښتونه(دويم)` to read a sorted snapshot. Text uses exact UTF-8 order. Numeric values use numeric order.
+
 ## Outcomes and input in v0.2
 
 Use `نتيجه[T، E]` for successful data or an error. `نتيجه[T]` defaults to text errors. Use `امکان[T]` for values that may be missing. Supply the complete type on a declaration or return signature when constructing a failure or absence. For example, `x: امکان[ليک] = نشته`. Handle it in the same scope or pass it on.

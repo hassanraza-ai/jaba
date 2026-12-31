@@ -53,6 +53,13 @@ assert.equal(session.error, undefined);
 assert.equal(session.output, roster("session.txt"));
 console.log("School register session passed in WebAssembly");
 
+const lookup = (file) =>
+  fs.readFileSync("examples/lookup/" + file, "utf8").replaceAll("\r\n", "\n");
+const indexed = run(lookup("src/main.jaba"));
+assert.equal(indexed.error, undefined);
+assert.equal(indexed.output, lookup("expected.txt"));
+console.log("Typed dictionary and set project passed in WebAssembly");
+
 // Solve each challenge with the edit suggested by its hint.
 const examples = JSON.parse(fs.readFileSync("dist/playground/examples.json"));
 const edits = {

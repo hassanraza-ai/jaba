@@ -474,7 +474,7 @@ impl Graph<'_> {
             let prev = i.checked_sub(1).map(|j| tokens[j].s.as_str());
             if prev != Some(".") && !method_names.contains(&i) {
                 if let Some(m) = aliases.get(&t.s).filter(|_| {
-                    !matches!(t.s.as_str(), "ليک" | "لړۍ" | "قاموس")
+                    !matches!(t.s.as_str(), "ليک" | "لړۍ" | "قاموس" | "ټولګه")
                         || tokens.get(i + 1).is_some_and(|t| t.s == ".")
                 }) {
                     if tokens.get(i + 1).is_none_or(|d| d.s != ".") {

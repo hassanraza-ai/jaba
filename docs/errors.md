@@ -92,3 +92,5 @@ J3106 points to a possible suspension or nested lock while a guard is live. Move
 | J2049 | Use a literal position starting at zero. A pair accepts `[۰]` and `[۱]`. Use an array for an index computed at runtime. |
 
 For generic records on the development branch, J2045 also covers missing or extra record type arguments. If you wrote `Box("حسن")`, try `Box[ليک]("حسن")`. J2046 asks for a type satisfying the declared trait. J4011 points to a recursive field layout. J4012 can also mean the record application exceeds the supported depth or size.
+
+For typed dictionaries and sets in development builds, J2050 means that keys or set items must be scalar values. Use a pupil number as the key and put the full record in the value. J2051 rejects a unit value, lock or channel as the value type. If a new set gives J2006, supply its item type as in `نومونه: ټولګه[ليک] = ټولګه.نوے()`.

@@ -9,6 +9,12 @@ pub enum Shape {
     Texts,
     Decimals,
     Dictionary,
+    MapKey,
+    MapValue,
+    MapKeys,
+    SetOf,
+    Item,
+    Items,
     Unary,
     Predicate,
     Binary,
@@ -163,14 +169,18 @@ catalog! {
     DecodeParts "UTF8" "دوه_برخې" "dwa_barkhe" [Ints,Ints] Checked(&Text);
     Buffer "UTF8" "زېرمه" "zerma" [Ints,Int,Int] Checked(&Ints);
     DictNew "قاموس" "نوے" "naway" [] Dictionary;
-    DictGet "قاموس" "راواخله" "rawakhla" [Dictionary,Text] Maybe(&Int);
-    DictPut "قاموس" "وساته" "wasata" [Dictionary,Text,Int] Dictionary;
-    DictRemove "قاموس" "لرې_کړه" "lare_ka" [Dictionary,Text] Dictionary;
-    DictKeys "قاموس" "کيلۍ" "kilai" [Dictionary] Texts;
-    Member "ټولګه" "شته" "shta" [Ints,Int] Bool;
-    Union "ټولګه" "ګډ" "gad" [Ints,Ints] Ints;
-    Intersect "ټولګه" "شريک" "shareek" [Ints,Ints] Ints;
-    Difference "ټولګه" "فرق" "farq" [Ints,Ints] Ints;
+    DictGet "قاموس" "راواخله" "rawakhla" [Dictionary,MapKey] Maybe(&MapValue);
+    DictPut "قاموس" "وساته" "wasata" [Dictionary,MapKey,MapValue] Dictionary;
+    DictRemove "قاموس" "لرې_کړه" "lare_ka" [Dictionary,MapKey] Dictionary;
+    DictKeys "قاموس" "کيلۍ" "kilai" [Dictionary] MapKeys;
+    SetNew "ټولګه" "نوے" "naway" [] SetOf;
+    SetAdd "ټولګه" "ورزيات_کړه" "warzyaat_ka" [SetOf,Item] SetOf;
+    SetRemove "ټولګه" "لرې_کړه" "lare_ka" [SetOf,Item] SetOf;
+    SetItems "ټولګه" "ارزښتونه" "arzakhtona" [SetOf] Items;
+    Member "ټولګه" "شته" "shta" [SetOf,Item] Bool;
+    Union "ټولګه" "ګډ" "gad" [SetOf,SetOf] SetOf;
+    Intersect "ټولګه" "شريک" "shareek" [SetOf,SetOf] SetOf;
+    Difference "ټولګه" "فرق" "farq" [SetOf,SetOf] SetOf;
     Enqueue "کتار" "ورزيات_کړه" "warzyaat_ka" [Ints,Int,Int] Checked(&Ints);
     First "کتار" "اول" "awal" [Ints] Maybe(&Int);
     Last "کتار" "اخر" "akhar" [Ints] Maybe(&Int);
@@ -203,7 +213,13 @@ pub fn spelling(t: Shape) -> String {
         Text => "ليک".into(),
         Bool => "هو_نه".into(),
         Ints => "لړۍ[پوره شمېره]".into(),
-        Dictionary => "قاموس".into(),
+        Dictionary => "قاموس[K، V]".into(),
+        MapKey => "K".into(),
+        MapKeys => "لړۍ[K]".into(),
+        MapValue => "V".into(),
+        SetOf => "ټولګه[T]".into(),
+        Item => "T".into(),
+        Items => "لړۍ[T]".into(),
         Unary => "کار (پوره شمېره) -> پوره شمېره".into(),
         Predicate => "کار (پوره شمېره) -> هو_نه".into(),
         Binary => "کار (پوره شمېره، پوره شمېره) -> پوره شمېره".into(),

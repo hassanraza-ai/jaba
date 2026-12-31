@@ -83,3 +83,12 @@ recordValue = recordType "(" arguments ")"
 ```
 
 Use the ordinary field suite and visibility markers. Use standalone functions for operations on a generic record. A bracketed list followed by a call selects type arguments. After a value, brackets still index the value. Import and qualify a public record in the same way as a public function.
+
+## Development extension · v0.7 dictionary and set types
+
+```text
+dictionaryType = "قاموس" [ "[" scalar comma type "]" ]
+setType = "ټولګه" "[" scalar "]"
+```
+
+Type parameters are also accepted in these positions and checked at specialization. Standard calls use the existing import and qualification syntax. An empty set needs an expected type. With no expected dictionary type, `قاموس.نوے()` selects the original text-to-integer dictionary.

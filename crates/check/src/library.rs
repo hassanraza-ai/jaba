@@ -75,6 +75,9 @@ impl Lower<'_, '_> {
         use jaba_catalog::Shape::*;
         Ok(match t {
             Dictionary => DICT,
+            MapKey | MapValue | MapKeys | SetOf | Item | Items => {
+                return Err(err(p, 2006, "د ټولګې يا قاموس قسم وليکه"));
+            }
             Predicate | Unary | Binary | CompareFn => return Err(err(p, 2036, "د کار نوم وليکه")),
             Int => INT,
             Decimal => DECIMAL,
@@ -96,6 +99,7 @@ impl Lower<'_, '_> {
         p: usize,
         index: usize,
         args: &[(Option<String>, E)],
+        expected: Ty,
     ) -> Res<Id> {
         let spec = jaba_catalog::ENTRIES
             .get(index)
@@ -104,6 +108,17 @@ impl Lower<'_, '_> {
             return Err(err(p, 2008, "د کتابتون د کار قيمتونه وګوره").hint(spec.signature()));
         }
         let mut inputs = vec![self.lit(p, Lit::Int(index as i64))];
+        if matches!(spec.module, "قاموس" | "ټولګه") {
+            let ty = if spec.module == "قاموس" {
+                self.dictionary_call(p, spec.op, args, expected, &mut inputs)?
+            } else {
+                self.set_call(p, spec.op, args, expected, &mut inputs)?
+            };
+            while inputs.len() < 5 {
+                inputs.push(self.lit(p, Lit::Unit));
+            }
+            return Ok(self.set(p, ty, Op::Builtin("standard", inputs)));
+        }
         use jaba_catalog::Shape::*;
         for ((_, e), ty) in args.iter().zip(spec.args) {
             if matches!(ty, Predicate | Unary | Binary | CompareFn) {
@@ -175,5 +190,96 @@ impl Lower<'_, '_> {
             _ => "standard",
         };
         Ok(self.set(p, ty, Op::Builtin(group, inputs)))
+    }
+}
+
+impl Lower<'_, '_> {
+    fn set_call(
+        &mut self,
+        p: usize,
+        op: jaba_catalog::Operation,
+        args: &[(Option<String>, E)],
+        expected: Ty,
+        inputs: &mut Vec<Id>,
+    ) -> Res<Ty> {
+        use jaba_catalog::Operation::*;
+        let invalid = || err(p, 2003, "د ټولګې قسم وګوره").hint("ټولګه[ليک]");
+        if op == SetNew {
+            return self
+                .w
+                .registry
+                .set_item(expected)
+                .map(|_| expected)
+                .ok_or_else(|| {
+                    err(p, 2006, "د ټولګې قسم وليکه").hint("نومونه: ټولګه[ليک] = ټولګه.نوے()")
+                });
+        }
+        let first = self.expr_as(&args[0].1, false, expected)?;
+        inputs.push(first);
+        let ty = self.w.types.domain[first];
+        let (set, item) = if let Some(item) = self.w.registry.set_item(ty) {
+            (ty, item)
+        } else if matches!(op, Member | Union | Intersect | Difference) {
+            // Keep the v0.6 integer array overloads.
+            self.req(first, INT.array(), args[0].1.0)?;
+            (INT.array(), INT)
+        } else {
+            return Err(invalid());
+        };
+        if op == SetItems {
+            return Ok(item.array());
+        }
+        let want = if matches!(op, Member | SetAdd | SetRemove) {
+            item
+        } else {
+            set
+        };
+        let e = &args[1].1;
+        let value = self.expr_as(e, false, want)?;
+        self.req(value, want, e.0)?;
+        inputs.push(value);
+        Ok(if op == Member { BOOL } else { set })
+    }
+
+    fn dictionary_call(
+        &mut self,
+        p: usize,
+        op: jaba_catalog::Operation,
+        args: &[(Option<String>, E)],
+        expected: Ty,
+        inputs: &mut Vec<Id>,
+    ) -> Res<Ty> {
+        use jaba_catalog::Operation::*;
+        // Empty literals use their expected type. Bare dictionaries preserve
+        // the original text-to-integer contract.
+        let default = if self.w.registry.dictionary(expected).is_some() {
+            expected
+        } else {
+            DICT
+        };
+        if op == DictNew {
+            return Ok(default);
+        }
+        let map = self.expr_as(&args[0].1, false, default)?;
+        let mut ty = self.w.types.domain[map];
+        if !ty.is_concrete() {
+            self.req(map, default, args[0].1.0)?;
+            ty = default;
+        }
+        let (key, value) = self.w.registry.dictionary(ty).ok_or_else(|| {
+            err(args[0].1.0, 2003, "دلته قاموس پکار دے").hint("قاموس[ليک، پوره شمېره]")
+        })?;
+        inputs.push(map);
+        for ((_, e), want) in args[1..].iter().zip([key, value]) {
+            let id = self.expr_as(e, false, want)?;
+            self.req(id, want, e.0)?;
+            inputs.push(id);
+        }
+        match op {
+            DictKeys => Ok(key.array()),
+            DictGet => self.w.registry.wrapper(p, value, None),
+            DictPut | DictRemove => Ok(ty),
+            _ => Err(err(p, 2008, "د قاموس کار وګوره")),
+        }
     }
 }

@@ -178,6 +178,11 @@ impl Definition {
             return Err(err(p, 4012, "د قسم جوړښت ډېر لوے دے"));
         }
         let name = format!("tuple[{}]", types.join(","));
+        Ok(Self::structural(p, name, types))
+    }
+
+    /// Internal slots are also used for checking collection dependencies.
+    pub fn structural(p: usize, name: String, types: Vec<String>) -> Self {
         let fields = types
             .into_iter()
             .enumerate()
@@ -189,14 +194,14 @@ impl Definition {
                 public: false,
             })
             .collect();
-        Ok(Self {
+        Self {
             p,
             name,
             public: true,
             generics: Vec::new(),
             doc: String::new(),
             kind: Kind::Record(fields),
-        })
+        }
     }
 
     pub fn tuple_fields(&self) -> Option<&[Field]> {

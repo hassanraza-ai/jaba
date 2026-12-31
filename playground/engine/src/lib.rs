@@ -150,6 +150,7 @@ impl Machine<'_> {
                                             .join(", ")
                                     ),
                                     Record(tag, _) => format!("variant {tag}"),
+                                    Set(s) => format!("{} items", s.len()),
                                     Dictionary(d) => format!("{} keys", d.len()),
                                     _ => v.render(),
                                 };

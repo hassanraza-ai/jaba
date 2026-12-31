@@ -645,7 +645,7 @@ impl<'w, 'a> Lower<'w, 'a> {
                     return Err(err(p, 2007, "دا نوم کار نه دے").hint("بل نوم ورکړه"));
                 }
                 let h = self.held.len();
-                let r = self.call(p, n, args, None)?;
+                let r = self.call(p, n, args, None, expected)?;
                 self.held.truncate(h);
                 r
             }
@@ -658,6 +658,7 @@ impl<'w, 'a> Lower<'w, 'a> {
         n: &str,
         args: &[(Option<String>, E)],
         receiver: Option<Id>,
+        expected: Ty,
     ) -> Res<Id> {
         if let Some(ty) = self.w.registry.lookup(n) {
             return self.construct(p, ty, None, args);
@@ -720,7 +721,7 @@ impl<'w, 'a> Lower<'w, 'a> {
             .strip_prefix("__jaba_std_")
             .and_then(|v| v.parse::<usize>().ok())
         {
-            return self.standard(p, index, args);
+            return self.standard(p, index, args, expected);
         }
         if let Some(index) = n
             .strip_prefix("__jaba_ffi_")

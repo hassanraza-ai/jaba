@@ -59,7 +59,7 @@ impl Lower<'_, '_> {
                     }
                     // Reuse argument ordering, ownership transfers and inference.
                     // Replace the final invocation with a scheduled invocation.
-                    let id = self.call(*at, name, params, None)?;
+                    let id = self.call(*at, name, params, None, ANY)?;
                     self.req(id, INT, p)
                         .map_err(|_| err(p, 3101, "د کار نتيجه پوره شمېره پکار ده"))?;
                     let Some((_, Set(_, Op::Call(k, inputs)))) = self.body.code.pop() else {

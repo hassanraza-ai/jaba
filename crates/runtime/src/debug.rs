@@ -25,6 +25,7 @@ fn show(d: Data) -> String {
             }
             format!("[{}]", values.join(", "))
         }
+        Data::Set(v) => format!("ټولګه ({})", v.len()),
         Data::Dictionary(v) => format!("قاموس ({})", v.len()),
         Data::Record(tag, fields) => format!("جوړښت {tag} ({})", fields.len()),
         Data::Resource(_) => "وسيله".into(),
