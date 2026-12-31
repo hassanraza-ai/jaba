@@ -253,7 +253,7 @@ with tempfile.TemporaryDirectory() as folder:
         for flags in ([],["--release"]):
             p = sp.run([cli,"jor","kra",path,*flags],capture_output=True,text=True,timeout=30)
             assert p.returncode==0, (i,src,p.stderr)
-            run = sp.run([exe],env={'PATH':'', **{k:v for k,v in os.environ.items() if k.lower()=='systemroot'}},capture_output=True,text=True,timeout=5)
+            run = sp.run([exe],stdin=sp.DEVNULL,env={'PATH':'', **{k:v for k,v in os.environ.items() if k.lower()=='systemroot'}},capture_output=True,text=True,timeout=5)
             if isinstance(want,int):
                 assert run.returncode==3 and f"J500{want}" in run.stderr,(i,run)
             else:
@@ -261,7 +261,7 @@ with tempfile.TemporaryDirectory() as folder:
             if "--memory" in sys.argv and (i >= aggregate_start or i in (0,1,2,4,6,8,34,35,36,37,42,43,44,45,46,58,61,62,63,64,65,66,67,68,69,70,71)):
                 vg = sp.run(["valgrind", "--quiet", "--leak-check=full",
                              "--errors-for-leak-kinds=definite,indirect,possible",
-                             "--error-exitcode=99", exe], capture_output=True, timeout=40)
+                             "--error-exitcode=99", exe], stdin=sp.DEVNULL, capture_output=True, timeout=40)
                 assert (vg.returncode, vg.stdout) == (run.returncode, run.stdout.encode()), vg
                 memory_checks += 1
             if i == 0 and sys.platform == "linux":

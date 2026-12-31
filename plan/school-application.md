@@ -7,8 +7,8 @@ Keep existing examples small and runnable. Build a separate application under ex
 | Step | User task | Acceptance |
 | --- | --- | --- |
 | S1 · Developed | Display a roster of typed pupils with present and absent variants | Print each student once in input order. Show a mark of 0 separately from absence. Reject a different record type mixed into the list. |
-| S2 · In progress | Enrol, search and update marks and attendance | Reject a duplicate ID or marks outside 0–100 without changing the register. Handle missing IDs, duplicate names, 0, 100 and Pashto digits. Confirm a correction persists in the new state. |
-| S3 · In progress | Produce a class report | Count present, absent and ungraded pupils separately. For marks 0 and 80 plus one absence, show two graded pupils and mean 40. Handle no marks without division. Test filtering, stable sorting and deterministic output. |
+| S2 · Developed | Enrol, search and update marks and attendance | Reject a duplicate ID or marks outside 0–100 without changing the register. Handle missing IDs, duplicate names, 0, 100 and Pashto digits. Confirm a correction persists in the new state. |
+| S3 · Developed | Produce a class report | Count present, absent and ungraded pupils separately. For marks 0 and 80 plus one absence, show two graded pupils and mean 40. Handle no marks without division. Test filtering, stable sorting and deterministic output. |
 | S4 · v0.8 | Exercise large classes and interrupted work | Generate a fixed test set. Compare totals with a simple reference. Measure allocations, cleanup and timings. Preserve the last valid state on cancellation. |
 | S5 · v0.9 | Hand another user a runnable school project | Create, build, test and run offline from a path with spaces and Pashto. Step into the report module and inspect a student. |
 | S6 · v0.10 | Import CSV, save to SQLite, reopen and export reports | Validate before committing. Roll back a bad row. Reopen twice without duplicates. Test quoted commas and mixed-script names. Add a local read-only HTTP report with synthetic fixtures and no automatic network service. |
@@ -21,3 +21,6 @@ Use program behavior to file small compiler or library regressions before changi
 ## Progress
 
 S1 passed in native debug and release, the project resolver and WebAssembly. Compare [four expected rows](../examples/roster/expected.txt) with the [source](../examples/roster/src/main.jaba). S2 and S3 prototypes exercised add, lookup, correction, ranking and the empty grade set. Integration tests are next.
+
+
+S2 and S3 passed with [one shared session](../examples/roster/commands.txt) in [native projects](../tests/modules.py) and [WebAssembly](../tests/practice.mjs). The [expected transcript](../examples/roster/session.txt) covers duplicate names and IDs, lookup, invalid edits, marks 0 and 100, equal marks, withdrawals of marks, no graded pupils, two comma forms and both digit families. The initial mean is 40.0. A tie retains enrolment order. The final report has no numeric mean. Ubuntu passed 23 module checks and the interactive session under Valgrind. Edits are session-local until S6.

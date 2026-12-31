@@ -8,9 +8,9 @@ import tempfile
 
 cli=Path(sys.argv[1]).resolve()
 calls=0
-def run(*args,status=0,code=None,file="main.jaba",line=1):
+def run(*args,status=0,code=None,file="main.jaba",line=1,stdin=""):
     global calls
-    r=sp.run([cli,*args],cwd=project,capture_output=True,text=True,timeout=25)
+    r=sp.run([cli,*args],cwd=project,input=stdin,capture_output=True,text=True,timeout=25)
     assert r.returncode==status,(args,r)
     calls+=1
     if code:
@@ -33,6 +33,8 @@ with tempfile.TemporaryDirectory() as tmp:
     roster=Path(__file__).resolve().parents[1]/"examples/roster"
     main.write_text((roster/"src/main.jaba").read_text())
     assert run("wachalawa").stdout==(roster/"expected.txt").read_text()
+    for flags in ([],["--release"]):
+        assert run("wachalawa",*flags,stdin=(roster/"commands.txt").read_text()).stdout==(roster/"session.txt").read_text()
     (src/"tools").mkdir()
     util=src/"tools/bonus.jaba"
     util.write_text("""ښکاره برخه tools.bonus

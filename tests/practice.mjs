@@ -45,6 +45,14 @@ for (const [i, [src, want]] of cases.entries()) {
 assert.equal(failed, 0);
 console.log(cases.length, "native language cases passed in WebAssembly");
 
+// Use the same register session and expected report as the native project.
+const roster = (file) =>
+  fs.readFileSync("examples/roster/" + file, "utf8").replaceAll("\r\n", "\n");
+const session = run(roster("src/main.jaba"), {}, roster("commands.txt"));
+assert.equal(session.error, undefined);
+assert.equal(session.output, roster("session.txt"));
+console.log("School register session passed in WebAssembly");
+
 // Solve each challenge with the edit suggested by its hint.
 const examples = JSON.parse(fs.readFileSync("dist/playground/examples.json"));
 const edits = {
