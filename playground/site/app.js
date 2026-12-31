@@ -12,6 +12,7 @@ const keys = Object.keys(lessons),
   main = "main.jaba",
   storage = "jaba.practice.v1.";
 const enc = new TextEncoder();
+const breakpoints = new Map();
 let project, id,
   file,
   files,
@@ -112,6 +113,8 @@ function clear() {
   $("duration").textContent = "";
   $("variables").textContent = "";
   $("jump").hidden = true;
+  $("quickFix").hidden = true;
+  $("frames").replaceChildren();
   $("generated").textContent = "No data files yet. Use + to add one.";
   status("Ready");
 }
@@ -150,6 +153,7 @@ function choose(name, reset = false, row = null) {
   } catch {}
   file = null;
   history.clear();
+  breakpoints.clear();
   const [title, topic, goal, hint, target, input = "", extras = {}] =
     lessons[id];
   let draft;
@@ -241,19 +245,22 @@ function finish(result, mode, start) {
       $("jump").hidden = false;
       go(fault, false);
     }
+    if (result.first) offerFix(JSON.parse(result.first));
     if (error.includes("J6502"))
       $("variables").textContent = "Choose Native tools above to continue.";
   } else if (paused) {
-    step++;
+    step = paused.step + 1;
     status("Paused · line " + paused.line);
-    go({ name: paused.path.replace(/^src\//, ""), line: paused.line, col: 1 });
-    $("variables").textContent =
-      "Before line " +
-      paused.line +
-      " · " +
-      paused.path +
-      "\n" +
-      paused.vars.map(([k, v]) => k + " = " + v).join("\n");
+    function inspect(frame) {
+      go({ name: frame.path.replace(/^src\//, ""), line: frame.line, col: frame.column });
+      $("variables").textContent =
+        "Before line " + frame.line + " · " + frame.path + "\n" +
+        frame.vars.map(([k, v]) => k + " = " + v).join("\n");
+    }
+    $("frames").replaceChildren(...paused.stack.map((frame, index) =>
+      button("#" + index + " · " + frame.path + " · " + frame.line, () => inspect(frame)),
+    ));
+    inspect(paused.stack[0]);
   } else {
     step = 0;
     const target = lessons[id][4];
@@ -275,14 +282,15 @@ function execute(mode = "run") {
   clear();
   tab("outTab");
   editor.mark(1, 1, null, false);
-  if (mode === "step") step = oldStep;
+  if (mode === "step" || mode === "continue") step = oldStep;
   const start = performance.now();
   const request = {
     mode,
     file,
     files,
     stdin: stdin.value,
-    step: mode === "step" ? step : null,
+    step: ["step", "continue"].includes(mode) ? step : null,
+    breakpoints: mode === "continue" ? [...breakpoints.values()] : null,
   };
   const bytes = enc.encode(JSON.stringify(request));
   if (
@@ -313,6 +321,7 @@ for (const mode of ["run", "format", "step", "check"])
 $("stop").onclick = () => {
   clear();
   status("Stopped");
+  editor.focus();
 };
 $("clear").onclick = () => {
   clear();
@@ -399,10 +408,74 @@ $("upload").onchange = async (e) => {
 };
 $("remove").onclick = () => {
   if (file === main || !confirm("Remove " + file + "?")) return;
+  for (const [key, point] of breakpoints) if (point.file === file) breakpoints.delete(key);
   delete files[file];
   history.delete(file);
   changeFile(main);
   changed();
+};
+function offerFix(d) {
+  if (d.code !== "J1001" || d.suggestions.length !== 1) return;
+  const match = d.suggestions[0].match(/^ستا مطلب «([^»]+)» دے؟$/u);
+  const name = d.path.replace(/^src\//, "");
+  if (!match || !Object.hasOwn(files, name)) return;
+  const original = files[name], bytes = enc.encode(original);
+  const decode = (part) => new TextDecoder().decode(part);
+  const token = decode(bytes.slice(d.start, d.end));
+  if (!token || !d.message.includes("«" + token + "»")) return;
+  const from = decode(bytes.slice(0, d.start)).length;
+  const fix = $("quickFix");
+  fix.textContent = token + " → " + match[1];
+  fix.hidden = false;
+  fix.onclick = () => {
+    if (files[name] !== original) return;
+    if (name !== file) changeFile(name);
+    editor.fix(from, from + token.length, match[1]);
+  };
+}
+function listBreakpoints() {
+  $("points").replaceChildren(...[...breakpoints].map(([key, point]) =>
+    button(point.file + " · " + point.line + " ×", () => {
+      breakpoints.delete(key);
+      listBreakpoints();
+    }),
+  ));
+  $("continue").disabled = !breakpoints.size;
+}
+$("debug").onclick = () => {
+  const state = editor.snapshot();
+  $("lineNumber").value = state.doc.lineAt(state.selection.main.head).number;
+  $("lineNumber").max = state.doc.lines;
+  $("debugFile").textContent = file;
+  $("setPoint").disabled = !file.endsWith(".jaba");
+  $("commandResult").textContent = "";
+  listBreakpoints();
+  $("debugDialog").showModal();
+};
+$("pointForm").onsubmit = (event) => {
+  event.preventDefault();
+  const line = $("lineNumber").valueAsNumber;
+  if (!file.endsWith(".jaba") || !Number.isInteger(line)) return;
+  if (breakpoints.size >= 64) return show("Limit of 64 breakpoints.");
+  breakpoints.set(file + ":" + line, { file, line });
+  listBreakpoints();
+};
+function dispatch(mode) {
+  $("debugDialog").close();
+  execute(mode);
+}
+$("continue").onclick = () => dispatch("continue");
+$("commandForm").onsubmit = (event) => {
+  event.preventDefault();
+  const command = $("command").value.trim().replace(/^jaba\s+/, "");
+  const actions = new Map([
+    ["wachalawa", "run"], ["وچلوه", "run"], ["wagora", "check"],
+    ["وګوره", "check"], ["step", "step"],
+  ]);
+  if (actions.has(command)) dispatch(actions.get(command));
+  else $("commandResult").textContent = command === "help"
+    ? "jaba wachalawa · jaba wagora · step"
+    : "Unavailable in practice. Use Native tools for host commands.";
 };
 function dictionary() {
   const q = $("query").value.trim().toLowerCase();

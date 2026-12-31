@@ -717,3 +717,9 @@ dialog pre {
 #preview:empty, #projectMessage:empty, #projectList:empty { display: none; }
 #projectMessage { color: var(--muted); }
 #topic { overflow-wrap: anywhere; }
+
+#points, #frames { display: flex; gap: 6px; flex-wrap: wrap; margin-block: 10px; }
+#points:empty, #frames:empty { display: none; }
+#frames button, #points button { white-space: normal; overflow-wrap: anywhere; height: auto; min-height: 32px; }
+#frames button, #quickFix { color: #241843; background: #e4dbff; }
+#debugDialog input { display: block; max-width: 100%; box-sizing: border-box; margin: 8px 0; }

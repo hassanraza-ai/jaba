@@ -94,9 +94,33 @@ struct Machine<'a> {
     files: BTreeMap<String, String>,
     stop: Option<usize>,
     steps: usize,
-    paused: Option<Json>,
+    frames: Vec<(usize, usize, Json)>,
+    breaks: Option<BTreeMap<usize, usize>>,
 }
 type Slots = HashMap<Id, Value>;
+fn locals(body: &Body, slots: &Slots) -> Json {
+    fn brief(value: &Value) -> String {
+        match value {
+            Array(a) => format!("{} items", a.len()),
+            Record(tag, _) => format!("variant {tag}"),
+            Set(s) => format!("{} items", s.len()),
+            Dictionary(d) => format!("{} keys", d.len()),
+            Text(t) => t.chars().take(120).collect(),
+            _ => value.render(),
+        }
+    }
+    Json::Array(body.locals.iter().filter_map(|(id, name)| {
+        let value = slots.get(id)?;
+        let text = if let Array(items) = value {
+            let preview = items.iter().take(10).map(brief).collect::<Vec<_>>().join(", ");
+            format!("[{preview}]")
+        } else {
+            brief(value)
+        };
+        Some(json!([name, text.chars().take(120).collect::<String>()]))
+    }).take(32).collect())
+}
+
 impl Machine<'_> {
     fn charge(&mut self, n: usize) -> Result<()> {
         self.available = self.available.checked_sub(n).ok_or(LIMIT)?;
@@ -133,33 +157,13 @@ impl Machine<'_> {
             if self.stop.is_some()
                 && let Ok(n) = body.statements.binary_search_by_key(&pc, |v| v.0)
             {
-                if self.stop == Some(self.steps) {
-                    self.pos = body.statements[n].1;
-                    let vars: Vec<_> = body
-                        .locals
-                        .iter()
-                        .filter_map(|(id, name)| {
-                            slots.get(id).map(|v| {
-                                let text = match v {
-                                    Array(a) => format!(
-                                        "[{}]",
-                                        a.iter()
-                                            .take(10)
-                                            .map(Value::render)
-                                            .collect::<Vec<_>>()
-                                            .join(", ")
-                                    ),
-                                    Record(tag, _) => format!("variant {tag}"),
-                                    Set(s) => format!("{} items", s.len()),
-                                    Dictionary(d) => format!("{} keys", d.len()),
-                                    _ => v.render(),
-                                };
-                                json!([name, text.chars().take(120).collect::<String>()])
-                            })
-                        })
-                        .take(32)
-                        .collect();
-                    self.paused = Some(json!(vars));
+                let pos = body.statements[n].1;
+                let matches = self.breaks.as_ref().is_none_or(|points| {
+                    points.range(..=pos).next_back().is_some_and(|(_, end)| pos < *end)
+                });
+                if self.steps >= self.stop.unwrap_or_default() && matches {
+                    self.pos = pos;
+                    self.frames.push((idx, pos, locals(body, &slots)));
                     return Err(0);
                 }
                 self.steps += 1;
@@ -167,7 +171,15 @@ impl Machine<'_> {
             pc += 1;
             match s {
                 Inst::Set(id, op) => {
-                    let value = self.eval(op, &slots, self.pr.types[*id], depth)?;
+                    let value = match self.eval(op, &slots, self.pr.types[*id], depth) {
+                        Err(0) => {
+                            if self.frames.len() < 24 {
+                                self.frames.push((idx, *p, locals(body, &slots)));
+                            }
+                            return Err(0);
+                        }
+                        other => other?,
+                    };
                     slots.insert(*id, value);
                 }
                 Inst::Drop(id) => {
@@ -453,12 +465,13 @@ fn evaluate(request: Json) -> Json {
             return json!({"diagnostics":diagnostics});
         }
         Err(ds) => {
+            let first = ds.first().map(|e| sources.render(e.clone(), "machine"));
             let errors = ds
                 .into_iter()
                 .take(5)
                 .map(|e| sources.render(e, "normal"))
                 .collect::<Vec<_>>();
-            return json!({"error":errors.join("\n")});
+            return json!({"error":errors.join("\n"),"first":first});
         }
     };
     if mode == "diagnostics" {
@@ -470,6 +483,22 @@ fn evaluate(request: Json) -> Json {
     let Some(entry) = pr.entry else {
         return json!({"error":"J2012 شروع يا يوه چلېدونکې کرښه وليکه"});
     };
+    let breaks = request["breakpoints"].as_array().map(|points| {
+        let mut spans = BTreeMap::new();
+        for (base, path, src) in &sources.files {
+            let name = path.strip_prefix("src/").unwrap_or(path);
+            let mut offset = *base;
+            for (i, line) in src.split_inclusive('\n').enumerate() {
+                if points.iter().take(64).any(|p| {
+                    p["file"].as_str() == Some(name) && p["line"].as_u64() == Some(i as u64 + 1)
+                }) {
+                    spans.insert(offset, offset + line.len());
+                }
+                offset += line.len();
+            }
+        }
+        spans
+    });
     let mut vm = Machine {
         pr: &pr,
         output: String::new(),
@@ -479,7 +508,8 @@ fn evaluate(request: Json) -> Json {
         files: data,
         stop: request["step"].as_u64().map(|v| v as usize),
         steps: 0,
-        paused: None,
+        frames: vec![],
+        breaks,
     };
     let mut result = json!({});
     if let Err(code) = vm.call(entry, vec![], 0) {
@@ -491,7 +521,13 @@ fn evaluate(request: Json) -> Json {
             .unwrap();
         let (line, col) = jaba_source::loc(src, vm.pos - base);
         if code == 0 {
-            result["paused"] = json!({"path":path,"line":line,"vars":vm.paused});
+            let stack = vm.frames.iter().filter_map(|(idx, pos, vars)| {
+                let (base, path, src) = sources.files.iter().rev().find(|(b, _, _)| b <= pos)?;
+                let (line, column) = jaba_source::loc(src, pos - base);
+                Some(json!({"path":path,"line":line,"column":column,"body":idx,"vars":vars}))
+            }).collect::<Vec<_>>();
+            result["paused"] = json!({"path":path,"line":line,"vars":vm.frames[0].2,
+                                      "step":vm.steps,"stack":stack});
         } else {
             let message = match code {
                 5001 => "شمېره د حد نه زياته ده",

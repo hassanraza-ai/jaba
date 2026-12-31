@@ -1,3 +1,4 @@
+import { candidates } from "./completions.js";
 import {
   EditorView,
   Decoration,
@@ -145,15 +146,16 @@ export function createEditor(words, onEdit, onMove, execute, find) {
     if (ctx.view?.compositionStarted) return null;
     const p = prefix(ctx.state);
     if (!p) return null;
+    const local = candidates(ctx.state.doc, ctx.pos, p.word, p.from);
     const matches = words.filter(
       ([k, v]) => k.startsWith(p.word) || v.startsWith(p.word),
     );
     return {
       from: p.from,
       filter: false,
-      options: matches
+      options: [...local, ...matches
         .sort((a, b) => a[0].length - b[0].length)
-        .map(([k, v]) => ({ label: k, detail: v, apply: v, type: "keyword" })),
+        .map(([k, v]) => ({ label: k, detail: v, apply: v, type: "keyword" }))],
     };
   }
   const keys = [
@@ -280,6 +282,11 @@ export function createEditor(words, onEdit, onMove, execute, find) {
       onMove(editor.state);
     },
     snapshot: () => editor.state,
+    focus: () => editor.focus(),
+    fix(from, to, text) {
+      editor.dispatch({ changes: { from, to, insert: text }, userEvent: "input.complete" });
+      editor.focus();
+    },
     insert(value) {
       editor.dispatch(editor.state.replaceSelection(value), {
         scrollIntoView: true,

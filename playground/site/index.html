@@ -136,7 +136,9 @@
             </div>
             <div id="result">
               <pre id="output" aria-live="polite"></pre>
+              <div id="frames" aria-label="Call stack"></div>
               <div id="variables"></div>
+              <button id="quickFix" hidden></button>
               <button id="jump" hidden>Go to error</button>
             </div>
             <div id="inputs" hidden>
@@ -171,6 +173,7 @@
       </div>
       <footer>
         <span>Jaba 0.6.0 · WebAssembly</span
+        ><button id="debug">Debug · Terminal</button
         ><button id="projects">Projects · پروژې</button
         ><button id="limits">Browser limits</button
         ><a href="catalog.html" target="_blank" rel="noopener">کتابتون</a
@@ -255,6 +258,28 @@ jaba wachalawa &lt; stdin.txt</pre>
         Only run code you trust. Use <code>jaba wachalawa</code> without
         redirection for interactive input.
       </p>
+    </dialog>
+    <dialog id="debugDialog" aria-labelledby="debugTitle">
+      <form method="dialog"><button aria-label="Close">×</button></form>
+      <h2 id="debugTitle">Breakpoints</h2>
+      <form id="pointForm">
+        <label for="lineNumber">Line in <bdi id="debugFile"></bdi></label>
+        <input type="number" min="1" required id="lineNumber" />
+        <button id="setPoint">Add breakpoint</button>
+      </form>
+      <div id="points"></div>
+      <button class="primary" id="continue">Continue to breakpoint</button>
+      <p>Choose a statement line. Step or Continue replays from the start.
+        Line numbers stay fixed when you edit. Select a stack frame to inspect its locals.</p>
+      <h2>Virtual terminal</h2>
+      <form id="commandForm">
+        <label for="command">jaba wachalawa · jaba wagora · step · help</label>
+        <input id="command" autocomplete="off" placeholder="jaba wachalawa" />
+        <button>Execute</button>
+      </form>
+      <p id="commandResult" role="status"></p>
+      <p>64 KiB project · 200,000 steps · 96 call frames · 3 seconds.
+        Commands run in the browser without a shell or host files.</p>
     </dialog>
     <dialog id="projectDialog" aria-labelledby="projectsHeading">
       <form method="dialog"><button aria-label="Close">×</button></form>
