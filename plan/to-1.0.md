@@ -15,7 +15,7 @@ These are proposed development milestones. The published version remains v0.6.0.
 | [v0.9](v0.9.md) | D9.1–D9.5 and D9.7 developed, D9.6 license pending | Install, update, debug, test, package and roll back on declared platforms |
 | [v0.10](v0.10.md) | B10.1–4 and B10.6–8 developed, B10.5 physical checks pending | Deliver tested libraries and optional packages used by complete applications |
 | [v0.11](v0.11.md) | W11.1–3 verified, W11.6 developed, W11.7 assessed, W11.4–5 in progress | Take a learner from a blank browser file to a portable native project |
-| [v1.0](v1.0.md) | S1.0.1 draft and S1.0.2 developed, S1.0.5 review prepared, S1.0.6 in progress, owner decisions pending | Freeze documented behavior after compatibility, reliability and release review |
+| [v1.0](v1.0.md) | S1.0.1 draft and S1.0.2 developed, S1.0.3 in progress, S1.0.5 review prepared, S1.0.6 in progress, owner decisions pending | Freeze documented behavior after compatibility, reliability and release review |
 
 ## Live claims and handoffs
 
@@ -24,6 +24,7 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
 | [S1.0.6](v1.0.md) · independent candidate rehearsal, scripts/candidate.py and plan/candidate* | Active | local-kit-audit · 2026-12-31 18:35 | Base 1bb25f6. Use pinned source archives and the existing kit packager as a consumer. | Compare two private offline builds and restore archived guide and download. No signing or publishing. |
+| [S1.0.3](v1.0.md) · private Linux review on packaged binary, reliability and benchmark CI, plan/reliability-review.md | Active | jaba-kit · 2026-12-31 18:30 | Base 737cd8a. No changes to the kit builder, candidate script or archive restoration. | Repeat v0.8 checks against an extracted candidate. Identify independent review limits. |
 | [W11.5](v0.11.md) · practice offline cache, controls, build manifest, tests and browser CI | Active | jaba-kit · 2026-12-31 18:25 | In-memory build repeatability passed. Opt-in cache includes workbook assets. | Check interrupted update and rollback in Chromium. |
 | [W11.4](v0.11.md) · practice language switch, keyboard and touch, navigation, browser access tests | Active | jaba-kit · 2026-12-31 18:25 | JS and Python syntax passed. English switch, Pashto prompts and token order added. | Test keyboard and touch across engines in browser CI. |
 
