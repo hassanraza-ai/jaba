@@ -152,6 +152,8 @@ with (
         expect(popup).to_contain_text(option)
         code.press("Escape")
     run("total = 12\nوليکه(totall)", "J1001")
+    expect(page.locator("#quickFix")).to_be_hidden()
+    run("total = 12\nوليکه(totel)", "J1001")
     page.click("#quickFix")
     expect(code).to_contain_text("وليکه(total)")
     page.click("#run")
