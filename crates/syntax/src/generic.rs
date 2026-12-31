@@ -21,7 +21,65 @@ pub struct Implementation {
     pub methods: Vec<Function>,
 }
 
+/// Type applications are interned by spelling until generic parameters
+/// can be substituted. The internal separator cannot appear in a name.
+#[derive(Clone, Debug)]
+pub struct TypeApplication {
+    pub p: usize,
+    pub name: String,
+    pub args: Vec<String>,
+}
+impl TypeApplication {
+    pub fn key(&self) -> Res<String> {
+        if self.args.iter().map(|s| s.len() + 1).sum::<usize>() + self.name.len() > 8192 {
+            return Err(err(self.p, 4012, "د عمومي قسم جوړښت ډېر لوے دے"));
+        }
+        Ok(format!("@{}![{}]", self.name, self.args.join(",")))
+    }
+}
+
 impl Parser {
+    pub(super) fn type_params(&mut self) -> Res<Vec<TypeParam>> {
+        let mut generics = vec![];
+        if self.eat("[") {
+            loop {
+                let p = self.p();
+                let name = self.name()?;
+                let bound = if self.eat(":") {
+                    Some(self.name()?)
+                } else {
+                    None
+                };
+                self.type_sites.insert(name.clone(), vec![]);
+                generics.push(TypeParam {
+                    p,
+                    name,
+                    bound,
+                    uses: vec![],
+                });
+                if self.eat("]") {
+                    break;
+                }
+                self.need(",")?;
+            }
+        }
+        Ok(generics)
+    }
+
+    pub(super) fn type_arguments(&mut self) -> Res<Vec<String>> {
+        self.guard()?;
+        let mut types = vec![];
+        loop {
+            types.push(self.ty()?);
+            if self.eat("]") {
+                break;
+            }
+            self.need(",")?;
+        }
+        self.depth -= 1;
+        Ok(types)
+    }
+
     // An index produces a value. A bracket followed by a call selects
     // concrete types, including nested arrays and outcome types.
     pub(super) fn type_call(&self) -> bool {

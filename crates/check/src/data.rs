@@ -121,8 +121,9 @@ impl Lower<'_, '_> {
         args: &[(Option<String>, E)],
     ) -> Res<Id> {
         let d = self.w.registry.definition(p, ty)?;
+        let display = self.w.types.show(ty);
         let bad = || {
-            err(p, 2021, format!("د «{}» قيمتونه سم نه دي", d.name))
+            err(p, 2021, format!("د «{display}» قيمتونه سم نه دي"))
                 .related(d.p)
                 .hint("د قيمتونو نومونه او شمېر وګوره")
         };
@@ -229,7 +230,15 @@ impl Lower<'_, '_> {
             .enumerate()
             .find(|(_, f)| f.name == name)
             .ok_or_else(|| {
-                err(p, 2024, format!("په «{}» کښې «{name}» نشته", d.name)).related(d.p)
+                err(
+                    p,
+                    2024,
+                    format!(
+                        "په «{}» کښې «{name}» نشته",
+                        self.w.types.show(self.w.types.domain[r])
+                    ),
+                )
+                .related(d.p)
             })?;
         let own_method = self
             .w

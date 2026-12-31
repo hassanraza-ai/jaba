@@ -216,6 +216,19 @@ cases.extend([
 roster = examples/"roster"
 aggregate_start = len(cases)
 cases.extend([
+    ((examples/"containers.jaba").read_text(), "حسن\n38\nعلي\n15"),
+    ("""جوړ_کړه Box[T]
+    ښکاره item: T
+جوړ_کړه Pair[K,V]
+    ښکاره key: K
+    ښکاره value: Box[V]
+x = Pair[ليک,لړۍ[ليک]]("a",Box[لړۍ[ليک]]([]))
+بدلېدونکی items = نقل(x.value.item)
+ورزيات_کړه(items, "b")
+وليکه(items[0])
+وليکه(اوږدوالے(x.value.item))
+y = Box[Box[ليک]](Box[ليک]("حسن"))
+وليکه(y.item.item)""", "b\n0\nحسن"),
     ((examples/"tuples.jaba").read_text(), "راپور\nحسن\n18\nسم\nحسن\n38"),
     ("""before: (ليک, لړۍ[ليک]) = ("مريم", [])
 (name, values) برابر کړه نقل(before)

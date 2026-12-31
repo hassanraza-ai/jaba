@@ -127,6 +127,13 @@ with tempfile.TemporaryDirectory(prefix="پښتو ") as tmp:
             changed=send("textDocument/rename",{**generic_site,"newName":"ډول"},True)
             assert len(changed["documentChanges"][0]["edits"])==3,changed
             assert send("textDocument/rename",{**generic_site,"newName":"ليک"},True) is None
+            container='جوړ_کړه Box[T]\n    ښکاره values: لړۍ[T]\nb = Box[ليک](["حسن"])\nوليکه(b.values[0])'
+            assert not show(container,uri,True)
+            site={**td,"position":{"line":0,"character":container.index("T")}}
+            assert "Type parameter" in send("textDocument/hover",site,True)["contents"]
+            assert len(send("textDocument/references",{**site,"context":{"includeDeclaration":False}},True))==1
+            changed=send("textDocument/rename",{**site,"newName":"ډول"},True)
+            assert len(changed["documentChanges"][0]["edits"])==2,changed
             records='جوړ_کړه A\n    ښکاره n: پوره شمېره\nجوړ_کړه B\n    ښکاره n: پوره شمېره\na = A(n = 1)\nb = B(n = 2)\nوليکه(a.n + b.n) # n'
             assert not show(records,uri,True)
             site={**td,"position":{"line":6,"character":8}}

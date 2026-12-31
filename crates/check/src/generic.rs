@@ -7,6 +7,11 @@ use std::collections::{BTreeSet, VecDeque};
 type Subst = BTreeMap<String, String>;
 #[derive(Default)]
 struct Expand<'a> {
+    records: BTreeMap<&'a str, &'a Definition>,
+    applications: BTreeMap<&'a str, &'a TypeApplication>,
+    instances: BTreeMap<String, TypeApplication>,
+    expanding: BTreeSet<String>,
+    depth: usize,
     templates: BTreeMap<&'a str, &'a Function>,
     implementations: BTreeSet<(&'a str, &'a str)>,
     types: BTreeSet<String>,
@@ -17,7 +22,14 @@ struct Expand<'a> {
 }
 
 pub(super) fn expand(ast: &Ast) -> Res<Ast> {
-    let mut cx = Expand::default();
+    let mut cx = Expand {
+        applications: ast
+            .applications
+            .iter()
+            .map(|(k, a)| (k.as_str(), a))
+            .collect(),
+        ..Default::default()
+    };
     let mut out = Ast {
         foreign: ast.foreign.clone(),
         source_starts: ast.source_starts.clone(),
@@ -29,14 +41,23 @@ pub(super) fn expand(ast: &Ast) -> Res<Ast> {
         if d.name.contains('[') {
             cx.wrappers.insert(format!("@{}", d.name), d);
         } else {
-            cx.types.insert(d.name.clone());
-            out.defs.push(d.clone());
+            if !cx.types.insert(d.name.clone()) {
+                return Err(err(d.p, 1004, format!("قسم «{}» تکرار شوے دے", d.name)));
+            }
+            if d.generics.is_empty() {
+                out.defs.push(d.clone());
+            } else {
+                cx.records.insert(&d.name, d);
+            }
         }
     }
     let mut names = BTreeSet::new();
     for f in &ast.funcs {
         if !names.insert(&f.name) {
             return Err(err(f.p, 1002, "د کار نوم تکرار شوے دے"));
+        }
+        if cx.records.contains_key(f.name.as_str()) {
+            return Err(err(f.p, 1004, "دا نوم د قسم دپاره استعمال شوے دے"));
         }
         if f.generics.is_empty() {
             cx.todo.push_back((f.clone(), Subst::new()));
@@ -58,9 +79,14 @@ pub(super) fn expand(ast: &Ast) -> Res<Ast> {
             }
         }
     }
-    for f in cx.templates.values() {
+    for params in cx
+        .templates
+        .values()
+        .map(|f| &f.generics)
+        .chain(cx.records.values().map(|d| &d.generics))
+    {
         let mut vars = BTreeSet::new();
-        for v in &f.generics {
+        for v in params {
             if !vars.insert(&v.name) || cx.types.contains(&v.name) {
                 return Err(err(v.p, 2040, "د قسم دپاره بل نوم وليکه"));
             }
@@ -104,6 +130,9 @@ pub(super) fn expand(ast: &Ast) -> Res<Ast> {
             return Err(err(imp.p, 2044, format!("دا کار پاتې دے «{name}»")).related(sig.p));
         }
     }
+    for d in &mut out.defs {
+        cx.fields(d, &Subst::new())?;
+    }
     // Keep concrete wrappers used by declarations outside generic functions.
     for name in cx.wrappers.keys().cloned().collect::<Vec<_>>() {
         if cx.known(&name) {
@@ -136,12 +165,16 @@ pub(super) fn expand(ast: &Ast) -> Res<Ast> {
         out.funcs.push(f)
     }
     out.funcs.sort_by_key(|f| f.p);
+    out.applications = cx.instances;
     out.defs.extend(cx.concrete.into_values());
     Ok(out)
 }
 
 impl Expand<'_> {
     fn known(&self, s: &str) -> bool {
+        if self.concrete.contains_key(s) {
+            return true;
+        }
         if let Some(d) = self.wrappers.get(s) {
             if let Some(fields) = d.tuple_fields() {
                 return fields.iter().all(|f| self.known(&f.ty));
@@ -154,13 +187,16 @@ impl Expand<'_> {
             return self.known(inner);
         }
         if let Some(n) = s.strip_prefix('@') {
-            return self.types.contains(n);
+            return self.types.contains(n) && !self.records.contains_key(n);
         }
         named(s) & VALUE != Ty::EMPTY
     }
     fn ty(&mut self, s: &str, vars: &Subst) -> Res<String> {
         if let Some(ty) = vars.get(s) {
             return Ok(ty.clone());
+        }
+        if let Some(a) = self.applications.get(s).copied() {
+            return self.record(a.p, &a.name, &a.args, vars);
         }
         if let Some(d) = self.wrappers.get(s).copied() {
             if let Some(fields) = d.tuple_fields() {
@@ -193,20 +229,22 @@ impl Expand<'_> {
         }
         Ok(s.to_owned())
     }
-    fn request(&mut self, p: usize, n: &str, types: &[String], vars: &Subst) -> Res<String> {
-        let f = self
-            .templates
-            .get(n)
-            .copied()
-            .ok_or_else(|| err(p, 2045, format!("«{n}» عمومي کار نه دے")))?;
-        if f.generics.len() != types.len() {
-            return Err(err(p, 2045, format!("{} قسمونه وليکه", f.generics.len())).related(f.p));
+    fn arguments(
+        &mut self,
+        p: usize,
+        declaration: usize,
+        params: &[TypeParam],
+        types: &[String],
+        vars: &Subst,
+    ) -> Res<(Subst, Vec<String>)> {
+        if params.len() != types.len() {
+            return Err(err(p, 2045, format!("{} قسمونه وليکه", params.len())).related(declaration));
         }
         let mut subst = Subst::new();
         let mut concrete = vec![];
-        for (var, ty) in f.generics.iter().zip(types) {
+        for (var, ty) in params.iter().zip(types) {
             let t = self.ty(ty, vars)?;
-            if !self.concrete.contains_key(&t) && !self.known(&t) {
+            if !self.known(&t) {
                 return Err(err(
                     p,
                     2001,
@@ -226,6 +264,73 @@ impl Expand<'_> {
             subst.insert(format!("@{}", var.name), t.clone());
             concrete.push(t);
         }
+        Ok((subst, concrete))
+    }
+
+    fn fields(&mut self, d: &mut Definition, vars: &Subst) -> Res<()> {
+        match &mut d.kind {
+            Kind::Record(fields) => {
+                for field in fields {
+                    field.ty = self.ty(&field.ty, vars)?;
+                }
+            }
+            Kind::Enum(variants) => {
+                for ty in variants.iter_mut().flat_map(|v| &mut v.payload) {
+                    *ty = self.ty(ty, vars)?;
+                }
+            }
+        }
+        Ok(())
+    }
+
+    fn record(&mut self, p: usize, n: &str, types: &[String], vars: &Subst) -> Res<String> {
+        let d = self
+            .records
+            .get(n)
+            .copied()
+            .ok_or_else(|| err(p, 2045, format!("«{n}» عمومي جوړښت نه دے")))?;
+        // Resolve arguments before entering the layout. Box[Box[T]] is finite,
+        // but a field mentioning its own template has no finite inline layout.
+        if self.depth >= 32 {
+            return Err(err(p, 4012, "ډېر عمومي جوړښتونه دي"));
+        }
+        self.depth += 1;
+        let (subst, args) = self.arguments(p, d.p, &d.generics, types, vars)?;
+        self.depth -= 1;
+        let application = TypeApplication {
+            p,
+            name: n.into(),
+            args,
+        };
+        let key = application.key()?;
+        if self.concrete.contains_key(&key) {
+            return Ok(key);
+        }
+        if !self.expanding.insert(n.into()) {
+            return Err(err(p, 4011, "تکراري جوړښت نشته").related(d.p));
+        }
+        if self.instances.len() >= 112 {
+            return Err(err(p, 4012, "ډېر عمومي جوړښتونه دي"));
+        }
+        let mut instance = d.clone();
+        instance.generics.clear();
+        instance.name = key[1..].to_string();
+        self.depth += 1;
+        self.fields(&mut instance, &subst)?;
+        self.depth -= 1;
+        self.expanding.remove(n);
+        self.concrete.insert(key.clone(), instance);
+        self.instances.insert(key.clone(), application);
+        Ok(key)
+    }
+
+    fn request(&mut self, p: usize, n: &str, types: &[String], vars: &Subst) -> Res<String> {
+        let f = self
+            .templates
+            .get(n)
+            .copied()
+            .ok_or_else(|| err(p, 2045, format!("«{n}» عمومي کار نه دے")))?;
+        let (subst, concrete) = self.arguments(p, f.p, &f.generics, types, vars)?;
         let key = format!("{n}[{}]", concrete.join(","));
         if self.seen.insert(key.clone()) {
             if self.seen.len() > 256 {
@@ -240,11 +345,19 @@ impl Expand<'_> {
     }
     fn expr(&mut self, E(p, x): &mut E, vars: &Subst) -> Res<()> {
         if let X::Specialize(n, types, args) = x {
-            let name = self.request(*p, n, types, vars)?;
+            let name = if self.records.contains_key(n.as_str()) {
+                self.record(*p, n, types, vars)?[1..].to_owned()
+            } else {
+                self.request(*p, n, types, vars)?
+            };
             *x = X::Call(name, std::mem::take(args));
         }
         match x {
             X::Call(n, args) => {
+                if self.records.contains_key(n.as_str()) {
+                    return Err(err(*p, 2045, "د جوړښت قسمونه په قوسونو کښې وليکه")
+                        .hint(format!("{n}[ليک](...)")));
+                }
                 if self.templates.contains_key(n.as_str()) {
                     return Err(err(*p, 2045, "د کار قسمونه په قوسونو کښې وليکه")
                         .hint(format!("{n}[ليک](...)")));

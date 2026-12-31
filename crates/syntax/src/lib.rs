@@ -91,6 +91,7 @@ pub struct Program {
     pub implementations: Vec<Implementation>,
     pub funcs: Vec<Function>,
     pub defs: Vec<Definition>,
+    pub applications: std::collections::BTreeMap<String, TypeApplication>,
     pub top: Block,
 }
 fn name(s: &str) -> bool {
@@ -104,6 +105,7 @@ struct Parser {
     type_sites: std::collections::BTreeMap<String, Vec<usize>>,
     argument_labels: std::collections::BTreeMap<usize, usize>,
     wrappers: std::collections::BTreeMap<String, Definition>,
+    applications: std::collections::BTreeMap<String, TypeApplication>,
 }
 pub fn parse(tokens: Vec<Token>) -> Result<Program, Vec<Error>> {
     let mut a = Parser {
@@ -114,6 +116,7 @@ pub fn parse(tokens: Vec<Token>) -> Result<Program, Vec<Error>> {
         type_sites: Default::default(),
         argument_labels: Default::default(),
         wrappers: Default::default(),
+        applications: Default::default(),
     };
     let mut prog = Program::default();
     while a.s() != "<end>" && a.faults.len() < 21 {
@@ -143,6 +146,7 @@ pub fn parse(tokens: Vec<Token>) -> Result<Program, Vec<Error>> {
         }
     }
     if a.faults.is_empty() {
+        prog.applications = a.applications;
         prog.argument_labels = a.argument_labels;
         prog.defs.extend(a.wrappers.into_values());
         Ok(prog)
@@ -277,6 +281,13 @@ impl Parser {
                 if let Some(uses) = self.type_sites.get_mut(&s) {
                     uses.push(p)
                 }
+                if self.eat("[") {
+                    let args = self.type_arguments()?;
+                    let application = TypeApplication { p, name: s, args };
+                    let key = application.key()?;
+                    self.applications.entry(key.clone()).or_insert(application);
+                    return Ok(key);
+                }
                 Ok(format!("@{s}"))
             }
             _ => Err(err(p, 2001, format!("ناپېژندلے قسم «{s}»"))),
@@ -303,29 +314,7 @@ impl Parser {
         self.need("کار_وکړه")?;
         let p = self.p();
         let name = self.name()?;
-        let mut generics = vec![];
-        if self.eat("[") {
-            loop {
-                let p = self.p();
-                let name = self.name()?;
-                let bound = if self.eat(":") {
-                    Some(self.name()?)
-                } else {
-                    None
-                };
-                self.type_sites.insert(name.clone(), vec![]);
-                generics.push(TypeParam {
-                    p,
-                    name,
-                    bound,
-                    uses: vec![],
-                });
-                if self.eat("]") {
-                    break;
-                }
-                self.need(",")?;
-            }
-        }
+        let mut generics = self.type_params()?;
         self.need("(")?;
         let mut params = vec![];
         if !self.eat(")") {
@@ -714,14 +703,7 @@ impl Parser {
             if self.s() == "[" && matches!(a.1, X::Name(_)) && self.type_call() {
                 let X::Name(n) = a.1 else { unreachable!() };
                 self.take();
-                let mut types = vec![];
-                loop {
-                    types.push(self.ty()?);
-                    if self.eat("]") {
-                        break;
-                    }
-                    self.need(",")?;
-                }
+                let types = self.type_arguments()?;
                 self.need("(")?;
                 a = E(p, X::Specialize(n, types, self.arguments()?));
                 continue;

@@ -72,3 +72,14 @@ binding = NAME | tuplePattern
 ```
 
 Allow a tuple wherever an ordinary value expression is accepted and a tuple type wherever a value type is expected, including an array element or a generic argument. Require at least two members and omit trailing commas. A single parenthesized expression remains grouping. Destructuring is a statement. Both assignment spellings work. A tuple index must be a nonnegative integer literal within the shape.
+
+## Development extension · v0.7 generic records
+
+```text
+recordHead = "جوړ_کړه" NAME "[" typeParameter { comma typeParameter } "]"
+typeParameter = NAME [ ":" traitName ]
+recordType = NAME "[" type { comma type } "]"
+recordValue = recordType "(" arguments ")"
+```
+
+Use the ordinary field suite and visibility markers. Use standalone functions for operations on a generic record. A bracketed list followed by a call selects type arguments. After a value, brackets still index the value. Import and qualify a public record in the same way as a public function.

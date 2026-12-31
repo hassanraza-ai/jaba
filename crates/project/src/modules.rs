@@ -514,6 +514,7 @@ impl Graph<'_> {
                 return Err(vec![err(imp.p, 6018, "خاصيت د خپل قسم سره عملي کړه")]);
             }
         }
+        self.result.applications.extend(ast.applications);
         self.result.argument_labels.extend(ast.argument_labels);
         self.result.funcs.extend(ast.funcs);
         self.result.top.extend(ast.top);

@@ -77,3 +77,9 @@ Evaluate members from left to right and form an immutable, owned value. Identity
 Pass an expected tuple shape to its member expressions. An empty array member needs a concrete element type when the tuple is formed. For example, `v: (ليک، لړۍ[ليک]) = ("حسن"، [])` works. Omitting the annotation here gives J2006.
 
 Destructuring consumes its right side once. Match the shape recursively, then bind fresh immutable names in source order. A consumed binding cannot be reused. To retain it, unpack an explicit copy. A zero-based literal index reads a member without consuming the tuple. The normal indexed borrow rules apply, including explicit copy for an owned result. The [tuple example](../examples/tuples.jaba) uses both forms.
+
+## Development extension · v0.7 generic records
+
+An explicit application of a record template selects a concrete immutable layout. Both the template and its ordered argument types participate in identity. Apply any declared trait bounds before constructing an instance. A given combination is shared across annotations, constructors, modules and function specializations. Substitute through array, tuple, outcome and nested record fields. Check each requested layout. Unused template fields may still contain errors. The [class example](../examples/containers.jaba) uses one template for names, marks and named marks.
+
+Nesting a finite type such as `Box[Box[ليک]]` is permitted. Requesting the same template inside its own unresolved field layout gives J4011, even through another template or a growing argument. Limit active record application depth to 32 and the encoded argument list plus template name to 8192 bytes. Count concrete instances against the shared 112 layout slots. Methods inside generic records and user-defined generic enum declarations remain outside this grammar.

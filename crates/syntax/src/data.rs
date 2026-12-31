@@ -2,6 +2,7 @@ use super::*;
 
 #[derive(Clone, Debug)]
 pub struct Definition {
+    pub generics: Vec<TypeParam>,
     pub name: Name,
     pub p: usize,
     pub public: bool,
@@ -46,6 +47,10 @@ impl Parser {
         let is_enum = self.take() == "انتخاب";
         let p = self.p();
         let name = self.name()?;
+        let mut generics = self.type_params()?;
+        if is_enum && !generics.is_empty() {
+            return Err(err(p, 4000, "عمومي قسمونه اوس يوازې په جوړښت کښې کارېږي"));
+        }
         self.need("<nl>")?;
         self.need("<in>")?;
         let mut cases = Vec::new();
@@ -74,6 +79,9 @@ impl Parser {
             } else if self.s() == "کار_وکړه"
                 || matches!(self.s(), "ښکاره" | "پټ") && self.next() == "کار_وکړه"
             {
+                if !generics.is_empty() {
+                    return Err(err(pos, 4000, "د عمومي جوړښت کار جلا وليکه"));
+                }
                 let mut method = self.function(false)?;
                 if !method.generics.is_empty() {
                     return Err(err(pos, 112, "د قسمونو نومونه د خپلواک کار سره وليکه"));
@@ -111,7 +119,11 @@ impl Parser {
         } else {
             Kind::Record(fields)
         };
+        for param in &mut generics {
+            param.uses = self.type_sites.remove(&param.name).unwrap_or_default();
+        }
         program.defs.push(Definition {
+            generics,
             name,
             p,
             public,
@@ -181,6 +193,7 @@ impl Definition {
             p,
             name,
             public: true,
+            generics: Vec::new(),
             doc: String::new(),
             kind: Kind::Record(fields),
         })
@@ -204,6 +217,7 @@ impl Definition {
             p,
             name,
             public: true,
+            generics: Vec::new(),
             doc: String::new(),
             kind: Kind::Enum(vec![
                 Variant {

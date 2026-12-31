@@ -90,3 +90,5 @@ J3106 points to a possible suspension or nested lock while a guard is live. Move
 | J2047 | Check that you unpack a tuple. Give it at least two ordinary values. Keep task and synchronization handles separate. |
 | J2048 | Match the number of names, types and values at each level of parentheses. |
 | J2049 | Use a literal position starting at zero. A pair accepts `[۰]` and `[۱]`. Use an array for an index computed at runtime. |
+
+For generic records on the development branch, J2045 also covers missing or extra record type arguments. If you wrote `Box("حسن")`, try `Box[ليک]("حسن")`. J2046 asks for a type satisfying the declared trait. J4011 points to a recursive field layout. J4012 can also mean the record application exceeds the supported depth or size.

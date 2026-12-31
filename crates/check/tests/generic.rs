@@ -67,3 +67,53 @@ fn recursive_instances() {
         Err(4012)
     );
 }
+
+const BOX: &str = "جوړ_کړه Box[T]\n    ښکاره item: T\n";
+
+#[test]
+fn generic_records_keep_exact_types_and_ownership() {
+    for (body, expected) in [
+        ("x = Box[ليک](\"حسن\")\nوليکه(x.item)", Ok(1)),
+        (
+            "x = Box[Box[ليک]](Box[ليک](\"x\"))\nوليکه(x.item.item)",
+            Ok(1),
+        ),
+        ("x: Box[ليک] = Box[پوره شمېره](0)", Err(2003)),
+        ("x = [Box[ليک](\"a\"),Box[پوره شمېره](9)]", Err(2003)),
+        ("x = Box[ليک](1)", Err(2003)),
+        ("x = Box[ليک](\"x\")\ny = x.item", Err(3002)),
+        ("x = Box[ليک](\"x\")\ny = [x]\nوليکه(x.item)", Err(3001)),
+        ("x = Box(1)", Err(2045)),
+        ("x = Box[ليک,ليک](\"a\")", Err(2045)),
+        ("x = Box[Unknown](\"x\")", Err(2001)),
+        ("جوړ_کړه Box[U]\n    other: U", Err(1004)),
+        ("جوړ_کړه Other[T,T]\n    field: T", Err(2040)),
+        ("جوړ_کړه Other[T:Unknown]\n    field: T", Err(2041)),
+        (
+            "جوړ_کړه Loop[T]\n    one: Loop[لړۍ[T]]\nx: Loop[ليک] = 0",
+            Err(4011),
+        ),
+        (
+            "جوړ_کړه A[T]\n    b: B[T]\nجوړ_کړه B[T]\n    a: A[T]\nx: A[ليک] = 0",
+            Err(4011),
+        ),
+        ("جوړ_کړه A\n    b: Box[A]", Err(4011)),
+    ] {
+        assert_eq!(check(&format!("{BOX}{body}")), expected, "{body}");
+    }
+}
+
+#[test]
+fn container_parameters_and_bounds() {
+    assert_eq!(
+        check(include_str!("../../../examples/containers.jaba")),
+        Ok(3)
+    );
+    let src = format!("{CONTRACT}{IMPL}جوړ_کړه Box[T:Show]\n    ښکاره item: T\n");
+    assert_eq!(check(&format!("{src}x = Box[Data](Data(\"a\"))")), Ok(2));
+    assert_eq!(check(&format!("{src}x = Box[ليک](\"a\")")), Err(2046));
+    let deep = format!("{BOX}x: {}ليک{} = 0", "Box[".repeat(33), "]".repeat(33));
+    assert_eq!(check(&deep), Err(4012));
+    let src = format!("{BOX}{COPY}x = Box[ليک](\"x\")\ny = copy[Box[ليک]](x)\nوليکه(y.item)");
+    assert_eq!(check(&src), Ok(2));
+}

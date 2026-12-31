@@ -93,6 +93,24 @@ This prints `حسن` and then `18`. The first line of output reads position zero
 
 A tuple has two or more members. Their order and types matter. Parentheses around one expression still group it. Give an empty array member a type, for example `قطار: (ليک، لړۍ[پوره شمېره]) = ("حسن"، [])`. Each distinct tuple shape shares the compiler's 112-type limit with records, enums and outcomes.
 
+## Development preview · Reusable containers
+
+Give a field a type parameter when several structures would otherwise differ only in what they hold. Here `T` stands for the type of one item.
+
+```text
+جوړ_کړه ټولګے[T]
+    ښکاره کسان: لړۍ[T]
+
+نومونه = ټولګے[ليک](["حسن"، "مريم"])
+نمرې = ټولګے[پوره شمېره]([۱۸، ۲۰])
+وليکه(نومونه.کسان[۰])
+وليکه(مجموعه(نمرې.کسان))
+```
+
+The program prints `حسن` and `38`. Write the type arguments at each construction, even for an empty class. For example, `ټولګے[ليک]([])` is a class ready to hold names. You can pass one to a standalone function with a parameter such as `ډله: ټولګے[T]` and a matching `[T]` after the function name. A class of marks cannot be passed where a class of names is required.
+
+Multiple parameters and trait bounds follow the generic function rules. Each concrete record type uses one layout slot. Up to 32 record applications may be active while resolving a type. Put operations in standalone functions for now. Generic enums and methods inside generic records are unsupported.
+
 ## Outcomes and input in v0.2
 
 Use `نتيجه[T، E]` for successful data or an error. `نتيجه[T]` defaults to text errors. Use `امکان[T]` for values that may be missing. Supply the complete type on a declaration or return signature when constructing a failure or absence. For example, `x: امکان[ليک] = نشته`. Handle it in the same scope or pass it on.

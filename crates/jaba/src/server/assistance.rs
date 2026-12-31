@@ -322,8 +322,13 @@ fn member(
     at: usize,
     name: &str,
 ) -> Option<Member> {
-    for f in &ast.funcs {
-        for g in &f.generics {
+    let owners = ast
+        .funcs
+        .iter()
+        .map(|f| (&f.name, &f.generics))
+        .chain(ast.defs.iter().map(|d| (&d.name, &d.generics)));
+    for (owner, params) in owners {
+        for g in params {
             if g.name == name && (g.p == at || g.uses.contains(&at)) {
                 return Some(Member {
                     declaration: g.p,
@@ -331,7 +336,7 @@ fn member(
                     label: format!(
                         "{} · {} · Type parameter{}",
                         g.name,
-                        f.name,
+                        owner,
                         g.bound
                             .as_ref()
                             .map(|b| format!(" · {b}"))

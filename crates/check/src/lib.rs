@@ -101,6 +101,8 @@ fn check_internal(
     let expanded;
     let ast = if ast.traits.is_empty()
         && ast.implementations.is_empty()
+        && ast.applications.is_empty()
+        && ast.defs.iter().all(|d| d.generics.is_empty())
         && ast.funcs.iter().all(|f| f.generics.is_empty())
     {
         ast
@@ -152,11 +154,21 @@ fn lower<'a>(ast: &'a Ast, w: &mut World<'a>) -> Res<jaba_ir::Program> {
                 w.types.tuples.insert(ty, types);
                 continue;
             }
-            let name = d
-                .name
+            let name = if let Some(a) = ast.applications.get(&format!("@{}", d.name)) {
+                let args = a
+                    .args
+                    .iter()
+                    .map(|arg| w.registry.resolve(a.p, arg))
+                    .collect::<Res<_>>()?;
+                w.types.arguments.insert(ty, args);
+                a.name.as_str()
+            } else {
+                d.name.as_str()
+            };
+            let name = name
                 .strip_prefix("__jaba_")
                 .and_then(|n| n.split_once('_'))
-                .map_or(d.name.as_str(), |(_, n)| n);
+                .map_or(name, |(_, n)| n);
             w.types.names.insert(ty, name.to_owned());
         }
     }
