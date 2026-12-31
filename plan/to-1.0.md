@@ -25,7 +25,7 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 | --- | --- | --- | --- | --- |
 | [S1.0.6](v1.0.md) · offline path remapping experiment, scripts/rehearse_paths.py and plan/candidate.md only | Active | local-paths · 2026-12-31 18:40 | d7cf9f7 documents source and registry path differences. | Compare Ubuntu remapped outputs to recorded CI bytes. Keep original records, independent verification and release decision separate. |
 | [S1.0.8](v1.0.md) · plan/release-review.md and board decision | Active | jaba-kit · 2026-12-31 18:35 | v0.6.0 published. Current checks use development revisions only. | Consolidate passed, failed, pending, deferred and external gates. No publication. |
-| [W11.4](v0.11.md) · practice language switch, keyboard and touch, navigation, browser access tests | Active | jaba-kit · 2026-12-31 18:45 | 0aa1dcc touch inserted the suggested word on iPhone. Control+A left the previous text intact. Start with a checked empty fixture on all five profiles. | Verify exact source and focus. |
+| [W11.4](v0.11.md) · practice language switch, keyboard and touch, navigation, browser access tests | Active | jaba-kit · 2026-12-31 18:45 | 0aa1dcc touch inserted the suggested word on iPhone. Control+A left the previous text intact. Start with a checked empty fixture on all five profiles. | Verify exact source and focus. Exercise system Safari on a disposable Mac using tests/practice_safari.py and safari.yml. |
 
 ## How to execute and record work
 

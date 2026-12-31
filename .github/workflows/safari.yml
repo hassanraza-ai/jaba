@@ -1,0 +1,31 @@
+name: Safari practice
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/safari.yml', 'tests/practice_safari.py']
+permissions:
+  contents: read
+jobs:
+  safari:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build the local practice bundle
+        run: |
+          rustup target add wasm32-unknown-unknown
+          cargo fetch --locked --manifest-path playground/engine/Cargo.toml
+          npm ci --prefix playground --ignore-scripts
+          scripts/playground.sh
+          node tests/wasm-memory.mjs
+      - name: Exercise the system browser on this disposable macOS runner
+        run: |
+          test "${{ runner.environment }}" = github-hosted
+          python3 -m venv "$RUNNER_TEMP/browser"
+          "$RUNNER_TEMP/browser/bin/pip" install selenium==4.32.0
+          sudo /usr/bin/safaridriver --enable
+          /usr/bin/safaridriver --version
+          "$RUNNER_TEMP/browser/bin/python" tests/practice_safari.py
