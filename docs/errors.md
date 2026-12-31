@@ -50,7 +50,9 @@ Exit status 0 means success, 1 rejected source, 2 a command or system tool probl
 
 ## Development build · matching and fields
 
-J2021 reports the wrong set of constructor arguments. J2025 points to a private field and its declaration. J2028 marks a duplicate arm, J2029 reports the expected number of payload names, and J2030 lists every missing alternative. Match all cases, even if one seems unlikely.
+J2021 reports the wrong set of constructor arguments. J2025 points to a private field and its declaration. J2027 means the alternative does not belong to this type. J2028 marks an unreachable arm. Move a narrower pattern before a broader one, or remove a branch whose condition is always false. J2029 reports the expected number of payload positions.
+
+J2030 lists alternatives with missing coverage. Include every nested choice. After a [guarded mark](reference.md#development-build-guarded-alternatives), add a branch for the remaining marks without a condition. For J4013, bind a nested field and use a second `وګوره` inside the branch to reduce the number of combinations.
 
 ## Development build · results and options
 

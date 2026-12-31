@@ -109,3 +109,16 @@ capture = "قرض" "(" NAME ")" | ( "نقل" | "انتقال" ) "(" expression "
 ```
 
 The first name selects a standalone function. Each explicit capture fills one leading parameter. Call the resulting value with the remaining arguments. The form is contextual. A declared function or local named `کار` keeps its ordinary meaning.
+
+## v0.7 development · nested and guarded arms
+
+```ebnf
+matchStatement = "وګوره" expression NL INDENT arm { arm } DEDENT
+arm = casePattern [ "که" expression "نو" ] suite
+casePattern = [ NAME "." ] NAME [ "(" [ payload { comma payload } ] ")" ]
+payload = NAME | tuplePattern | nestedCase
+tuplePattern = "(" payload comma payload { comma payload } ")"
+nestedCase = NAME "." NAME [ "(" [ payload { comma payload } ] ")" ] | NAME "(" [ payload { comma payload } ] ")"
+```
+
+Inside a payload, a bare name always binds. Use `حالت.غيرحاضر` or `غيرحاضر()` to select a nested alternative without fields. In the outermost position the bare case name already selects an alternative. Both comma spellings work.

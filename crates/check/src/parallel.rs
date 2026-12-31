@@ -252,7 +252,7 @@ fn guards(bodies: &[Body]) -> Res<()> {
                 };
                 match i {
                     Drop(id) | Set(_, Op::Read(id, true)) if id == guard => continue,
-                    Return(_) => continue,
+                    Return(_) | Trap => continue,
                     Jump(l) => {
                         work.push(labels[l]);
                         continue;

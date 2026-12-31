@@ -165,3 +165,64 @@ y = Group.Row(("d", []))
     let ast = jaba_syntax::parse(jaba_source::scan(src).unwrap().0).unwrap();
     jaba_check::check(&ast).unwrap().verify().unwrap();
 }
+
+#[test]
+fn patterns_check_each_nested_choice_and_guard() {
+    let prefix =
+        "انتخاب E\n    Name(ليک)\n    Empty\nانتخاب Wrap\n    One(E)\nوګوره Wrap.One(E.Empty)\n";
+    for (arms, code) in [
+        ("One(Empty())\n        وليکه(1)", 2030),
+        ("One(v) که سم نو\n        وليکه(1)", 2030),
+        ("One(v) که ناسم نو\n        وليکه(1)", 2028),
+        ("One(v) که 1 نو\n        وليکه(1)", 2003),
+        ("One(Name())\n        وليکه(1)", 2029),
+        ("One(Other.Empty)\n        وليکه(1)", 2027),
+        ("One(Name(Empty()))\n        وليکه(1)", 2020),
+        ("One((a,b))\n        وليکه(1)", 2047),
+        (
+            "One(E.Empty)\n        وليکه(1)\n    One(Empty()) که سم نو\n        وليکه(2)",
+            2028,
+        ),
+        (
+            "One(E.Empty)\n        وليکه(1)\n    One(Name(n))\n        وليکه(n)\n    One(v)\n        وليکه(2)",
+            2028,
+        ),
+        (
+            "One(Name(n))\n        x = n\n    One(E.Empty)\n        وليکه(1)",
+            3002,
+        ),
+    ] {
+        assert_eq!(error(&format!("{prefix}    {arms}")).code, code, "{arms}");
+    }
+    let tuple = "x: امکان[(ليک، ليک)] = شته((\"a\",\"b\"))\nوګوره x\n    شته";
+    for (items, code) in [("((a,b,c))", 2048), ("((a,a))", 1003)] {
+        assert_eq!(
+            error(&format!("{tuple}{items}\n        وليکه(0)")).code,
+            code
+        );
+    }
+}
+
+#[test]
+fn outcomes_belong_to_the_selected_arm() {
+    let src = "انتخاب E
+    A
+    B
+انتخاب Wrap
+    Both(امکان[ليک], E)
+وګوره Wrap.Both(نشته, E.B)
+    Both(x, A()) که سم نو
+        وګوره x
+            شته(n)
+                وليکه(n)
+            نشته
+                وليکه(0)
+    Both(شته(n), e)
+        وليکه(n)
+    Both(نشته(), e)
+        وليکه(1)";
+    let ast = jaba_syntax::parse(jaba_source::scan(src).unwrap().0).unwrap();
+    jaba_check::check(&ast).unwrap();
+    let ignored = src.replace("وګوره x\n            شته(n)\n                وليکه(n)\n            نشته\n                وليکه(0)","وليکه(0)");
+    assert_eq!(error(&ignored).code, 2034);
+}

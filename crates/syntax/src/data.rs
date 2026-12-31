@@ -29,11 +29,22 @@ pub struct Variant {
     pub payload: Vec<String>,
 }
 #[derive(Clone, Debug)]
-pub struct Arm {
+pub struct CasePattern {
     pub p: usize,
     pub qualifier: Option<Name>,
     pub case: Name,
-    pub names: Vec<(usize, Name)>,
+    pub items: Vec<Payload>,
+}
+#[derive(Clone, Debug)]
+pub enum Payload {
+    Name(usize, Name),
+    Tuple(usize, Vec<Payload>),
+    Case(CasePattern),
+}
+#[derive(Clone, Debug)]
+pub struct Arm {
+    pub pattern: CasePattern,
+    pub guard: Option<E>,
     pub body: Block,
 }
 
@@ -138,32 +149,69 @@ impl Parser {
         self.need("<in>")?;
         let mut arms = Vec::new();
         while !self.eat("<out>") {
-            let p = self.p();
-            let first = self.name()?;
-            let (qualifier, case) = if self.eat(".") {
-                (Some(first), self.name()?)
+            let pattern = self.case_pattern()?;
+            let guard = if self.eat("که") {
+                let test = self.expr()?;
+                self.need("نو")?;
+                Some(test)
             } else {
-                (None, first)
+                None
             };
-            let mut names = vec![];
-            if self.eat("(") {
-                loop {
-                    names.push((self.p(), self.name()?));
-                    if self.eat(")") {
-                        break;
-                    }
-                    self.need(",")?;
-                }
-            }
             arms.push(Arm {
-                p,
-                qualifier,
-                case,
-                names,
+                pattern,
+                guard,
                 body: self.suite()?,
             });
         }
         Ok(St::Match(value, arms))
+    }
+
+    fn case_pattern(&mut self) -> Res<CasePattern> {
+        let p = self.p();
+        let first = self.name()?;
+        let (qualifier, case) = if self.eat(".") {
+            (Some(first), self.name()?)
+        } else {
+            (None, first)
+        };
+        let items = if self.eat("(") {
+            self.payloads()?
+        } else {
+            vec![]
+        };
+        Ok(CasePattern {
+            p,
+            qualifier,
+            case,
+            items,
+        })
+    }
+
+    fn payloads(&mut self) -> Res<Vec<Payload>> {
+        self.guard()?;
+        let mut items = vec![];
+        if !self.eat(")") {
+            loop {
+                let p = self.p();
+                items.push(if self.eat("(") {
+                    let fields = self.payloads()?;
+                    if fields.len() < 2 {
+                        return Err(err(p, 2047, "دوه يا زيات نومونه وليکه"));
+                    }
+                    Payload::Tuple(p, fields)
+                } else if matches!(self.next(), "(" | ".") {
+                    Payload::Case(self.case_pattern()?)
+                } else {
+                    Payload::Name(p, self.name()?)
+                });
+                if self.eat(")") {
+                    break;
+                }
+                self.need(",")?;
+            }
+        }
+        self.depth -= 1;
+        Ok(items)
     }
 }
 

@@ -64,7 +64,7 @@ The compiler targets Ubuntu 24.04 x86-64. Complex expressions and nesting have a
 
 - `جوړ_کړه` (Jorka) declares a structure. Give each field a type. Fields default to private access. Prefix a field with `ښکاره` for direct reads. Construct with positional arguments followed by named arguments. Each field must be provided exactly once.
 - A nested `کار_وکړه` declares a method. Its first parameter `خپل` (khpal) borrows the receiver. Call it with a dot and parentheses.
-- `انتخاب` (Intikhab) declares alternatives. An arm can carry multiple typed fields. A constructor consumes text and other owned data. Use `وګوره` (Wagora) to borrow and unpack exactly one alternative. Each case must occur once. An arm may return explicitly.
+- `انتخاب` (Intikhab) declares alternatives. An arm can carry multiple typed fields. A constructor consumes text and other owned data. Use `وګوره` (Wagora) to borrow and unpack exactly one alternative. Cover every case. In v0.6 write each case once. Development builds also support guards as shown below. An arm may return explicitly.
 - Use an annotation when the compiler cannot yet identify the type of a receiver. The current implementation has space for 112 distinct named types per compilation. The released v0.6 compiler accepts scalar array elements.
 
 ## Development preview · Arrays of named types
@@ -419,3 +419,26 @@ From `examples/window`, run `jaba wachalawa`. Type `hassan` and press Tab to rep
 - `غږ.ثبت_کړه(count,rate)` (`sabt_ka`) starts recording from the default microphone immediately when called. Obtain consent before recording. It returns at most 60 seconds or 1,000,000 samples, whichever is smaller. An unavailable device returns an error. For silent tests set `SDL_AUDIODRIVER=dummy`.
 
 Run `scripts/devices.sh` on Linux with Xvfb, xauth, x11-utils and libxtst6 to repeat both builds using a private display and simulated audio.
+
+## Development build · guarded alternatives
+
+A zero mark counts as a grade. Absence and a missing entry need separate messages. Try changing the first value to `شته(حالت.غيرحاضر)` or `نشته`.
+
+```text
+انتخاب حالت
+    حاضر(پوره شمېره)
+    غيرحاضر
+
+حال: امکان[حالت] = شته(حالت.حاضر(۰))
+وګوره حال
+    شته(حاضر(نمرې)) که نمرې == ۰ نو
+        وليکه("صفر")
+    شته(حاضر(نمرې))
+        وليکه(نمرې)
+    شته(حالت.غيرحاضر)
+        وليکه("غيرحاضر")
+    نشته
+        وليکه("نشته")
+```
+
+The first matching arm wins. A false condition continues to the next arm. Keep the second arm for every other mark. Inside parentheses a single name binds a value, so qualify a nested case without fields or write `غيرحاضر()`. For an option holding a pair, use `شته((نوم، نمرې))`. The guard and body can read both names. Use `نقل(نوم)` to keep a copy after the arm ends.

@@ -108,3 +108,11 @@ The [closure example](../examples/closures.jaba) uses partial application. Evalu
 - `قرض(x)` creates a shared loan for an existing local. Bind the closure directly to a new immutable name. Call it locally or pass its name directly to a synchronous library algorithm. It cannot be returned, stored in another value, rebound, passed into an arbitrary user function or copied. Capture a copy of the source instead when the function must escape.
 - A conflicting write or move before the last invocation gives J3006. Reuse of a transferred owner gives J3001. Direct capture of task, guard, channel and lock values is unsupported. A function value cannot be a task argument.
 - The compiler records the target and captured values together. On each dispatch it supplies that environment before the explicit arguments. The native algorithm adapter retains the environment for the synchronous operation and drops retained values on success and failure. It has no global callback state.
+
+## v0.7 development · matching
+
+Evaluate the subject of `وګوره` once. Visit arms in source order. Compare each enclosing tag before inspecting its fields. A tuple pattern must have exactly the declared number of members. Bindings are distinct, immutable and borrowed for the guard and body of that arm. Copy owned data explicitly to keep it. Evaluate a boolean guard once after structural success. A false guard resumes at the next arm. Effects performed by a guard remain visible. The selected body ends the match.
+
+A pattern is unreachable if previous unguarded patterns cover every combination it could accept, or its guard is a literal false. A guarded pattern contributes no coverage, even with a literal true. Each outer case must have complete unguarded coverage of all its nested choices. A binding covers every value at its position. A failed test leaves nested outcomes for later arms. A selected arm must handle an outcome it binds, including before returning early.
+
+The checker partitions uncovered choices at tested field paths. It limits splitting to a shared budget of 65,536 units per match, counting copied paths and tag entries, with a further limit of 4,096 saved regions per split pass. Split large cases into a second match if J4013 appears.

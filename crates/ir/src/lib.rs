@@ -60,7 +60,7 @@ pub enum Inst {
     False(Id, usize),
     Supplied(usize, usize),
     Return(Id),
-    /// No target matched a closed set of checked function values.
+    /// An exhaustive dispatch had no matching target.
     Trap,
 }
 #[derive(Debug, Default)]

@@ -216,6 +216,22 @@ cases.extend([
 roster = examples/"roster"
 aggregate_start = len(cases)
 cases.extend([
+    ((examples/"patterns.jaba").read_text(), "صفر\n80\nغيرحاضر\nنشته\nمريم\n18"),
+    ("""انتخاب Bit
+    A
+    B
+انتخاب Product
+    Pair(Bit, Bit)
+د هر pair په [Product.Pair(Bit.B, Bit.A), Product.Pair(Bit.A, Bit.B), Product.Pair(Bit.A, Bit.A), Product.Pair(Bit.B, Bit.B)] کښې
+    وګوره pair
+        Pair(A(), A())
+            وليکه("aa")
+        Pair(Bit.A, right)
+            وليکه("ab")
+        Pair(left, A())
+            وليکه("ba")
+        Pair(B(), B())
+            وليکه("bb")""", "ba\nab\naa\nbb"),
     ((examples/"closures.jaba").read_text(), "ناسم\nسم\nسم\nمريم — 90\nمريم — 100"),
     ("""کار_وکړه add(a: پوره شمېره, b: پوره شمېره, c: پوره شمېره) -> پوره شمېره
     a + b + c

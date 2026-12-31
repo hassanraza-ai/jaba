@@ -40,7 +40,7 @@ pub fn moves(b: &Body, types: &[Ty]) -> Res<()> {
                         .hint("نوے مالک وکاروه"));
                 }
                 Set(r, _) | Drop(r) if r == a => continue,
-                Return(_) => continue,
+                Return(_) | Trap => continue,
                 Jump(l) => {
                     work.push(labels[l]);
                     continue;
@@ -104,6 +104,8 @@ pub(super) fn outcomes(b: &Body, w: &super::World<'_>) -> Res<()> {
             match op {
                 Set(_, Op::Read(r, _)) if *r == id => continue,
                 Set(r, _) | Drop(r) if *r == id => return Err(missed()),
+                Label(l) if w.pattern_failures.get(&id) == Some(l) => continue,
+                Trap => continue,
                 Return(_) => return Err(missed()),
                 Jump(l) => {
                     todo.push(labels[l]);
@@ -181,7 +183,7 @@ pub(super) fn loans(b: &Body, types: &[Ty]) -> Res<()> {
                 } if r == root && (*other || *exclusive) => {
                     conflict.get_or_insert(*pos);
                 }
-                Return(_) => continue,
+                Return(_) | Trap => continue,
                 Jump(l) => {
                     todo.push((labels[l], conflict));
                     continue;

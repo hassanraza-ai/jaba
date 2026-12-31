@@ -473,6 +473,9 @@ impl Expand<'_> {
                 St::Match(e, arms) => {
                     self.expr(e, vars)?;
                     for arm in arms {
+                        if let Some(guard) = &mut arm.guard {
+                            self.expr(guard, vars)?;
+                        }
                         self.block(&mut arm.body, vars)?
                     }
                 }

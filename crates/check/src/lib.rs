@@ -5,6 +5,7 @@ mod data;
 mod flow;
 mod generic;
 mod library;
+mod matching;
 mod outcome;
 mod parallel;
 mod tuple;
@@ -54,6 +55,7 @@ struct World<'a> {
     registry: data::Registry,
     discarded: Vec<(Id, usize)>,
     bindings: std::collections::HashSet<Id>,
+    pattern_failures: BTreeMap<Id, usize>,
     errors: Vec<Error>,
     types: Types,
     sigs: Vec<Sig<'a>>,
@@ -121,6 +123,7 @@ fn check_internal(
         registry: data::Registry::default(),
         discarded: vec![],
         bindings: Default::default(),
+        pattern_failures: Default::default(),
         errors: vec![],
         types: Types::default(),
         sigs: vec![],

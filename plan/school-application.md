@@ -30,3 +30,5 @@ The v0.7 report now separates counting from printing. `حساب_راپور` retu
 The v0.7 [register](../examples/roster/README.md) takes a typed grade predicate in its ordering function. `ترتيب` keeps all graded pupils, `لوړې` keeps marks of 80 or higher and `ټيټې` keeps marks below 80. These are example filters, with no assumption about a school's pass mark. The shared session checks equal marks, zero, missing and absent marks, and an empty filtered class.
 
 `لوړې،۹۰` now creates a filter with a captured threshold. The [shared commands](../examples/roster/commands.txt) exercise 90, 100 and 0 and reject 101 and −1. The [transcript](../examples/roster/session.txt) checks that the next report still averages 65.0. A filter changes the printed selection only.
+
+The grade report now selects `حاضر(نمرې) که شرط(نمرې) نو` before falling through to a second branch for excluded marks. The unchanged transcript passes natively and in WebAssembly. A [standalone example](../examples/patterns.jaba) also shows the difference between an absent pupil, a missing entry and an actual zero.
