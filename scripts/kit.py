@@ -1,0 +1,142 @@
+"""Stage a local, revision-specific Jaba development kit and check its files.
+
+No signing, network access or deployment. A digest verifies consistency only.
+Use a trusted checkout to create the manifest and retain its digest separately.
+"""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import platform
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+REPO = Path(__file__).resolve().parents[1]
+MANIFEST = "jaba-kit.json"
+SYSTEM = {"linux": "linux", "darwin": "macos", "win32": "windows"}[sys.platform]
+ARCH = {"amd64": "x86_64", "arm64": "aarch64"}.get(platform.machine().lower(), platform.machine().lower())
+HOST = f"{SYSTEM}-{ARCH}"
+CLI = "bin/jaba.exe" if SYSTEM == "windows" else "bin/jaba"
+RUNTIME = "lib/jaba_runtime.lib" if SYSTEM == "windows" else "lib/libjaba_runtime.a"
+REQUIRED = (CLI, RUNTIME, "guide/index.html", "share/jaba/words.txt", "share/jaba/catalog.txt",
+            "scripts/editor_doctor.py", "scripts/kit.py", "notices/DEPENDENCIES.txt",
+            "editors/vscode/words.json", "examples/school/src/main.jaba", "examples/roster/src/main.jaba")
+
+
+def digest(path):
+    with path.open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def inventory(root):
+    records = {}
+    for path in sorted(root.rglob("*")):
+        name = path.relative_to(root).as_posix()
+        if path.is_symlink():
+            raise ValueError(f"ناسم تړاو — {name}")
+        if path.is_dir() or name == MANIFEST:
+            continue
+        if not path.is_file():
+            raise ValueError(f"ناسم فايل — {name}")
+        records[name] = digest(path)
+    return records
+
+
+def verify(root, expected=None):
+    path = root / MANIFEST
+    if not root.is_dir() or root.is_symlink() or path.is_symlink() or not path.is_file():
+        raise ValueError("د بنډل لړليک نشته")
+    if expected is not None and digest(path) != expected:
+        raise ValueError("د بنډل لړليک بدل شوے دے")
+    data = json.loads(path.read_text(encoding="utf-8"))
+    rev = data["revision"]
+    if (data["schema"] != 1 or data["host"] != HOST or not re.fullmatch("[a-f0-9]{40}", rev)
+            or data["id"] != f"0.9.0-dev.{rev[:12]}-{HOST}"
+            or data["compiler"] != "0.6.0" or data["server"] != data["compiler"]
+            or data["protocol"] != "LSP"):
+        raise ValueError("د بنډل نسخه يا نظام سم نه دے")
+    records = inventory(root)
+    for name in REQUIRED:
+        if name not in records:
+            raise ValueError(f"فايل نشته — {name}")
+    for name in sorted(set(records) | set(data["files"])):
+        if records.get(name) != data["files"].get(name):
+            raise ValueError(f"فايل بدل شوے دے — {name}")
+    return data
+
+
+def stage(root, build, notices, revision):
+    if not re.fullmatch("[a-f0-9]{40}", revision):
+        raise ValueError("Use a full source revision")
+    if root.exists() or root.is_symlink():
+        raise ValueError("Choose a new destination")
+    root.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=root.parent) as tmp:
+        out = Path(tmp) / "kit"
+        out.mkdir()
+
+        def copy(src, name):
+            dest = out / name
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(src, dest)
+            dest.chmod(0o755 if name == CLI else 0o644)
+
+        copy(build / Path(CLI).name, CLI)
+        copy(build / Path(RUNTIME).name, RUNTIME)
+        for name in ("words.txt", "glosses.txt", "examples.txt"):
+            copy(REPO / "crates/input/src" / name, "share/jaba/"+name)
+        for name in ("Cargo.lock", "scripts/editor_doctor.py", "scripts/kit.py",
+                     "examples/salam.jaba", "examples/score.jaba", "examples/school/jaba.toml",
+                     "examples/school/src/main.jaba", "examples/school/src/حساب.jaba",
+                     "examples/school/tests/score.jaba", "examples/school/tests/score.stdout",
+                     "examples/roster/jaba.toml", "examples/roster/src/main.jaba",
+                     "examples/roster/README.md", "examples/roster/commands.txt",
+                     "examples/roster/session.txt", "examples/roster/expected.txt",
+                     "editors/vscode/words.json", "editors/vscode/snippets.json"):
+            copy(REPO/name, name)
+        for src, dest in [(REPO/"dist/site", "guide"), (notices, "notices")]:
+            inventory(src)  # refuse symlinks and special files
+            shutil.copytree(src, out/dest)
+        cli = (out / CLI).resolve()
+        catalog = subprocess.check_output([cli, "kitabtoon"], cwd=tmp, timeout=15)
+        (out / "share/jaba/catalog.txt").write_bytes(catalog)
+        result = subprocess.check_output([sys.executable, out.resolve() / "scripts/editor_doctor.py",
+                                          "--compiler", cli, "--native"], cwd=tmp, timeout=65)
+        info = json.loads(result)
+        editor = json.loads((REPO/"editors/vscode/package.json").read_text(encoding="utf-8"))
+        data = dict(schema=1, id=f"0.9.0-dev.{revision[:12]}-{HOST}", revision=revision, host=HOST,
+                    compiler=info["version"].split()[-1], server=info["server_version"],
+                    protocol=info["protocol"], capabilities=info["capabilities"],
+                    editor_assets=editor["version"], files=inventory(out))
+        (out/MANIFEST).write_text(json.dumps(data, ensure_ascii=False, sort_keys=True, indent=2)+"\n",
+                                  encoding="utf-8")
+        verify(out)
+        if SYSTEM != "windows":
+            out.chmod(0o755)
+            for item in out.rglob("*"):
+                item.chmod(0o755 if item.is_dir() or item == out/CLI else 0o644)
+        out.rename(root)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    commands = parser.add_subparsers(dest="command", required=True)
+    create = commands.add_parser("stage")
+    create.add_argument("destination", type=Path)
+    create.add_argument("--build", type=Path, required=True)
+    create.add_argument("--notices", type=Path, required=True)
+    create.add_argument("--revision", required=True)
+    check = commands.add_parser("verify")
+    check.add_argument("destination", type=Path)
+    check.add_argument("--sha256")
+    args = parser.parse_args()
+    try:
+        if args.command == "stage":
+            stage(args.destination, args.build, args.notices, args.revision)
+        data = verify(args.destination, getattr(args, "sha256", None))
+        print(data["id"], digest(args.destination/MANIFEST), len(data["files"]), "files")
+    except (OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError) as exc:
+        sys.exit(f"غلطي — {exc}")

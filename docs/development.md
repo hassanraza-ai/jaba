@@ -261,3 +261,18 @@ From a project containing `jaba.toml`, run `jaba jor kra --session`. Enter one r
 Add ` --locked` at the end of a check or build to require an up-to-date lock. Dependencies are resolved offline. A request never runs the resulting program. Each check or build prints one line of JSON. `ok` reports success. Look for `diagnostics` or `error` on failure. `reuse_check` means an identical resolved program was previously checked. `reuse_build` is null for checks and true only for a verified executable reused from this session. Try the same build twice, edit a module, then build again.
 
 Only the most recent successful result is retained in memory. The module cache reuses unchanged text and linked tokens. An edit invalidates whole-program type checking. Use separate processes for different projects. Restart after replacing tools, system headers, SDKs or linker inputs. This prototype assumes a stable host toolchain during a session. Ordinary one-shot builds remain the reference. Preserve any locally edited executable under another name before rebuilding.
+
+## Verify a development kit
+
+Use a trusted checkout with a clean release build, a strict offline guide and Python 3.11 or newer. The kit ID contains the development milestone, source revision prefix, operating system and architecture. The compiler and language server still identify their compatibility version as 0.6.0. A kit ID does not announce a release.
+
+```sh
+python3 scripts/notices.py dist/kit-notices
+python3 scripts/kit.py stage dist/kit --revision "$(git rev-parse HEAD)" --build target/release --notices dist/kit-notices
+python3 scripts/kit.py verify dist/kit
+python3 tests/kit.py dist/kit
+```
+
+Use a new destination for each stage. Keep the printed SHA-256 digest separately. Pass it to `verify` with `--sha256` to check the manifest against the original. The manifest covers the binaries, dictionary, editor data, standard library catalogue, guide, sample projects and notices. Checksums detect changed files. They do not authenticate an unknown distributor.
+
+Run `python3 scripts/editor_doctor.py --native` to check the compiler found on PATH. Use `--compiler` with a trusted absolute path to choose another installation. The default probe checks the version and editor protocol. The native probe also links a generated greeting in an empty temporary directory. Neither probe executes the project. The JSON hides local paths unless you add `--show-paths`.
