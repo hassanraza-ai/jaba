@@ -35,7 +35,7 @@ The [expanded VS Code and VSCodium fixture](https://github.com/hassanraza-ai/jab
 
 - The [study](editor-study.md) has zero recorded participants. Five consenting Pakistani Pashto speakers are needed, including two beginners, with both keyboard types represented. The timed greeting, typo repair, real IME and screen reader checks require participants. No one has been contacted.
 - Visual acceptance is outstanding for joined text, punctuation, font fallback and cursor order across real input methods. The automated high-contrast and Unicode tests verify settings and file integrity only.
-- Sublime Text with its LSP package, the Zed graphical host and JetBrains external tools have no interactive test result in this environment. Their recipes remain experimental. Keep the Zed build check distinct from an editor session. Windows and macOS CLI checks do not cover these GUI combinations.
+- The [Sublime test](../tests/sublime/test_input.py) is awaiting a [runner result](../.github/workflows/sublime.yml) for syntax detection and the position of a J1001 diagnostic after an emoji. The Zed graphical host and JetBrains external tools have no interactive test result in this environment. Their recipes remain experimental. Keep the Zed build check distinct from an editor session. Windows and macOS CLI checks do not cover these GUI combinations.
 
 ## First session to design for
 

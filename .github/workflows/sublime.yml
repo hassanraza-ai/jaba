@@ -1,0 +1,35 @@
+name: Sublime editor check
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sublime.yml', 'editors/sublime/**', 'tests/sublime/**']
+permissions:
+  contents: read
+jobs:
+  sublime:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          cargo build -p jaba --locked
+          echo "$PWD/target/debug" >> "$GITHUB_PATH"
+      - uses: SublimeText/UnitTesting/actions/setup@0283426d416b4079e753fa1b8ae23db76b309bfb
+        with:
+          package-name: Jaba
+          install-package: false
+          extra-packages: LSP
+      - name: Install Jaba files in the runner's temporary profile
+        run: |
+          test -n "$SUBLIME_TEXT_PACKAGES"
+          mkdir -p "$SUBLIME_TEXT_PACKAGES/Jaba/tests" "$SUBLIME_TEXT_PACKAGES/User"
+          cp editors/sublime/Jaba.sublime-syntax "$SUBLIME_TEXT_PACKAGES/Jaba/"
+          cp editors/sublime/LSP.sublime-settings "$SUBLIME_TEXT_PACKAGES/User/"
+          cp tests/sublime/test_input.py "$SUBLIME_TEXT_PACKAGES/Jaba/tests/"
+          echo 3.8 > "$SUBLIME_TEXT_PACKAGES/Jaba/.python-version"
+      - uses: SublimeText/UnitTesting/actions/run-tests@0283426d416b4079e753fa1b8ae23db76b309bfb
+        with:
+          package-name: Jaba
