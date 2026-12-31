@@ -57,3 +57,9 @@ Text is immutable UTF-8. Characters hold one Unicode scalar. Arrays are homogene
 | `مجموعه` | Integer array, returning a checked left-to-right sum starting from zero. |
 
 Print Booleans as `سم` and `ناسم`. Interpolation uses the same scalar rendering without a newline. Local names shadow built-ins. Calling a shadowing non-function gives a diagnostic suggesting a rename. The built-ins take positional arguments. A unit result cannot be bound, passed as a value or printed. Other approved names follow the [library plan](stdlib.md).
+
+## Development amendment · v0.7 L7.1
+
+The following rules extend the preview for builds containing [L7.1](v0.7.md). A one-dimensional array may contain a single named structure or enumeration type, including distinct variants of that same enumeration. Identity follows the declaration. Matching field names alone do not make two types interchangeable. An empty literal still needs a type constraint. An array in a field or variant payload participates in the check for recursive layouts.
+
+A literal or append consumes owned elements. Indexing and iteration provide read access. Use an explicit copy to retain an owned value. Length and reverse work on all supported element types. Existing scalar comparison, sorting, counting, arithmetic, task transfer and foreign ABI restrictions remain in force. Index bounds use the same J5004 diagnostic as scalar arrays.

@@ -147,10 +147,13 @@ impl Expand<'_> {
                 return v.iter().flat_map(|x| &x.payload).all(|ty| self.known(ty));
             }
         }
+        if let Some(inner) = s.strip_prefix('[').and_then(|v| v.strip_suffix(']')) {
+            return self.known(inner);
+        }
         if let Some(n) = s.strip_prefix('@') {
             return self.types.contains(n);
         }
-        named(s) & VALUE != 0
+        named(s) & VALUE != Ty::EMPTY
     }
     fn ty(&mut self, s: &str, vars: &Subst) -> Res<String> {
         if let Some(ty) = vars.get(s) {
@@ -173,7 +176,7 @@ impl Expand<'_> {
         }
         if let Some(inner) = s.strip_prefix('[').and_then(|v| v.strip_suffix(']')) {
             let inner = self.ty(inner, vars)?;
-            if named(&inner) & SCALAR == 0 {
+            if !inner.starts_with('@') && named(&inner) & SCALAR == Ty::EMPTY {
                 return Err(err(0, 4001, "لړۍ ته ساده قسم ورکړه"));
             }
             return Ok(format!("[{inner}]"));

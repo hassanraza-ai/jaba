@@ -61,6 +61,9 @@ if __name__ == "__main__":
         project.write_text(manifest.replace('["ints"]', '["unknown"]'))
         run(cli, "wagora", fail="J6300")
         project.write_text(manifest)
+        aggregate = root / "records.jaba"
+        aggregate.write_text("جوړ_کړه Row\n    n: پوره شمېره\nښکاره کار_وکړه rows(xs: لړۍ[Row]) -> پوره شمېره\n    اوږدوالے(xs)\n")
+        run(cli, "jor", "kra", "--library", aggregate, "-o", root / "records", fail="J6304")
         for mode, flags in enumerate([[], ["--release"]]):
             bundle = root / f"lib{mode}"
             build = [cli, "jor", "kra", "--library", examples / "api.jaba", "-o", bundle, *flags]

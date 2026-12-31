@@ -36,7 +36,15 @@ impl Lower<'_, '_> {
             return Err(err(p, 3003, "دا لړۍ لا په قرض ده"));
         }
         let a = self.expr(e, false)?;
-        self.req(a, ARRAY, p)?;
+        self.req(
+            a,
+            if n == "ترتيب_کړه" {
+                SCALAR_ARRAY
+            } else {
+                ARRAY
+            },
+            p,
+        )?;
         let mut inputs = vec![a];
         let fun = if append {
             let v = self.expr(&args[1].1, true)?;
@@ -72,9 +80,9 @@ impl Lower<'_, '_> {
             Decimal => DECIMAL,
             Bool => BOOL,
             Text => TEXT,
-            Ints => INT << ELEMENT_SHIFT,
-            Texts => TEXT << ELEMENT_SHIFT,
-            Decimals => DECIMAL << ELEMENT_SHIFT,
+            Ints => INT.array(),
+            Texts => TEXT.array(),
+            Decimals => DECIMAL.array(),
             Maybe(inner) | Checked(inner) => {
                 let value = self.shape(p, *inner)?;
                 self.w

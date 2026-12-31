@@ -213,6 +213,32 @@ cases.extend([
 ترتيب_کړه(x)
 وليکه(x[0])""","-5.9"),
 ])
+roster = examples/"roster"
+aggregate_start = len(cases)
+cases.extend([
+    ((roster/"src/main.jaba").read_text(), (roster/"expected.txt").read_text().rstrip("\n")),
+    ("""انتخاب Status
+    Present(ليک)
+    Away
+جوړ_کړه Student
+    ښکاره id: پوره شمېره
+    ښکاره status: Status
+کار_وکړه first[T](xs: لړۍ[T]) -> T
+    نقل(xs[0])
+بدلېدونکی xs = [Student(1, Status.Present("مريم")), Student(2, Status.Away)]
+old = نقل(xs)
+سرچپه_کړه(xs)
+وليکه(xs[0].id)
+وليکه(first[Student](old).id)
+arr = [Status.Away, Status.Present("حسن")]
+وګوره arr[1]
+    Present(name)
+        وليکه(name)
+    Away
+        وليکه(0)
+""", "2\n1\nحسن"),
+    ('جوړ_کړه Box\n    ښکاره text: ليک\nxs = [Box("حسن")]\nوليکه(xs[1].text)', 4),
+])
 if sys.argv[1] == "--practice-cases":
     import json
     print(json.dumps(cases, ensure_ascii=False))
@@ -232,7 +258,7 @@ with tempfile.TemporaryDirectory() as folder:
                 assert run.returncode==3 and f"J500{want}" in run.stderr,(i,run)
             else:
                 assert (run.returncode,run.stdout,run.stderr)==(0,want+"\n",""),(i,src,run)
-            if "--memory" in sys.argv and i in (0,1,2,4,6,8,34,35,36,37,42,43,44,45,46,58,61,62,63,64,65,66,67,68,69,70,71):
+            if "--memory" in sys.argv and (i >= aggregate_start or i in (0,1,2,4,6,8,34,35,36,37,42,43,44,45,46,58,61,62,63,64,65,66,67,68,69,70,71)):
                 vg = sp.run(["valgrind", "--quiet", "--leak-check=full",
                              "--errors-for-leak-kinds=definite,indirect,possible",
                              "--error-exitcode=99", exe], capture_output=True, timeout=40)

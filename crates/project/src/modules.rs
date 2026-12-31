@@ -430,11 +430,17 @@ impl Graph<'_> {
         // each file. The receiver's method names remain local to the type.
         let mut public = Symbols::new();
         let mut declared = BTreeSet::new();
+        let mut method_names = BTreeSet::new();
         let mut depth = 0;
         for (i, t) in tokens.iter().enumerate() {
             match t.s.as_str() {
                 "<in>" => depth += 1,
                 "<out>" => depth -= 1,
+                "کار_وکړه" if depth > 0 => {
+                    // A method may share a spelling with a module function.
+                    // Preserve its declaration just as we preserve .method calls.
+                    method_names.insert(i + 1);
+                }
                 "کار_وکړه" | "جوړ_کړه" | "انتخاب" | "خاصيت" if depth == 0 =>
                 {
                     let Some(n) = tokens.get(i + 1).filter(|n| ident(&n.s)) else {
@@ -466,7 +472,7 @@ impl Graph<'_> {
         while i < tokens.len() {
             let mut t = tokens[i].clone();
             let prev = i.checked_sub(1).map(|j| tokens[j].s.as_str());
-            if prev != Some(".") {
+            if prev != Some(".") && !method_names.contains(&i) {
                 if let Some(m) = aliases.get(&t.s).filter(|_| {
                     !matches!(t.s.as_str(), "ليک" | "لړۍ" | "قاموس")
                         || tokens.get(i + 1).is_some_and(|t| t.s == ".")

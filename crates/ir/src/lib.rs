@@ -3,28 +3,8 @@
 use jaba_source::{Res, err};
 use std::collections::HashSet;
 pub type Id = usize;
-pub type Ty = u128;
-pub const INT: Ty = 1;
-pub const BOOL: Ty = 2;
-pub const CHAR: Ty = 4;
-pub const TEXT: Ty = 8;
-pub const DECIMAL: Ty = 16;
-pub const NUMBER: Ty = INT | DECIMAL;
-pub const SCALAR: Ty = 31;
-pub const ELEMENT_SHIFT: i8 = 5;
-pub const ARRAY: Ty = SCALAR << ELEMENT_SHIFT;
-// Keep the low bits for scalar and array constraints. Remaining bits
-// identify nominal types within one compilation, never in the ABI.
-pub const NOMINAL: Ty = Ty::MAX << 16;
-pub const DICT: Ty = 1 << 11;
-pub const CHANNEL: Ty = 1 << 13;
-pub const LOCK: Ty = 1 << 14;
-pub const GUARD: Ty = 1 << 15;
-pub const TASK: Ty = 1 << 12;
-pub const VALUE: Ty = SCALAR | ARRAY | NOMINAL | DICT | TASK | CHANNEL | LOCK;
-pub const UNIT: Ty = 1024;
-pub const ANY: Ty = VALUE | UNIT;
-pub const OWNED: Ty = TEXT | ARRAY | NOMINAL | DICT | TASK | CHANNEL | LOCK | GUARD;
+mod types;
+pub use types::*;
 #[derive(Debug, Clone, PartialEq)]
 pub enum Lit {
     Int(i64),
@@ -123,7 +103,7 @@ impl Program {
                 .collect();
             if regs
                 .iter()
-                .any(|i| !self.types.get(*i).is_some_and(|t| t.is_power_of_two()))
+                .any(|i| !self.types.get(*i).is_some_and(|t| t.is_concrete()))
                 || !b.params.iter().all(|i| regs.contains(i))
             {
                 return Err(err(0, 9002, "ناسم قسم"));
@@ -151,9 +131,13 @@ impl Program {
                                     regs.contains(r) && self.types[*a] == self.types[*r]
                                 }
                                 Op::Unary(_, r) => regs.contains(r),
-                                Op::Binary(_, x, y) | Op::Index(x, y) => {
-                                    regs.contains(x) && regs.contains(y)
+                                Op::Index(x, y) => {
+                                    regs.contains(x)
+                                        && regs.contains(y)
+                                        && self.types[*y] == INT
+                                        && self.types[*x].element() == self.types[*a]
                                 }
+                                Op::Binary(_, x, y) => regs.contains(x) && regs.contains(y),
                                 Op::Call(k, v) | Op::Spawn(k, v) => {
                                     self.bodies.get(*k).is_some_and(|f| {
                                         v.len() == f.params.len()
@@ -176,10 +160,16 @@ impl Program {
                                         && f.result.native_tag().is_some()
                                 }
                                 Op::Record(_, v) => {
-                                    self.types[*a] & NOMINAL != 0
+                                    self.types[*a] & NOMINAL != Ty::EMPTY
                                         && v.iter().all(|r| regs.contains(r))
                                 }
-                                Op::Builtin(_, v) | Op::Array(v) | Op::Format(v) => {
+                                Op::Array(v) => {
+                                    let elem = self.types[*a].element();
+                                    elem != Ty::EMPTY
+                                        && v.iter()
+                                            .all(|id| regs.contains(id) && self.types[*id] == elem)
+                                }
+                                Op::Builtin(_, v) | Op::Format(v) => {
                                     v.iter().all(|r| regs.contains(r))
                                 }
                             }
@@ -191,5 +181,40 @@ impl Program {
             }
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn verify_array_element_and_index_types() {
+        let t = Ty::nominal(0).unwrap();
+        let mut program = Program {
+            exports: vec![],
+            types: vec![t, t.array(), INT, t],
+            bodies: vec![Body {
+                regs: vec![0, 1, 2, 3],
+                code: vec![
+                    (10, Inst::Set(1, Op::Array(vec![0]))),
+                    (20, Inst::Set(3, Op::Index(1, 2))),
+                ],
+                ..Body::default()
+            }],
+            entry: Some(0),
+        };
+        program.verify().unwrap();
+        for (id, bad, at) in [
+            (0, Ty::nominal(1).unwrap(), 10),
+            (1, t, 10),
+            (2, BOOL, 20),
+            (3, INT, 20),
+        ] {
+            let old = std::mem::replace(&mut program.types[id], bad);
+            let error = program.verify().unwrap_err();
+            assert_eq!((error.code, error.p), (9003, at));
+            program.types[id] = old;
+        }
     }
 }

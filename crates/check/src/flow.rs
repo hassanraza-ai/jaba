@@ -21,7 +21,7 @@ pub fn moves(b: &Body, types: &[Ty]) -> Res<()> {
         let Set(_, Op::Read(a, true)) = inst else {
             continue;
         };
-        if types[*a] & OWNED == 0 {
+        if types[*a] & OWNED == Ty::EMPTY {
             continue;
         }
         let mut seen = HashSet::new();
@@ -168,7 +168,9 @@ pub(super) fn loans(b: &Body, types: &[Ty]) -> Res<()> {
                     conflict.get_or_insert(*pos);
                 }
                 Set(_, Op::Read(r, take))
-                    if !own && r == root && (*exclusive || *take && types[*r] & OWNED != 0) =>
+                    if !own
+                        && r == root
+                        && (*exclusive || *take && types[*r] & OWNED != Ty::EMPTY) =>
                 {
                     conflict.get_or_insert(*pos);
                 }

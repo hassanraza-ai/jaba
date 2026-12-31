@@ -7,7 +7,7 @@ fn tag(t: Ty) -> Option<i64> {
         BOOL => Some(2),
         TEXT => Some(4),
         DECIMAL => Some(8),
-        v if v == INT << ELEMENT_SHIFT => Some(5),
+        v if v == INT.array() => Some(5),
         _ => None,
     }
 }

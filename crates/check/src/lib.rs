@@ -141,6 +141,16 @@ fn check_internal(
 }
 fn lower<'a>(ast: &'a Ast, w: &mut World<'a>) -> Res<jaba_ir::Program> {
     w.registry.prepare(&ast.defs)?;
+    for d in &ast.defs {
+        if let Some(ty) = w.registry.lookup(&d.name) {
+            let name = d
+                .name
+                .strip_prefix("__jaba_")
+                .and_then(|n| n.split_once('_'))
+                .map_or(d.name.as_str(), |(_, n)| n);
+            w.types.names.insert(ty, name.to_owned());
+        }
+    }
     for (i, f) in ast.funcs.iter().enumerate() {
         if w.registry.lookup(&f.name).is_some() {
             return Err(err(f.p, 1004, "دا نوم د قسم دپاره استعمال شوے دے"));
@@ -156,7 +166,7 @@ fn lower<'a>(ast: &'a Ast, w: &mut World<'a>) -> Res<jaba_ir::Program> {
             }
             optional = a.default.is_some();
             let t = w.registry.annotation(a.p, a.ty.as_deref(), VALUE)?;
-            if t & VALUE == 0 {
+            if t & VALUE == Ty::EMPTY {
                 return Err(err(a.p, 2005, "ناسم قسم"));
             }
             args.push(w.types.new_var(a.p, t))
@@ -270,13 +280,13 @@ fn lower<'a>(ast: &'a Ast, w: &mut World<'a>) -> Res<jaba_ir::Program> {
         }
     }
     for (i, t) in w.types.domain.iter().enumerate() {
-        if !t.is_power_of_two() {
+        if !t.is_concrete() {
             return Err(err(w.types.at[i], 2006, "قسم معلوم نه شو")
                 .hint("قسم وليکه، لکه عمر: پوره شمېره = 18"));
         }
     }
     for (id, p, from) in std::mem::take(&mut w.borrow_checks) {
-        if w.types.domain[id] & OWNED != 0 {
+        if w.types.domain[id] & OWNED != Ty::EMPTY {
             return Err(err(p, 3002, "قرض شوے قيمت انتقال کېدے نه شي").related(from));
         }
     }
@@ -545,15 +555,19 @@ impl<'w, 'a> Lower<'w, 'a> {
                 let mut ids = vec![];
                 for x in v {
                     let a = self.expr(x, !fmt)?;
-                    self.req(a, SCALAR, x.0)?;
+                    self.req(a, if fmt { SCALAR } else { ELEMENT }, x.0)?;
                     ids.push(a)
                 }
                 if fmt {
                     self.set(p, TEXT, Op::Format(ids))
                 } else {
                     let r = self.set(p, ARRAY, Op::Array(ids.clone()));
-                    for x in ids {
-                        self.w.types.element(r, x, p)?
+                    for (x, expr) in ids.into_iter().zip(v) {
+                        self.w.types.element(r, x, expr.0).map_err(|error| {
+                            error
+                                .related(v[0].0)
+                                .hint("په يوه لړۍ کښې د يو قسم قيمتونه وليکه")
+                        })?
                     }
                     r
                 }
@@ -562,7 +576,7 @@ impl<'w, 'a> Lower<'w, 'a> {
                 let a = self.expr(a, false)?;
                 let b = self.expr(b, false)?;
                 self.req(b, INT, p)?;
-                let r = self.set(p, SCALAR, Op::Index(a, b));
+                let r = self.set(p, ELEMENT, Op::Index(a, b));
                 self.w.types.element(a, r, p)?;
                 if take {
                     self.protect(r, p)
@@ -706,9 +720,9 @@ impl<'w, 'a> Lower<'w, 'a> {
         if matches!(n, "لوے" | "وړوکے") {
             let [(None, x)] = args else { return Err(bad()) };
             let a = self.expr(x, false)?;
-            self.req(a, ARRAY, p)?;
-            let element = self.w.types.domain[a] >> ELEMENT_SHIFT;
-            if !element.is_power_of_two() {
+            self.req(a, SCALAR_ARRAY, p)?;
+            let element = self.w.types.domain[a].element();
+            if !element.is_concrete() {
                 return Err(err(p, 2006, "د لړۍ قسم وليکه"));
             }
             let ty = self.w.registry.wrapper(p, element, None)?;
@@ -721,8 +735,8 @@ impl<'w, 'a> Lower<'w, 'a> {
         let builtin: Option<(&str, Ty, &[Ty])> = match n {
             "بدل_کړه" => Some(("replace_text", TEXT, &[TEXT, TEXT, TEXT])),
             "صفا_کړه" => Some(("trim", TEXT, &[TEXT])),
-            "جلا_کړه" => Some(("split", TEXT << ELEMENT_SHIFT, &[TEXT, TEXT])),
-            "يوځاے_کړه" => Some(("join", TEXT, &[TEXT << ELEMENT_SHIFT, TEXT])),
+            "جلا_کړه" => Some(("split", TEXT.array(), &[TEXT, TEXT])),
+            "يوځاے_کړه" => Some(("join", TEXT, &[const { TEXT.array() }, TEXT])),
             "شمېره_ولوله" => Some((
                 "parse_int",
                 self.w.registry.wrapper(p, INT, Some(TEXT))?,
@@ -763,13 +777,13 @@ impl<'w, 'a> Lower<'w, 'a> {
                 self.w.registry.wrapper(p, TEXT, Some(TEXT))?,
                 TEXT,
             ),
-            "د_ترتيب_شمېرې" => ("order", INT << ELEMENT_SHIFT, ARRAY),
-            "کرښې" => ("lines", TEXT << ELEMENT_SHIFT, TEXT),
-            "ولټوه" => ("find", self.w.registry.wrapper(p, INT, None)?, ARRAY),
+            "د_ترتيب_شمېرې" => ("order", INT.array(), SCALAR_ARRAY),
+            "کرښې" => ("lines", TEXT.array(), TEXT),
+            "ولټوه" => ("find", self.w.registry.wrapper(p, INT, None)?, SCALAR_ARRAY),
             "وليکه" => ("print", UNIT, SCALAR),
             "اوږدوالے" => ("len", INT, TEXT | ARRAY),
-            "شمېر" => ("count", INT, ARRAY),
-            "مجموعه" => ("sum", NUMBER, NUMBER << ELEMENT_SHIFT),
+            "شمېر" => ("count", INT, SCALAR_ARRAY),
+            "مجموعه" => ("sum", NUMBER, NUMBER.array()),
             _ => return Err(err(p, 1001, format!("«{n}» کار نشته"))),
         };
         if args.len()
@@ -1020,7 +1034,7 @@ impl<'w, 'a> Lower<'w, 'a> {
                     self.loops.push((self.scopes.len(), step, end));
                     self.scopes.push(Scope::default());
                     if let Some((n, arr)) = each {
-                        let r = self.reg(p, SCALAR);
+                        let r = self.reg(p, ELEMENT);
                         self.w.types.element(arr, r, p)?;
                         self.emit(p, Set(r, Op::Index(arr, i)));
                         self.bind(p, n, r, false, true)?
@@ -1158,8 +1172,8 @@ impl Session {
         ));
         for (name, b) in &self.saved {
             let ty = ir.types[b.id];
-            let array = ty & ARRAY != 0;
-            let element = if array { ty >> ELEMENT_SHIFT } else { ty };
+            let array = ty & ARRAY != Ty::EMPTY;
+            let element = if array { ty.element() } else { ty };
             let bad = || {
                 err(
                     0,

@@ -65,7 +65,13 @@ The compiler targets Ubuntu 24.04 x86-64. Complex expressions and nesting have a
 - `جوړ_کړه` (Jorka) declares a structure. Give each field a type. Fields default to private access. Prefix a field with `ښکاره` for direct reads. Construct with positional arguments followed by named arguments. Each field must be provided exactly once.
 - A nested `کار_وکړه` declares a method. Its first parameter `خپل` (khpal) borrows the receiver. Call it with a dot and parentheses.
 - `انتخاب` (Intikhab) declares alternatives. An arm can carry multiple typed fields. A constructor consumes text and other owned data. Use `وګوره` (Wagora) to borrow and unpack exactly one alternative. Each case must occur once. An arm may return explicitly.
-- Use an annotation when the compiler cannot yet identify the type of a receiver. The current implementation has space for 112 distinct named types per compilation. Arrays of structures are outside this step.
+- Use an annotation when the compiler cannot yet identify the type of a receiver. The current implementation has space for 112 distinct named types per compilation. The released v0.6 compiler accepts scalar array elements.
+
+## Development preview · Arrays of named types
+
+A development build from main also accepts `لړۍ[زده_کوونکی]` for a class of students. Declare the student structure first. A list can contain different alternatives of one enum. Mixing two different record types gives J2003 even if their fields look alike.
+
+Use `د هر` to read the elements, `اوږدوالے` to get the length and `ورزيات_کړه` to append to a mutable list. Indexing starts at zero. An indexed student is borrowed. Use `نقل(کسان[0])` for an independent owner. Reverse is supported. To sort by marks, order the numeric keys and read the corresponding students by index.
 
 ## Outcomes and input in v0.2
 

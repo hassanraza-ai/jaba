@@ -15,20 +15,21 @@ impl Registry {
                 err(d.p, 1004, format!("قسم «{}» تکرار شوے دے", d.name)).related(self.defs[old].p)
             );
         }
-        let t = 1u128
-            .checked_shl(16 + self.defs.len() as u32)
+        let t = Ty::nominal(self.defs.len())
             .ok_or_else(|| err(d.p, 4010, "په يو فايل کښې ډېر قسمونه دي"))?;
         self.names.insert(d.name.clone(), t);
         self.defs.insert(t, Rc::new(d));
         Ok(t)
     }
     pub fn resolve(&self, p: usize, n: &str) -> Res<Ty> {
-        let ty = if let Some(n) = n.strip_prefix('@') {
-            self.names.get(n).copied().unwrap_or(0)
+        let ty = if let Some(inner) = n.strip_prefix('[').and_then(|s| s.strip_suffix(']')) {
+            self.resolve(p, inner)?.array()
+        } else if let Some(n) = n.strip_prefix('@') {
+            self.names.get(n).copied().unwrap_or_default()
         } else {
             named(n)
         };
-        if ty == 0 {
+        if ty == Ty::EMPTY {
             Err(err(
                 p,
                 2001,
@@ -47,7 +48,7 @@ impl Registry {
         }
         let mut dependencies = BTreeMap::new();
         for d in defs {
-            let mut contains = 0;
+            let mut contains = Ty::EMPTY;
             let mut names = BTreeMap::new();
             let mut check = |p: usize, n: &str, types: &[String]| -> Res<()> {
                 if let Some(old) = names.insert(n.to_owned(), p) {
@@ -57,8 +58,8 @@ impl Registry {
                 }
                 for ty in types {
                     let resolved = self.resolve(p, ty)?;
-                    contains |= resolved & NOMINAL;
-                    if resolved & VALUE == 0 {
+                    contains |= (resolved | resolved.element()) & NOMINAL;
+                    if resolved & VALUE == Ty::EMPTY {
                         return Err(err(p, 2005, "د قيمت قسم وليکه"));
                     }
                 }
@@ -80,11 +81,11 @@ impl Registry {
         }
         // Recursive field layouts need a distinct indirection contract.
         // Bound the drop depth of immutable aggregates in this version.
-        let mut done = 0;
+        let mut done = Ty::EMPTY;
         while !dependencies.is_empty() {
             let before = done;
             dependencies.retain(|key, deps| {
-                if *deps & !done == 0 {
+                if *deps & !done == Ty::EMPTY {
                     done |= *key;
                     false
                 } else {
@@ -326,8 +327,8 @@ impl Registry {
             TEXT => "text".into(),
             BOOL => "bool".into(),
             CHAR => "char".into(),
-            t if t.is_power_of_two() && t & ARRAY != 0 => {
-                format!("[{}]", self.key(p, t >> ELEMENT_SHIFT)?)
+            t if t.is_concrete() && t & ARRAY != Ty::EMPTY => {
+                format!("[{}]", self.key(p, t.element())?)
             }
             _ => format!("@{}", self.definition(p, t)?.name),
         })

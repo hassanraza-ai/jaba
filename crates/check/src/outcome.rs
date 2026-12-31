@@ -47,7 +47,7 @@ impl Lower<'_, '_> {
             }
             let value = self.expr(&args[0].1, true)?;
             let ok = self.w.types.domain[value];
-            if !ok.is_power_of_two() || ok == UNIT {
+            if !ok.is_concrete() || ok == UNIT {
                 return Err(ambiguous());
             }
             let wrapper = self.w.registry.wrapper(p, ok, result.then_some(TEXT))?;

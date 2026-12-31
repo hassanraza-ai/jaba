@@ -67,3 +67,45 @@ fn recursive_fields_are_diagnosed() {
         4011
     )
 }
+
+#[test]
+fn aggregate_array_identity_and_location() {
+    let src = "جوړ_کړه A\n    x: ليک\nجوړ_کړه B\n    x: ليک\nxs = [A(\"حسن\"), B(\"عمر\")]";
+    let e = error(src);
+    assert_eq!(e.code, 2003);
+    assert_eq!(e.p, src.find("B(").unwrap());
+    assert_eq!(e.related, src.find("A("));
+    assert!(e.msg.contains("A") && e.msg.contains("B") && e.hint.contains("لړۍ"));
+}
+
+#[test]
+fn aggregate_array_constraints() {
+    let prefix = "جوړ_کړه A\n    ښکاره x: ليک\nانتخاب E\n    None\n    Name(ليک)\n";
+    for (src, code) in [
+        ("a = A(\"x\")\nxs = [a]\nوليکه(a.x)", 3001),
+        ("xs = [A(\"x\")]\na = xs[0]", 3002),
+        ("xs = [E.None]\nد هر a په xs کښې\n    b = a", 3002),
+        ("بدلېدونکی xs: لړۍ[A] = []\nورزيات_کړه(xs, E.None)", 2003),
+        ("بدلېدونکی xs = [A(\"x\")]\nترتيب_کړه(xs)", 2003),
+        ("xs = [E.None]\nوليکه(شمېر(xs, E.None))", 2003),
+        ("xs = [E.None]\nوليکه(مجموعه(xs))", 2003),
+        ("xs = [E.None]\nوليکه(xs[0])", 2003),
+        ("xs = [E.None]\nوليکه(xs[0] == E.None)", 2003),
+        ("جوړ_کړه Loop\n    xs: لړۍ[Loop]", 4011),
+        ("جوړ_کړه C\n    xs: لړۍ[D]\nجوړ_کړه D\n    c: C", 4011),
+    ] {
+        assert_eq!(error(&format!("{prefix}{src}")).code, code, "{src}");
+    }
+}
+
+#[test]
+fn last_nominal_slot_keeps_array_identity() {
+    let mut src = String::new();
+    for i in 0..112 {
+        src.push_str(&format!("جوړ_کړه T{i}\n    ښکاره x: پوره شمېره\n"));
+    }
+    src.push_str("xs: لړۍ[T111] = [T111(7)]\nوليکه(xs[0].x)");
+    let ast = jaba_syntax::parse(jaba_source::scan(&src).unwrap().0).unwrap();
+    jaba_check::check(&ast).unwrap().verify().unwrap();
+    assert_eq!(error(&src.replace("[T111(7)]", "[T0(7)]")).code, 2003);
+}

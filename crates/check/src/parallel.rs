@@ -67,7 +67,7 @@ impl Lower<'_, '_> {
                     };
                     self.temps.pop();
                     for &arg in inputs.iter().flatten() {
-                        self.req(arg, SCALAR | ARRAY | CHANNEL | LOCK, p)
+                        self.req(arg, SCALAR | SCALAR_ARRAY | CHANNEL | LOCK, p)
                             .map_err(|_| err(p, 3102, "د کار دپاره خپل قيمت وليکه"))?
                     }
                     Ok(self.set(p, TASK, Op::Spawn(k, inputs)))

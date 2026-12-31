@@ -2,9 +2,10 @@
 //! The work list also propagates element constraints in both directions.
 use jaba_ir::*;
 use jaba_source::{Res, err};
-use std::collections::VecDeque;
+use std::collections::{BTreeMap, VecDeque};
 #[derive(Default)]
 pub struct Types {
+    pub names: BTreeMap<Ty, String>,
     pub domain: Vec<Ty>,
     pub at: Vec<usize>,
     edges: Vec<Vec<(Id, i8)>>,
@@ -20,27 +21,36 @@ pub fn named(t: &str) -> Ty {
         "text" => TEXT,
         "bool" => BOOL,
         "unit" => UNIT,
-        s if s.starts_with('[') => (named(&s[1..s.len() - 1]) & SCALAR) << ELEMENT_SHIFT,
-        _ => 0,
-    }
-}
-fn show(t: Ty) -> &'static str {
-    match t {
-        LOCK => "تالا",
-        CHANNEL => "چينل",
-        INT => "پوره شمېره",
-        DECIMAL => "اعشاري شمېره",
-        NUMBER => "شمېره",
-        BOOL => "هو_نه",
-        CHAR => "حرف",
-        TEXT => "ليک",
-        UNIT => "تش",
-        SCALAR => "يو قيمت",
-        x if x & ARRAY != 0 => "لړۍ",
-        _ => "قيمت",
+        s if s.starts_with('[') => named(&s[1..s.len() - 1]).array(),
+        _ => Ty::EMPTY,
     }
 }
 impl Types {
+    fn show(&self, t: Ty) -> String {
+        if let Some(name) = self.names.get(&t) {
+            return name.clone();
+        }
+        if t.is_concrete() && t.element() != Ty::EMPTY {
+            return format!("لړۍ[{}]", self.show(t.element()));
+        }
+        match t {
+            LOCK => "تالا",
+            CHANNEL => "چينل",
+            INT => "پوره شمېره",
+            DECIMAL => "اعشاري شمېره",
+            NUMBER => "شمېره",
+            BOOL => "هو_نه",
+            CHAR => "حرف",
+            TEXT => "ليک",
+            UNIT => "تش",
+            SCALAR => "ساده قيمت",
+            SCALAR_ARRAY => "د ساده قيمتونو لړۍ",
+            DICT => "قاموس",
+            x if x & ARRAY != Ty::EMPTY => "لړۍ",
+            _ => "قيمت",
+        }
+        .into()
+    }
     pub fn new_var(&mut self, p: usize, t: Ty) -> Id {
         let i = self.domain.len();
         self.at.push(p);
@@ -53,8 +63,8 @@ impl Types {
     }
     pub fn element(&mut self, a: Id, elem: Id, p: usize) -> Res<()> {
         self.require(a, ARRAY, p)?;
-        self.require(elem, SCALAR, p)?;
-        self.link(a, elem, -ELEMENT_SHIFT, p)
+        self.require(elem, ELEMENT, p)?;
+        self.link(a, elem, -1, p)
     }
     fn link(&mut self, a: Id, b: Id, k: i8, p: usize) -> Res<()> {
         self.edges[a].push((b, k));
@@ -62,7 +72,7 @@ impl Types {
         self.propagate(VecDeque::from([a, b]), p)
     }
     pub fn require(&mut self, a: Id, t: Ty, p: usize) -> Res<()> {
-        if self.domain[a] & t == 0 {
+        if self.domain[a] & t == Ty::EMPTY {
             return Err(self.mismatch(a, t, p));
         }
         if self.domain[a] & t != self.domain[a] {
@@ -77,8 +87,8 @@ impl Types {
             2003,
             format!(
                 "قسم سم نه دے. {} پکار دے، {} ورکړے شوے دے",
-                show(t),
-                show(self.domain[a])
+                self.show(t),
+                self.show(self.domain[a])
             ),
         )
         .related(self.at[a])
@@ -94,15 +104,15 @@ impl Types {
         while let Some(i) = q.pop_front() {
             for &(j, k) in &self.edges[i] {
                 let allowed = if k < 0 {
-                    self.domain[i] >> ELEMENT_SHIFT
+                    self.domain[i].element()
                 } else if k > 0 {
-                    self.domain[i] << ELEMENT_SHIFT
+                    self.domain[i].array()
                 } else {
                     self.domain[i]
                 };
                 let old = self.domain[j];
                 let new = old & allowed;
-                if new == 0 {
+                if new == Ty::EMPTY {
                     return Err(self.mismatch(j, allowed, p));
                 }
                 if new != old {

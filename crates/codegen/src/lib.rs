@@ -40,7 +40,7 @@ fn op(
             Lit::Text(s) => format!("jb_text(t{},{})", literals[&s.as_ptr()], s.len()),
         },
         Op::Read(a, m) => {
-            if *m && ty & OWNED != 0 {
+            if *m && ty & OWNED != Ty::EMPTY {
                 format!("move_out(&{})", r(*a))
             } else {
                 format!("jb_copy({})", r(*a))

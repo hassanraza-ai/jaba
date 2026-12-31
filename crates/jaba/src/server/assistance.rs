@@ -689,7 +689,7 @@ impl Server {
                         TEXT => "ليک",
                         CHAR => "حرف",
                         DECIMAL => "اعشاري شمېره",
-                        t if t & ARRAY != 0 => "لړۍ",
+                        t if t & ARRAY != Ty::EMPTY => "لړۍ",
                         _ => "قسم",
                     };
                     json!({"contents":format!("{} · {ty}",word.s),"range":range(word.p)})

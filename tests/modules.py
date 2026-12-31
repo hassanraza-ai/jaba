@@ -30,6 +30,9 @@ with tempfile.TemporaryDirectory() as tmp:
     math=src/"حساب.jaba"
     original=math.read_text()
     assert run("وچلوه").stdout=="18\n20\n"
+    roster=Path(__file__).resolve().parents[1]/"examples/roster"
+    main.write_text((roster/"src/main.jaba").read_text())
+    assert run("wachalawa").stdout==(roster/"expected.txt").read_text()
     (src/"tools").mkdir()
     util=src/"tools/bonus.jaba"
     util.write_text("""ښکاره برخه tools.bonus
