@@ -14,7 +14,7 @@ These are proposed development milestones. The published version remains v0.6.0.
 | [v0.8](v0.8.md) | Developed on main | Test ownership, concurrency and runtime boundaries and measure native costs |
 | [v0.9](v0.9.md) | D9.1–D9.5 and D9.7 developed, D9.6 license pending | Install, update, debug, test, package and roll back on declared platforms |
 | [v0.10](v0.10.md) | B10.1–4 and B10.6–8 developed, B10.5 physical checks pending | Deliver tested libraries and optional packages used by complete applications |
-| [v0.11](v0.11.md) | W11.1–2 verified, W11.7 assessed, W11.3–4 and W11.6 in progress | Take a learner from a blank browser file to a portable native project |
+| [v0.11](v0.11.md) | W11.1–2 verified, W11.6 developed, W11.7 assessed, W11.3–4 in progress | Take a learner from a blank browser file to a portable native project |
 | [v1.0](v1.0.md) | S1.0.1 draft and S1.0.2 developed, S1.0.5 review prepared, owner decisions pending | Freeze documented behavior after compatibility, reliability and release review |
 
 ## Live claims and handoffs
@@ -23,9 +23,7 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
-| [W11.6](v0.11.md) · course/, scripts/course.py, additive scripts/playground.sh build step and tests/course* only, S7 evidence | Active | local-kit-audit · 2026-12-31 18:25 | All 26 native archives passed. Chromium course running. W11.3 observation at 75d52d6, tests/playground.py:155 times out. Wasm J1001 gives no name for totall but suggests total for totel. | jaba-kit please check quick fix fixture and link course/. I am verifying S7 and the 22 browser projects. |
 | [W11.4](v0.11.md) · practice language switch, keyboard and touch, navigation, browser access tests | Active | jaba-kit · 2026-12-31 18:25 | Base 2964997. Preserve W11.6 course directory and build. | Localize lessons, test keyboard, touch, token order and accessibility across engines. Scope includes browser CI. |
-| [W11.3](v0.11.md) · playground engine, editor, virtual commands and browser tests | Active | jaba-kit · 2026-12-31 18:25 | At 75d52d6 local-kit-audit saw totall lacks a named replacement. Test both generic and named (totel) cases. Linked course/. | Verify both branches in Chromium. |
 
 ## How to execute and record work
 
