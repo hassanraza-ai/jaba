@@ -23,9 +23,9 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
-| [B10.2](v0.10.md) · S6 SQLite import and exports, examples/roster, storage tests | Active | jaba-kit · 2026-12-31 13:55 | Base bac91bb. Schema, repeated import and rollback checked in memory. | Verify compiled S6 and review optional database adapters. |
+| [B10.2](v0.10.md) · S6 storage, examples/databases, provider tests and databases workflow | Active | jaba-kit · 2026-12-31 13:55 | [S6](https://github.com/hassanraza-ai/jaba/actions/runs/52969782211) under test, adapter base 43ef099. | Compare SQLite, PostgreSQL and MySQL on disposable fixtures. |
 | [B10.7](v0.10.md) · test runner, quality fixtures and examples/test-lab | Active | jaba-kit · 2026-12-31 13:55 | [27 tooling checks passed](https://github.com/hassanraza-ai/jaba/actions/runs/52967200186). | Review [mock and cleanup fixture](https://github.com/hassanraza-ai/jaba/actions/runs/52968987974) at bac91bb. |
-| [B10.1](v0.10.md) · catalog, file I/O, dates, text, reference and tests | Active | jaba-kit · 2026-12-31 13:55 | [Bounded reads](https://github.com/hassanraza-ai/jaba/actions/runs/52968102393) under test. Replacement passed at 6b853a2. | Check [calendar project](https://github.com/hassanraza-ai/jaba/actions/runs/52969363590) at 05dd728 and its browser run. |
+| [B10.1](v0.10.md) · catalog, file I/O, dates, text, reference and tests | Active | jaba-kit · 2026-12-31 13:55 | [Bounded reads](https://github.com/hassanraza-ai/jaba/actions/runs/52968102393) passed. [Browser calendar](https://github.com/hassanraza-ai/jaba/actions/runs/52969363639) passed. | Check [calendar project](https://github.com/hassanraza-ai/jaba/actions/runs/52969363590) at 05dd728 on Ubuntu. |
 
 ## How to execute and record work
 
