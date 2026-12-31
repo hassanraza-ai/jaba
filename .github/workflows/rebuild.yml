@@ -1,0 +1,73 @@
+name: Clean Ubuntu rebuilds
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/rebuild.yml', 'scripts/builder_check.py']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        copy: [first, second]
+    outputs:
+      first: ${{ steps.report.outputs.first }}
+      second: ${{ steps.report.outputs.second }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify the pinned source export before building
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-18 build-essential python3-venv
+          rustup toolchain install 1.88.0 --profile minimal
+          python3 scripts/candidate.py prepare dist/candidate-rehearsal --revision 1bb25f6e9efc878b0d3d170ef87fd7bda5ef561e
+          cd dist/candidate-rehearsal
+          echo "ee7f18fdf3b9796c986924af9df12deaba2ac914f5873be3602f635200509243  source.json" | sha256sum -c -
+          cd source
+          cargo fetch --locked
+          python3 -m venv "$RUNNER_TEMP/guide"
+          "$RUNNER_TEMP/guide/bin/pip" install -r docs-requirements.txt
+      - name: Build offline from the snapshot and assemble both formats
+        run: |
+          work="$PWD/dist/candidate-rehearsal"
+          (
+            cd "$work/source"
+            SOURCE_DATE_EPOCH=1798675200 "$RUNNER_TEMP/guide/bin/mkdocs" build --strict
+            SOURCE_DATE_EPOCH=0 CARGO_TARGET_DIR="$PWD/target" cargo build --workspace --release --offline --locked
+          )
+          python3 scripts/candidate.py assemble "$work" --sha256 ee7f18fdf3b9796c986924af9df12deaba2ac914f5873be3602f635200509243
+      - name: Inspect inventory and replay the installed project
+        id: report
+        env:
+          COPY_NAME: ${{ matrix.copy }}
+        run: |
+          work="$PWD/dist/candidate-rehearsal"
+          results="$work/results"
+          python3 scripts/builder_check.py "$results/candidate.json"
+          digest=$(sha256sum "$results/candidate.json" | cut -d' ' -f1)
+          # A local consistency check. Compare the digest across workers below.
+          python3 scripts/candidate.py verify "$results" --sha256 "$digest"
+          mkdir "$work/installed"
+          tar -xzf "$results"/jaba-*.tar.gz -C "$work/installed"
+          python3 tests/first_session.py "$work"/installed/jaba-* "$COPY_NAME"
+          echo "$COPY_NAME=$digest" >> "$GITHUB_OUTPUT"
+  compare:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Require identical complete provenance on separate runners
+        env:
+          FIRST: ${{ needs.build.outputs.first }}
+          SECOND: ${{ needs.build.outputs.second }}
+        run: |
+          test "${#FIRST}" -eq 64
+          test "$FIRST" = "$SECOND"
+          echo "Identical clean-host provenance $FIRST"
