@@ -1,0 +1,23 @@
+name: Ubuntu build path comparison
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/build-paths.yml', 'scripts/build_paths.sh']
+permissions:
+  contents: read
+jobs:
+  paths:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Compare pinned inputs on the same host
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-18 build-essential
+          rustup toolchain install 1.88.0 --profile minimal
+          scripts/build_paths.sh
