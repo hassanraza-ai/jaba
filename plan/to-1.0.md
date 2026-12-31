@@ -14,8 +14,8 @@ These are proposed development milestones. The published version remains v0.6.0.
 | [v0.8](v0.8.md) | Developed on main | Test ownership, concurrency and runtime boundaries and measure native costs |
 | [v0.9](v0.9.md) | D9.1–D9.5 and D9.7 developed, D9.6 license pending | Install, update, debug, test, package and roll back on declared platforms |
 | [v0.10](v0.10.md) | B10.1–4 and B10.6–8 developed, B10.5 physical checks pending | Deliver tested libraries and optional packages used by complete applications |
-| [v0.11](v0.11.md) | W11.1–3 and W11.5–7 developed, W11.4 in progress | Take a learner from a blank browser file to a portable native project |
-| [v1.0](v1.0.md) | S1.0.1 draft and S1.0.2 developed, S1.0.3 automated checks passed, S1.0.4 clean-host checks passed, S1.0.5 review prepared, S1.0.6 repeatable with pinned paths, independent verification pending, owner decisions pending | Freeze documented behavior after compatibility, reliability and release review |
+| [v0.11](v0.11.md) | Automated checks passed, real-device and human review pending | Take a learner from a blank browser file to a portable native project |
+| [v1.0](v1.0.md) | [Candidate review ready](release-review.md). Publication on hold for independent review and owner decisions | Freeze documented behavior after compatibility, reliability and release review |
 
 ## Live claims and handoffs
 
@@ -24,8 +24,6 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
 | [S1.0.6](v1.0.md) · offline path remapping experiment, scripts/rehearse_paths.py and plan/candidate.md only | Active | local-paths · 2026-12-31 18:40 | d7cf9f7 documents source and registry path differences. | Compare Ubuntu remapped outputs to recorded CI bytes. Keep original records, independent verification and release decision separate. |
-| [S1.0.8](v1.0.md) · plan/release-review.md and board decision | Active | jaba-kit · 2026-12-31 18:35 | v0.6.0 published. Current checks use development revisions only. | Consolidate passed, failed, pending, deferred and external gates. No publication. |
-| [W11.4](v0.11.md) · practice language switch, keyboard and touch, navigation, browser access tests | Active | jaba-kit · 2026-12-31 18:45 | 0aa1dcc touch inserted the suggested word on iPhone. Control+A left the previous text intact. Start with a checked empty fixture on all five profiles. | Verify exact source and focus. Exercise system Safari on a disposable Mac using tests/practice_safari.py and safari.yml. |
 
 ## How to execute and record work
 
