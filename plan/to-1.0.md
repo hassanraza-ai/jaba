@@ -12,7 +12,7 @@ These are proposed development milestones. The published version remains v0.6.0.
 | --- | --- | --- |
 | [v0.7](v0.7.md) | Developed on main | Use structured collections, functions and clearer errors to build the [register](school-application.md) |
 | [v0.8](v0.8.md) | Developed on main | Test ownership, concurrency and runtime boundaries and measure native costs |
-| [v0.9](v0.9.md) | D9.1–D9.5 developed, D9.6 license pending, D9.7 in progress | Install, update, debug, test, package and roll back on declared platforms |
+| [v0.9](v0.9.md) | D9.1–D9.5 and D9.7 developed, D9.6 license pending | Install, update, debug, test, package and roll back on declared platforms |
 | [v0.10](v0.10.md) | B10.1 and B10.7 in progress | Deliver tested libraries and optional packages used by complete applications |
 | [v0.11](v0.11.md) | Planned | Take a learner from a blank browser file to a portable native project |
 | [v1.0](v1.0.md) | Planned | Freeze documented behavior after compatibility, reliability and release review |
@@ -23,9 +23,8 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
-| [D9.7](v0.9.md) · school handoff example, kit, package checks, input CRLF handling, guide and cards | Active | jaba-kit · 2026-12-31 13:15 | [Desktop](https://github.com/hassanraza-ai/jaba/actions/runs/52967568670) and [Ubuntu](https://github.com/hassanraza-ai/jaba/actions/runs/52967568647) checks pending. | CRLF retest at 9864760. Check greeting, repair and report timing. |
-| [B10.7](v0.10.md) · catalog inventory and CLI test filtering, repetition and timing | Active | jaba-kit · 2026-12-31 13:15 | [c9dd8ce runner checks](https://github.com/hassanraza-ai/jaba/actions/runs/52967200186) pending. | Verify filter and timing tests, extend mock and cleanup coverage. |
-| [B10.1](v0.10.md) · catalog, native system I/O, file tests and reference | Active | jaba-kit · 2026-12-31 13:15 | Base 066e3b5. File replacement code and failure fixtures added. | Test checked replacement and interrupted writes while keeping existing interfaces. |
+| [B10.7](v0.10.md) · test runner, quality fixtures and examples/test-lab | Active | jaba-kit · 2026-12-31 13:55 | [27 tooling checks passed](https://github.com/hassanraza-ai/jaba/actions/runs/52967200186). | Verify a clock and file mock project, cleanup and intentionally failing assertion. |
+| [B10.1](v0.10.md) · catalog, file I/O, dates, text, reference and tests | Active | jaba-kit · 2026-12-31 13:55 | [Bounded reads](https://github.com/hassanraza-ai/jaba/actions/runs/52968102393) and replacement CI pending. | Check time boundaries, date arithmetic and mixed text. |
 
 ## How to execute and record work
 
