@@ -1,0 +1,50 @@
+{
+  "compiler": "0.6.0",
+  "components": {
+    "Cargo.lock": "95dd1530f750797264e60b0df20e2221623ea6c069ab5f05c40677440a77a154",
+    "bin/jaba": "9f8a35b059cc82259058c7d82d891794cf0a5737a7f716ce7552bf90a33c0b1b",
+    "lib/libjaba_runtime.a": "17276d4a5cbc3db8b6e89dac72cc5b26e02a3e69f028935b2dac62a5510c3b0a",
+    "notices/DEPENDENCIES.txt": "4d69f7bf1cea20dcb6219e0b370656f6254cb00f515c9faf91bc5b06c1486652"
+  },
+  "docs_requirements": "f2c5d39da875a76629a59e1f3e7120e9dec970e52ced98149377e6aa03f01c9b",
+  "guide": {
+    "guide/development.html": "47e2bf2ad08b6efd953318105c860b5e8f5da3bccd6275a23774803fbefe28a4",
+    "guide/errors.html": "65c29b73cf046872bdf7ddd2feed097bc4ee6b351b8682e01feda9607e6b5ed9",
+    "guide/guide.css": "c745b0921156847c715cf8d8bcca98effc29039d46af179cf7acf1f5717c0215",
+    "guide/guide.js": "5e5fd1e235cbe494ebdc8ac37d6f83125178e812118ce8dcaf2ef6663b4f447f",
+    "guide/index-data.js": "1bb26985d90e3a60a94d1dae9dfb89a35d3162d9f66978fdc4637cfdaeb1e5a6",
+    "guide/index.html": "8731af27476de9e85f58fa270f5d3a5cb1c391cb8fbed7482e509b3b20a78d71",
+    "guide/input.html": "f912a9318064db780eab05fd3e11c21ba5db88b2da9c88b9df972fde4ade9ae1",
+    "guide/interop.html": "b879c090a9fbaf3d6ed102e3ef407526823c04533d6b3f09beb41b5020a927f1",
+    "guide/learn.html": "c365affa1e4570853374ad447987d056cb244e49773e0986876e98d7b7813f95",
+    "guide/reference.html": "c7fffe4e4b2542ad7b1ba5f2db763ac771727b86fe475c6ed0b1811519fc320a",
+    "guide/sitemap.xml": "33f57ce73974cb669d46fcc9027a02c65647fc797b4cb9c86f503eea5ff11a62",
+    "guide/sitemap.xml.gz": "5de2df48e5147290772a852b91bfab7568c196b69e280ae85b2396706b44a6fb"
+  },
+  "host": "linux-x86_64",
+  "kit_id": "0.9.0-dev.1bb25f6e9efc-linux-x86_64",
+  "manifest": "fbab89c807dd9bf54f8df9513a08982503afd103527c46f1e4916502ae5fe319",
+  "packages": {
+    "SHA256SUMS": "664f176faa7163c7c91817e22883e82ec9c6d1bae264e64bb272e77eea152a12",
+    "jaba-0.9.0-dev.1bb25f6e9efc-linux-x86_64.tar.gz": "0ec925fa97a7f26d52013b789bf1132df7431c569b8f0a5ab473f62f207b4706",
+    "jaba-dev-kit_0.9.0~dev.1bb25f6e9efc_amd64.deb": "4b63e9f3227a30c051fe66341efaf12be9ea542b62080e711569ff45af25fd36"
+  },
+  "python": "3.12.3",
+  "schema": 1,
+  "source": {
+    "archive": "02d4ca88e0d34b5d6e850c54c4aa9d8c00731e4256056757e18c5d56eb8b0af3",
+    "revision": "1bb25f6e9efc878b0d3d170ef87fd7bda5ef561e",
+    "tree": "853291fb4e4877f0185a78c16e289d520b107682"
+  },
+  "source_index": "ee7f18fdf3b9796c986924af9df12deaba2ac914f5873be3602f635200509243",
+  "status": "unsigned development rehearsal",
+  "system": "Ubuntu 24.04.5 LTS",
+  "tools": {
+    "cargo": "cargo 1.88.0 (873a06493 2025-05-10)",
+    "cc": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+    "clang-18": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+    "dpkg-deb": "Debian 'dpkg-deb' package archive backend version 1.22.6 (amd64).",
+    "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+    "tar": "tar (GNU tar) 1.35"
+  }
+}

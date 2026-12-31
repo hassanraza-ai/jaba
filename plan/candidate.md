@@ -1,0 +1,82 @@
+# Private Ubuntu candidate rehearsal
+
+[Review checklist](v1.0.md) · [Rehearsal tool](../scripts/candidate.py) · [Recorded checksums and provenance](candidate-linux.json) · [Owner decisions](owner-review.md) · [Compatibility and rollback](compatibility.md)
+
+This exercise builds two private copies of an existing development kit. No new Jaba release, tag, package upload, signature, website change, or license grant is involved. The compiler still reports 0.6.0 and the kit uses a revision-specific 0.9 development ID. The v1 decision remains open.
+
+## Scope and inputs
+
+Use a trusted Ubuntu 24.04 x86-64 host, Python 3.12, Git, Rust 1.88.0, GCC 13, Clang 18, GNU tar and dpkg. The [record](candidate-linux.json) pins the tested source commit, Git tree, tar export, build tools, source inventory, native lock, guide, runtime, notice index and package hashes. [Cargo.lock](../Cargo.lock) and [docs-requirements.txt](../docs-requirements.txt) at the selected revision provide dependency versions. Use the recorded source revision when resolving these links. Check the trusted revision independently before running any code.
+
+For this rehearsal a separate host process exported the source with Git and built the strict guide using MkDocs 1.6.1. The Ubuntu container used an offline dependency cache and a separate empty Cargo target per run. The path inside the container was `/src/dist/candidate-rehearsal/source`. The two attempts share a host, toolchain and dependency cache. A second operator and independently provisioned builders remain separate checks. Compiler paths, packaging tools and platform versions can affect reproducibility.
+
+## Rebuild from a clean snapshot
+
+Use a checkout containing the rehearsal tool and the pinned source commit. Provision the locked Rust crates and the pinned documentation environment before going offline. Choose a new, empty destination outside any source you plan to package. The following assumes the repository root as the working directory and MkDocs on PATH.
+
+```sh
+set -eu
+rev=1bb25f6e9efc878b0d3d170ef87fd7bda5ef561e
+work="$PWD/dist/candidate-rehearsal"
+python3 scripts/candidate.py prepare "$work" --revision "$rev"
+(
+  cd "$work/source"
+  export CARGO_TARGET_DIR="$PWD/target"
+  export SOURCE_DATE_EPOCH=0
+  mkdocs build --strict
+  cargo build --workspace --release --offline --locked
+)
+python3 scripts/candidate.py assemble "$work" \
+  --sha256 ee7f18fdf3b9796c986924af9df12deaba2ac914f5873be3602f635200509243
+```
+
+The preparation step exports the exact Git commit without local edits. Review the source index before accepting its digest on a new revision. Assembly rechecks source files before and after packaging, excluding generated target and guide directories and Python bytecode caches. It consumes trusted local build outputs. It has no means to authenticate an arbitrary compiler supplied by a third party. The notice check reads the pinned lock directly because an exported source tree has no Git index. It checks text presence for indexed dependencies. Separate legal review and a completeness audit are still necessary.
+
+Preserve the first result in an unused location, move the entire first work directory aside and repeat from a new export at the same absolute path. Compare `candidate.json`, `SHA256SUMS`, the tar archive and the Debian package with `cmp` or `diff -qr`. Investigate any mismatching hash before recommending distribution. Rehearse using the exact tagged source and target environments again if a future release is authorized.
+
+## Verify and install privately
+
+Obtain the digest independently of the files being checked. A checksum distributed alongside a modified package cannot establish authorship. The following digest belongs only to the recorded private development build.
+
+```sh
+python3 scripts/candidate.py verify "$work/results" \
+  --sha256 6369af1feed655f68c3266e00dcf9668f821394844e9283332a3910994ecbc21
+(
+  cd "$work/results"
+  sha256sum --check SHA256SUMS
+)
+mkdir "$work/installed"
+tar -xzf "$work"/results/jaba-*.tar.gz -C "$work/installed"
+kit=$(realpath "$work"/installed/jaba-*)
+(
+  cd "$work/source"
+  python3 tests/kit.py "$kit"
+  python3 tests/guide.py "$kit/bin/jaba" "$kit/guide"
+  python3 tests/ubuntu_package.py "$kit"
+)
+```
+
+Verification rejects a changed record, missing or extra artifacts and changed package bytes before extraction. It compares both extracted kits against the pinned manifest and checks component hashes. The installation test repackages the verified kit for a temporary archive and an isolated dpkg root. Its negative cases include mismatched digests. The editor diagnostic checks compiler and server versions, matching runtime, linkability and clean PATH behavior. No system package needs to be installed by this rehearsal.
+
+## Restore the archived site without deploying
+
+The [archived Pages commit](https://github.com/hassanraza-ai/jaba/tree/ca43c257297adba12fc2426eae563f289821268d) must already be present locally. Keep it reachable in an independent backup. Restore it to a new folder. Confirm relative links and both download sidecars, then check the v0.6 archive against the separately pinned digest from [the release record](v0.6.md). Restore source, runtime, guide and earlier project copies together. Never overwrite a learner's data.
+
+```sh
+python3 scripts/candidate.py restore dist/recovered-pages
+old="$PWD/dist/recovered-pages/downloads/jaba-0.6.0-linux-x86_64.tar.gz"
+(
+  cd "$work/source"
+  python3 tests/kit_manager.py "$kit" "$old"
+)
+python3 -m http.server 8000 --bind 127.0.0.1 --directory dist/recovered-pages
+```
+
+Open the recovered index on loopback, search for J1001 on each guide page, follow the errors result and run the first greeting in practice. Stop the local server after the check. This procedure leaves production untouched. Any rollback affecting public downloads or Pages requires owner approval, a verified publisher account, comparison to the archived hashes and a subsequent public verification.
+
+## Signing and independent review before a public candidate
+
+1. Resolve the [owner checklist](owner-review.md), approve the exact revision and distribution scope, and designate a signing identity and a second verifier. Keep signing credentials outside the source tree, build artifacts, output and logs. Use isolated managed signing or a hardware-backed key.
+2. Build on independently provisioned hosts. Record source and dependency identities, build commands, tool versions, tests and artifact digests per platform. Compare results. Keep the unsigned hashes separately when platform signing changes the package bytes.
+3. After explicit authorization, the designated signer signs the exact final provenance record and checksum manifest with a detached signature. Apply any required native signing or notarization before calculating final distribution checksums. Publish the trust root through a separately verified channel. No signature has been created in this rehearsal.
+4. A second operator verifies signer identity, revocation status, signature, subject digests, target and clean installation from the actual download. Record the independent result before recommendation. A failed signature or unexplained mismatch stops distribution. Keep the last verified release available and preserve the failing artifacts privately for investigation.
