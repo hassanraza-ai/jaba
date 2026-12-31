@@ -495,3 +495,15 @@ Run in a new writable project with the development compiler. The example writes 
 For a stable regular file on a native host, call `فايل.برخه_واخله(path, byte_offset, byte_limit)` · barkha_wakhla. The checked result contains text. Start at zero. Choose a limit of 4 to 1,048,576 bytes. At the end of each call, advance by `UTF8.اوږدوالے(piece)`. Empty text marks EOF. An offset inside a character, invalid text, a truncated final character or an offset beyond EOF returns an error.
 
 For example, the first four-byte request on `1۲🙂۳` returns `1۲`. Resume at byte 3 to get the emoji. The next offset is 7. Each call reopens the file. Changes between calls can invalidate offsets. A complete Unicode scalar can still be part of a larger grapheme or line. Preserve that context when splitting records. Browser practice has no access to host files.
+
+### Calendar days and report names
+
+Run [the calendar example](../examples/calendar) on a native host or in browser practice. All three operations work without a wall clock or host files.
+
+| Operation and Roman input | Contract |
+| --- | --- |
+| `وخت.ورزيات_کړه(day, n)` · warzyaat_ka | Add signed Gregorian calendar days to YYYY-MM-DD. A checked result returns Pashto digits. Years 0001 through 9999 are valid. A leap day must exist. Each of the three components must use a single family of ASCII, Arabic-Indic or Pashto digits. The offset counts whole days independent of local clock changes. |
+| `ليک.شمېرې(label)` · shmere | Return display text with Arabic-Indic and Pashto digits mapped to ASCII. Preserve punctuation, combining marks and other characters. Pass the result to `ليک.پښتو_شمېرې` for a uniform Pashto label. Keep the original for strict validation. |
+| `لار.ورزيات_کړه(base, name)` · warzyaat_ka | Append one component to a trusted directory. A checked error rejects empty names, either directory separator, colons, control characters, a final space or a final dot (including . and ..). Other host rules such as reserved device names still apply. The operation only builds text and cannot check symlinks or enforce a filesystem boundary. |
+
+For file replacement, cancellation observed after syncing the staged file and before renaming discards the staged data. Cancellation can race with publication. Reopen the destination when the outcome is uncertain. A bounded read checks cancellation at the call boundary. A blocked operating system call can delay either check.

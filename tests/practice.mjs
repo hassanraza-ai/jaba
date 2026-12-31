@@ -89,6 +89,13 @@ callback = کار(divide,انتقال(values))
 assert.match(interrupted.error, /J5002/);
 console.log("Library filter and captured callback failure passed in WebAssembly");
 
+const calendar = (file) =>
+  fs.readFileSync("examples/calendar/" + file, "utf8").replaceAll("\r\n", "\n");
+const dates = run(calendar("src/main.jaba"));
+assert.equal(dates.error, undefined);
+assert.equal(dates.output, calendar("expected.txt"));
+console.log("Calendar, filename and mixed digits passed in WebAssembly");
+
 const units = (file) =>
   fs.readFileSync("examples/text-units/" + file, "utf8").replaceAll("\r\n", "\n");
 const sliced = run(units("src/main.jaba"));

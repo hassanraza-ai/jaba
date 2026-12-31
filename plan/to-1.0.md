@@ -23,8 +23,9 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
-| [B10.7](v0.10.md) · test runner, quality fixtures and examples/test-lab | Active | jaba-kit · 2026-12-31 13:55 | [27 tooling checks passed](https://github.com/hassanraza-ai/jaba/actions/runs/52967200186). | Verify a clock and file mock project, cleanup and intentionally failing assertion. |
-| [B10.1](v0.10.md) · catalog, file I/O, dates, text, reference and tests | Active | jaba-kit · 2026-12-31 13:55 | [Bounded reads](https://github.com/hassanraza-ai/jaba/actions/runs/52968102393) and replacement CI pending. | Check time boundaries, date arithmetic and mixed text. |
+| [B10.2](v0.10.md) · S6 SQLite import and exports, examples/roster, storage tests | Active | jaba-kit · 2026-12-31 13:55 | Base bac91bb. Existing SQL transactions and CSV fixtures. | Check quoted names, rollback and repeated imports on disposable data. |
+| [B10.7](v0.10.md) · test runner, quality fixtures and examples/test-lab | Active | jaba-kit · 2026-12-31 13:55 | [27 tooling checks passed](https://github.com/hassanraza-ai/jaba/actions/runs/52967200186). | Review [mock and cleanup fixture](https://github.com/hassanraza-ai/jaba/actions/runs/52968987974) at bac91bb. |
+| [B10.1](v0.10.md) · catalog, file I/O, dates, text, reference and tests | Active | jaba-kit · 2026-12-31 13:55 | [Bounded reads](https://github.com/hassanraza-ai/jaba/actions/runs/52968102393) under test. Replacement passed at 6b853a2. | Verify calendar project on native and browser hosts. |
 
 ## How to execute and record work
 

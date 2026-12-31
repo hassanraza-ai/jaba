@@ -85,7 +85,28 @@ checked("تصادفي.شمېره(0,10)","5")
 checked("تصادفي.شمېره(0,0)")
 checked("تصادفي.نمونه([1,2],7,3)",show="اوږدوالے(x)")
 checked("تصادفي.نمونه([1,2],7,2)","2","اوږدوالے(x)")
+plain('ليک.شمېرې("بِې 9٠1۲ ۲۰۲۴")',"بِې 9012 2024")
+plain('ليک.پښتو_شمېرې(ليک.شمېرې("1۳٦"))',"۱۳۶")
+plain('ليک.شمېرې("")',"")
 checked('وخت.نېټه("2023-02-29")')
+for day, delta, expected in [
+    ("1999-12-31",1,"۲۰۰۰-۰۱-۰۱"), ("2000-02-28",1,"۲۰۰۰-۰۲-۲۹"),
+    ("1900-02-28",1,"۱۹۰۰-۰۳-۰۱"), ("۲۰۲۴-03-٠١",-1,"۲۰۲۴-۰۲-۲۹"),
+    ("0001-01-01",0,"۰۰۰۱-۰۱-۰۱"), ("9999-12-31",0,"۹۹۹۹-۱۲-۳۱")
+]:
+    checked(f'وخت.ورزيات_کړه("{day}",{delta})',expected)
+for day, delta in [
+    ("1900-02-29",1), ("0000-12-31",1), ("9999-12-31",1), ("0001-01-01",-1),
+    ("202۴-02-28",1), ("2024-2-28",1), ("2024-01-01",9223372036854775807),
+    ("2024-01-01",-9223372036854775808)
+]:
+    checked(f'وخت.ورزيات_کړه("{day}",{delta})')
+checked('وخت.سيمه(-1,"UTC")',"1969-12-31T23:59:59+00:00")
+checked('وخت.سيمه(1710053999,"America/New_York")',"2024-03-10T01:59:59-05:00")
+checked('وخت.سيمه(1710054000,"America/New_York")',"2024-03-10T03:00:00-04:00")
+checked('وخت.سيمه(0,"Unknown/Zone")')
+checked('وخت.سيمه(9223372036854775807,"UTC")')
+checked('وخت.موده(-1,9223372036854775807)')
 checked('وخت.سيمه(0,"Asia/Karachi")',"1970-01-01T05:00:00+05:00")
 checked('وخت.ثانيې("1970-01-01T05:00:00+05:00")',"0")
 checked("وخت.موده(1,65)","64")
@@ -110,7 +131,10 @@ with tempfile.TemporaryDirectory() as tmp:
     assert r.returncode==1 and "حساب.ساين" in r.stderr,r
 assert "احصايه.اوسط" in sp.check_output([cli,"kitabtoon","awsat"],text=True)
 assert sp.check_output([cli,"wachalawa"],cwd="examples/stats",text=True)=="اوسط ۱۳.۰\n۲۰۲۴-۰۲-۲۹\n"
+calendar=Path("examples/calendar")
+for flags in ([],["--release"]):
+    assert sp.check_output([cli,"wachalawa","--offline",*flags],cwd=calendar,text=True)==(calendar/"expected.txt").read_text()
 units=Path("examples/text-units")
 for flags in ([],["--release"]):
     assert sp.check_output([cli,"wachalawa",*flags],cwd=units,text=True)==(units/"expected.txt").read_text()
-print(2*len(want),"standard results, two diagnostics, catalog and both samples passed")
+print(2*len(want),"standard results, two diagnostics, catalog and three samples passed")

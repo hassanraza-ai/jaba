@@ -36,6 +36,7 @@ pub fn call(name: &str, args: &[Data]) -> Result<Data, u32> {
                 Some(Now | Elapsed | TarRead | TarList) | None => fault(1502),
                 Some(_) if name == "standard" => standard::jb_standard(a, b, c, d, e),
                 Some(_) if name == "binary" => standard::jb_binary(a, b, c, d, e),
+                Some(PathChild) => standard::jb_systems(a, b, c, d, e),
                 Some(PathJoin | PathParts | PathNormal | PathExt | Setting | Flags | Help) => {
                     standard::jb_systems(a, b, c, d, e)
                 }

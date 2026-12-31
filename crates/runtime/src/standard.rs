@@ -3,7 +3,7 @@
 use super::*;
 use crate::input::{outcome, variant};
 use Data::{Array, Bool, Decimal, Int, Text};
-use chrono::{DateTime, NaiveDate, Utc};
+use chrono::{DateTime, Datelike, Days, NaiveDate, Utc};
 use jaba_catalog::{ENTRIES, Operation, Shape};
 use jaba_decimal::SCALE;
 use std::collections::BTreeMap;
@@ -52,6 +52,20 @@ fn localized(s: &str) -> Data {
             })
             .collect::<String>(),
     )
+}
+fn latin_digits(s: &str) -> Data {
+    let text = s
+        .chars()
+        .map(|c| {
+            let start = match c {
+                '٠'..='٩' => '٠',
+                '۰'..='۹' => '۰',
+                _ => return c,
+            };
+            char::from(b'0' + (c as u32 - start as u32) as u8)
+        })
+        .collect::<String>();
+    string(text)
 }
 fn digits(s: &str, decimal: bool) -> Result<String, String> {
     let mut family = None;
@@ -244,6 +258,7 @@ fn execute(op: Operation, args: &[Data]) -> Answer {
             }
             Ok(maybe(Some(list(parts))))
         }
+        (LatinDigits, [Text(s)]) => Ok(latin_digits(s)),
         (LocalDigits, [Text(s)]) => Ok(localized(s)),
         (Isolate, [Text(s)]) => Ok(string(format!("\u{2068}{s}\u{2069}"))),
         (ParseDecimal, [Text(s)]) => decimal(s),
@@ -297,6 +312,22 @@ fn execute(op: Operation, args: &[Data]) -> Answer {
             let date = NaiveDate::parse_from_str(&digits_date(s)?, "%Y-%m-%d")
                 .map_err(|_| "ناسمه نېټه")?;
             Ok(localized(&date.format("%Y-%m-%d").to_string()))
+        }
+        (DateShift, [Text(s), Int(n)]) => {
+            let date = NaiveDate::parse_from_str(&digits_date(s)?, "%Y-%m-%d")
+                .map_err(|_| "ناسمه نېټه")?;
+            if date.year() < 1 {
+                return Err(RANGE.into());
+            }
+            let days = Days::new(n.unsigned_abs());
+            let shifted = if *n < 0 {
+                date.checked_sub_days(days)
+            } else {
+                date.checked_add_days(days)
+            }
+            .filter(|d| (1..=9999).contains(&d.year()))
+            .ok_or(RANGE)?;
+            Ok(localized(&shifted.format("%Y-%m-%d").to_string()))
         }
         (Zone, [Int(seconds), Text(name)]) => {
             let zone = name.parse::<chrono_tz::Tz>().map_err(|_| "ناسمه سيمه")?;

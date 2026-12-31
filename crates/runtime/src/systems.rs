@@ -77,6 +77,10 @@ fn replace_file(
     let mut stage = tempfile::NamedTempFile::new_in(parent)?;
     write(stage.as_file_mut())?;
     stage.as_file().sync_all()?;
+    #[cfg(not(target_arch = "wasm32"))]
+    if super::tasks::cancelled() {
+        return Err(io::ErrorKind::Interrupted.into());
+    }
     if exists {
         stage.persist(path).map_err(|e| e.error)?;
     } else {
@@ -306,6 +310,16 @@ pub(super) fn execute(op: Operation, args: &[Data]) -> Answer {
             | Directory | FileRemove | PathRoot | FileReplace | FileChunk,
             [Text(s), rest @ ..],
         ) => files(op, Path::new(s.as_ref()), rest).map_err(|e| format!("«{s}» — {e}")),
+        (PathChild, [Text(base), Text(leaf)]) => {
+            if leaf.is_empty()
+                || leaf.ends_with([' ', '.'])
+                || leaf.contains(['/', '\\', ':'])
+                || leaf.chars().any(char::is_control)
+            {
+                return Err("د فايل يو نوم ورکړه".into());
+            }
+            path_text(&Path::new(base.as_ref()).join(leaf.as_ref()))
+        }
         (PathJoin, [Text(a), Text(b)]) => path_text(&Path::new(a.as_ref()).join(b.as_ref())),
         (PathParts, [Text(s)]) => {
             let p = Path::new(s.as_ref());
