@@ -23,7 +23,7 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
-| [D9.2](v0.9.md) · Ubuntu x86-64 archive, deb, package tests and CI | Active | jaba-kit · 2026-12-31 13:15 | Base 6d8c426. [Candidate and checks](v0.9.md#progress) added, Ubuntu CI pending. | Inspect Preview conformance for kit staging, archive, isolated dpkg and greeting results. Windows and macOS remain open. |
+| [D9.2](v0.9.md) · host packages, desktop workflow, tests and instructions | Active | jaba-kit · 2026-12-31 13:15 | Base 2586d69. [Ubuntu CI](https://github.com/hassanraza-ai/jaba/actions/runs/52962970359) pending. | Check Ubuntu results. Build and test Windows x64 installer and ZIP plus native Intel and Apple Silicon macOS packages. |
 
 ## How to execute and record work
 
