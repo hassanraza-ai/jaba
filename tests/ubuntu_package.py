@@ -9,6 +9,7 @@ import tempfile
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import kit
 from ubuntu_package import package
+from first_session import exercise as first_session
 
 
 def run(*args, **opts):
@@ -47,6 +48,7 @@ def test(source, work):
     with tempfile.TemporaryDirectory(dir=work) as home:
         exercise(work / name, Path(home), expected)
     run(sys.executable, "tests/templates.py", work / name / kit.CLI)
+    first_session(work / name, "tar.gz")
     shutil.rmtree(work / name)
     assert not (work / name).exists()
 
@@ -66,6 +68,7 @@ def test(source, work):
     installed = root / "opt" / name
     with tempfile.TemporaryDirectory(dir=work) as home:
         exercise(installed, Path(home), expected)
+    first_session(installed, "deb")
     run(*dpkg, "--purge", "jaba-dev-kit")
     assert not installed.exists()
     assert (source / kit.MANIFEST).is_file()

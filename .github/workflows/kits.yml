@@ -2,7 +2,7 @@ name: Desktop package checks
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/kits.yml', 'scripts/desktop_package.py', 'scripts/kit.py', 'scripts/notices.py', 'scripts/editor_doctor.py', 'tests/desktop_package.py', 'tests/kit.py']
+    paths: ['.github/workflows/kits.yml', 'scripts/desktop_package.py', 'scripts/kit.py', 'scripts/notices.py', 'scripts/editor_doctor.py', 'tests/desktop_package.py', 'tests/kit.py', 'tests/first_session.py', 'examples/handoff/**']
   workflow_dispatch:
 permissions:
   contents: read

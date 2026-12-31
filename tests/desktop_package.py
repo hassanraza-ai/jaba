@@ -11,6 +11,7 @@ import zipfile
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import kit
 from desktop_package import package, receipt
+from first_session import exercise as first_session
 
 
 def run(*args, **kwargs):
@@ -53,12 +54,14 @@ def test(work):
             archive.extractall(work)
         with tempfile.TemporaryDirectory(dir=work) as home:
             smoke(work / name, Path(home), expected)
+        first_session(work / name, "zip")
         shutil.rmtree(work / name)
         app = work / "Jaba نصب"
         flags = ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"]
         run(out / f"{name}-setup.exe", *flags, f"/DIR={app}")
         with tempfile.TemporaryDirectory(dir=work) as home:
             smoke(app / "kit", Path(home), expected)
+        first_session(app / "kit", "setup")
         run(app / "unins000.exe", *flags)
         for _ in range(100):
             if not app.exists():
@@ -72,6 +75,7 @@ def test(work):
         run("sudo", "installer", "-pkg", out / f"{name}.pkg", "-target", "/")
         run("pkgutil", "--pkg-info", receipt(info))
         smoke(dest, work, expected)
+        first_session(dest, kit.HOST + ".pkg")
         # Only remove this revision's newly verified payload on the runner.
         run("sudo", "rm", "-r", str(dest))
         run("sudo", "pkgutil", "--forget", receipt(info))

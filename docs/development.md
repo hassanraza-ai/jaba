@@ -352,3 +352,27 @@ Both `نوی` and `naway` accept the same option. Use a new project name each ti
 In a single file, type a dot after a record value to request public fields. The server checks a temporary copy of a buffer up to 64 KiB. A partial name narrows the list. When a field is missing, J2024 suggests a matching public field only if the prefix is unique. Invalid surrounding code or unresolved imports can prevent these suggestions. The server does not run the program. Rename uses compiler-resolved sites and checks the edited copy before returning edits.
 
 In the debugger, use `p name` at a stop or open the editor's variables view. A preview shows up to eight elements per container, four levels below the root, 48 values and 512 Unicode scalars before terminal escaping. Record fields appear in storage order. Nested text is quoted and limited to 64 scalars. An ellipsis indicates omitted content. The normal program output is unchanged.
+
+## First session with an installed development kit
+
+Try this offline in a new writable directory. Keep the kit intact. Follow the host prerequisites above and put its bin directory first on PATH. In VS Code or VSCodium set the user-level compiler path to that same executable.
+
+1. Run `jaba walika salam.jaba`. Type `walika`, press Tab and add `("سلام")`. On the next line enter `:save` and confirm with `yes`. Run `jaba wachalawa salam.jaba` and look for `سلام`.
+2. Replace the file with the two lines below and run `jaba wagora salam.jaba`. J1001 points to `نام`. Change it to `نوم`, check again, then run the file. Expect `مريم`.
+
+```text
+نوم = "مريم"
+وليکه(نام)
+```
+
+3. Copy the kit's `examples/handoff` directory to a writable folder named `زما ښوونځے`. Open the copy, then run the commands below there. Use only the fictional pupil in this example.
+
+```sh
+jaba taza_ka --offline
+jaba wazmoya --offline --locked
+jaba jor kra --offline --locked --release -o register
+jaba wachalawa --offline --locked
+jaba palatana --offline --locked
+```
+
+The program prints `مريم` and `18` on separate lines. At the debugger prompt enter `b راپور.jaba:8`, then `c`. Inspect the pupil with `p کس`. Check the name and the mark in the record. Enter `s` to step and `c` to finish. In an editor open the copied project and set the same breakpoint in the report module. Inspect Locals when stopped. Keep the original sample for comparison.
