@@ -5,6 +5,9 @@ cargo fmt --all --check
 cargo clippy --workspace --locked --offline --all-targets -- -D warnings
 cargo test --workspace --locked --offline
 cargo build --workspace --release --locked --offline
+if [ -f /etc/os-release ] && ( . /etc/os-release; [ "$ID" = ubuntu ] && [ "$VERSION_ID" = 24.04 ] && [ "$(uname -m)" = x86_64 ] ); then
+    python3 tests/ubuntu_package.py
+fi
 cli="${CARGO_TARGET_DIR:-target}/release/jaba"
 python3 tests/cli.py "$cli"
 python3 tests/projects.py "$cli"

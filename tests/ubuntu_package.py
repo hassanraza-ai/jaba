@@ -1,0 +1,81 @@
+"""Install and remove both Ubuntu candidates in temporary directories."""
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import kit
+from ubuntu_package import package
+
+
+def run(*args, **opts):
+    return subprocess.run(args, check=True, timeout=120, **opts)
+
+
+def exercise(root, home, expected):
+    kit.verify(root, expected)
+    env = {"HOME": str(home), "PATH": f"{root}/bin:/usr/bin:/bin", "LANG": "C.UTF-8"}
+    assert shutil.which("jaba", path=env["PATH"]) == str(root / kit.CLI)
+    run(sys.executable, root / "scripts/editor_doctor.py", "--native", cwd=home, env=env)
+    exe = home / "hello"
+    run("jaba", "jor", "kra", root / "examples/salam.jaba", "-o", exe, cwd=home, env=env)
+    result = run(exe, cwd=home, env=env, stdout=subprocess.PIPE)
+    assert result.stdout.decode().strip() == "سلام دنيا", result.stdout
+    exe.unlink()
+    kit.verify(root, expected)
+
+
+def test(source, work):
+    expected = kit.digest(source / kit.MANIFEST)
+    info = kit.verify(source, expected)
+    name = "jaba-" + info["id"]
+    out = work / "candidates"
+    try:
+        package(source, "0" * 64, out)
+    except ValueError:
+        assert not out.exists()
+    else:
+        raise AssertionError("Accepted a bad manifest digest")
+    package(source, expected, out)
+    run("sha256sum", "--check", "SHA256SUMS", cwd=out)
+    archive, = out.glob("*.tar.gz")
+    deb, = out.glob("*.deb")
+    run("tar", "-xzf", archive, "-C", work)
+    exercise(work / name, work, expected)
+    shutil.rmtree(work / name)
+    assert not (work / name).exists()
+
+    # Use a private dpkg root. Copy only the installed package inventory for
+    # dependency resolution. No maintainer scripts or host filesystem changes.
+    root = work / "system"
+    db = root / "var/lib/dpkg"
+    db.mkdir(parents=True)
+    shutil.copyfile("/var/lib/dpkg/status", db / "status")
+    if b"Package: jaba-dev-kit\n" in (db / "status").read_bytes():
+        raise RuntimeError("Use a clean host without jaba-dev-kit")
+    dpkg = ["dpkg", f"--root={root}", "--force-not-root", "--no-triggers"]
+    run(*dpkg, "--install", deb)
+    installed = root / "opt" / name
+    exercise(installed, work, expected)
+    run(*dpkg, "--purge", "jaba-dev-kit")
+    assert not installed.exists()
+    assert (source / kit.MANIFEST).is_file()
+    print("Verified archive and isolated dpkg install, native greeting and removal", info["id"])
+
+
+if __name__ == "__main__":
+    with tempfile.TemporaryDirectory(prefix="Jaba ازموينه ") as folder:
+        work = Path(folder)
+        if len(sys.argv) == 2:
+            source = Path(sys.argv[1]).resolve(strict=True)
+        else:
+            build = Path(os.environ.get("CARGO_TARGET_DIR", "target")) / "release"
+            revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+            source = work / "kit"
+            run(sys.executable, "scripts/notices.py", work / "notices")
+            kit.stage(source, build, work / "notices", revision)
+            run(sys.executable, "tests/kit.py", source)
+        test(source, work)

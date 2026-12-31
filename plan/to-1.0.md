@@ -23,7 +23,7 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
-| [D9.2](v0.9.md) · Ubuntu x86-64 archive, deb, package tests and CI | Active | jaba-kit · 2026-12-31 13:15 | Base b732941.  [7f4b2d2](https://github.com/hassanraza-ai/jaba/commit/7f4b2d296f6fe22b80531881e8e1be2c4c6c844d) added [kit staging](../scripts/kit.py) and [clean environment checks](../tests/kit.py). The [legacy archive](../scripts/package.sh) still targets v0.6.0. | Build a separate development tarball and Debian package from the kit. Verify installation, greeting and removal on Ubuntu 24.04. Record results by host in v0.9. Windows and both macOS architectures remain open. |
+| [D9.2](v0.9.md) · Ubuntu x86-64 archive, deb, package tests and CI | Active | jaba-kit · 2026-12-31 13:15 | Base 6d8c426. [Candidate and checks](v0.9.md#progress) added, Ubuntu CI pending. | Inspect Preview conformance for kit staging, archive, isolated dpkg and greeting results. Windows and macOS remain open. |
 
 ## How to execute and record work
 

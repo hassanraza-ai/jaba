@@ -276,3 +276,20 @@ python3 tests/kit.py dist/kit
 Use a new destination for each stage. Keep the printed SHA-256 digest separately. Pass it to `verify` with `--sha256` to check the manifest against the original. The manifest covers the binaries, dictionary, editor data, standard library catalogue, guide, sample projects and notices. Checksums detect changed files. They do not authenticate an unknown distributor.
 
 Run `python3 scripts/editor_doctor.py --native` to check the compiler found on PATH. Use `--compiler` with a trusted absolute path to choose another installation. The default probe checks the version and editor protocol. The native probe also links a generated greeting in an empty temporary directory. Neither probe executes the project. The JSON hides local paths unless you add `--show-paths`.
+
+### Ubuntu development packages
+
+On a clean Ubuntu 24.04 x86-64 build host with GNU tar, dpkg, clang-18, build-essential and Python 3.11+, stage the kit above. Set `KIT_SHA` to the manifest digest printed during staging. Use a new output directory.
+
+```sh
+python3 scripts/ubuntu_package.py dist/kit dist/ubuntu --sha256 "$KIT_SHA"
+python3 tests/ubuntu_package.py dist/kit
+cd dist/ubuntu
+sha256sum --check SHA256SUMS
+```
+
+The test runs a native greeting from both formats and purges the Debian package in a disposable dpkg root. It uses the host dependency inventory and toolchain. It does not test dependency installation on a bare OS.
+
+Choose one format on a test machine with the same prerequisites. For the archive, unpack with `tar -xzf jaba-*.tar.gz` in an empty directory containing just the selected archive. For the Debian package, run `sudo apt install ./jaba-dev-kit_*.deb` from the verified output directory. Use only one development Debian package at a time. Revision hashes do not encode upgrade order.
+
+Set `KIT` to the absolute extracted directory or the installed `/opt/jaba-0.9.0-dev.<revision>-linux-x86_64` directory. In a new shell run `export PATH="$KIT/bin:$PATH"`, then `python3 "$KIT/scripts/editor_doctor.py" --native`. Copy projects to a writable folder before editing. Close the shell and remove only the extracted kit, or run `sudo apt purge jaba-dev-kit` for the Debian installation. Neither package replaces the published v0.6.0 archive.
