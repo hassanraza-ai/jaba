@@ -68,6 +68,48 @@ async function debugSchool(folder, root, program) {
     tracker.dispose();
   }
 }
+// X11 input is restricted to the throwaway xvfb-run display in offline CI.
+// Do not send test keystrokes to a developer's desktop.
+async function keyboardTest(ed, replace) {
+  if (process.env.JABA_TEST_XVFB !== "1") return;
+  const { execFileSync } = require("node:child_process");
+  const x = (...args) =>
+    execFileSync("xdotool", args, { timeout: 3000, encoding: "utf8" }).trim();
+  const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const doc = ed.document;
+  const ids = x("search", "--onlyvisible", "--name", "زده کړه.jaba").split(
+    "\n",
+  );
+  assert.equal(ids.length, 1);
+  x("windowfocus", "--sync", ids[0]);
+  const key = async (name) => {
+    assert.equal(x("getwindowfocus"), ids[0]);
+    x("key", "--clearmodifiers", name);
+    await pause(180);
+  };
+  await replace("walika # walika");
+  ed.selection = new vscode.Selection(0, 6, 0, 6);
+  await vscode.commands.executeCommand(
+    "workbench.action.focusActiveEditorGroup",
+  );
+  await pause(300);
+  await key("ctrl+space");
+  await pause(600);
+  await key("Escape");
+  assert.equal(doc.getText(), "walika # walika");
+  await key("ctrl+space");
+  await pause(600);
+  await key("Tab");
+  assert.equal(doc.getText(), "وليکه # walika");
+  await key("ctrl+z");
+  assert.equal(doc.getText(), "walika # walika");
+  await replace("");
+  ed.selection = new vscode.Selection(0, 0, 0, 0);
+  await pause(300);
+  await key("Tab");
+  assert.equal(doc.getText(), "    ");
+  console.log("Keyboard completion, Escape, one Undo and ordinary Tab passed");
+}
 exports.run = async function () {
   const uri = vscode.Uri.joinPath(
     vscode.workspace.workspaceFolders[0].uri,
@@ -205,6 +247,7 @@ exports.run = async function () {
         s,
       ),
     );
+  await keyboardTest(ed, replace);
   const mixed = fs.readFileSync(
     require("node:path").join(__dirname, "editor-input.jaba"),
     "utf8",

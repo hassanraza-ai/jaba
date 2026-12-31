@@ -23,10 +23,8 @@ jobs:
           sparse-checkout: editors/vscode
       - name: Build the CLI and a private VSIX
         run: |
-          if ! command -v clang-18 >/dev/null; then
-            sudo apt-get update
-            sudo apt-get install -y clang-18
-          fi
+          sudo apt-get update
+          sudo apt-get install -y clang-18 xdotool
           cargo build --workspace --locked
           mkdir dist
           (cd previous/editors/vscode
