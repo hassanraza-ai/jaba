@@ -4,5 +4,5 @@
 ## په يوه غوښتنه کښې يو ځواب ورکړه.
 ښکاره کار_وکړه serve(address: ليک، body: ليک) -> نتيجه[پوره شمېره]
     paths = ["/report"، "/health"]
-    responses = [body، "true"]
+    responses = [نقل(body)، "true"]
     HTTP.پتې(address، paths، responses، ۱۰۰۰۰)
