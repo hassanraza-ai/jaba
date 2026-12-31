@@ -76,6 +76,13 @@ exports.run = async function () {
   const doc = await vscode.workspace.openTextDocument(uri);
   await vscode.window.showTextDocument(doc);
   assert.equal(doc.languageId, "jaba");
+  assert.equal(
+    vscode.window.activeColorTheme.kind,
+    vscode.ColorThemeKind.HighContrast,
+  );
+  const editorSettings = vscode.workspace.getConfiguration("editor", doc.uri);
+  assert.equal(editorSettings.get("fontSize"), 26);
+  assert.equal(editorSettings.get("accessibilitySupport"), "on");
   const extension = vscode.extensions.getExtension("hassanraza-ai.jaba-pashto");
   assert.ok(extension);
   await extension.activate();
@@ -198,7 +205,10 @@ exports.run = async function () {
         s,
       ),
     );
-  const mixed = 'نوم = "حسن 👋"\nوليکه("{نوم}") # walika\nوليکه(۱۶ جمع 2)\n';
+  const mixed = fs.readFileSync(
+    require("node:path").join(__dirname, "editor-input.jaba"),
+    "utf8",
+  );
   // Use the packaged picker callback with real host selections and undo.
   // Simulate the choice only, keeping tests independent of menu animation.
   const insertWord = require(extension.extensionPath + "/dictionary.js");

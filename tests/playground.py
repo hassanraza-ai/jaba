@@ -129,6 +129,11 @@ with (
         'وګوره فايل_ولوله("demo.txt")\n    کامياب(x)\n        وليکه(x)\n    غلطي(e)\n        وليکه(e)',
         "Jaba test",
     )
+    common = Path(__file__).with_name("editor-input.jaba")
+    run(common.read_text(), "سلام پښتو حَسن 👋\n19")
+    with page.expect_download() as fixture_download:
+        page.click("#download")
+    assert fixture_download.value.path().read_bytes() == common.read_bytes()
     src = 'نوم = "پښتو"\nوليکه("سلام {نوم}")\n'
     run(src, "سلام پښتو")
     with page.expect_download() as download:

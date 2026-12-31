@@ -32,4 +32,16 @@
           (eglot-shutdown (eglot-current-server)))
       (when (get-file-buffer file) (kill-buffer (get-file-buffer file)))
       (delete-directory dir t))))
+(ert-deftest jaba-input-roundtrip ()
+  (let ((file (make-temp-file "ژبه " nil ".jaba"))
+        (original (expand-file-name "tests/editor-input.jaba")))
+    (unwind-protect
+        (with-temp-buffer
+          (jaba-mode)
+          (insert-file-contents original)
+          (let ((coding-system-for-write 'utf-8-unix))
+            (write-region (point-min) (point-max) file))
+          (should (equal (with-temp-buffer (insert-file-contents-literally original) (buffer-string))
+                         (with-temp-buffer (insert-file-contents-literally file) (buffer-string)))))
+      (delete-file file))))
 (ert-run-tests-batch-and-exit)

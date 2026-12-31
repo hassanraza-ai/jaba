@@ -26,6 +26,10 @@ try
   silent make!
   call assert_equal([], filter(getqflist(), 'v:val.valid'))
   call assert_equal(s:prefix . 'نوم]', readfile(s:path)[1])
+  silent %delete _
+  call setline(1, readfile('tests/editor-input.jaba'))
+  silent write
+  call assert_equal(readfile('tests/editor-input.jaba','b'),readfile(s:path,'b'))
 catch
   call add(v:errors, v:exception . ' ' . v:throwpoint)
 finally

@@ -5,7 +5,9 @@ cd "$(dirname "$0")/.."
 work=$(mktemp -d)
 trap 'sleep 1; rm -rf "$work"' EXIT
 unzip -q "${1:-dist/jaba.vsix}" -d "$work/pkg"
-mkdir -p "$work/lesson/.vscode"
+mkdir -p "$work/lesson/.vscode" "$work/profile/User"
+# Use only the disposable profile. Exercise assistive settings on a real host.
+printf '%s' '{"workbench.colorTheme":"Default High Contrast","editor.fontSize":26,"editor.accessibilitySupport":"on"}' > "$work/profile/User/settings.json"
 cp -R examples/school "$work/lesson/زده کړه"
 # A workspace cannot choose the binary. The user PATH must still win.
 printf '{"jaba.compilerPath":"/missing/workspace-override"}' > "$work/lesson/.vscode/settings.json"

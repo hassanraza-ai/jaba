@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['crates/**', 'examples/**', 'playground/**', 'scripts/playground.sh', 'tests/playground.py', 'tests/native.py', 'tests/practice.mjs', '.github/workflows/playground.yml']
+    paths: ['tests/editor-input.jaba', 'crates/**', 'examples/**', 'playground/**', 'scripts/playground.sh', 'tests/playground.py', 'tests/native.py', 'tests/practice.mjs', '.github/workflows/playground.yml']
 permissions:
   contents: read
 jobs:

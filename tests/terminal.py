@@ -18,6 +18,10 @@ def run(*args, data="", code=0):
 with tempfile.TemporaryDirectory() as tmp:
     root = Path(tmp)
     env = {"PATH":"/usr/bin:/bin","HOME":tmp,"LANG":"C.UTF-8"}
+    common=Path(__file__).with_name("editor-input.jaba")
+    run("walika","mixed.jaba",data=common.read_text()+":save\nyes\n")
+    assert (root/"mixed.jaba").read_bytes()==common.read_bytes()
+    assert run("wachalawa","mixed.jaba").stdout=="سلام پښتو حَسن 👋\n19\n"
     run("naway","school")
     root = root/"school"
     main = root/"src/main.jaba"

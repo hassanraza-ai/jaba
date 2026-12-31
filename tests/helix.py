@@ -18,7 +18,10 @@ with tempfile.TemporaryDirectory(prefix="ژبه ") as tmp:
     cfg.mkdir()
     shutil.copyfile("editors/helix/languages.toml", cfg / "languages.toml")
     source = root / "زده کړه.jaba"
-    source.write_text('نوم="حسن"\nوليکه(نام)\n')
+    source.write_text('کور="حسن"\nوليکه(پور)\n')
+    fixture = Path(__file__).with_name("editor-input.jaba").read_bytes()
+    with source.open("ab") as f:
+        f.write(fixture)
     master, slave = pty.openpty()
     fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 36, 130, 0, 0))
     log = root / "hx.log"
@@ -61,7 +64,9 @@ with tempfile.TemporaryDirectory(prefix="ژبه ") as tmp:
             time.sleep(0.2)
             os.write(master, b":wq\r")
             wait_for(lambda: proc.poll() is not None)
-            assert source.read_text() == 'نوم = "حسن"\nوليکه(نام)\n', source.read_text()
+            assert (
+                source.read_bytes() == 'کور = "حسن"\nوليکه(پور)\n'.encode() + fixture
+            ), source.read_text()
         finally:
             if proc.poll() is None:
                 proc.kill()
