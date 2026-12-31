@@ -13,8 +13,8 @@ These are proposed development milestones. The published version remains v0.6.0.
 | [v0.7](v0.7.md) | Developed on main | Use structured collections, functions and clearer errors to build the [register](school-application.md) |
 | [v0.8](v0.8.md) | Developed on main | Test ownership, concurrency and runtime boundaries and measure native costs |
 | [v0.9](v0.9.md) | D9.1–D9.5 and D9.7 developed, D9.6 license pending | Install, update, debug, test, package and roll back on declared platforms |
-| [v0.10](v0.10.md) | B10.2, B10.4, B10.6–7 developed, B10.5 physical pending, others in progress | Deliver tested libraries and optional packages used by complete applications |
-| [v0.11](v0.11.md) | W11.7 assessed, W11.1–2 in progress | Take a learner from a blank browser file to a portable native project |
+| [v0.10](v0.10.md) | B10.1–4 and B10.6–8 developed, B10.5 physical checks pending | Deliver tested libraries and optional packages used by complete applications |
+| [v0.11](v0.11.md) | W11.1 verified, W11.7 assessed, W11.2 in progress | Take a learner from a blank browser file to a portable native project |
 | [v1.0](v1.0.md) | S1.0.2 and S1.0.5 in progress | Freeze documented behavior after compatibility, reliability and release review |
 
 ## Live claims and handoffs
@@ -25,11 +25,7 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 | --- | --- | --- | --- | --- |
 | [S1.0.5](v1.0.md) · plan/owner-review.md, new scripts/owner-inventory.py and S1.0.5 line/evidence only in v1.0.md | Active | owner-88e0 · 2026-12-31 18:05 | Base 1758d2c. Independent of local-kit-audit S1.0.2. | Check dependency notices, providers and decision gaps. |
 | [S1.0.2](v1.0.md) · compatibility contract, S8 school upgrade, new scripts and tests only | Active | local-kit-audit · 2026-12-31 18:15 | Base 94e1f70. Published v0.6 archive available. | Replay old classroom data and verify restoration. S1.0.5 available separately. |
-| [W11.2](v0.11.md) · playground project UI, draft storage, archive validation and tests | Active | jaba-kit · 2026-12-31 14:10 | Base a4c0623. Existing flat virtual files. | Exercise two tabs, cancellation, hostile archives and source round trips. |
-| [W11.1](v0.11.md) · catalog matrix, practice engine, shared fixtures and browser checks | Active | jaba-kit · 2026-12-31 14:10 | Base b791666. Native packages and HTTP tests running separately. | Compare diagnostics and deterministic operations across both engines. |
-| [B10.8](v0.10.md) · local index, examples/package-client, packages tests and guide | Active | jaba-kit · 2026-12-31 14:10 | [Client CI](https://github.com/hassanraza-ai/jaba/actions/runs/52972369797) at b791666. | Verify withdrawal, conflict recovery and two dependent libraries offline. |
-| [B10.3](v0.10.md) · HTTP routes, web runtime, catalog, reference and loopback tests | Active | jaba-kit · 2026-12-31 14:10 | J3002 in the response list at cf84c0e. Applied an explicit copy. | [Rerun](https://github.com/hassanraza-ai/jaba/actions/runs/52971900680) at 4a559a3. |
-| [B10.1](v0.10.md) · catalog, file I/O, dates, text, reference and tests | Active | jaba-kit · 2026-12-31 14:10 | [Bounded reads](https://github.com/hassanraza-ai/jaba/actions/runs/52968102393) passed. [Browser calendar](https://github.com/hassanraza-ai/jaba/actions/runs/52969363639) passed. | [Guide passed](https://github.com/hassanraza-ai/jaba/actions/runs/52970658166). Confirm final link checks after B10.3. |
+| [W11.2](v0.11.md) · playground project UI, draft storage, archive validation and tests | Active | jaba-kit · 2026-12-31 18:25 | Resumed after 69ace2a. Verified integrated catalog and existing flat files. | Exercise two tabs, cancellation, hostile archives and source round trips. |
 
 ## How to execute and record work
 
