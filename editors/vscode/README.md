@@ -32,3 +32,21 @@ Build the CLI and runtime together from the current checkout. The older v0.6.0 r
 ```
 
 Omit projectRoot for a standalone file. Set breakpoints on executable statements before continuing. Use Step Into, Step Over, Step Out, Continue, Call Stack and Locals. Debugging operates on the main task. Breakpoint changes reach the process at the next resume. Caller values are snapshots at statement boundaries. At most 128 local entries and 512 characters per value are shown. The protocol uses stdin, so use Run for programs requiring interactive input. Conditional breakpoints, evaluation, pausing a running process and mutation from the inspector are unsupported. The terminal fallback is `jaba palatana`.
+
+## Private development package
+
+The 0.6.3 VSIX declares VS Code ^1.90.0. Use a matching development compiler from the same Git revision, with the runtime for your operating system. Both the new compiler and the released compiler can report 0.6.0. The version string alone cannot identify the development features. Restricted or virtual workspaces do not activate the extension. Installation from a file needs no marketplace account.
+
+On Ubuntu 24.04 with Python 3.11+, run these commands from the repository root after checking out the intended revision.
+
+```sh
+(cd editors/vscode && npm ci --ignore-scripts)
+mkdir -p dist
+(cd editors/vscode && npx --yes @vscode/vsce@3.6.2 package --skip-license -o ../../dist/jaba.vsix)
+python3 scripts/editor_bundle.py dist/jaba.vsix dist/editor-kit
+(cd dist/editor-kit && sha256sum --quiet -c SHA256SUMS)
+```
+
+Use the versioned VSIX inside the new directory. The full source revision is in `bundle.json`. The `editors` directory includes source adapters, setup instructions and removal steps. Some adapters require a separate build or their own dependencies. The `notices` directory supplies upstream license texts for the installed npm dependencies. The project license is undecided. This local package is unsigned and has not been submitted to a marketplace.
+
+To remove, uninstall **Jaba · ژبه** from Extensions, restart the host and remove only the compiler path setting you added. Restore a saved VSIX and the matching compiler to roll back. Keep your projects and personal settings. For [support](https://github.com/hassanraza-ai/jaba/issues), include the OS, host version, kit revision and a minimal fictional example. Remove personal paths and data from logs before sharing.

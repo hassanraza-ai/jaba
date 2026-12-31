@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['tests/editor-input.jaba', 'editors/**', 'scripts/editor_assets.py', 'tests/emacs.el', 'tests/vim.vim', 'tests/zed.sh', 'crates/jaba/src/server.rs', 'crates/jaba/src/server/**', 'scripts/editor-lifecycle.sh', 'scripts/editor-offline.sh', 'scripts/editor_doctor.py', 'tests/editor-contract.py', 'tests/editor-trust.js', 'tests/restricted.js', 'scripts/editor-restricted.sh', 'scripts/editor-test.sh', 'tests/editor.js', '.github/workflows/editor.yml']
+    paths: ['scripts/editor_bundle.py', 'tests/editor-input.jaba', 'editors/**', 'scripts/editor_assets.py', 'tests/emacs.el', 'tests/vim.vim', 'tests/zed.sh', 'crates/jaba/src/server.rs', 'crates/jaba/src/server/**', 'scripts/editor-lifecycle.sh', 'scripts/editor-offline.sh', 'scripts/editor_doctor.py', 'tests/editor-contract.py', 'tests/editor-trust.js', 'tests/restricted.js', 'scripts/editor-restricted.sh', 'scripts/editor-test.sh', 'tests/editor.js', '.github/workflows/editor.yml']
 permissions:
   contents: read
 jobs:
@@ -33,6 +33,15 @@ jobs:
           cd editors/vscode
           npm ci --ignore-scripts
           npx --yes @vscode/vsce@3.6.2 package --skip-license -o ../../dist/jaba.vsix
+      - name: Verify private editor bundle and reject a stale VSIX
+        run: |
+          python3 scripts/editor_bundle.py dist/jaba.vsix dist/editor-kit
+          if python3 scripts/editor_bundle.py dist/previous.vsix dist/stale; then
+            echo 'Unexpectedly accepted an earlier VSIX'
+            exit 1
+          fi
+          test ! -e dist/stale
+          cmp dist/editor-kit/*.vsix dist/jaba.vsix
       - name: Check actual editor diagnostics and completions
         run: |
           curl -fsSL 'https://update.code.visualstudio.com/1.102.3/linux-x64/stable' -o "$RUNNER_TEMP/code.tar.gz"
