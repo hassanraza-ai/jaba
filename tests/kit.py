@@ -24,7 +24,7 @@ def execute(*args, code=0, env=None):
 
 
 with tempfile.TemporaryDirectory(prefix="د ژبې بنډل ") as tmp:
-    home = Path(tmp)
+    home = Path(tmp).resolve()
     copy = Path(shutil.copytree(kit, home / "ازموينه"))
     clean = {"HOME": str(home), "PYTHONUTF8": "1", "PATH": os.pathsep.join([
         str(copy / "bin"), *([os.environ["PATH"]] if windows else ["/usr/bin", "/bin"])])}
@@ -34,13 +34,13 @@ with tempfile.TemporaryDirectory(prefix="د ژبې بنډل ") as tmp:
                 clean[key] = os.environ[key]
     command = [sys.executable, verify, "verify", copy, "--sha256", digest]
     assert digest in execute(*command).stdout
-    selected = shutil.which("jaba", path=clean["PATH"])
-    assert selected and Path(selected).resolve() == copy / "bin" / binary
+    selected = shutil.which(binary, path=clean["PATH"])
+    assert selected and (copy / "bin" / binary).samefile(selected), (selected, copy)
     info = json.loads(execute(sys.executable, doctor, "--native", "--show-paths").stdout)
     assert info["native_build"] and info["server_version"] == "0.6.0"
-    assert info["protocol"] == "LSP" and Path(info["compiler"]) == Path(selected)
+    assert info["protocol"] == "LSP" and Path(info["compiler"]).samefile(selected)
     runtime = Path(info["runtime"])
-    assert runtime.parent == copy / "lib"
+    assert runtime.parent.samefile(copy / "lib"), (runtime, copy)
     report = execute(sys.executable, doctor).stdout
     assert str(home) not in report and json.loads(report)["ok"]
     if not windows:

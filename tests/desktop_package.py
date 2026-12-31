@@ -20,7 +20,8 @@ def run(*args, **kwargs):
 def smoke(root, home, expected):
     kit.verify(root, expected)
     env = dict(os.environ, PATH=str(root / "bin") + os.pathsep + os.environ["PATH"])
-    assert Path(shutil.which("jaba", path=env["PATH"])).resolve() == root / kit.CLI
+    selected = shutil.which(Path(kit.CLI).name, path=env["PATH"])
+    assert selected and (root / kit.CLI).samefile(selected), (selected, root)
     run(sys.executable, root / "scripts/editor_doctor.py", "--compiler", root / kit.CLI,
         "--native", env=env, cwd=home)
     exe = home / ("hello.exe" if os.name == "nt" else "hello")
@@ -50,12 +51,14 @@ def test(work):
     if kit.SYSTEM == "windows":
         with zipfile.ZipFile(out / f"{name}.zip") as archive:
             archive.extractall(work)
-        smoke(work / name, work, expected)
+        with tempfile.TemporaryDirectory(dir=work) as home:
+            smoke(work / name, Path(home), expected)
         shutil.rmtree(work / name)
         app = work / "Jaba نصب"
         flags = ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"]
         run(out / f"{name}-setup.exe", *flags, f"/DIR={app}")
-        smoke(app / "kit", work, expected)
+        with tempfile.TemporaryDirectory(dir=work) as home:
+            smoke(app / "kit", Path(home), expected)
         run(app / "unins000.exe", *flags)
         for _ in range(100):
             if not app.exists():
