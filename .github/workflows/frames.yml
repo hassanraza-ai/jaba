@@ -1,0 +1,32 @@
+name: Optional dataframe and inference
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'examples/frames/**'
+      - 'examples/roster/storage/expected.json'
+      - 'tests/frames.py'
+      - '.github/workflows/frames.yml'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build the unmodified native toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-18 python3-venv
+          cargo build --release --locked --workspace
+      - name: Check the wheel fixture and native project
+        run: |
+          python3 -m venv "$RUNNER_TEMP/frames"
+          export PATH="$RUNNER_TEMP/frames/bin:$PATH"
+          python3 -m pip install -r examples/frames/requirements.txt
+          python3 -m pip list
+          python3 tests/frames.py target/release/jaba

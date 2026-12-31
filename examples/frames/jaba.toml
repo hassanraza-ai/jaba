@@ -1,0 +1,21 @@
+[package]
+name = "frames"
+version = "0.1.0"
+compiler = "0.6.0"
+entry = "src/main.jaba"
+
+[foreign."راپور"]
+library = "provider.py"
+python = "python3"
+symbol = "summary"
+params = ["text"]
+result = "text"
+timeout_ms = 15000
+
+[foreign."اټکل"]
+library = "provider.py"
+python = "python3"
+symbol = "squares"
+params = ["ints"]
+result = "ints"
+timeout_ms = 15000
