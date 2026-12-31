@@ -144,6 +144,36 @@ Run `jaba badlawal` or `jaba بدلول` in its root to see proposed edits witho
 
 The tool checks the candidate entry and its imports in memory before writing. Keep changes under version control and rerun `jaba wazmoya` to check project-specific behavior.
 
+### Trying v0.7 development code with a v0.6 project
+
+The public compiler is still v0.6.0. The development CLI currently reports the same package version. Keep the build revision with each compiler and its matching static runtime. Put each pair in its own directory. Run the new CLI by its full path and rebuild executables from source.
+
+1. Keep a backup of the original project, manifest, lock, data and old toolchain. Create a working copy without generated executables. Work offline with the dependency cache populated.
+2. In the copy run `jaba wagora --locked --offline`, `jaba wazmoya --locked --offline` and `jaba wachalawa --locked --offline`. Compare output with your existing build using the same input. If a project has no lock, generate one in a copy with its original compiler using `jaba taza_ka --offline` first.
+3. Preview `jaba badlawal`. A project already pinned to 0.6.0 can have no compiler edit. A successful check does not require adopting the new syntax. Only use a selected migration rule on the working copy. Rerun the tests before keeping the changes.
+4. Keep old readers in mind. The v0.6 compiler cannot consume the new syntax. To return to it, reopen the backup with the original compiler and runtime. There is no automatic conversion from a typed collection or closure to v0.6 source.
+
+| Existing code | Development option | What to verify |
+| --- | --- | --- |
+| Parallel lists of names and marks | A list of records with an attendance alternative | A zero mark, absence and ungraded pupil produce different reports |
+| Flat array | Nested rows, tuples and generic records | Give an empty row a type. The limit is four array levels |
+| Dictionary from text to integer | Typed dictionaries and sets | Check the missing-key case and the documented iteration order |
+| Separate filtering functions | A typed function or explicit closure | A borrowed capture stays local. Copy or transfer a capture that must leave the function |
+| One arm per alternative | Nested payloads and guards | Add an unguarded fallback for every remaining combination |
+| Text length and selection | Explicit UTF-8 byte and scalar operations | Grapheme selection still keeps a letter and its combining marks together |
+
+To try the school report, build from the repository root as above and run the following in the same shell. The example uses fictional records and only changes its in-memory copy.
+
+```sh
+cd examples/roster
+report=$(mktemp)
+jaba wachalawa < commands.txt > "$report"
+diff -u session.txt "$report"
+rm -- "$report"
+```
+
+For an offline compatibility check on Ubuntu 24.04 x86-64 with Python 3.12, put the original Linux archive in `dist`. From the repository root run `python3 tests/upgrade07.py target/release/jaba dist/jaba-0.6.0-linux-x86_64.tar.gz`. It checks the archived release digest, runs each standalone example under both optimization settings, compares outputs and exercises a locked school project in a temporary directory. This covers the packaged samples. Check your own dependencies and application data separately.
+
 ## Optional editor and browser
 
 The VS Code extension starts `jaba khidmatgar` for completion, diagnostics, formatting and definitions. See `editors/vscode/README.md` for local packaging. The six command-palette actions launch the same tools used in the terminal.
