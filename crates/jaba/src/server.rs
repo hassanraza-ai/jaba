@@ -101,6 +101,7 @@ fn path(uri: &str) -> Option<PathBuf> {
 #[derive(Default)]
 struct Server {
     docs: BTreeMap<String, String>,
+    cache: std::cell::RefCell<jaba_project::ModuleCache>,
     root: Option<PathBuf>,
     roots: Vec<PathBuf>,
     versions: BTreeMap<String, i64>,
@@ -128,10 +129,15 @@ impl Server {
                 }
                 if let Some((file, text)) = overlay {
                     sources.overlays.insert(file.into(), text.to_owned());
+                } else {
+                    sources.cache = Some(self.cache.take());
                 }
                 let outcome = project
                     .parse(&mut sources, &deps)
                     .and_then(|ast| jaba_check::check_all(&ast));
+                if let Some(cache) = sources.cache.take() {
+                    self.cache.replace(cache);
+                }
                 let files = sources
                     .files
                     .into_iter()
@@ -490,6 +496,9 @@ pub fn run() -> io::Result<i32> {
             "textDocument/didClose" | "textDocument/didOpen" | "textDocument/didChange" => {
                 if method.ends_with("Close") {
                     server.docs.remove(uri);
+                    if server.docs.is_empty() {
+                        server.cache.take();
+                    }
                     server.versions.remove(uri);
                     publish(uri, None, vec![])?;
                 } else {

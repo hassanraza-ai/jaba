@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['editors/**', 'scripts/editor_assets.py', 'tests/emacs.el', 'crates/jaba/src/server.rs', 'crates/jaba/src/server/**', 'scripts/editor-lifecycle.sh', 'scripts/editor-offline.sh', 'scripts/editor_doctor.py', 'tests/editor-contract.py', 'tests/editor-trust.js', 'scripts/editor-test.sh', 'tests/editor.js', '.github/workflows/editor.yml']
+    paths: ['editors/**', 'scripts/editor_assets.py', 'tests/emacs.el', 'tests/vim.vim', 'crates/jaba/src/server.rs', 'crates/jaba/src/server/**', 'scripts/editor-lifecycle.sh', 'scripts/editor-offline.sh', 'scripts/editor_doctor.py', 'tests/editor-contract.py', 'tests/editor-trust.js', 'scripts/editor-test.sh', 'tests/editor.js', '.github/workflows/editor.yml']
 permissions:
   contents: read
 jobs:
@@ -61,10 +61,12 @@ jobs:
           persist-credentials: false
       - run: |
           sudo apt-get update
-          sudo apt-get install -y emacs-nox
+          sudo apt-get install -y emacs-nox vim-nox
           node tests/editor-paths.js
           node tests/editor-trust.js
           cargo build -p jaba --locked
+          vim --version | sed -n "1,2p"
+          PATH="$PWD/target/debug:$PATH" timeout 30 vim -Nu NONE -n -es -S tests/vim.vim
           PATH="$PWD/target/debug:$PATH" timeout 45 emacs --batch -Q -l editors/emacs/jaba-mode.el -l tests/emacs.el
           python3 scripts/editor_assets.py --check --cli target/debug/jaba
           python3 tests/editor-contract.py target/debug/jaba

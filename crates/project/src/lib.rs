@@ -2,7 +2,7 @@
 //! configuration. Checking a source file never consults a parent manifest.
 mod modules;
 mod packages;
-pub use modules::Sources;
+pub use modules::{ModuleCache, Sources};
 pub use packages::{Packages, package_command};
 use semver::Version;
 use serde::{Deserialize, Serialize};

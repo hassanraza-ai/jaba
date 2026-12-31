@@ -6,8 +6,86 @@ use jaba_syntax::Program;
 use std::collections::{BTreeSet, HashMap};
 type Parse<T> = Result<T, Vec<Error>>;
 type Symbols = BTreeMap<String, String>;
+// Only the language server opts in. Always resolve imports and recheck types:
+// identical text can have a different meaning after another file changes.
+#[derive(Default)]
+pub struct ModuleCache {
+    entries: BTreeMap<PathBuf, CachedModule>,
+    bytes: usize,
+    tokens: usize,
+    #[cfg(test)]
+    scans: usize,
+    #[cfg(test)]
+    parses: usize,
+}
+struct CachedModule {
+    text: String,
+    tokens: Vec<Token>,
+    warnings: Vec<Error>,
+    parsed: Option<(Vec<Token>, Program)>,
+}
+impl ModuleCache {
+    fn scan(&mut self, path: &Path, src: &str) -> Parse<(Vec<Token>, Vec<Error>)> {
+        if let Some(entry) = self.entries.get(path)
+            && entry.text == src
+        {
+            return Ok((entry.tokens.clone(), entry.warnings.clone()));
+        }
+        if let Some(old) = self.entries.remove(path) {
+            self.bytes -= old.text.len();
+            self.tokens -= old.tokens.len();
+        }
+        #[cfg(test)]
+        {
+            self.scans += 1;
+        }
+        let (tokens, warnings) = jaba_source::scan(src)?;
+        if src.len() > 4 * 1024 * 1024 || tokens.len() > 100_000 {
+            return Ok((tokens, warnings));
+        }
+        if self.bytes + src.len() > 4 * 1024 * 1024
+            || self.tokens + tokens.len() > 100_000
+            || self.entries.len() >= 256
+        {
+            self.entries.clear();
+            self.bytes = 0;
+            self.tokens = 0;
+        }
+        self.bytes += src.len();
+        self.tokens += tokens.len();
+        self.entries.insert(
+            path.to_owned(),
+            CachedModule {
+                text: src.to_owned(),
+                tokens: tokens.clone(),
+                warnings: warnings.clone(),
+                parsed: None,
+            },
+        );
+        Ok((tokens, warnings))
+    }
+    fn parse(&mut self, path: &Path, linked: Vec<Token>) -> Parse<Program> {
+        let Some(entry) = self.entries.get_mut(path) else {
+            return jaba_syntax::parse(linked);
+        };
+        // Equality includes linked names, global byte offsets and documentation.
+        if let Some((previous, ast)) = &entry.parsed
+            && previous == &linked
+        {
+            return Ok(ast.clone());
+        }
+        #[cfg(test)]
+        {
+            self.parses += 1;
+        }
+        let ast = jaba_syntax::parse(linked.clone())?;
+        entry.parsed = Some((linked, ast.clone()));
+        Ok(ast)
+    }
+}
 #[derive(Default)]
 pub struct Sources {
+    pub cache: Option<ModuleCache>,
     targets: BTreeMap<String, usize>,
     uses: BTreeMap<usize, usize>,
     pub overlays: BTreeMap<PathBuf, String>,
@@ -248,8 +326,11 @@ impl Graph<'_> {
             e.related = e.related.map(|q| q + base);
             e
         };
-        let (mut tokens, warnings) =
-            jaba_source::scan(src).map_err(|es| es.into_iter().map(shift).collect::<Vec<_>>())?;
+        let (mut tokens, warnings) = match &mut self.sources.cache {
+            Some(cache) => cache.scan(path, src),
+            None => jaba_source::scan(src),
+        }
+        .map_err(|es| es.into_iter().map(shift).collect::<Vec<_>>())?;
         self.sources
             .warnings
             .extend(warnings.into_iter().map(shift));
@@ -413,7 +494,10 @@ impl Graph<'_> {
             linked.push(t);
             i += 1
         }
-        let ast = jaba_syntax::parse(linked)?;
+        let ast = match &mut self.sources.cache {
+            Some(cache) => cache.parse(path, linked)?,
+            None => jaba_syntax::parse(linked)?,
+        };
         if module.is_some() {
             if let Some(s) = ast.top.first() {
                 return Err(vec![err(s.0, 6019, "په برخه کښې کار يا قسم وليکه")]);
@@ -442,4 +526,59 @@ impl Graph<'_> {
 }
 fn private(p: usize, n: &str) -> Error {
     err(p, 6018, format!("«{n}» پټ دے يا نشته")).hint("ښکاره کار_وکړه")
+}
+
+#[cfg(test)]
+mod cache_tests {
+    use super::*;
+    #[test]
+    fn selective_edits_and_offset_changes() {
+        let mut cache = ModuleCache::default();
+        let mut overlays = BTreeMap::from([
+            (
+                PathBuf::from("src/main.jaba"),
+                "راوړه a\nراوړه b\nوليکه(a.f() + b.g())\n".to_string(),
+            ),
+            (
+                PathBuf::from("src/a.jaba"),
+                "ښکاره برخه a\nښکاره کار_وکړه f()\n    1\n".to_string(),
+            ),
+            (
+                PathBuf::from("src/b.jaba"),
+                "ښکاره برخه b\nښکاره کار_وکړه g()\n    2\n".to_string(),
+            ),
+        ]);
+        for (tail, scans, parses) in [("1", 3, 3), ("3", 4, 4), ("30", 5, 6), ("30", 5, 6)] {
+            overlays.insert(
+                "src/a.jaba".into(),
+                format!("ښکاره برخه a\nښکاره کار_وکړه f()\n    {tail}\n"),
+            );
+            let mut files = Sources {
+                overlays: overlays.clone(),
+                cache: Some(cache),
+                ..Default::default()
+            };
+            let warm = files.parse_virtual().unwrap();
+            let cold = Sources {
+                overlays: overlays.clone(),
+                ..Default::default()
+            }
+            .parse_virtual()
+            .unwrap();
+            assert_eq!(format!("{warm:?}"), format!("{cold:?}"));
+            cache = files.cache.take().unwrap();
+            assert_eq!((cache.scans, cache.parses), (scans, parses));
+        }
+        // A removed export must not be satisfied by the previous module.
+        overlays.insert(
+            "src/a.jaba".into(),
+            "ښکاره برخه a\nکار_وکړه f()\n    30\n".into(),
+        );
+        let mut files = Sources {
+            overlays,
+            cache: Some(cache),
+            ..Default::default()
+        };
+        assert_eq!(files.parse_virtual().unwrap_err()[0].code, 6018);
+    }
 }
