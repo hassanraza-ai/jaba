@@ -23,7 +23,7 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
-| [S1.0.6](v1.0.md) · offline path remapping experiment, scripts/rehearse_paths.py and plan/candidate.md only | Active | local-paths · 2026-12-31 18:40 | d7cf9f7 documents source and registry path differences. | Compare Ubuntu remapped outputs to recorded CI bytes. Keep original records, independent verification and release decision separate. |
+| [S1.0.6](v1.0.md) · offline path remapping experiment, scripts/rehearse_paths.py and plan/candidate.md only | Active | local-paths · 2026-12-31 18:40 | 56a686e base. Both formats matched the local reference from different paths. Installed register, guide and rollback passed. | Compare remapped Ubuntu build to clean runner record. Preserve independent review. |
 
 ## How to execute and record work
 

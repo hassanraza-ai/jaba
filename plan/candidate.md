@@ -82,3 +82,30 @@ Open the recovered index on loopback, search for J1001 on each guide page, follo
 2. Build on independently provisioned hosts. Record source and dependency identities, build commands, tool versions, tests and artifact digests per platform. Compare results. Keep the unsigned hashes separately when platform signing changes the package bytes.
 3. After explicit authorization, the designated signer signs the exact final provenance record and checksum manifest with a detached signature. Apply any required native signing or notarization before calculating final distribution checksums. Publish the trust root through a separately verified channel. No signature has been created in this rehearsal.
 4. A second operator verifies signer identity, revocation status, signature, subject digests, target and clean installation from the actual download. Record the independent result before recommendation. A failed signature or unexplained mismatch stops distribution. Keep the last verified release available and preserve the failing artifacts privately for investigation.
+
+## Replay from different build paths
+
+The [controlled builds](v1.0.md#s106-additional-builders) isolate path sensitivity. Use [rehearse_paths.py](../scripts/rehearse_paths.py) to compare a private build against either recorded Ubuntu environment. This experiment changes the paths Rust embeds for diagnostic locations. It never changes compiled files, either reference inventory or the normal packaging procedure.
+
+Choose `local` for [the local rehearsal](candidate-linux.json) or `runner` for [the GitHub record](candidate-linux-ci.json). Use the pinned tools, absolute Cargo home, installed documentation dependencies and prepared offline cache described above. Start with a fresh export for each attempt. The guide uses the source day. Cargo uses epoch zero.
+
+```sh
+set -eu
+work="$PWD/dist/path-replay"
+python3 scripts/candidate.py prepare "$work" --revision 1bb25f6e9efc878b0d3d170ef87fd7bda5ef561e
+echo "ee7f18fdf3b9796c986924af9df12deaba2ac914f5873be3602f635200509243  $work/source.json" | sha256sum -c -
+(cd "$work/source" && SOURCE_DATE_EPOCH=1798675200 mkdocs build --strict)
+python3 scripts/rehearse_paths.py build local "$work"
+python3 scripts/rehearse_paths.py check local "$work"
+```
+
+The build uses a temporary rustc wrapper with two `--remap-path-prefix` arguments, one for the source tree and one for the Cargo registry. The wrapper avoids adding to the Cargo flags that affect object names. Use an empty target because Cargo cannot detect every wrapper change. Keep the private `path-replay.json` next to the results. It identifies the command, actual local paths, wrapper digest and intended reference. The remapped strings in the binary do not identify the builder. Avoid sharing private paths in public records.
+
+The check pins the reference digest, compares source identity, inventory and artifact hashes, then checks both packages and their extracted files. Any artifact difference fails the command. Differences in tool versions, Python or operating system are reported separately. A successful comparison establishes artifact equality only. Signing, independent operator verification and a release decision remain open.
+
+### Path replay results on Ubuntu 24.04.5 x86-64
+
+* Both experiments used the pinned 1bb25f6 export, Rust 1.88.0 and GCC 13.3.0-6ubuntu2~24.04.2. Source and registry paths differed from the original local run and included spaces.
+* The first attempt supplied the two remaps through `CARGO_ENCODED_RUSTFLAGS`. The compiler matched. The static runtime had a different digest. Its first archive member began with `jaba_runtime-d5981fad6647bf41` in place of `jaba_runtime-cdbfa499d087c068`. The two archives each had 1,356 members. The concatenated member contents from `ar p` had the same SHA-256, `0a1389c0390f125a4088246d5594a3aa2a9460140674cb547bd46c8292858fb2`. A package comparison correctly rejected that build.
+* The wrapper run reproduced [the original local record](candidate-linux.json) with SHA-256 `6369af1feed655f68c3266e00dcf9668f821394844e9283332a3910994ecbc21`. Direct byte comparisons passed for the tarball, Debian package, checksums and record. Extraction verified both 379-file inventories and the notice check found 173 entries. The [installed session](../tests/first_session.py) passed the greeting, repair, school project tests, breakpoint, seven offline pages, 93 references and 54 register inputs with all 61 output lines including rollback.
+* For both references, checks rejected changed source identity, compiler digest, checksums and previously used results. Paths containing spaces and shell punctuation survived quoting. Ambiguous prefixes were rejected.
