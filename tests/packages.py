@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 import os
+import shutil
 import subprocess as sp
 import sys
 import tarfile
@@ -156,4 +157,62 @@ with tempfile.TemporaryDirectory(prefix="Jaba ") as tmp:
     # Missing credentials must fail before transport opens any connection.
     env["JABA_REGISTRY"]="https://registry.invalid"
     run(proj,"khpor_ka","--publish",code="J6023")
+    examples = Path(__file__).resolve().parents[1] / "examples"
+    demo = root / "local client"
+    shutil.copytree(examples / "package-client", demo)
+    mirror1 = root / "mirror 1"
+    mirror2 = root / "mirror 2"
+    for target in (mirror1, mirror2):
+        sp.run([sys.executable, demo / "mirror.py", target], check=True, timeout=10)
+    for path in mirror1.rglob("*"):
+        if path.is_file():
+            assert path.read_bytes() == (mirror2 / path.relative_to(mirror1)).read_bytes()
+    env["JABA_REGISTRY"] = str(mirror1)
+    env["JABA_CACHE"] = str(root / "زېرمه")
+    app = demo / "client"
+    lock = app / "jaba.lock"
+    index = mirror1 / "marks/index.json"
+    versions = json.loads(index.read_text())
+    run(app, "taza_ka")
+    current = lock.read_bytes()
+    pins = tomllib.loads(lock.read_text())["packages"]
+    assert pins["summary"]["requires"] == ["marks"]
+    assert pins["marks"]["checksum"] == versions["1.1.0"]
+    run(app, "jor", "kra", "--locked", "--offline", "-o", "reader")
+    def inspect(version, status):
+        p = sp.run(["./reader", index, version], cwd=app, capture_output=True,
+                   text=True, timeout=5)
+        assert p.returncode == status, p
+        return p.stdout.strip()
+    assert inspect("1.1.0", 0) == versions["1.1.0"]
+    # Withdraw only from new resolutions. Never destroy a cached pin.
+    index.write_text(json.dumps({"1.0.0": versions["1.0.0"]}))
+    assert "/1.1.0" in inspect("1.1.0", 1)
+    def report(version):
+        out = run(app, "wachalawa", "--offline", "--locked")
+        assert out.strip() == f"marks {version} — ټول 80", out
+    report("1.1.0")
+    run(app, "taza_ka")
+    report("1.0.0")
+    fallback = lock.read_bytes()
+    index.write_text("{}")
+    run(app, "taza_ka", code="J6028")
+    assert lock.read_bytes() == fallback
+    report("1.0.0")
+    # Restore a known compatible graph without a registry or network.
+    mirror1.rename(root / "disconnected")
+    lock.write_bytes(current)
+    report("1.1.0")
+    for folder in ("databases", "frames", "editor", "ledger"):
+        local = root / folder
+        shutil.copytree(examples / folder, local)
+        run(local, "taza_ka", "--offline")
+        run(local, "wagora", "--locked", "--offline")
+        preview = sp.run([cli, "khpor_ka", "--dry-run"], cwd=local, env=env,
+                         text=True, capture_output=True, timeout=10)
+        assert preview.returncode == 0, preview
+        assert preview.stdout.splitlines() == ["jaba.toml", "src/main.jaba"]
+        if folder != "editor":
+            assert "provider.py" in preview.stderr, preview
+        checks += 1
 print(checks,"package checks passed")

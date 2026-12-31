@@ -1,0 +1,7 @@
+ښکاره برخه summary
+راوړه marks
+
+ښکاره کار_وکړه report(values: لړۍ[پوره شمېره]) -> ليک
+    version = marks.version()
+    amount = marks.total(values)
+    "marks {version} — ټول {amount}"

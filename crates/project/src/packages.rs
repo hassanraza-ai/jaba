@@ -505,6 +505,11 @@ fn publish(project: &Project, args: &[String]) -> Result<()> {
     project.packages(false)?;
     let list = files(&project.root)?;
     tree(&project.root)?;
+    for item in project.manifest.foreign.values() {
+        if !list.contains(&item.library) {
+            eprintln!("پام — «{}» په بنډل کښې نشته", item.library);
+        }
+    }
     for path in &list {
         println!("{path}")
     }
