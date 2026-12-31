@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
     paths:
+      - 'scripts/provider_kit.py'
+      - 'tests/provider_kit.py'
       - 'examples/ledger/**'
       - 'tests/ledger.py'
       - '.github/workflows/ledger.yml'
@@ -22,10 +24,15 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y clang-18 python3-venv
           cargo build --release --locked --workspace
+      - name: Install the optional sources in a fresh directory
+        run: |
+          python3 -I -S tests/provider_kit.py target/release/jaba
+          digest=$(python3 scripts/provider_kit.py pack ledger "$RUNNER_TEMP/source.zip")
+          python3 scripts/provider_kit.py install ledger "$RUNNER_TEMP/source.zip" "$RUNNER_TEMP/standalone" --sha256 "$digest"
       - name: Check the workbook and cancellable foreground job
         run: |
           python3 -m venv "$RUNNER_TEMP/ledger"
           export PATH="$RUNNER_TEMP/ledger/bin:$PATH"
-          python3 -m pip install -r examples/ledger/requirements.txt
+          python3 -m pip install -r "$RUNNER_TEMP/standalone/examples/ledger/requirements.txt"
           python3 -m pip list
-          python3 tests/ledger.py target/release/jaba
+          python3 "$RUNNER_TEMP/standalone/tests/ledger.py" target/release/jaba

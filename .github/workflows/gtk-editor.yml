@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
     paths:
+      - 'scripts/provider_kit.py'
+      - 'tests/provider_kit.py'
       - 'examples/editor/**'
       - 'tests/editor.py'
       - '.github/workflows/gtk-editor.yml'
@@ -22,5 +24,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y clang-18 python3-gi gir1.2-gtk-3.0 xvfb xauth xdotool ffmpeg fonts-noto-core
           cargo build --release --locked --workspace
+      - name: Install the optional sources in a fresh directory
+        run: |
+          digest=$(python3 scripts/provider_kit.py pack editor "$RUNNER_TEMP/source.zip")
+          python3 scripts/provider_kit.py install editor "$RUNNER_TEMP/source.zip" "$RUNNER_TEMP/standalone" --sha256 "$digest"
       - name: Exercise GTK and local media on a virtual display
-        run: xvfb-run -a /usr/bin/python3 tests/editor.py target/release/jaba
+        run: xvfb-run -a /usr/bin/python3 "$RUNNER_TEMP/standalone/tests/editor.py" target/release/jaba

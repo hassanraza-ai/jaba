@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
     paths:
+      - 'scripts/provider_kit.py'
+      - 'tests/provider_kit.py'
       - 'examples/frames/**'
       - 'examples/roster/storage/expected.json'
       - 'tests/frames.py'
@@ -23,10 +25,14 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y clang-18 python3-venv
           cargo build --release --locked --workspace
+      - name: Install the optional sources in a fresh directory
+        run: |
+          digest=$(python3 scripts/provider_kit.py pack frames "$RUNNER_TEMP/source.zip")
+          python3 scripts/provider_kit.py install frames "$RUNNER_TEMP/source.zip" "$RUNNER_TEMP/standalone" --sha256 "$digest"
       - name: Check the wheel fixture and native project
         run: |
           python3 -m venv "$RUNNER_TEMP/frames"
           export PATH="$RUNNER_TEMP/frames/bin:$PATH"
-          python3 -m pip install -r examples/frames/requirements.txt
+          python3 -m pip install -r "$RUNNER_TEMP/standalone/examples/frames/requirements.txt"
           python3 -m pip list
-          python3 tests/frames.py target/release/jaba
+          python3 "$RUNNER_TEMP/standalone/tests/frames.py" target/release/jaba
