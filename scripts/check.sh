@@ -33,5 +33,6 @@ python3 tests/channels.py "$cli"
 python3 tests/locks.py "$cli"
 python3 tests/schedules.py "$cli"
 python3 tests/precision.py "$cli"
+timeout 300 python3 tests/differential.py "$cli"
 python3 tests/guide.py "$cli" dist/site
 python3 tests/native.py "$cli" --memory

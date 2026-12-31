@@ -137,3 +137,14 @@ for (const [name, lesson] of Object.entries(lessons)) {
   assert.equal(result.output.trimEnd(), target, name);
 }
 console.log("All exercise solutions reached their targets");
+
+const differential = JSON.parse(
+  execFileSync("python3", ["tests/differential.py", "--json"]),
+);
+for (const [src, output, code] of differential) {
+  const answer = run(src);
+  if (code) assert.ok(answer.error?.includes(code), [src, answer.error, code]);
+  else assert.equal(answer.error, undefined, src);
+  assert.equal(answer.output, output, src);
+}
+console.log("240 constant/runtime pairs and 9 faults passed in WebAssembly");
