@@ -46,6 +46,12 @@ with (
         expect(output).to_contain_text(want)
 
     expect(output).to_have_text("حسن — 18", timeout=20000)
+    expect(page.locator("html")).to_have_attribute("lang", "ps")
+    expect(page.locator("#run")).to_have_text("وچلوه")
+    expect(page.locator("#goal")).to_contain_text("حسن")
+    page.click("#language")
+    expect(page.locator("#goal")).to_contain_text("Hassan")
+    expect(page.locator("html")).to_have_attribute("lang", "en")
     for name, value in [
         ("salam", "سلام دنيا"),
         ("marks", "3\n2\n39"),

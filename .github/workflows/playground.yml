@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['tests/editor-input.jaba', 'crates/**', 'examples/**', 'playground/**', 'scripts/playground.sh', 'tests/playground.py', 'tests/native.py', 'tests/practice.mjs', 'tests/wasm-run.mjs', 'tests/matrix.*', 'tests/containers.py', 'tests/standard.py', 'scripts/catalog_matrix.py', '.github/workflows/playground.yml']
+    paths: ['tests/editor-input.jaba', 'crates/**', 'examples/**', 'playground/**', 'scripts/playground.sh', 'tests/playground.py', 'tests/practice_access.py', 'tests/native_privacy.py', 'tests/course_browser.py', 'course/**', 'scripts/course.py', 'tests/native.py', 'tests/practice.mjs', 'tests/wasm-run.mjs', 'tests/matrix.*', 'tests/containers.py', 'tests/standard.py', 'scripts/catalog_matrix.py', '.github/workflows/playground.yml']
 permissions:
   contents: read
 jobs:
@@ -31,6 +31,11 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/browser"
           "$RUNNER_TEMP/browser/bin/pip" install playwright==1.56.0
           CHROMIUM="$(which google-chrome)" "$RUNNER_TEMP/browser/bin/python" tests/playground.py dist/lesson.jaba
+          export CHROMIUM="$(which google-chrome)"
+          "$RUNNER_TEMP/browser/bin/python" tests/native_privacy.py
+          "$RUNNER_TEMP/browser/bin/python" tests/course_browser.py dist/s7.zip
+          "$RUNNER_TEMP/browser/bin/python" -m playwright install --with-deps firefox webkit
+          PRACTICE_ENGINES=chromium,firefox,webkit "$RUNNER_TEMP/browser/bin/python" tests/practice_access.py
           test "$(target/release/jaba wachalawa dist/lesson.jaba)" = "سلام پښتو"
           python3 -m zipfile -e dist/lesson.zip "$RUNNER_TEMP"
           cd "$RUNNER_TEMP/practice"

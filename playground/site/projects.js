@@ -1,3 +1,4 @@
+import { translate } from "../language.js";
 import { readBundle, validate } from "./archive.js";
 
 const prefix = "jaba.project.v1.";
@@ -53,7 +54,7 @@ export function projects(snapshot, open, current, show) {
     pending = null;
     preview.textContent = "";
     message.textContent = "";
-    submit.textContent = "Save a copy";
+    submit.textContent = translate("Save a copy");
     submit.disabled = false;
     $("cancelImport").hidden = true;
     $("bundle").value = "";
@@ -76,12 +77,12 @@ export function projects(snapshot, open, current, show) {
         item.onclick = () => {
           const fresh = loadProject(row.key);
           if (fresh) select(fresh);
-          else message.textContent = "Project unavailable.";
+          else message.textContent = translate("Project unavailable.");
         };
         list.append(item);
       }
     } catch {
-      message.textContent = "Storage unavailable. Download your work instead.";
+      message.textContent = translate("Storage unavailable. Download your work instead.");
     }
     dialog.showModal();
   };
@@ -100,13 +101,13 @@ export function projects(snapshot, open, current, show) {
       if (token !== generation) return;
       pending = draft;
       preview.textContent = Object.keys(draft.files).sort().join("\n");
-      message.textContent = "Review the files. Import creates a separate local copy.";
+      message.textContent = translate("Review the files. Import creates a separate local copy.");
       name.value = file.name.replace(/\.zip$/i, "").slice(0, 60);
-      submit.textContent = "Import as new project";
+      submit.textContent = translate("Import as new project");
       submit.disabled = false;
     } catch {
       if (token === generation)
-        message.textContent = "Cannot import this ZIP. Use an unmodified playground export.";
+        message.textContent = translate("Cannot import this ZIP. Use an unmodified playground export.");
     }
   };
   $("projectForm").onsubmit = (e) => {
@@ -114,13 +115,13 @@ export function projects(snapshot, open, current, show) {
     if (submit.disabled) return;
     const title = name.value.normalize().trim();
     if (!title || title.length > 80) {
-      message.textContent = "Enter a project name up to 80 characters.";
+      message.textContent = translate("Enter a project name up to 80 characters.");
       return;
     }
     try {
       select(create(title, pending || snapshot()));
     } catch {
-      message.textContent = "Could not save. Check size and browser storage.";
+      message.textContent = translate("Could not save. Check size and browser storage.");
     }
   };
   window.addEventListener("storage", (event) => {

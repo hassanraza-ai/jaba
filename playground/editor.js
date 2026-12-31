@@ -283,6 +283,10 @@ export function createEditor(words, onEdit, onMove, execute, find) {
     },
     snapshot: () => editor.state,
     focus: () => editor.focus(),
+    complete() {
+      editor.focus();
+      startCompletion(editor);
+    },
     fix(from, to, text) {
       editor.dispatch({ changes: { from, to, insert: text }, userEvent: "input.complete" });
       editor.focus();

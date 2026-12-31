@@ -1,4 +1,5 @@
 import "../icons.js";
+import { language, translate, exercise } from "../language.js";
 import { manifest, valid, validate } from "./archive.js";
 import { loadProject, persist, projects } from "./projects.js";
 import { createEditor } from "../editor.js";
@@ -43,7 +44,7 @@ function put(k, v) {
   }
 }
 function show(message) {
-  $("toast").textContent = message;
+  $("toast").textContent = translate(message);
   $("toast").hidden = false;
   clearTimeout(notice);
   notice = setTimeout(() => ($("toast").hidden = true), 3400);
@@ -54,8 +55,36 @@ function button(text, action) {
   b.onclick = action;
   return b;
 }
+function label(id, s) {
+  $(id).dataset.original = s;
+  $(id).textContent = translate(s);
+}
+function instructions() {
+  const [title, goal, hint] = exercise(id, lessons[id]);
+  $("topic").textContent = project?.title || title;
+  $("goal").textContent = goal;
+  $("help").textContent = hint;
+  label("next", id === "blank" ? "First lesson →" : "Next lesson →");
+}
+function switchLanguage(mode) {
+  language(mode);
+  $("language").lang = mode === "en" ? "ps" : "en";
+  for (const k of ["state", "saved"]) label(k, $(k).dataset.original || "");
+  for (const [i, key] of keys.entries()) {
+    lesson.options[i].textContent = String(i + 1).padStart(2, "0") + " · " + exercise(key, lessons[key])[0];
+  }
+  if (id) {
+    instructions();
+    move(editor.snapshot());
+  }
+}
+$("language").onclick = () => {
+  const mode = document.documentElement.lang === "ps" ? "en" : "ps";
+  put("language", mode);
+  switchLanguage(mode);
+};
 function status(s, kind = "idle") {
-  $("state").textContent = s;
+  label("state", s);
   $("state").dataset.kind = kind;
 }
 function tab(name) {
@@ -79,23 +108,23 @@ function snapshot() {
 function save() {
   if (project) {
     const row = project;
-    $("saved").textContent = "Saving…";
+    label("saved", "Saving…");
     persist(row, snapshot()).then((recovered) => {
       if (row !== project) return;
-      $("saved").textContent = "Saved locally";
+      label("saved", "Saved locally");
       if (recovered) {
         window.history.replaceState(null, "", "#" + row.key);
         $("topic").textContent = row.title;
         show("Another tab saved first. Your edits are in a recovered copy.");
       }
     }).catch(() => {
-      if (row === project) $("saved").textContent = "Unsaved";
+      if (row === project) label("saved", "Unsaved");
       show("Not saved. Check the size limit or download your project.");
     });
     return;
   }
   const ok = put(id, JSON.stringify({ files, stdin: stdin.value }));
-  $("saved").textContent = ok ? "Saved locally" : "Unsaved";
+  label("saved", ok ? "Saved locally" : "Unsaved");
   if (!ok) show("Storage unavailable. Download your work before leaving.");
 }
 function stop() {
@@ -139,7 +168,7 @@ function changeFile(name) {
     .querySelector("[aria-pressed=true]")
     .scrollIntoView({ block: "nearest", inline: "nearest" });
   $("remove").hidden = file === main;
-  $("format").disabled = !file.endsWith(".jaba");
+  $("complete").disabled = $("format").disabled = !file.endsWith(".jaba");
   editor.show(files[file], file.endsWith(".jaba"), history.get(file));
   editor.mark(1, 1, null, false);
 }
@@ -154,7 +183,7 @@ function choose(name, reset = false, row = null) {
   file = null;
   history.clear();
   breakpoints.clear();
-  const [title, topic, goal, hint, target, input = "", extras = {}] =
+  const [, , , , , input = "", extras = {}] =
     lessons[id];
   let draft;
   try {
@@ -169,15 +198,12 @@ function choose(name, reset = false, row = null) {
   files = draft?.files || { [main]: examples[id], ...extras };
   if (!draft && id === "school") files["حساب.jaba"] = examples.module;
   stdin.value = draft?.stdin ?? input;
-  $("saved").textContent = draft ? "Saved locally" : "";
-  $("goal").textContent = goal;
-  $("help").textContent = hint;
+  label("saved", draft ? "Saved locally" : "");
+  instructions();
   $("hint").setAttribute("aria-expanded", "false");
   $("help").hidden = true;
-  $("topic").textContent = row?.title || topic;
   $("number").textContent =
     String(keys.indexOf(id) + 1).padStart(2, "0") + " / " + keys.length;
-  $("next").textContent = id === "blank" ? "First lesson →" : "Next lesson →";
   changeFile(main);
   tab("outTab");
   if (!draft && id !== "blank") execute();
@@ -187,9 +213,9 @@ function move(s) {
   const pos = s.selection.main.head,
     line = s.doc.lineAt(pos);
   $("position").textContent =
-    "Ln " +
+    (document.documentElement.lang === "ps" ? "کرښه " : "Ln ") +
     line.number +
-    "   Col " +
+    (document.documentElement.lang === "ps" ? "   توری " : "   Col ") +
     ([...line.text.slice(0, pos - line.from)].length + 1);
 }
 function download(name, text) {
@@ -337,7 +363,7 @@ $("hint").onclick = () => {
   $("hint").setAttribute("aria-expanded", !$("help").hidden);
 };
 $("reset").onclick = () => {
-  if (confirm("Reset this lesson and discard its local edits?"))
+  if (confirm(translate("Reset this lesson and discard its local edits?")))
     choose(id, true);
 };
 $("download").onclick = () => download(file, files[file]);
@@ -478,7 +504,7 @@ $("commandForm").onsubmit = (event) => {
     : "Unavailable in practice. Use Native tools for host commands.";
 };
 function dictionary() {
-  const q = $("query").value.trim().toLowerCase();
+  const q = $("query").value.trim().toLowerCase().replace(/[ -]/g, "_");
   $("choices").replaceChildren(
     ...words
       .filter(([k, v]) => k.includes(q) || v.includes(q))
@@ -493,7 +519,26 @@ function dictionary() {
         return b;
       }),
   );
+  const count = $("choices").childElementCount;
+  $("matches").textContent = count + (document.documentElement.lang === "ps" ? " ټکي" : " matches");
 }
+$("complete").onclick = () => editor.complete();
+$("order").onclick = () => {
+  const s = editor.snapshot();
+  const line = s.doc.lineAt(s.selection.main.head).text;
+  const items = document.createDocumentFragment();
+  // Read in source order. Expose bidi controls instead of interpreting them.
+  for (const [word] of line.matchAll(/#[^\n]*|"(?:[^"\\\n]|\\.)*"?|'(?:[^'\\\n]|\\.)*'?|[\p{L}\p{M}_\p{N}]+|==|!=|<=|>=|->|\S/gu)) {
+    const li = document.createElement("li");
+    const token = document.createElement("bdi");
+    token.textContent = word.replace(/\p{Bidi_Control}/gu,
+      ch => "[U+" + ch.codePointAt(0).toString(16).toUpperCase().padStart(4, "0") + "]");
+    li.append(token);
+    items.append(li);
+  }
+  $("tokens").replaceChildren(items);
+  $("orderView").showModal();
+};
 $("query").oninput = dictionary;
 $("words").onclick = () => {
   $("query").value = "";
@@ -514,6 +559,7 @@ async function load(url) {
   return r;
 }
 async function init() {
+  $("language").disabled = true;
   for (const b of document.querySelectorAll("main button,#zip"))
     b.disabled = true;
   try {
@@ -553,7 +599,8 @@ async function init() {
     );
     for (const b of document.querySelectorAll("main button,#zip"))
       b.disabled = false;
-    lesson.disabled = false;
+    switchLanguage(get("language") || "ps");
+    $("language").disabled = lesson.disabled = false;
     const initial = location.hash.slice(1);
     projects(snapshot, (row) => choose("blank", false, row), () => project, show);
     const row = loadProject(initial);

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="ps">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -29,6 +29,7 @@
         </div>
         <em></em><span class="crumb">Playground</span>
         <nav>
+          <button id="language" lang="en">English</button>
           <a
             id="guide"
             href="../"
@@ -66,7 +67,7 @@
           <button data-icon="step" id="step" title="Step through the program">
             Step
           </button>
-          <button data-icon="play" id="run" class="primary" disabled>
+          <button data-icon="play" id="run" aria-keyshortcuts="Control+Enter" class="primary" disabled>
             Run <b lang="ps">وچلوه</b>
           </button>
           <button data-icon="stop" id="stop" hidden>Stop</button>
@@ -115,8 +116,9 @@
           </div>
           <div id="code" dir="ltr"></div>
           <div class="status">
-            <span id="position"></span><span id="saved"></span
+            <span id="position"></span><span id="saved" role="status" aria-atomic="true"></span
             ><button id="remove" hidden>Remove file</button
+            ><button id="complete" aria-keyshortcuts="Control+Space">Suggest</button
             ><button data-icon="keyboard" id="words">Roman Pashto</button>
           </div>
         </section>
@@ -134,7 +136,7 @@
                 data-icon="trash"
               ></button>
             </div>
-            <div id="result">
+            <div id="result" dir="ltr">
               <pre id="output" aria-live="polite"></pre>
               <div id="frames" aria-label="Call stack"></div>
               <div id="variables"></div>
@@ -152,7 +154,7 @@
             </div>
             <div id="generated" hidden></div>
             <div class="status">
-              <span id="state" role="status">Loading Jaba…</span
+              <span id="state" role="status" aria-atomic="true">Loading Jaba…</span
               ><span id="duration"></span>
             </div>
           </section>
@@ -161,18 +163,19 @@
               <strong data-icon="target">Practice</strong
               ><span id="number"></span>
             </div>
-            <h2 id="topic" lang="ps" dir="rtl"></h2>
-            <p id="goal"></p>
+            <h2 id="topic" dir="auto"></h2>
+            <p id="goal" dir="auto"></p>
             <div class="row">
               <button id="hint" data-icon="bulb">Hint</button
               ><button id="next">Next lesson →</button>
             </div>
-            <p id="help" hidden></p>
+            <p id="help" dir="auto" hidden></p>
           </section>
         </aside>
       </div>
       <footer>
         <span>Jaba 0.6.0 · WebAssembly</span
+        ><button id="order">Token order</button
         ><button id="debug">Debug · Terminal</button
         ><button id="projects">Projects · پروژې</button
         ><button id="limits">Browser limits</button
@@ -188,14 +191,20 @@
         >
       </footer>
     </main>
-    <dialog id="dictionary">
+    <dialog id="orderView" aria-labelledby="orderTitle">
       <form method="dialog"><button aria-label="Close">×</button></form>
-      <h2>Roman Pashto · پښتو</h2>
+      <h2 id="orderTitle">Current line in source order</h2>
+      <p id="orderHelp">Numbers show the order of the parts as typed. This view leaves the file unchanged.</p>
+      <ol id="tokens" dir="ltr"></ol>
+    </dialog>
+    <dialog id="dictionary" aria-labelledby="dictTitle">
+      <form method="dialog"><button aria-label="Close">×</button></form>
+      <h2 id="dictTitle">Roman Pashto · پښتو</h2>
       <p>
         Type <code>walika</code> in the editor and press Tab for <b>وليکه</b>.
         Choose with the arrow keys or tap a word below. Escape closes
         suggestions. With suggestions closed, press Escape then Tab to leave the
-        editor.
+        editor. Ctrl+Space shows suggestions. Ctrl+Enter runs the program.
       </p>
       <input
         id="query"
@@ -203,6 +212,7 @@
         aria-label="Search words"
         placeholder="Search Roman or Pashto words"
       />
+      <div id="matches" role="status"></div>
       <div id="choices"></div>
     </dialog>
     <dialog id="details">
