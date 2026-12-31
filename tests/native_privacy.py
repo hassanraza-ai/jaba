@@ -68,7 +68,7 @@ with (
     context.route_web_socket("**/*", reject_socket)
     page = context.new_page()
     page.set_default_timeout(10000)
-    page.on("pageerror", lambda exc: failures.append(str(exc)))
+    page.on("pageerror", lambda exc: failures.append(exc.stack or str(exc)))
     page.goto(origin + "/#blank")
     code = page.locator("#code .cm-content")
     source = f'وليکه("سلام {marker}")'

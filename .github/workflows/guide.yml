@@ -4,7 +4,7 @@ on:
   pull_request:
   push:
     branches: [main]
-    paths: ['docs/**', 'guide-theme/**', 'docs-requirements.txt', 'mkdocs.yml', 'scripts/guide.py', 'tests/guide_browser.py', '.github/workflows/guide.yml']
+    paths: ['docs/**', 'guide-theme/**', 'docs-requirements.txt', 'mkdocs.yml', 'scripts/guide.py', 'tests/guide_browser.py', 'tests/first_session.py', '.github/workflows/guide.yml']
 permissions:
   contents: read
 jobs:
@@ -21,4 +21,5 @@ jobs:
           . "$RUNNER_TEMP/guide/bin/activate"
           pip install -r docs-requirements.txt playwright==1.56.0
           mkdocs build --strict
+          python tests/first_session.py --guide dist/site
           CHROMIUM="$(which google-chrome)" python tests/guide_browser.py dist/site

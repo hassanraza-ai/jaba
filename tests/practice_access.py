@@ -70,8 +70,13 @@ def exercise(browser, origin, profile, options):
     activate("#complete")
     suggestion = page.locator(".cm-tooltip-autocomplete li").first
     expect(suggestion).to_contain_text("walika")
-    assert suggestion.bounding_box()["height"] >= 44
-    page.wait_for_timeout(200)
+    # CodeMirror initially attaches a hidden list and measures on the next paint.
+    # WebKit can find the label before it has a layout box.
+    expect(suggestion).to_be_visible()
+    page.wait_for_timeout(200)  # CodeMirror's completion acceptance delay
+    expect(suggestion).to_be_visible()
+    box = suggestion.bounding_box()
+    assert box and box["height"] >= 44, (profile, box)
     if touch:
         suggestion.tap()
     else:

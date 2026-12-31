@@ -239,6 +239,14 @@ export function createEditor(words, onEdit, onMove, execute, find) {
         EditorState.tabSize.of(4),
         indentUnit.of("    "),
         Prec.highest(keymap.of(source ? keys : [keys[0]])),
+        // A queued completion callback may run just after opening a data tab.
+        // Keep the same state field there, with no sources or typing trigger.
+        autocompletion({
+          override: source ? [options] : [],
+          activateOnTyping: source,
+          activateOnTypingDelay: 80,
+          icons: false,
+        }),
         source
           ? [
               EditorState.transactionExtender.of((tr) =>
@@ -250,11 +258,6 @@ export function createEditor(words, onEdit, onMove, execute, find) {
               syntax,
               bracketMatching(),
               closeBrackets(),
-              autocompletion({
-                override: [options],
-                activateOnTypingDelay: 80,
-                icons: false,
-              }),
             ]
           : [],
         keymap.of([
@@ -285,6 +288,7 @@ export function createEditor(words, onEdit, onMove, execute, find) {
     focus: () => editor.focus(),
     complete() {
       editor.focus();
+      editor.dispatch({ scrollIntoView: true });
       startCompletion(editor);
     },
     fix(from, to, text) {

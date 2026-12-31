@@ -23,10 +23,10 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
-| [S1.0.4](v1.0.md) · installed guide links, register replay, tests/first_session.py, host and guide checks | Active | jaba-kit · 2026-12-31 18:35 | Base 8f816e0. Read installed kits, no changes to packaging or S1.0.6 inputs at 1bb25f6. | Verify fresh Ubuntu, Windows, macOS and offline browser jobs. |
+| [S1.0.4](v1.0.md) · installed guide links, register replay, tests/first_session.py, host and guide checks | Active | jaba-kit · 2026-12-31 18:35 | Added guide reference validation and a 54-line register replay with rollback. Python and YAML syntax passed. | Verify fresh Ubuntu, Windows, macOS and offline browser jobs. |
 | [S1.0.3](v1.0.md) · private Linux review on packaged binary, reliability and benchmark CI, plan/reliability-review.md | Active | jaba-kit · 2026-12-31 18:30 | Shell and workflow syntax passed. Added scripts/reliability.sh and read-only packaged checks. | Inspect Ubuntu build, release-mode results and external review gaps. |
-| [W11.5](v0.11.md) · practice offline cache, controls, build manifest, tests and browser CI | Active | jaba-kit · 2026-12-31 18:25 | In-memory build repeatability passed. Opt-in cache includes workbook assets. | Check interrupted update and rollback in Chromium. |
-| [W11.4](v0.11.md) · practice language switch, keyboard and touch, navigation, browser access tests | Active | jaba-kit · 2026-12-31 18:25 | JS and Python syntax passed. English switch, Pashto prompts and token order added. | Test keyboard and touch across engines in browser CI. |
+| [W11.5](v0.11.md) · practice offline cache, controls, build manifest, tests and browser CI | Active | jaba-kit · 2026-12-31 18:25 | 737cd8a passed 15 lessons then hit a CodeMirror field error in privacy before cache tests. Kept completion state on data tabs, added regression and error stacks. | Rerun privacy, interrupted upgrade, clear and export. |
+| [W11.4](v0.11.md) · practice language switch, keyboard and touch, navigation, browser access tests | Active | jaba-kit · 2026-12-31 18:25 | b912f48 passed Chromium, Pixel profile, Firefox and desktop WebKit. The iPhone profile had no layout box before the suggestion became visible. | Rerun after waiting for layout and scrolling to the cursor. |
 
 ## How to execute and record work
 

@@ -23,6 +23,7 @@ jobs:
           npm ci --prefix playground --ignore-scripts
           scripts/playground.sh
           node tests/practice.mjs
+          node tests/wasm-memory.mjs
           cargo build --workspace --release --locked
       - name: Compare catalog calls and diagnostic spans
         run: node tests/matrix.mjs
@@ -35,10 +36,13 @@ jobs:
           "$RUNNER_TEMP/browser/bin/python" tests/native_privacy.py
           "$RUNNER_TEMP/browser/bin/python" tests/course_browser.py dist/s7.zip
           "$RUNNER_TEMP/browser/bin/python" tests/practice_offline.py
-          "$RUNNER_TEMP/browser/bin/python" -m playwright install --with-deps firefox webkit
-          PRACTICE_ENGINES=chromium,firefox,webkit "$RUNNER_TEMP/browser/bin/python" tests/practice_access.py
           test "$(target/release/jaba wachalawa dist/lesson.jaba)" = "سلام پښتو"
           python3 -m zipfile -e dist/lesson.zip "$RUNNER_TEMP"
           cd "$RUNNER_TEMP/practice"
           "$GITHUB_WORKSPACE/target/release/jaba" wagora
           test "$("$GITHUB_WORKSPACE/target/release/jaba" wachalawa < stdin.txt)" = "$(printf '18\n20')"
+      - name: Check browser access on three engines and two touch profiles
+        run: |
+          export CHROMIUM="$(which google-chrome)"
+          "$RUNNER_TEMP/browser/bin/python" -m playwright install --with-deps firefox webkit
+          PRACTICE_ENGINES=chromium,firefox,webkit "$RUNNER_TEMP/browser/bin/python" tests/practice_access.py

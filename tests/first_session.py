@@ -1,4 +1,6 @@
 """Time an automated first session using an installed compiler and runtime."""
+from html.parser import HTMLParser
+from urllib.parse import unquote, urlsplit
 import os
 from pathlib import Path
 import shutil
@@ -6,6 +8,39 @@ import subprocess
 import sys
 import tempfile
 import time
+
+
+class GuidePage(HTMLParser):
+    def __init__(self, path):
+        super().__init__()
+        self.targets, self.refs = set(), []
+        self.feed(path.read_text(encoding="utf-8"))
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        for name, value in attrs:
+            if name == "id" or (tag == "a" and name == "name"):
+                self.targets.add(value)
+            elif name in ("href", "src") and value is not None:
+                self.refs.append(value)
+
+
+def check_guide(site):
+    site = site.resolve(strict=True)
+    pages = {path: GuidePage(path) for path in site.rglob("*.html")}
+    assert site / "index.html" in pages and len(pages) >= 7, site
+    links = fragments = 0
+    for page, info in pages.items():
+        for url in info.refs:
+            parts = urlsplit(url)
+            assert not parts.scheme and not parts.netloc, (page, url)
+            dest = (page.parent / unquote(parts.path)).resolve() if parts.path else page
+            assert dest.is_relative_to(site) and dest.is_file(), (page, url)
+            links += 1
+            if parts.fragment:
+                assert dest in pages and unquote(parts.fragment) in pages[dest].targets, (page, url)
+                fragments += 1
+    print("Offline guide", len(pages), "pages,", links, "references,", fragments, "fragments", flush=True)
 
 
 def exercise(kit, label):
@@ -59,6 +94,21 @@ def exercise(kit, label):
         print(f"Scripted first session {label}: greeting and repair {greeting:.2f}s, "
               f"including school build, test and debug {time.monotonic()-start:.2f}s", flush=True)
 
+        check_guide(kit / "guide")
+        roster = root / "نوملړ"
+        shutil.copytree(kit / "examples/roster", roster)
+        run("taza_ka", "--offline", cwd=roster)
+        run("wagora", *flags, cwd=roster)
+        commands = (roster / "commands.txt").read_text(encoding="utf-8")
+        wanted = (roster / "session.txt").read_text(encoding="utf-8")
+        replay = run("wachalawa", *flags, data=commands, cwd=roster)
+        assert replay.stdout == wanted, (label, replay)
+        print(label, len(commands.splitlines()), "register input lines,",
+              len(wanted.splitlines()), "output lines including rollback passed", flush=True)
+
 
 if __name__ == "__main__":
-    exercise(Path(sys.argv[1]).resolve(strict=True), sys.argv[2])
+    if sys.argv[1] == "--guide":
+        check_guide(Path(sys.argv[2]))
+    else:
+        exercise(Path(sys.argv[1]).resolve(strict=True), sys.argv[2])
