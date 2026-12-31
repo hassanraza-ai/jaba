@@ -40,8 +40,7 @@ pub fn call(name: &str, args: &[Data]) -> Result<Data, u32> {
                     standard::jb_systems(a, b, c, d, e)
                 }
                 Some(AssertNum | AssertText | AssertRows | AssertError) => {
-                    // SAFETY: the site is a static NUL-terminated string.
-                    unsafe { quality::jb_quality(c"practice".as_ptr(), a, b, c, d, e) }
+                    quality::dispatch_at("practice", a, [b, c, d, e])
                 }
                 _ => fault(1502),
             }

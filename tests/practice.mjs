@@ -1,3 +1,4 @@
+import "./wasm-memory.mjs";
 // Execute the same fixtures as tests/native.py in fresh browser instances.
 import { lessons } from "../playground/lessons.js";
 import fs from "node:fs";

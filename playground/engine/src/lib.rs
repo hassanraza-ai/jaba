@@ -502,13 +502,22 @@ fn evaluate(request: Json) -> Json {
 }
 
 const CAP: usize = 512 * 1024;
+thread_local! {
+    static OUTPUT: std::cell::RefCell<Vec<u8>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn input_capacity() -> usize {
+    CAP
+}
 static mut INPUT: [u8; CAP] = [0; CAP];
 #[unsafe(no_mangle)]
 pub extern "C" fn input() -> *mut u8 {
     (&raw mut INPUT).cast()
 }
 /// # Safety
-/// One invocation per worker, after copying len bytes of JSON to input().
+/// Copy at most input_capacity() bytes of JSON to input() before calling.
+/// Do not access memory concurrently. Copy the reply before the next run.
+/// The site creates a fresh worker per request for isolation.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn run(len: usize) -> u64 {
     if len > CAP {
@@ -519,6 +528,11 @@ pub unsafe extern "C" fn run(len: usize) -> u64 {
     let Ok(request) = serde_json::from_slice(bytes) else {
         return 0;
     };
-    let out = evaluate(request).to_string().into_bytes().leak();
-    ((out.len() as u64) << 32) | (out.as_ptr() as u32 as u64)
+    OUTPUT.with_borrow_mut(|out| {
+        out.clear();
+        if serde_json::to_writer(&mut *out, &evaluate(request)).is_err() {
+            return 0;
+        }
+        ((out.len() as u64) << 32) | (out.as_ptr() as u32 as u64)
+    })
 }

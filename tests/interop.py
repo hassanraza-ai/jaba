@@ -94,5 +94,13 @@ if __name__ == "__main__":
                 assert len(out) == 4 and all("غلطي 10" in s and "اوسط (class_mean)" in s
                                              and "main.jaba:" in s for s in out[2:]), out
                 adapter.unlink()
+            faults = Path(__file__).resolve().with_name("foreign-faults.c")
+            run(*cc, "-shared", "-fPIC", faults, "-o", adapter)
+            out = run(*memory, "./app").splitlines()
+            assert len(out) == 4 and "د نتيجې قسم ناسم دے" in out[0], out
+            assert "ناسم قيمت 3" in out[1] and all("غلطي 10" in x for x in out[2:]), out
+            assert (root / "released").read_text() == "xxxx"
+            (root / "released").unlink()
+            adapter.unlink()
             print("C and Rust in both directions passed", flags, flush=True)
-    print("8 foreign memory checks passed")
+    print("10 foreign memory checks passed, including 8 rejected provider results")

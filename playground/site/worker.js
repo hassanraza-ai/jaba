@@ -2,6 +2,8 @@
 onmessage = ({ data: { module, bytes } }) => {
   try {
     const { exports: e } = new WebAssembly.Instance(module, {});
+    if (!(bytes instanceof Uint8Array) || bytes.length > e.input_capacity())
+      throw Error();
     new Uint8Array(e.memory.buffer, e.input(), bytes.length).set(bytes);
     const answer = e.run(bytes.length);
     if (!answer) throw Error();

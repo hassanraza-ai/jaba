@@ -5,9 +5,11 @@ use Data::{Array, Bool, Int, Text};
 use jaba_catalog::Operation::{self, *};
 use std::{
     cell::Cell,
-    ffi::{CStr, c_char},
     time::{SystemTime, UNIX_EPOCH},
 };
+
+#[cfg(not(target_arch = "wasm32"))]
+use std::ffi::{CStr, c_char};
 
 thread_local! {
     static FIXED:Cell<Option<i64>>=const{Cell::new(None)};
@@ -119,11 +121,15 @@ fn execute(site: &str, op: Operation, args: &[Data]) -> Answer {
 /// # Safety
 /// The generated site pointer must reference a terminated source location
 /// for the duration of this synchronous call.
-#[cfg_attr(not(target_arch = "wasm32"), unsafe(no_mangle))]
+#[cfg(not(target_arch = "wasm32"))]
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn jb_quality(site: *const c_char, id: V, a: V, b: V, c: V, d: V) -> V {
     // SAFETY: emitted as a NUL-terminated byte literal by the compiler.
     let site = unsafe { CStr::from_ptr(site) }.to_string_lossy();
-    dispatch(id, [a, b, c, d], |op, args| {
-        execute(&site, op, args).map_err(|e| format!("{site} — {e}"))
+    dispatch_at(&site, id, [a, b, c, d])
+}
+pub(super) fn dispatch_at(site: &str, id: V, inputs: [V; 4]) -> V {
+    dispatch(id, inputs, |op, args| {
+        execute(site, op, args).map_err(|e| format!("{site} — {e}"))
     })
 }

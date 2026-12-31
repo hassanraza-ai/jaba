@@ -57,8 +57,12 @@ pub extern "C" fn jb_read_file(path: V) -> V {
         .and_then(|_| decode(bytes));
     outcome(result)
 }
-#[cfg_attr(not(target_arch = "wasm32"), unsafe(no_mangle))]
-pub extern "C" fn jb_lines(s: V) -> V {
+export_values! {
+    jb_lines(s);
+    jb_find(items, item);
+}
+
+pub(super) fn jb_lines(s: V) -> V {
     let Some(Data::Text(s)) = read(s) else {
         return fault(9);
     };
@@ -69,8 +73,7 @@ pub extern "C" fn jb_lines(s: V) -> V {
             .into(),
     ))
 }
-#[cfg_attr(not(target_arch = "wasm32"), unsafe(no_mangle))]
-pub extern "C" fn jb_find(items: V, item: V) -> V {
+pub(super) fn jb_find(items: V, item: V) -> V {
     let (Some(Data::Array(values)), Some(x)) = (read(items), read(item)) else {
         return fault(9);
     };

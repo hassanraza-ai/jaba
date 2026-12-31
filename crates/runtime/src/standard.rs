@@ -330,8 +330,13 @@ fn digits_date(s: &str) -> Result<String, String> {
 }
 macro_rules! group {
     ($name:ident, $run:path) => {
-        #[cfg_attr(not(target_arch = "wasm32"), unsafe(no_mangle))]
+        #[cfg(not(target_arch = "wasm32"))]
+        #[unsafe(no_mangle)]
         pub extern "C" fn $name(id: V, a: V, b: V, c: V, d: V) -> V {
+            dispatch(id, [a, b, c, d], $run)
+        }
+        #[cfg(target_arch = "wasm32")]
+        pub(super) fn $name(id: V, a: V, b: V, c: V, d: V) -> V {
             dispatch(id, [a, b, c, d], $run)
         }
     };

@@ -1,5 +1,22 @@
 //! Each worker owns its heap slots. No Rust pointer is exposed as a Jaba
 //! integer. A frame releases its opaque slots on every exit edge.
+// Practice invokes the shared implementations directly in Rust. Only
+// native C callers pass two-word V structures across an ABI boundary.
+macro_rules! export_values {
+    ($($name:ident($($arg:ident),+);)+) => {
+        #[cfg(not(target_arch = "wasm32"))]
+        mod native_exports {
+            use super::V;
+            $(
+                #[unsafe(no_mangle)]
+                pub extern "C" fn $name($($arg: V),+) -> V {
+                    super::$name($($arg),+)
+                }
+            )+
+        }
+    };
+}
+
 #[cfg(not(target_arch = "wasm32"))]
 mod algorithms;
 mod binary;
@@ -125,8 +142,19 @@ fn put(value: Data) -> V {
         }),
     }
 }
-#[cfg_attr(not(target_arch = "wasm32"), unsafe(no_mangle))]
-pub extern "C" fn jb_drop(v: V) {
+#[cfg(not(target_arch = "wasm32"))]
+mod native_exports {
+    use super::V;
+    #[unsafe(no_mangle)]
+    pub extern "C" fn jb_drop(v: V) {
+        super::jb_drop(v)
+    }
+    #[unsafe(no_mangle)]
+    pub extern "C" fn jb_copy(v: V) -> V {
+        super::jb_copy(v)
+    }
+}
+pub fn jb_drop(v: V) {
     if matches!(v.tag, 4 | 5 | 7) {
         HEAP.with_borrow_mut(|h| {
             let id = v.n as usize;
@@ -136,22 +164,23 @@ pub extern "C" fn jb_drop(v: V) {
         })
     }
 }
-#[cfg_attr(not(target_arch = "wasm32"), unsafe(no_mangle))]
-pub extern "C" fn jb_copy(v: V) -> V {
+pub fn jb_copy(v: V) -> V {
     if v.tag < 4 {
         v
     } else {
         read(v).map_or(fault(9), put)
     }
 }
-#[cfg_attr(not(target_arch = "wasm32"), unsafe(no_mangle))]
+#[cfg(not(target_arch = "wasm32"))]
+#[unsafe(no_mangle)]
 pub extern "C" fn jb_live() -> usize {
     HEAP.with_borrow(|h| h.values.len() - h.free.len())
 }
 /// # Safety
 /// The generated caller passes a non-null address of a live byte array
 /// containing at least len initialized bytes for the duration of this call.
-#[cfg_attr(not(target_arch = "wasm32"), unsafe(no_mangle))]
+#[cfg(not(target_arch = "wasm32"))]
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn jb_text(bytes: *const u8, len: usize) -> V {
     // SAFETY: generated literal storage outlives the copy.
     let data = unsafe { std::slice::from_raw_parts(bytes, len) };
@@ -160,7 +189,8 @@ pub unsafe extern "C" fn jb_text(bytes: *const u8, len: usize) -> V {
 /// # Safety
 /// The caller owns a contiguous initialized V array for the whole call.
 /// Empty lists use a one-element sentinel with a logical length of zero.
-#[cfg_attr(not(target_arch = "wasm32"), unsafe(no_mangle))]
+#[cfg(not(target_arch = "wasm32"))]
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn jb_list(items: *const V, len: usize, format: i32) -> V {
     // SAFETY: the generated C array provides exactly these slots.
     let slice = unsafe { std::slice::from_raw_parts(items, len) };
@@ -184,7 +214,8 @@ pub unsafe extern "C" fn jb_list(items: *const V, len: usize, format: i32) -> V 
         put(Data::Array(data.into()))
     }
 }
-#[cfg_attr(not(target_arch = "wasm32"), unsafe(no_mangle))]
+#[cfg(not(target_arch = "wasm32"))]
+#[unsafe(no_mangle)]
 pub extern "C" fn jb_index(v: V, i: V) -> V {
     if let Some(Data::Array(a)) = read(v) {
         a.get(i.n as usize).cloned().map_or(fault(4), put)
@@ -192,11 +223,13 @@ pub extern "C" fn jb_index(v: V, i: V) -> V {
         fault(9)
     }
 }
-#[cfg_attr(not(target_arch = "wasm32"), unsafe(no_mangle))]
+#[cfg(not(target_arch = "wasm32"))]
+#[unsafe(no_mangle)]
 pub extern "C" fn jb_equal(a: V, b: V) -> i32 {
     (read(a) == read(b)) as i32
 }
-#[cfg_attr(not(target_arch = "wasm32"), unsafe(no_mangle))]
+#[cfg(not(target_arch = "wasm32"))]
+#[unsafe(no_mangle)]
 pub extern "C" fn jb_len(v: V) -> V {
     match read(v) {
         Some(Data::Text(s)) => put(Data::Int(s.graphemes(true).count() as i64)),
@@ -204,7 +237,8 @@ pub extern "C" fn jb_len(v: V) -> V {
         _ => fault(9),
     }
 }
-#[cfg_attr(not(target_arch = "wasm32"), unsafe(no_mangle))]
+#[cfg(not(target_arch = "wasm32"))]
+#[unsafe(no_mangle)]
 pub extern "C" fn jb_sum(v: V) -> V {
     let Some(Data::Array(a)) = read(v) else {
         return fault(9);
@@ -231,7 +265,8 @@ pub extern "C" fn jb_sum(v: V) -> V {
         Data::Int(n)
     })
 }
-#[cfg_attr(not(target_arch = "wasm32"), unsafe(no_mangle))]
+#[cfg(not(target_arch = "wasm32"))]
+#[unsafe(no_mangle)]
 pub extern "C" fn jb_count(v: V, w: V) -> V {
     match (read(v), read(w)) {
         (Some(Data::Array(a)), Some(x)) => {
@@ -240,7 +275,8 @@ pub extern "C" fn jb_count(v: V, w: V) -> V {
         _ => fault(9),
     }
 }
-#[cfg_attr(not(target_arch = "wasm32"), unsafe(no_mangle))]
+#[cfg(not(target_arch = "wasm32"))]
+#[unsafe(no_mangle)]
 pub extern "C" fn jb_print(v: V) -> V {
     if let Some(x) = read(v) {
         let mut out = std::io::stdout().lock();
@@ -257,7 +293,8 @@ pub extern "C" fn jb_print(v: V) -> V {
 /// # Safety
 /// Generated callers provide a live, initialized scratch area with at
 /// least len values. No pointer to that area survives this call.
-#[cfg_attr(not(target_arch = "wasm32"), unsafe(no_mangle))]
+#[cfg(not(target_arch = "wasm32"))]
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn jb_record(items: *const V, len: usize, variant: i64) -> V {
     // SAFETY: the compiler reserves enough slots for the largest constructor.
     let values = unsafe { std::slice::from_raw_parts(items, len) };
@@ -273,7 +310,8 @@ pub unsafe extern "C" fn jb_record(items: *const V, len: usize, variant: i64) ->
     }
     put(Data::Record(variant, fields.into()))
 }
-#[cfg_attr(not(target_arch = "wasm32"), unsafe(no_mangle))]
+#[cfg(not(target_arch = "wasm32"))]
+#[unsafe(no_mangle)]
 pub extern "C" fn jb_tag(v: V) -> V {
     if let Some(Data::Record(tag, _)) = read(v) {
         put(Data::Int(tag))
@@ -281,7 +319,8 @@ pub extern "C" fn jb_tag(v: V) -> V {
         fault(9)
     }
 }
-#[cfg_attr(not(target_arch = "wasm32"), unsafe(no_mangle))]
+#[cfg(not(target_arch = "wasm32"))]
+#[unsafe(no_mangle)]
 pub extern "C" fn jb_field(v: V, index: V) -> V {
     if let Some(Data::Record(_, fields)) = read(v) {
         fields.get(index.n as usize).cloned().map_or(fault(9), put)
@@ -290,6 +329,7 @@ pub extern "C" fn jb_field(v: V, index: V) -> V {
     }
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 impl Data {
     fn duplicate(&self) -> Self {
         match self {
@@ -304,7 +344,8 @@ impl Data {
         }
     }
 }
-#[cfg_attr(not(target_arch = "wasm32"), unsafe(no_mangle))]
+#[cfg(not(target_arch = "wasm32"))]
+#[unsafe(no_mangle)]
 pub extern "C" fn jb_duplicate(v: V) -> V {
     read(v).map_or(fault(9), |x| put(x.duplicate()))
 }
