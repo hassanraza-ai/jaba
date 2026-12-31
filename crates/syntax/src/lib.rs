@@ -230,6 +230,34 @@ impl Parser {
             "حرف" => Ok("char".into()),
             "هو_نه" => Ok("bool".into()),
             "تش" => Ok("unit".into()),
+            "کار" if self.eat("(") => {
+                self.guard()?;
+                let mut args = vec![];
+                if !self.eat(")") {
+                    loop {
+                        let value = self.ty()?;
+                        if value == "unit" {
+                            return Err(err(p, 2005, "تش يوازې د کار د نتيجې دپاره دے"));
+                        }
+                        args.push(value);
+                        if self.eat(")") {
+                            break;
+                        }
+                        self.need(",")?;
+                    }
+                }
+                self.need("->")?;
+                args.push(self.ty()?);
+                self.depth -= 1;
+                let app = TypeApplication {
+                    p,
+                    name: CALLABLE.into(),
+                    args,
+                };
+                let key = app.key()?;
+                self.applications.entry(key.clone()).or_insert(app);
+                Ok(key)
+            }
             "نتيجه" | "امکان" if self.eat("[") => {
                 self.guard()?;
                 let ok = self.ty()?;

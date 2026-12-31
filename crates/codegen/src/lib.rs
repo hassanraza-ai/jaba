@@ -292,6 +292,7 @@ fn translation_unit(
                 Jump(l) => format!("goto L{l};"),
                 False(a, l) => format!("if(!{}.n)goto L{l};", r(*a)),
                 Supplied(a, l) => format!("if(args[{a}].tag>=0)goto L{l};"),
+                Trap => "out=FAIL(9);goto cleanup;".into(),
                 Return(a) => format!("out=move_out(&{});goto cleanup;", r(*a)),
             };
             writeln!(s, "{st}").unwrap()

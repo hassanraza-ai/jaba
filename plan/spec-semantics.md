@@ -91,3 +91,11 @@ Use exactly one scalar type per dictionary key or set member. Compare integers a
 Updates borrow their arguments and return a new collection. Inserting the same key replaces its value. Inserting the same set member twice leaves a single member. Removing an absent key or member preserves all entries. Lookup returns `امکان[V]`. A zero, an empty value and a missing key remain distinct. Set membership returns a Boolean. Union, intersection and difference require two sets of one type. The earlier integer-array overloads remain available.
 
 Materialize an independent, sorted array with `قاموس.کيلۍ` or `ټولګه.ارزښتونه`. A loop reads this snapshot. Reassigning a mutable collection during that loop cannot invalidate the snapshot. An immutable binding still rejects reassignment. There is no in-place iterator mutation. Lookup is logarithmic and a single update currently copies the tree. Measure large classes before adopting the lookup example as the default register implementation.
+
+## Development extension · v0.7 function values
+
+Use an ordered parameter list and one result type for a callable signature. `کار() -> تش` accepts no arguments and returns unit. Calling through a value borrows the callee and its arguments. Supply every argument in order, including those that have defaults at the original named declaration. A function declaring an owning parameter cannot be converted to a borrowing callback. An explicit expected function type can resolve otherwise ambiguous parameters and results. An unresolved signature at the point of conversion gives J2053.
+
+Store, pass and return function values using ordinary ownership rules. A local assignment transfers an owned value. Use `نقل` to retain a second owner. A function parameter borrowed from the caller cannot be returned directly. A callable cannot cross a task boundary. The compiler treats all targets taken as values of the same signature as possible destinations of an indirect call. This can conservatively reject calls under a lock if any such target might block.
+
+A generated dispatcher uses compiler-assigned tags and normal verified calls. A missing tag traps. Function values do not expose native addresses and have no foreign ABI. Direct calls retain the original calling convention. Dynamic dispatch adds one stack frame and currently scans the matching target list.

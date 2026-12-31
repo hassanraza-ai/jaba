@@ -30,6 +30,8 @@ After the four initial rows, enter one command per line. Type `مرسته` for h
 | `نوملړ` | List all pupils in enrolment order. |
 | `راپور` | Count graded, absent and ungraded pupils. Average graded marks only, rounded to two decimal places. |
 | `ترتيب` | List graded pupils by ascending mark. Ties keep enrolment order. |
+| `لوړې` | Show graded marks of 80 or more in the same order. |
+| `ټيټې` | Show marks below 80, including zero. Both filters skip absences and ungraded pupils. |
 
 Try `نمرې،۵،۱۰۱` and then `لټون،۵`. An invalid correction leaves the last valid record intact. A class without graded pupils reports `اوسط — نشته`.
 

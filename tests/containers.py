@@ -96,6 +96,14 @@ plain("لړۍ.جوړې(xs,[11,12])[3]",12)
 plain("لړۍ.نښلوه(xs,xs)[4]",1)
 plain("لړۍ.ډلې([2,2,3,1,1])[1]",2)
 branch("لړۍ.واخله(xs,100)",4,"اوږدوالے(v)")
+program.append("""twice = double
+accept = even
+combine = add
+before = by_key""")
+plain("لړۍ.واړوه(xs,twice)[3]",8)
+plain("مجموعه(لړۍ.چاڼ(xs,accept))",6)
+plain("لړۍ.راټول_کړه(xs,100,combine)",110)
+plain("لړۍ.په_ترتيب([23,11,21,10],before)[2]",23)
 plain("لړۍ.واړوه(xs,double)[3]",8)
 branch("لړۍ.لږ_واړوه([1,2,3,0],3,reciprocal)",4,"v[2]")
 plain("مجموعه(لړۍ.چاڼ(xs,even))",6)
@@ -163,7 +171,10 @@ with tempfile.TemporaryDirectory() as tmp:
     file.write_text("\n".join(program[:6])+"\nوليکه(لړۍ.واړوه(xs,even)[0])")
     failure=sp.run([cli,"wagora"],cwd=path,capture_output=True,text=True)
     assert failure.returncode==1 and "J2036" in failure.stderr,failure
-    file.write_text("\n".join(program[:6])+"\nوليکه(لړۍ.واړوه([0],reciprocal)[0])")
+    file.write_text("\n".join(program[:6])+"\npred = even\nوليکه(لړۍ.واړوه(xs,pred)[0])")
+    failure=sp.run([cli,"wagora"],cwd=path,capture_output=True,text=True)
+    assert failure.returncode==1 and "J2036" in failure.stderr,failure
+    file.write_text("\n".join(program[:6])+"\ninv = reciprocal\nوليکه(لړۍ.واړوه([0],inv)[0])")
     failure=sp.run([cli,"wachalawa"],cwd=path,capture_output=True,text=True)
     assert failure.returncode==3 and "J5002" in failure.stderr,failure
-print(2*len(expected),"collection results, two lookup sessions,",len(invalid)+2,"rejections or faults and four memory checks passed")
+print(2*len(expected),"collection results, two lookup sessions,",len(invalid)+3,"rejections or faults and four memory checks passed")

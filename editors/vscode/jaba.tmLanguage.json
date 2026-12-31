@@ -37,6 +37,10 @@
       "match": "\\b\\p{Nd}+(?:\\.\\p{Nd}+)?\\b"
     },
     {
+      "name": "storage.type.jaba",
+      "match": "\\bکار(?=\\s*\\()"
+    },
+    {
       "name": "constant.language.jaba",
       "match": "\\b(?:دروغ|رښتيا|سم|صحيح|غلط|ناسم)\\b"
     },

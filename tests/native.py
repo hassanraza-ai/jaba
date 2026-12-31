@@ -216,6 +216,23 @@ cases.extend([
 roster = examples/"roster"
 aggregate_start = len(cases)
 cases.extend([
+    ((examples/"callbacks.jaba").read_text(), "80\n100\n0\n79"),
+    ("""کار_وکړه greet() -> تش
+    وليکه("سلام")
+کار_وکړه name(x: ليک) -> ليک
+    نقل(x)
+کار_وکړه run[T](action: کار(T) -> T، item: T) -> T
+    action(item)
+f: کار() -> تش = greet
+f()
+items = [name, name]
+g = نقل(items[0])
+وليکه(run[ليک](g, "حسن"))
+وليکه(g("مريم"))""", "سلام\nحسن\nمريم"),
+    ("""کار_وکړه ratio(x: پوره شمېره) -> پوره شمېره
+    12 / x
+f = ratio
+وليکه(f(0))""", 2),
     ((examples/"containers.jaba").read_text(), "حسن\n38\nعلي\n15"),
     ("""جوړ_کړه Box[T]
     ښکاره item: T

@@ -70,6 +70,10 @@ def pashto(keys):
     return [lookup[k] for k in keys.split()]
 
 
+# The type introducer remains an ordinary identifier outside a signature.
+grammar["patterns"].append(
+    {"name": "storage.type.jaba", "match": r"\b" + lookup["kar"] + r"(?=\s*\()"}
+)
 for kind, words in [
     ("constant.language", pashto("sam nasam ghalat sahi rishtya darogh")),
     ("storage.type", pashto("leek shmera harf lar ho_na qism imkan natija")),

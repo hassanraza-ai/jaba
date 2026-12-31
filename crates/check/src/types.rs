@@ -45,6 +45,11 @@ impl Types {
         if let Some(name) = self.names.get(&t) {
             if let Some(args) = self.arguments.get(&t) {
                 let args = args.iter().map(|ty| self.show(*ty)).collect::<Vec<_>>();
+                if name == jaba_syntax::CALLABLE
+                    && let Some((result, params)) = args.split_last()
+                {
+                    return format!("کار({}) -> {result}", params.join("، "));
+                }
                 return format!("{name}[{}]", args.join("، "));
             }
             return name.clone();

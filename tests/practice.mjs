@@ -60,6 +60,15 @@ assert.equal(indexed.error, undefined);
 assert.equal(indexed.output, lookup("expected.txt"));
 console.log("Typed dictionary and set project passed in WebAssembly");
 
+const filtered = run(`راوړه لړۍ
+کار_وکړه high(x: پوره شمېره) -> هو_نه
+    x >= 80
+keep = high
+وليکه(مجموعه(لړۍ.چاڼ([0,79,80,100],keep)))`);
+assert.equal(filtered.error, undefined);
+assert.equal(filtered.output, "180\n");
+console.log("Function value passed to a library filter in WebAssembly");
+
 // Solve each challenge with the edit suggested by its hint.
 const examples = JSON.parse(fs.readFileSync("dist/playground/examples.json"));
 const edits = {

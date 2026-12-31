@@ -196,6 +196,19 @@ impl Expand<'_> {
             return Ok(ty.clone());
         }
         if let Some(a) = self.applications.get(s).copied() {
+            if a.name == CALLABLE {
+                let args = a
+                    .args
+                    .iter()
+                    .map(|s| self.ty(s, vars))
+                    .collect::<Res<Vec<_>>>()?;
+                let app = TypeApplication {
+                    p: a.p,
+                    name: a.name.clone(),
+                    args,
+                };
+                return self.structural(app);
+            }
             if matches!(a.name.as_str(), "قاموس" | "ټولګه") {
                 if self.depth >= 32 {
                     return Err(err(a.p, 4012, "د قسم جوړښت ډېر ژور دے"));
@@ -323,10 +336,15 @@ impl Expand<'_> {
             name: a.name.clone(),
             args,
         };
+        self.structural(app)
+    }
+
+    fn structural(&mut self, app: TypeApplication) -> Res<String> {
+        let p = app.p;
         let code = app.key()?;
         if !self.concrete.contains_key(&code) {
             // The private slots describe dependencies for layout validation.
-            // Only the standard library can create the runtime collection.
+            // Construction stays internal to the compiler or standard library.
             let d = Definition::structural(p, code[1..].to_owned(), app.args.clone());
             self.concrete.insert(code.clone(), d);
             self.instances.insert(code.clone(), app);

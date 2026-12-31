@@ -140,6 +140,26 @@ This prints `حسن` and `1`. In the terminal catalog, `K` means the key type, `
 - Both modules use `لرې_کړه` to remove an entry. Updates return a new collection and keep the original intact.
 - Use `د هر` on `قاموس.کيلۍ(کسان)` or `ټولګه.ارزښتونه(دويم)` to read a sorted snapshot. Text uses exact UTF-8 order. Numeric values use numeric order.
 
+## Development preview · Passing a function
+
+A filter can receive the rule for accepting a mark. Enter `kar` with explicit Roman conversion for `کار`. In a type, this word describes the rule's inputs and result. Here it takes one integer and returns a Boolean.
+
+```text
+کار_وکړه لوړې(نمرې: پوره شمېره) -> هو_نه
+    نمرې >= ۸۰
+
+کار_وکړه وازمويه(شرط: کار(پوره شمېره) -> هو_نه، نمرې: پوره شمېره) -> هو_نه
+    شرط(نمرې)
+
+قاعده = لوړې
+وليکه(وازمويه(قاعده، ۸۰))
+وليکه(قاعده(۷۹))
+```
+
+This prints `سم` and then `ناسم`. Writing `لوړې` selects the function. Writing `لوړې(۸۰)` runs it. You can reuse a function value, return it from a function or pass it to a library operation such as `لړۍ.چاڼ` in a project importing `لړۍ`.
+
+Calls through a value take all the arguments in order and borrow them. Assignment transfers the value. Write `بله = نقل(قاعده)` to keep both names. Use a direct call to select named arguments, omit default arguments or transfer ownership to a parameter.
+
 ## Outcomes and input in v0.2
 
 Use `نتيجه[T، E]` for successful data or an error. `نتيجه[T]` defaults to text errors. Use `امکان[T]` for values that may be missing. Supply the complete type on a declaration or return signature when constructing a failure or absence. For example, `x: امکان[ليک] = نشته`. Handle it in the same scope or pass it on.

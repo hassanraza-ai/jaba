@@ -84,7 +84,13 @@ with tempfile.TemporaryDirectory() as tmp:
 ښکاره جوړ_کړه Row[T]
     ښکاره items: لړۍ[T]
 ښکاره کار_وکړه first[T](row: Row[T]) -> T
-    نقل(row.items[0])""")
+    نقل(row.items[0])
+ښکاره کار_وکړه twice(x: پوره شمېره) -> پوره شمېره
+    x * 2
+ښکاره کار_وکړه invoke(f: کار(پوره شمېره) -> پوره شمېره) -> پوره شمېره
+    f(9)""")
+    main.write_text("راوړه حساب\nf = حساب.twice\nوليکه(حساب.invoke(f))")
+    assert run("wachalawa").stdout=="18\n"
     main.write_text("راوړه حساب\nx: حساب.Box = حساب.Box(8)\nوليکه(حساب.same[پوره شمېره](x.get()))")
     assert run("wachalawa").stdout=="8\n"
     main.write_text("راوړه حساب\n(name, box) = حساب.pair[حساب.Box](حساب.Box(9))\nوليکه(name)\nوليکه(box.get())")

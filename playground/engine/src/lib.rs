@@ -176,6 +176,7 @@ impl Machine<'_> {
                 Inst::Jump(k) => pc = labels[k],
                 Inst::False(id, k) if slots[id] == Bool(false) => pc = labels[k],
                 Inst::Supplied(i, k) if args[*i].is_some() => pc = labels[k],
+                Inst::Trap => return Err(BUG),
                 Inst::Return(id) => return slots.remove(id).ok_or(BUG),
                 _ => {}
             }

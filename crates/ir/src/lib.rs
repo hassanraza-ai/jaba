@@ -59,6 +59,8 @@ pub enum Inst {
     False(Id, usize),
     Supplied(usize, usize),
     Return(Id),
+    /// No target matched a closed set of checked function values.
+    Trap,
 }
 #[derive(Debug, Default)]
 pub struct Body {
@@ -110,7 +112,7 @@ impl Program {
             }
             for (p, i) in &b.code {
                 let ok = match i {
-                    Inst::Label(_) => true,
+                    Inst::Label(_) | Inst::Trap => true,
                     Inst::Jump(l) => labels.contains(l),
                     Inst::False(a, l) => {
                         regs.contains(a) && self.types[*a] == BOOL && labels.contains(l)

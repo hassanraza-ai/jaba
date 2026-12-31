@@ -72,6 +72,9 @@ impl Registry {
             match &d.kind {
                 Kind::Record(fields) => {
                     for f in fields {
+                        if d.name.starts_with(CALLABLE) && f.ty == "unit" {
+                            continue;
+                        }
                         check(f.p, &f.name, std::slice::from_ref(&f.ty))?
                     }
                 }
@@ -336,6 +339,9 @@ impl Lower<'_, '_> {
 impl Registry {
     pub(super) fn key(&self, p: usize, t: Ty) -> Res<String> {
         Ok(match t {
+            UNIT => "unit".into(),
+            LOCK => "lock".into(),
+            CHANNEL => "channel".into(),
             DICT => "dictionary".into(),
             INT => "int".into(),
             DECIMAL => "decimal".into(),

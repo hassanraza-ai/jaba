@@ -92,3 +92,11 @@ setType = "ټولګه" "[" scalar "]"
 ```
 
 Type parameters are also accepted in these positions and checked at specialization. Standard calls use the existing import and qualification syntax. An empty set needs an expected type. With no expected dictionary type, `قاموس.نوے()` selects the original text-to-integer dictionary.
+
+## Development extension · v0.7 function values
+
+```text
+functionType = "کار" "(" [ valueType { comma valueType } ] ")" "->" resultType
+```
+
+A local name can be called using the ordinary argument syntax. Pass all arguments positionally when calling through a value. Use a standalone function name without parentheses to obtain its value. The contextual word `کار` in a type leaves existing identifiers with that spelling valid.

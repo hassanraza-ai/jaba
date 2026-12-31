@@ -127,28 +127,43 @@ impl Lower<'_, '_> {
                 let X::Name(n) = &e.1 else {
                     return Err(invalid());
                 };
-                let k = *self.w.names.get(n).ok_or_else(invalid)?;
                 let expected = if matches!(ty, Binary | CompareFn) {
                     2
                 } else {
                     1
                 };
+                let result = if matches!(ty, Predicate | CompareFn) {
+                    BOOL
+                } else {
+                    INT
+                };
+                if self.local_name(n) {
+                    let callback = self.expr(e, false)?;
+                    let (&ret, params) = self
+                        .w
+                        .types
+                        .callable(self.w.types.domain[callback])
+                        .ok_or_else(invalid)?;
+                    if ret != result || params.len() != expected || params.iter().any(|&t| t != INT)
+                    {
+                        return Err(invalid());
+                    }
+                    if inputs.len() == 2 {
+                        inputs.push(self.lit(p, Lit::Unit));
+                    }
+                    inputs.insert(0, callback);
+                    let t = self.shape(p, spec.result)?;
+                    return Ok(self.dispatch(p, inputs, t, Some(index)));
+                }
+                let k = *self.w.names.get(n).ok_or_else(invalid)?;
                 if self.w.sigs[k].args.len() != expected {
                     return Err(invalid());
                 }
                 for id in self.w.sigs[k].args.clone() {
                     self.req(id, INT, e.0).map_err(|_| invalid())?
                 }
-                self.req(
-                    self.w.sigs[k].result,
-                    if matches!(ty, Predicate | CompareFn) {
-                        BOOL
-                    } else {
-                        INT
-                    },
-                    e.0,
-                )
-                .map_err(|_| invalid())?;
+                self.req(self.w.sigs[k].result, result, e.0)
+                    .map_err(|_| invalid())?;
                 self.w.calls[self.fn_id].push(k);
                 if inputs.len() == 2 {
                     inputs.push(self.lit(p, Lit::Unit))

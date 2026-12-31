@@ -1,4 +1,5 @@
 //! Resolve lexical bindings, constrain types, then check moves on the CFG.
+mod callable;
 mod constant;
 mod data;
 mod flow;
@@ -58,6 +59,7 @@ struct World<'a> {
     sigs: Vec<Sig<'a>>,
     names: BTreeMap<String, usize>,
     calls: Vec<Vec<usize>>,
+    functions: callable::Functions,
     borrow_checks: Vec<(Id, usize, usize)>,
 }
 #[derive(Default, Clone)]
@@ -124,13 +126,16 @@ fn check_internal(
         sigs: vec![],
         names: BTreeMap::new(),
         calls: vec![vec![]; ast.funcs.len() + 1],
+        functions: Default::default(),
         borrow_checks: vec![],
     };
     let result = lower(ast, &mut w);
     if w.errors.is_empty() {
         let mut ir = result.map_err(|e| vec![e])?;
         if let Some(mut session) = w.session {
-            session.prepare(&mut ir).map_err(|e| vec![e])?;
+            session
+                .prepare(&mut ir, ast.funcs.len())
+                .map_err(|e| vec![e])?;
             Ok((ir, session))
         } else {
             Ok((ir, Session::default()))
@@ -280,6 +285,7 @@ fn lower<'a>(ast: &'a Ast, w: &mut World<'a>) -> Res<jaba_ir::Program> {
     if !w.errors.is_empty() {
         return Err(w.errors.pop().unwrap());
     }
+    callable::finish(w, &mut bodies);
     for (i, sig) in w.sigs.iter().enumerate() {
         if sig.f.result.is_none() || sig.f.params.iter().any(|a| a.ty.is_none()) {
             let mut stack = w.calls[i].clone();
@@ -490,6 +496,9 @@ impl<'w, 'a> Lower<'w, 'a> {
                         return Ok(r);
                     }
                 }
+                if let Some(&target) = self.w.names.get(n) {
+                    return self.function_value(p, target, expected);
+                }
                 let length = n.chars().count();
                 let near: Vec<_> = self
                     .scopes
@@ -637,15 +646,12 @@ impl<'w, 'a> Lower<'w, 'a> {
             X::Member(base, n, args) => self.member(p, base, n, args.as_ref(), take)?,
             X::Specialize(_, _, _) => return Err(err(p, 2045, "عمومي کار نشته")),
             X::Call(n, args) => {
-                if self
-                    .scopes
-                    .iter()
-                    .any(|s| s.locals.contains_key(n) || s.constants.contains_key(n))
-                {
-                    return Err(err(p, 2007, "دا نوم کار نه دے").hint("بل نوم ورکړه"));
-                }
                 let h = self.held.len();
-                let r = self.call(p, n, args, None, expected)?;
+                let r = if self.local_name(n) {
+                    self.invoke(p, n, args)?
+                } else {
+                    self.call(p, n, args, None, expected)?
+                };
                 self.held.truncate(h);
                 r
             }
@@ -1205,9 +1211,9 @@ impl Lower<'_, '_> {
 // Add read-only probes after the ordinary ownership and outcome checks.
 // An empty register after a move produces a tombstone, never an extra read.
 impl Session {
-    fn prepare(&mut self, ir: &mut jaba_ir::Program) -> Res<()> {
+    fn prepare(&mut self, ir: &mut jaba_ir::Program, main: usize) -> Res<()> {
         let Some(index) = ir.entry else { return Ok(()) };
-        if index + 1 != ir.bodies.len() {
+        if index != main {
             return Err(err(0, 6401, "شروع په بېل فايل کښې وچلوه"));
         }
         let body = &mut ir.bodies[index];

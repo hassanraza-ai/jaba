@@ -21,6 +21,10 @@ pub struct Implementation {
     pub methods: Vec<Function>,
 }
 
+/// Internal head of a function type. Parentheses cannot occur in a user name.
+/// The final argument is always the result, including for a zero-argument call.
+pub const CALLABLE: &str = "کار()";
+
 /// Type applications are interned by spelling until generic parameters
 /// can be substituted. The internal separator cannot appear in a name.
 #[derive(Clone, Debug)]
