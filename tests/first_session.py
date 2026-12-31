@@ -37,6 +37,12 @@ def exercise(kit, label):
         assert run("wachalawa", source).stdout == "مريم\n"
         greeting = time.monotonic() - start
 
+        # Exercise actual CRLF bytes even when this host normally writes LF.
+        crlf = 'walika\t("سلام")\r\n:save\r\nyes\r\n'.encode()
+        subprocess.run([cli, "walika", "crlf.jaba"], cwd=root, env=env, input=crlf,
+                       capture_output=True, timeout=20, check=True)
+        assert (root / "crlf.jaba").read_bytes() == 'وليکه("سلام")\n'.encode()
+
         project = root / "زما ښوونځے"
         shutil.copytree(kit / "examples/handoff", project)
         run("taza_ka", "--offline", cwd=project)

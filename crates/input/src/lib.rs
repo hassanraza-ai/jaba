@@ -147,7 +147,9 @@ pub fn session(path: &Path) -> io::Result<()> {
         _ => return Err(io::Error::other("ناسم فايل")),
     };
     let mut source = original.clone().unwrap_or_default();
-    let live = io::stdin().is_terminal();
+    // stty and byte-at-a-time editing require a Unix terminal. Other
+    // consoles can still submit complete lines through the same parser.
+    let live = cfg!(unix) && io::stdin().is_terminal();
     let _terminal = if live {
         let old = stty(&["-g"])?;
         stty(&["-icanon", "-echo", "-isig", "min", "1", "time", "0"])?;
@@ -170,6 +172,7 @@ pub fn session(path: &Path) -> io::Result<()> {
     let mut bytes = io::stdin().lock().bytes();
     let mut save = false;
     let mut paste = false;
+    let mut after_cr = false;
     loop {
         if live {
             print!(
@@ -181,6 +184,15 @@ pub fn session(path: &Path) -> io::Result<()> {
         }
         let Some(b) = bytes.next() else { return Ok(()) };
         let b = b?;
+        // A CRLF pair is one Enter. Counting both bytes would insert a
+        // blank line and consume the confirmation directly after :save.
+        if !live {
+            let trailing_lf = after_cr && b == b'\n';
+            after_cr = b == b'\r';
+            if trailing_lf {
+                continue;
+            }
+        }
         if b == 27 {
             let mut buf = String::new();
             menu.clear();
