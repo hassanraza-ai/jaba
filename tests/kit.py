@@ -34,6 +34,23 @@ with tempfile.TemporaryDirectory(prefix="د ژبې بنډل ") as tmp:
                 clean[key] = os.environ[key]
     command = [sys.executable, verify, "verify", copy, "--sha256", digest]
     assert digest in execute(*command).stdout
+    manifest = json.loads((copy / "jaba-kit.json").read_bytes())
+    trusted = Path(__file__).resolve().parents[1] / "scripts/kit.py"
+    identify = [sys.executable, trusted, "identity", copy, "--sha256", digest,
+                "--revision", manifest["revision"]]
+    identity_report = execute(*identify).stdout
+    runtime_key = "lib/jaba_runtime.lib" if windows else "lib/libjaba_runtime.a"
+    assert str(home) not in identity_report and json.loads(identity_report) == {
+        "schema": 1, "kit": manifest["id"], "revision": manifest["revision"],
+        "host": manifest["host"], "compiler": "0.6.0", "server": "0.6.0",
+        "manifest_sha256": digest, "compiler_sha256": manifest["files"]["bin/" + binary],
+        "runtime_sha256": manifest["files"][runtime_key],
+    }
+    assert not execute(*identify[:-2], code=2).stdout
+    assert not execute(*identify[:-1], manifest["revision"][:12], code=1).stdout
+    wrong = manifest["revision"][:-1] + ("1" if manifest["revision"][-1] == "0" else "0")
+    assert not execute(*identify[:-1], wrong, code=1).stdout
+    assert not execute(*identify[:5], "0"*64, *identify[-2:], code=1).stdout
     selected = shutil.which(binary, path=clean["PATH"])
     assert selected and (copy / "bin" / binary).samefile(selected), (selected, copy)
     info = json.loads(execute(sys.executable, doctor, "--native", "--show-paths").stdout)
@@ -55,7 +72,11 @@ with tempfile.TemporaryDirectory(prefix="د ژبې بنډل ") as tmp:
     runtime.rename(home/"hidden")
     assert "کتابتون" in execute(sys.executable, doctor, "--native", code=1).stdout
     execute(*command, code=1)
+    runtime.write_bytes(b"different runtime")
+    assert not execute(*identify, code=1).stdout
+    runtime.unlink()
     (home/"hidden").rename(runtime)
+    assert execute(*identify).stdout == identity_report
     words = copy/"share/jaba/words.txt"
     original = words.read_bytes()
     words.write_bytes(original + b"\n")

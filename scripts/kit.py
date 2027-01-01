@@ -49,9 +49,10 @@ def verify(root, expected=None):
     path = root / MANIFEST
     if not root.is_dir() or root.is_symlink() or path.is_symlink() or not path.is_file():
         raise ValueError("د بنډل لړليک نشته")
-    if expected is not None and digest(path) != expected:
+    raw = path.read_bytes()
+    if expected is not None and hashlib.sha256(raw).hexdigest() != expected:
         raise ValueError("د بنډل لړليک بدل شوے دے")
-    data = json.loads(path.read_text(encoding="utf-8"))
+    data = json.loads(raw.decode("utf-8"))
     rev = data["revision"]
     if (data["schema"] != 1 or data["host"] != HOST or not re.fullmatch("[a-f0-9]{40}", rev)
             or data["id"] != f"0.9.0-dev.{rev[:12]}-{HOST}"
@@ -135,11 +136,24 @@ if __name__ == "__main__":
     check = commands.add_parser("verify")
     check.add_argument("destination", type=Path)
     check.add_argument("--sha256")
+    identity = commands.add_parser("identity", help="د بنډل پېژندنه")
+    identity.add_argument("destination", type=Path)
+    identity.add_argument("--sha256", required=True)
+    identity.add_argument("--revision", required=True)
     args = parser.parse_args()
     try:
         if args.command == "stage":
             stage(args.destination, args.build, args.notices, args.revision)
         data = verify(args.destination, getattr(args, "sha256", None))
-        print(data["id"], digest(args.destination/MANIFEST), len(data["files"]), "files")
+        if args.command == "identity":
+            if args.revision != data["revision"]:
+                raise ValueError("د بنډل او د سرچينې نسخې يو شان نه دي")
+            # Report only verified identifiers. Never invoke an installed program.
+            print(json.dumps(dict(schema=1, kit=data["id"], revision=data["revision"],
+                                  host=data["host"], compiler=data["compiler"], server=data["server"],
+                                  manifest_sha256=args.sha256, compiler_sha256=data["files"][CLI],
+                                  runtime_sha256=data["files"][RUNTIME]), sort_keys=True))
+        else:
+            print(data["id"], digest(args.destination/MANIFEST), len(data["files"]), "files")
     except (OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError) as exc:
         sys.exit(f"غلطي — {exc}")
