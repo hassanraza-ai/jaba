@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Install · Jaba</title>
+<link rel="stylesheet" href="guide.css">
+<header><a href="index.html" class="brand">ژبه &nbsp; Jaba</a><small><a href="beta.html">v0.12.0-beta.2</a> · <a href="index.html#install-jaba-v060">v0.6.0</a></small></header>
+<nav aria-label="Guide"><a href="index.html">Start</a><a href="beta.html">Beta</a><a href="status.html">About Jaba</a><a href="input.html">Keyboard</a><a href="learn.html">Lessons</a><a href="reference.html">Reference</a><a href="interop.html">Interop</a><a href="errors.html">Errors</a><a href="development.html">Build</a><a href="performance.html">Performance</a><a href="install.html" aria-current="page">Install</a><a href="playground/">Practice · تمرين</a></nav>
+<label for="q">Search · لټون</label>
+<input id="q" type="search" placeholder="J1001, وليکه, walika">
+<ul id="results" aria-live="polite"></ul>
+<main data-guide="install">
+<style>
+[data-guide=install] h1{margin-bottom:.4em}
+[data-guide=install] .chooser{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:1rem;margin:1rem 0}
+[data-guide=install] section{border:1px solid #a5c3ba;border-radius:.7rem;background:#fff;padding:1.2rem;min-width:0}
+[data-guide=install] section h2{font-size:1.25rem;margin:0 0 .5rem}
+[data-guide=install] section p{font-size:.95rem;margin:0 0 1rem}
+[data-guide=install] .file a{display:flex;justify-content:space-between;gap:.5rem;align-items:center;flex-wrap:wrap;color:white;background:#105447;padding:.65rem .9rem;border-radius:.35rem;text-decoration:none;font-weight:650}
+[data-guide=install] .file a:hover{background:#16383d}
+[data-guide=install] .file span{font-size:.86rem;font-weight:400}
+[data-guide=install] details{margin:.25rem 0 .8rem;font-size:.86rem}
+[data-guide=install] summary{cursor:pointer;color:#105447}
+[data-guide=install] code{overflow-wrap:anywhere}
+[data-guide=install] select{font:inherit;max-width:100%;padding:.35rem}
+[data-guide=install] :focus-visible{outline:3px solid #bd561a;outline-offset:3px}
+</style>
+<h1>Install Jaba · ژبه نصب کړئ</h1>
+<p lang="ps" dir="rtl">خپل کمپيوټر ته سمه نسخه غوره کړئ. که اوس يوازې تمرين کوئ، په براوزر کښې خپل پروګرام وچلوئ.</p>
+<p><strong>Public beta v0.12.0-beta.2</strong> · These six kits are unsigned. Keep your old copy and use test data. If your system blocks an installer, <a href="playground/#salam">try a greeting in the browser</a>.</p>
+<div id="filter" hidden><label for="platform">Show downloads for </label>
+<select id="platform"><option value="all">All computers</option><option value="windows">Windows x64</option><option value="ubuntu">Ubuntu 24.04 x86-64</option><option value="apple">Mac · Apple Silicon</option><option value="intel">Mac · Intel</option></select>
+<p id="suggestion"></p><small id="count" role="status"></small></div>
+<div class="chooser"><section id="windows"><h2>Windows x64</h2><p>Use Clang, Visual Studio C++ tools and the Windows SDK.</p><div class="file"><a download href="downloads/v0.12.0-beta.2/jaba-0.12.0-beta.2-windows-x86_64-setup.exe">Windows setup
+<span>17.2 MB ↓</span></a>
+<details><summary>SHA-256 · Windows setup</summary><code>6db9520eaaf6450ecb0dd8a8969a02b1596828e0bde834fe48ae352e1997c455</code></details></div><div class="file"><a download href="downloads/v0.12.0-beta.2/jaba-0.12.0-beta.2-windows-x86_64.zip">Portable ZIP
+<span>24.2 MB ↓</span></a>
+<details><summary>SHA-256 · Portable ZIP</summary><code>c1754c371a166a953d07cc98ebd2b07d998e1d85fa948f0db54322cfac0bf414</code></details></div></section>
+<section id="ubuntu"><h2>Ubuntu 24.04 x86-64</h2><p>The .deb requests Clang 18 and build-essential via apt. Install both first for the archive.</p><div class="file"><a download href="downloads/v0.12.0-beta.2/jaba-0.12.0-beta.2-linux-x86_64.deb">Debian package
+<span>15.7 MB ↓</span></a>
+<details><summary>SHA-256 · Debian package</summary><code>be50127b81f5b4ba72ea19af6d3d68395dcb2983796e8900f1f22099c6b8aa27</code></details></div><div class="file"><a download href="downloads/v0.12.0-beta.2/jaba-0.12.0-beta.2-linux-x86_64.tar.gz">Portable tar.gz
+<span>22.7 MB ↓</span></a>
+<details><summary>SHA-256 · Portable tar.gz</summary><code>3554dff1fbdfb0c3260e5f3cd6481fb2783d6541107823a8dc419ef0b6cb7ff1</code></details></div></section>
+<section id="apple"><h2>Mac · Apple Silicon</h2><p>For M-series chips. Install Xcode Command Line Tools.</p><div class="file"><a download href="downloads/v0.12.0-beta.2/jaba-0.12.0-beta.2-macos-aarch64.pkg">Apple Silicon installer
+<span>20.6 MB ↓</span></a>
+<details><summary>SHA-256 · Apple Silicon installer</summary><code>038d3fede7682754e5a13b876e7d0bcf88f136aebed58e0752003c52cf7a1dae</code></details></div></section>
+<section id="intel"><h2>Mac · Intel</h2><p>For Intel processors. Install Xcode Command Line Tools.</p><div class="file"><a download href="downloads/v0.12.0-beta.2/jaba-0.12.0-beta.2-macos-x86_64.pkg">Intel installer
+<span>20.7 MB ↓</span></a>
+<details><summary>SHA-256 · Intel installer</summary><code>1d93b5bad1dcdbb2754433725da52019d0e432a86b7b162ab8e8460c5af4d200</code></details></div></section></div>
+<details><summary>Which processor do I have?</summary><p>On a Mac, open About This Mac and look for Chip or Processor. On Windows, open Settings → System → About and check System type. On Linux, check <code>uname -m</code> and <code>cat /etc/os-release</code>. For another platform, use the <a href="playground/">playground</a> or see the <a href="development.html">build guide</a>.</p></details>
+<h2>Check the file before installing</h2>
+<p>Compare the full result with the SHA-256 under your file or the <a href="downloads/v0.12.0-beta.2/SHA256SUMS" download>checksum list</a>. Replace FILE with your download path. A checksum detects a damaged file. It does not authenticate a publisher.</p>
+<ul><li>Windows PowerShell · <code>Get-FileHash -Algorithm SHA256 FILE</code></li><li>Ubuntu · <code>sha256sum FILE</code></li><li>macOS · <code>shasum -a 256 FILE</code></li></ul>
+<h2>Run your first program</h2>
+<p>After setup, open a new terminal in a writable folder. On a Mac use a new login shell. For portable ZIP and tar.gz files use the <a href="beta.html">folder instructions</a>.</p>
+<pre><code>jaba --version
+jaba halat --native
+jaba naway salam
+cd salam
+jaba wachalawa</code></pre>
+<p lang="ps" dir="rtl">په نوي ټرمينل کښې دا کمانډونه وچلوئ. که هر څه سم وي، <strong>سلام دنيا</strong> به ووينئ.</p>
+<p>Look for <bdi>سلام دنيا</bdi>. For a second exercise, open the kit folder. In PowerShell replace <code>./bin/jaba</code> with <code>.\bin\jaba.exe</code>.</p>
+<pre><code>./bin/jaba --version
+./bin/jaba wachalawa examples/score.jaba</code></pre>
+<p>Expect <bdi>حسن — 18</bdi>. Open <code>examples/score.jaba</code> in VS Code, Neovim or any UTF-8 editor. Try adding two more marks and run it again. No plugin is required. Check the <a href="input.html">Latin keyboard guide</a> or <a href="errors.html">repair a typo</a>. For offline lessons open <code>guide/index.html</code> inside your kit.</p>
+<p>For an editor with a language server client, select the absolute path to this kit’s Jaba executable and pass <code>khidmatgar</code> as its argument. Open only trusted projects.</p>
+<p>Missing compiler or runtime? Keep <code>bin</code> and <code>lib</code> together and check the required build tools above. Try <code>jaba حالت --native</code> to check the compiler and linker. Use <code>jaba editor</code> to find installed editors.</p>
+<p><a href="index.html#install-jaba-v060">Stable Linux v0.6.0</a> · <a href="beta.html#go-back-safely">Remove the beta</a> · <a href="https://github.com/hassanraza-ai/jaba/releases">All releases</a> · <a href="https://github.com/hassanraza-ai/jaba/releases/tag/v0.12.0-beta.1">Beta 1</a> · <a href="https://github.com/hassanraza-ai/jaba/blob/210029e3da1d9adea93f1e02e375c856d1be454a/LICENSE">Apache 2.0</a></p>
+<script>
+(() => {
+  const picker = document.getElementById("platform");
+  const cards = document.querySelectorAll(".chooser section");
+  const agent = navigator.userAgent;
+  const tip = /Android|iPad|iPhone/.test(agent) ? "On mobile, start with browser practice."
+    : /Windows/.test(agent) ? "This looks like Windows. Check that your system is x64."
+    : /Macintosh/.test(agent) ? "On macOS, check About This Mac before choosing Intel or Apple Silicon."
+    : /Linux/.test(agent) ? "On Linux, check the distribution and architecture first." : "";
+  document.getElementById("suggestion").textContent = tip;
+  function filter() {
+    let count = 0;
+    for (const card of cards) {
+      card.hidden = picker.value !== "all" && picker.value !== card.id;
+      if (!card.hidden) count += card.querySelectorAll("a[download]").length;
+    }
+    document.getElementById("count").textContent = count + (count === 1 ? " package" : " packages");
+  }
+  picker.addEventListener("change", filter);
+  filter();
+  document.getElementById("filter").hidden = false;
+})();
+</script>
+</main>
+
+<footer>ژبه · <a href="https://github.com/hassanraza-ai/jaba">GitHub</a> &nbsp; / &nbsp; <a href="status.html">About Jaba</a> &nbsp; / &nbsp; <a href="index.html#install-jaba-v060">Install v0.6.0</a></footer>
+<script src="index-data.js"></script>
+<script src="guide.js"></script>
+</html>

@@ -4,14 +4,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Build · Jaba</title>
 <link rel="stylesheet" href="guide.css">
-<header><a href="index.html" class="brand">ژبه &nbsp; Jaba</a><small><a href="beta.html">v0.12.0-beta.1</a> · <a href="index.html#install-jaba-v060">v0.6.0</a></small></header>
-<nav aria-label="Guide"><a href="index.html">Start</a><a href="beta.html">Beta</a><a href="status.html">About Jaba</a><a href="input.html">Keyboard</a><a href="learn.html">Lessons</a><a href="reference.html">Reference</a><a href="interop.html">Interop</a><a href="errors.html">Errors</a><a href="development.html" aria-current="page">Build</a><a href="performance.html">Performance</a><a href="playground/">Practice · تمرين</a></nav>
+<header><a href="index.html" class="brand">ژبه &nbsp; Jaba</a><small><a href="beta.html">v0.12.0-beta.2</a> · <a href="index.html#install-jaba-v060">v0.6.0</a></small></header>
+<nav aria-label="Guide"><a href="index.html">Start</a><a href="beta.html">Beta</a><a href="status.html">About Jaba</a><a href="input.html">Keyboard</a><a href="learn.html">Lessons</a><a href="reference.html">Reference</a><a href="interop.html">Interop</a><a href="errors.html">Errors</a><a href="development.html" aria-current="page">Build</a><a href="performance.html">Performance</a><a href="install.html">Install</a><a href="playground/">Practice · تمرين</a></nav>
 <label for="q">Search · لټون</label>
 <input id="q" type="search" placeholder="J1001, وليکه, walika">
 <ul id="results" aria-live="polite"></ul>
 <main data-guide="development"><h1 id="build-and-test">Build and test</h1>
 <p class="actions"><a href="https://github.com/hassanraza-ai/jaba">Browse the source</a><a href="https://github.com/hassanraza-ai/jaba/tree/v0.6.0">View the release tag</a></p>
-<p>For the <strong>public beta</strong> use the <code>v0.12.0-beta.1</code> tag. In the build command below add <code>--features jaba/public-beta</code>. Check for <code>Jaba 0.12.0-beta.1</code> with <code>jaba --version</code>. See the <a href="beta.html">beta setup and rollback guide</a>.</p>
+<p>For the <strong>public beta</strong> use the <code>v0.12.0-beta.2</code> tag. In the build command below add <code>--features jaba/public-beta</code>. Check for <code>Jaba 0.12.0-beta.2</code> with <code>jaba --version</code>. See the <a href="beta.html">beta setup and rollback guide</a>.</p>
 <p><strong>Choose a checkout first.</strong> Use the <code>v0.6.0</code> tag to match the public Linux archive. Use a separate checkout of <code>main</code> for development features such as arrays of named records. Run <code>git rev-parse HEAD</code> and keep the result with the compiler and its runtime. Both editions can report 0.6.0. <a href="status.html#which-jaba-am-i-using">Compare editions</a> or <a href="performance.html">read the latest measurements</a>.</p>
 <p>Use Ubuntu 24.04 x86-64, rustup, Clang 18, build-essential, libasan8, libubsan1, Python 3 with venv, GNU time, Valgrind, OpenSSL and the fonts-dejavu-core and fonts-noto-core packages. Run the following from the repository root. The first commands download pinned dependencies.</p>
 <pre><code class="language-sh">cargo fetch --locked
@@ -187,7 +187,7 @@ jaba sanaduna
 </ul>
 <p>The tool checks the candidate entry and its imports in memory before writing. Keep changes under version control and rerun <code>jaba wazmoya</code> to check project-specific behavior.</p>
 <h3 id="trying-v07-development-code-with-a-v06-project">Trying v0.7 development code with a v0.6 project</h3>
-<p>The stable compiler is v0.6.0. The public beta reports 0.12.0-beta.1. The development CLI currently reports the same package version. Keep the build revision with each compiler and its matching static runtime. Put each pair in its own directory. Run the new CLI by its full path and rebuild executables from source.</p>
+<p>The stable compiler is v0.6.0. The public beta reports 0.12.0-beta.2. The ordinary development CLI reports 0.6.0. Keep the build revision with each compiler and its matching static runtime. Put each pair in its own directory. Run the new CLI by its full path and rebuild executables from source.</p>
 <ol>
 <li>Keep a backup of the original project, manifest, lock, data and old toolchain. Create a working copy without generated executables. Work offline with the dependency cache populated.</li>
 <li>In the copy run <code>jaba wagora --locked --offline</code>, <code>jaba wazmoya --locked --offline</code> and <code>jaba wachalawa --locked --offline</code>. Compare output with your existing build using the same input. If a project has no lock, generate one in a copy with its original compiler using <code>jaba taza_ka --offline</code> first.</li>
@@ -349,6 +349,38 @@ jaba jor kra --release
 </table>
 <p>Add <code>--locked</code> at the end of a check or build to require an up-to-date lock. Dependencies are resolved offline. A request never runs the resulting program. Each check or build prints one line of JSON. <code>ok</code> reports success. Look for <code>diagnostics</code> or <code>error</code> on failure. <code>reuse_check</code> means an identical resolved program was previously checked. <code>reuse_build</code> is null for checks and true only for a verified executable reused from this session. Try the same build twice, edit a module, then build again.</p>
 <p>Only the most recent successful result is retained in memory. The module cache reuses unchanged text and linked tokens. An edit invalidates whole-program type checking. Use separate processes for different projects. Restart after replacing tools, system headers, SDKs or linker inputs. This prototype assumes a stable host toolchain during a session. Ordinary one-shot builds remain the reference. Preserve any locally edited executable under another name before rebuilding.</p>
+<h2 id="first-run-after-installing-a-development-kit">First run after installing a development kit</h2>
+<p dir="rtl" lang="ps">نوی ټرمينل خلاص کړئ او د ژبې حالت وګورئ. د خپل پروګرام دپاره يو بېل فولډر جوړ کړئ.</p>
+
+<p>With beta 2 or a new development package, open a fresh terminal in a writable folder and try</p>
+<pre><code class="language-sh">jaba --version
+jaba halat --native
+jaba naway salam
+cd salam
+jaba wachalawa
+</code></pre>
+<p>Look for <strong>سلام دنيا</strong>. The compiler only needs its matching runtime and host build tools. No Python or editor plugin is needed for this exercise. <code>jaba حالت</code> checks the runtime and looks for Clang. Add <code>--native</code> to test the linker and SDK with a private greeting. It never runs the open project. A PATH warning means a bare command could select another compiler. Compare <code>jaba halat --show-paths</code> with the executable selected by your editor.</p>
+<h3 id="connect-an-editor">Connect an editor</h3>
+<p>Run <code>jaba editor</code> to see client commands and hints for desktop-only installations. A menu entry alone does not confirm the connection. Preview the paths, connect and restart the editor. For example, with Neovim 0.11 or newer</p>
+<pre><code class="language-sh">jaba editor neovim
+jaba editor neovim --connect
+</code></pre>
+<p>Use <code>helix</code>, <code>vim</code>, <code>emacs</code> or <code>sublime</code> for their default profiles. Use <code>--disconnect</code> to remove an unchanged connection. Setup refuses to overwrite your files. Use your regular account. With the private VS Code or VSCodium extension, set the user-level <code>jaba.compilerPath</code> if more than one kit is installed. Open trusted projects only. A plain UTF-8 editor and <code>jaba wagora</code> are always an option.</p>
+<p>For a custom launcher, try <code>jaba editor --inspect neovim /absolute/path/to/nvim</code>. This checks that the path is executable without launching the editor. If Pashto appears as empty boxes, choose a font with Pashto coverage. For Emacs run <strong>M-x load-file</strong> on the installed jaba-mode.el and <strong>M-x eglot</strong> in a trusted project. For Sublime Text restart the editor to load the syntax. Its LSP example stays separate from your settings.</p>
+<p>Already have a Helix or Sublime profile? Close the editor and use the optional profile helper in the source or private adapter bundle. Run <code>python3 editors/profile_settings.py helix connect SETTINGS</code> with the absolute path to your existing languages.toml. Review the local diff, which may include private settings. Add <code>--apply</code> to back up the original file and apply the edit. Use <code>disconnect</code> in place of <code>connect</code> to preview restoration. For Sublime use <code>sublime</code> and LSP.sublime-settings in strict JSON. The helper leaves personal edits in place if settings changed after setup.</p>
+<h3 id="optional-desktop-manager">Optional desktop manager</h3>
+<p dir="rtl" lang="ps">د خپل پروګرام دپاره نوی فولډر غوره کړئ. د بل چا پروګرام يوازې هله وچلوئ چې باور پرې لرئ.</p>
+
+<p>If you have a private standalone desktop build, keep the kit folder beside the manager. Open <strong>JabaManager</strong> inside its folder on Windows or Linux, or <strong>JabaManager.app</strong> on macOS. This bundle includes Python and Tk. You still need the host build tools for native programs.</p>
+<ol>
+<li>Choose <strong>Build check</strong> to test compilation. Use <strong>New project</strong> and choose a new writable folder outside the kit.</li>
+<li>Choose <strong>Add viewer</strong> to review the optional file registration. Open src/main.jaba using <strong>Open With</strong>. Review the source before choosing <strong>Check</strong> or <strong>Run</strong>. Only approve actions in projects you trust. Look for <strong>سلام دنيا</strong>.</li>
+<li>Press Escape to stop a long check or run. A confirmed settings update finishes before the next action. Choose <strong>Remove viewer</strong> before moving the manager folder. Your chosen editor remains your own.</li>
+</ol>
+<p>From a trusted staged kit folder without the standalone launcher, run <code>python3 scripts/jaba_manager.py</code> with Python 3.11+ and Tk. Use <code>py -3</code> on Windows. Ubuntu users can install the optional <code>python3-tk</code> package. Try the build check or choose a new project folder. The top panel checks the kit that launched the window. The private store below selects copies for the manager's run command. No network or administrator privileges are needed.</p>
+<h3 id="take-a-lesson-offline">Take a lesson offline</h3>
+<p>A prepared classroom folder contains START.html, COMPONENTS.json, a native kit, adapters, browser practice and a workbook. Ask the administrator to check the transferred classroom manifest against the independent digest before use. Leave the original read-only and save your files in your own home folder.</p>
+<p>If your browser blocks local HTML files, run <code>python3 -m http.server 8765 --bind 127.0.0.1 --directory practice</code> from the verified folder. Use <code>py -3</code> on Windows. Open <code>http://127.0.0.1:8765/course/</code> on this machine. Stop the server with Ctrl+C. Keep personal files out of the served folder.</p>
 <h2 id="verify-a-development-kit">Verify a development kit</h2>
 <p>Use a trusted checkout with a clean release build, a strict offline guide and Python 3.11 or newer. The kit ID contains the development milestone, source revision prefix, operating system and architecture. The compiler and language server still identify their compatibility version as 0.6.0. A kit ID does not announce a release.</p>
 <pre><code class="language-sh">python3 scripts/notices.py dist/kit-notices
@@ -367,21 +399,22 @@ sha256sum --check SHA256SUMS
 </code></pre>
 <p>The test runs a native greeting from both formats and purges the Debian package in a disposable dpkg root. It uses the host dependency inventory and toolchain. It does not test dependency installation on a bare OS.</p>
 <p>Choose one format on a test machine with the same prerequisites. For the archive, unpack with <code>tar -xzf jaba-*.tar.gz</code> in an empty directory containing just the selected archive. For the Debian package, run <code>sudo apt install ./jaba-dev-kit_*.deb</code> from the verified output directory. Use only one development Debian package at a time. Revision hashes do not encode upgrade order.</p>
-<p>Set <code>KIT</code> to the absolute extracted directory or the installed <code>/opt/jaba-0.9.0-dev.&lt;revision&gt;-linux-x86_64</code> directory. In a new shell run <code>export PATH="$KIT/bin:$PATH"</code>, then <code>python3 "$KIT/scripts/editor_doctor.py" --native</code>. Copy projects to a writable folder before editing. Close the shell and remove only the extracted kit, or run <code>sudo apt purge jaba-dev-kit</code> for the Debian installation. Neither package replaces the published v0.6.0 archive.</p>
+<p>The development Debian package adds a command in <code>/usr/bin</code>. Verify it with <code>jaba halat --native</code>. The command belongs to one system package at a time. If apt proposes removing a kit you want to keep, cancel and use a portable copy. For the archive, use <code>./bin/jaba</code> in the extracted directory or put its <code>bin</code> directory on PATH in the current shell. Keep projects outside the kit. Remove only the extracted folder or uninstall the system package with <code>sudo apt purge jaba-dev-kit</code>.</p>
 <h3 id="windows-and-macos-development-packages">Windows and macOS development packages</h3>
 <p>Build each unsigned candidate on the intended host using the desktop source prerequisites above, Python 3.11+, a strict offline guide and a freshly staged kit. On Windows add Inno Setup 6 with ISCC on PATH. On macOS use the native developer tools with pkgbuild and lipo. From the checkout run the following with the original manifest digest in place of DIGEST.</p>
 <pre><code class="language-text">python scripts/desktop_package.py dist/kit dist/desktop --sha256 DIGEST
 </code></pre>
 <p>Use your Python 3 interpreter. Compare the file digest against the build record using Get-FileHash on Windows or shasum -a 256 on macOS. Use only your own trusted local builds. The packages are unsigned and these steps do not establish trust in downloads.</p>
 <ul>
-<li>Windows x64. Extract the ZIP into an empty folder or run the per-user setup EXE, which places the kit in the chosen application's <code>kit</code> folder. Add the kit's <code>bin</code> directory to PATH for the current x64 developer prompt. To remove, close the prompt and use the installed uninstaller or delete only the extracted copy.</li>
-<li>Intel or Apple Silicon macOS. Select the native package for this machine. Use Installer to install under <code>/opt/jaba-0.9.0-dev.&lt;revision&gt;-macos-&lt;architecture&gt;</code>. Administrator access is needed. Add that directory's <code>bin</code> subfolder to PATH in a temporary shell. Close that shell to stop using the kit. To uninstall, check the manifest, preserve any user files, remove only that kit directory as administrator and forget the matching receipt with <code>sudo pkgutil --forget io.github.hassanraza-ai.jaba.dev.&lt;revision&gt;</code>. The revision here is the first twelve characters of the source SHA. Forgetting a receipt alone does not remove files.</li>
+<li>Windows x64. Choose current user or administrator setup. The installer registers its <code>kit\bin</code> directory. Open a new terminal and check <code>jaba halat --native</code>. If the SDK is missing, install Visual Studio C++ tools, Windows SDK and Clang, then try an x64 developer shell. For a portable ZIP use <code>.\bin\jaba.exe</code> from the extracted folder. Use the setup uninstaller or delete only your portable copy after saving personal work.</li>
+<li>Intel or Apple Silicon macOS. Use Installer with administrator access to place the package under <code>/opt/jaba-0.9.0-dev.&lt;revision&gt;-macos-&lt;architecture&gt;</code>. Start a new login shell. To remove it, verify the installation inventory and receipt and save any personal files. The administrator should remove only this kit and its matching entry under <code>/etc/paths.d</code>, then forget the receipt with <code>sudo pkgutil --forget io.github.hassanraza-ai.jaba.dev.&lt;revision&gt;</code>. Use the first twelve characters of the source SHA. Forgetting a receipt alone leaves files installed.</li>
 </ul>
-<p>Keep personal projects outside the kit. Run the native doctor from the installed scripts directory before using the compiler. The disposable host checks cover a generated local installer, not a signed download or an upgrade.</p>
+<p>Keep personal projects outside the kit. These disposable installer checks cover local development builds. For versioned public packages see the <a href="beta.html">beta installation guide</a>.</p>
 <h3 id="keep-several-development-kits-offline">Keep several development kits offline</h3>
 <p>Use Python 3.11+ from the checkout. Keep your existing compiler and personal projects outside the private store (default <code>~/.jaba-kits</code>). Use <code>--store PATH</code> before the command to choose another private local directory. Start with a staged or unpacked kit built for your host and a manifest digest from a trusted build record. Replace the uppercase placeholders below.</p>
 <pre><code class="language-text">python3 scripts/kit_manager.py install FIRST_KIT --sha256 FIRST_MANIFEST_SHA
 python3 scripts/kit_manager.py current
+python3 scripts/kit_manager.py run -- --version
 python3 scripts/kit_manager.py update SECOND_KIT --sha256 SECOND_MANIFEST_SHA
 python3 scripts/kit_manager.py list
 python3 scripts/kit_manager.py rollback
@@ -389,6 +422,7 @@ python3 scripts/kit_manager.py select FIRST_ID
 python3 scripts/kit_manager.py uninstall SECOND_ID
 </code></pre>
 <p>Run the absolute compiler path printed by <code>current</code>, or set that path in your editor. Selection does not rewrite PATH, editor settings or project files. The first install selects its kit. Later installs add a version without changing the selection. Update adds and selects the new kit. Rollback swaps the latest two selections. To uninstall the selected kit when others remain, select another first. The manager refuses to remove a kit containing extra files or changed contents.</p>
+<p>Use <code>--preview</code> before an install, repair, update, select, rollback or uninstall operation to see its target without changing your selection. For a missing file, use <code>python3 scripts/kit_manager.py --preview repair FIRST_KIT --sha256 FIRST_MANIFEST_SHA</code>. Check the missing items and repeat without <code>--preview</code> to restore them. Modified or additional files are preserved and cause the repair to stop.</p>
 <p>The manager verifies a private copy before replacing the selection file. After a failed update, check <code>current</code> and retry with the same trusted source and digest. A completed but unselected copy can be reused. A hard stop may leave temporary files. Check them before removing them manually. Do not edit the store while a command is running.</p>
 <p>For the original v0.6 archive, keep its runtime and executable together outside the store. Follow the v0.6 project-copy procedure above and switch back using the original absolute path. On Ubuntu 24.04, run <code>python3 tests/kit_manager.py dist/kit PATH_TO_ORIGINAL_ARCHIVE</code> for the offline rehearsal. The old archive has no development manifest and is never imported as a new kit.</p>
 <h3 id="start-a-project-from-a-development-template">Start a project from a development template</h3>

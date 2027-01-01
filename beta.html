@@ -4,16 +4,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Beta · Jaba</title>
 <link rel="stylesheet" href="guide.css">
-<header><a href="index.html" class="brand">ژبه &nbsp; Jaba</a><small><a href="beta.html">v0.12.0-beta.1</a> · <a href="index.html#install-jaba-v060">v0.6.0</a></small></header>
-<nav aria-label="Guide"><a href="index.html">Start</a><a href="beta.html" aria-current="page">Beta</a><a href="status.html">About Jaba</a><a href="input.html">Keyboard</a><a href="learn.html">Lessons</a><a href="reference.html">Reference</a><a href="interop.html">Interop</a><a href="errors.html">Errors</a><a href="development.html">Build</a><a href="performance.html">Performance</a><a href="playground/">Practice · تمرين</a></nav>
+<header><a href="index.html" class="brand">ژبه &nbsp; Jaba</a><small><a href="beta.html">v0.12.0-beta.2</a> · <a href="index.html#install-jaba-v060">v0.6.0</a></small></header>
+<nav aria-label="Guide"><a href="index.html">Start</a><a href="beta.html" aria-current="page">Beta</a><a href="status.html">About Jaba</a><a href="input.html">Keyboard</a><a href="learn.html">Lessons</a><a href="reference.html">Reference</a><a href="interop.html">Interop</a><a href="errors.html">Errors</a><a href="development.html">Build</a><a href="performance.html">Performance</a><a href="install.html">Install</a><a href="playground/">Practice · تمرين</a></nav>
 <label for="q">Search · لټون</label>
 <input id="q" type="search" placeholder="J1001, وليکه, walika">
 <ul id="results" aria-live="polite"></ul>
-<main data-guide="beta"><h1 id="try-jaba-0120-beta1">عامه بېټا · Try Jaba 0.12.0-beta.1</h1>
-<p class="actions"><a href="https://github.com/hassanraza-ai/jaba/releases/tag/v0.12.0-beta.1">Get beta packages</a><a href="playground/course/">Open the workbook</a></p>
+<main data-guide="beta"><h1 id="try-jaba-0120-beta2">عامه بېټا · Try Jaba 0.12.0-beta.2</h1>
+<p class="actions"><a href="install.html">Get beta packages</a><a href="playground/course/">Open the workbook</a></p>
 <p dir="rtl" lang="ps">دا د ازموينې نسخه ده. خپل پخواني فايلونه بېل وساتئ. اول د نمرو مثال وچلوئ او بيا خپل پروګرام وليکئ.</p>
 
-<p>Try arrays of records, tuples, dictionaries, sets, callbacks, more precise diagnostics, the class register and the shop. This beta also includes the <a href="performance.html">native compiler optimizations</a>. It is an unsigned testing release. Keep your previous installation and backups. Independent safety and participant review remain open.</p>
+<p>Beta 2 adds system command registration, native health checks, reversible editor setup and the optional graphical manager. Try arrays of records, tuples, dictionaries, sets, callbacks, more precise diagnostics, the class register and the shop. This beta also includes the <a href="performance.html">native compiler optimizations</a>. It is an unsigned testing release. Keep your previous installation and backups. Independent safety and participant review remain open.</p>
 <h2 id="run-the-browser-edition">Run the browser edition</h2>
 <p>Open <strong>Practice</strong> in the online guide. The 15 exercises include scores, borrowing and modules. Open <strong>سبقونه</strong> for a separate 13-lesson workbook with starter and solution downloads. <strong>کتابتون</strong> lists the library operations available directly, using temporary browser data, or on native hosts.</p>
 <p>Use <strong>Projects</strong> to save a draft on this device. Export a ZIP before clearing storage or switching devices. The offline control downloads the practice files after a successful online visit. Wait for confirmation before disconnecting. Browser storage can be evicted. A native compiler is still needed for packages, SQLite, system APIs, concurrency and foreign libraries.</p>
@@ -33,7 +33,7 @@
 </tr>
 <tr>
 <td>Windows x64</td>
-<td>Clang, Visual Studio C++ tools and Windows SDK. Extract the ZIP or choose per-user setup. Use a developer shell.</td>
+<td>Clang, Visual Studio C++ tools and Windows SDK. Extract the ZIP or choose setup for yourself or all users. Try an x64 developer shell if your SDK is not found.</td>
 </tr>
 <tr>
 <td>macOS Intel</td>
@@ -45,15 +45,24 @@
 </tr>
 </tbody>
 </table>
-<p>Open the extracted folder. For Windows setup open its <code>kit</code> directory. The Ubuntu and macOS system packages install in <code>/opt/jaba-0.12.0-beta.1-HOST</code>, with HOST matching the platform in the filename. Use Python 3.11 or later for the optional diagnostic scripts.</p>
+<p>Open the extracted folder. For Windows setup open its <code>kit</code> directory. The Ubuntu and macOS system packages install in <code>/opt/jaba-0.12.0-beta.2-HOST</code>, with HOST matching the platform in the filename. Use Python 3.11 or later for the optional diagnostic scripts.</p>
+<h2 id="from-installation-to">From installation to سلام دنيا</h2>
+<p>On Ubuntu use <code>sudo apt install ./jaba-0.12.0-beta.2-linux-x86_64.deb</code> in the download directory and review the dependencies. After installation on Windows, Ubuntu or macOS, open a fresh terminal in a writable directory. On a Mac use a new login shell.</p>
+<pre><code class="language-sh">jaba --version
+jaba halat --native
+jaba naway salam
+cd salam
+jaba wachalawa
+</code></pre>
+<p>Look for <strong>سلام دنيا</strong>. Use <code>jaba حالت --native</code> for the same health check in Pashto script. Try <code>jaba editor</code> to discover your editors. See <a href="development.html#connect-an-editor">editor setup</a> for a reversible connection. The optional manager script needs Python 3.11+ with Tk. No Python is needed for the native terminal commands.</p>
 <h2 id="check-the-version-and-score">Check the version and score</h2>
 <pre><code class="language-sh">./bin/jaba --version
 ./bin/jaba wachalawa examples/score.jaba
 </code></pre>
-<p>In PowerShell use <code>.\bin\jaba.exe</code>. Expect <code>Jaba 0.12.0-beta.1</code> and <code>حسن — 18</code>. Keep the <code>bin</code> and <code>lib</code> folders together. The kit manifest records the revision and file digests. The <code>0.6.0</code> compatibility field in projects is intentional. Do not rewrite it to the beta label.</p>
+<p>In PowerShell use <code>.\bin\jaba.exe</code>. Expect <code>Jaba 0.12.0-beta.2</code> and <code>حسن — 18</code>. Keep the <code>bin</code> and <code>lib</code> folders together. The kit manifest records the revision and file digests. The <code>0.6.0</code> compatibility field in projects is intentional. Do not rewrite it to the beta label.</p>
 <p>Copy <code>examples/shop</code> to a writable directory. Follow its README to enter sales and check the closing stock. For a larger project try <code>examples/roster</code>. See the <a href="status.html#pick-a-project">project guide</a> for the differences between editions.</p>
 <h2 id="go-back-safely">Go back safely</h2>
-<p>Use separate folders for each version. Save your work before removing a portable copy or using the Windows uninstaller. On Ubuntu the beta package name is <code>jaba-beta-kit</code>. On macOS ask the installer administrator to check the package receipt and remove only the matching beta files. Return to the earlier PATH, confirm <code>jaba --version</code> and restore copies of your original projects and data. Rebuild executables with the compiler and runtime from the same kit.</p></main>
+<p>Keep your previous beta installer, checksums and project backup. Use separate folders for each version. Save your work before removing a portable copy or using the Windows uninstaller. On Ubuntu the beta package name is <code>jaba-beta-kit</code>. Remove the current Debian package before reinstalling an older one. On macOS verify the receipt <code>io.github.hassanraza-ai.jaba.dev.&lt;revision&gt;</code> with <code>pkgutil --pkg-info</code>. Replace the revision with the first 12 characters of the source hash from <code>jaba-kit.json</code>. Have the administrator save user files, remove only the matching versioned directory under <code>/opt</code> and the matching filename under <code>/etc/paths.d</code>, then forget that receipt with <code>sudo pkgutil --forget</code> followed by its identifier. Return to the earlier PATH, confirm <code>jaba --version</code> and restore copies of your original projects and data. Rebuild executables with the compiler and runtime from the same kit.</p></main>
 <footer>ژبه · <a href="https://github.com/hassanraza-ai/jaba">GitHub</a> &nbsp; / &nbsp; <a href="status.html">About Jaba</a> &nbsp; / &nbsp; <a href="index.html#install-jaba-v060">Install v0.6.0</a></footer>
 <script src="index-data.js"></script>
 <script src="guide.js"></script>
