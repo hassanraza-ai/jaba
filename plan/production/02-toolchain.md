@@ -2,7 +2,7 @@
 
 [Roadmap](README.md) · [Install evidence](../install/README.md) · [Backend experiments](../evaluations.md)
 
-**Planned for v0.13.** Use the P1 baseline and keep the Rust front end and checked C17 output as the reference. A bundled backend still needs a linker, target libraries and compatible SDK inputs.
+**In progress for v0.13.** Use the P1 baseline and keep the Rust front end and checked C17 output as the reference. A bundled backend still needs a linker, target libraries and compatible SDK inputs.
 
 | Edition | Promise | Failure case to test |
 | --- | --- | --- |
