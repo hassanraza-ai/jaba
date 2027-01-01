@@ -6,7 +6,7 @@ Retain separate portable formats. A standard install exposes jaba without asking
 
 ## Acceptance
 
-- [ ] Ubuntu 24.04 amd64 · install using apt, keep the payload under /opt and expose a package-owned command in /usr/bin. Check package conflicts, link target, predictable ownership, dependencies and purge.
+- [x] Ubuntu 24.04 amd64 · install using apt, keep the payload under /opt and expose a package-owned command in /usr/bin. Check package conflicts, link target, predictable ownership, dependencies and purge.
 - [ ] Windows x64 · support per-user and administrator-selected machine scope. Preserve existing environment entries and registry types. Test repair, changed PATH, fresh terminal, uninstall and cancellation under non-ASCII paths.
 - [ ] macOS arm64 and x86_64 · use package receipts and system path discovery, test a login shell on each architecture and document exact receipt-based removal. Verify existing tools are preserved.
 - [ ] Prepare channel-specific package definitions for apt, WinGet and Homebrew only when artifacts and update policies exist. Track signing, notarization and public repository approval separately.
@@ -15,6 +15,6 @@ Retain separate portable formats. A standard install exposes jaba without asking
 
 - Reproduced the absent Ubuntu command. The new Debian payload adds a relative package-owned link under `/usr/bin`. Only one development or beta Debian package can own that entry. Use the portable kit for a parallel installation. Python is optional for diagnostics.
 - Ran `python3 tests/ubuntu_package.py /tmp/beta-test/final` against a clean Ubuntu 24.04 private dpkg root with the beta compiler. The archive, registered command, template, greeting, editor probe, school project, 54-line register replay and purge passed. The unprivileged root could not append to the host dpkg log. It left the host installation untouched.
-- Windows setup offers per-user and administrator modes. The path registration records its own addition for uninstall. macOS registers the kit through `/etc/paths.d`. Open a new login shell after setup. Native hosted tests remain pending. No published installer has changed.
+- Windows setup offers per-user and administrator modes. The path registration records its own addition for uninstall. macOS registers the kit through `/etc/paths.d`. Open a new login shell after setup. See the subsequent hosted tests below. No published installer has changed.
 
-- [x] [Hosted registration checks at c8bed8b](https://github.com/hassanraza-ai/jaba/actions/runs/53087948705) passed Intel and Apple Silicon zsh login-shell discovery and Windows x64 per-user PATH registration and restoration. The tests created a project, checked and ran it, then removed the installation. The Windows build tools were preloaded. A normal non-developer session and system-wide Windows setup need separate proof.
+- [x] [Hosted registration checks at c8bed8b](https://github.com/hassanraza-ai/jaba/actions/runs/53087948705) passed Intel and Apple Silicon zsh login-shell discovery and Windows x64 per-user PATH registration and restoration. The tests created a project, checked and ran it, then removed the installation. The Windows build tools were preloaded for this first run. [Later system checks](11-acceptance.md#system-installation-checks) cover the administrator installation, sanitized Windows process and real Ubuntu apt transaction.
