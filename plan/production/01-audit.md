@@ -22,3 +22,7 @@ The beta 2 tag points to `210029e3da1d9adea93f1e02e375c856d1be454a`. Verified th
 ## Handoff
 
 Use a separate checkout and a separate findings document. Start at the [optimization delta](../quality/optimization.md#independent-review-handoff) and compare bae6de2 through the tag, then compare the proposed release. For each boundary record the source locations, ownership before and after the operation, cleanup on every exit, the actual matched package case, residual uncertainty and disposition. A new defect needs a minimal test, scoped fix and separate verification. The owner has deferred participant testing. No additional agent is running.
+
+## Cleanup checkpoint
+
+The [exit regression](../../tests/audit_cleanup.py) passed 16 executions on a rebuilt development compiler. Four programs exercise a borrowed argument shared by both split inputs, invalid numeric text, a fault during tuple construction and a parent fault after acknowledgment by a worker. Each runs in default and release modes with slot optimization enabled and disabled. The Ubuntu test intercepts the final main-thread live count on success and on failure, requires zero and uses Valgrind for the cancellation case. The portable assertions compare output, diagnostics and exit status on other hosts. Record results for extracted packages separately.
