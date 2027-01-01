@@ -60,6 +60,9 @@ impl NativeInputs {
     pub fn search_path(&self) -> &[PathBuf] {
         &self.search
     }
+    pub(super) fn bundled(&self) -> bool {
+        self.selection == COMPLETE
+    }
     pub fn name(&self) -> &'static str {
         match self.selection {
             COMPLETE => "zig cc",
@@ -155,7 +158,7 @@ impl NativeInputs {
             "PATH",
             env::join_paths(&self.search).map_err(io::Error::other)?,
         );
-        if self.selection == COMPLETE {
+        if self.bundled() {
             for key in [
                 "ZIG_LIB_DIR",
                 "ZIG_GLOBAL_CACHE_DIR",

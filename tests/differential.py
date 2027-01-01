@@ -189,7 +189,7 @@ if __name__ == "__main__":
     with TemporaryDirectory() as tmp:
         src = Path(tmp) / "حساب.jaba"
         for flags in ([], ["--release"]):
-            if sys.platform == "linux":
+            if sys.platform == "linux" and "--portable" not in sys.argv[2:]:
                 unexpected_handle(cli, src, flags)
             compare_lowerings(cli, src, flags)
             for source, expected, code in cases:

@@ -82,7 +82,7 @@ with tempfile.TemporaryDirectory(prefix="jaba-cleanup-") as tmp:
     work = Path(tmp)
     src = work / "check.jaba"
     app = work / ("app.exe" if os.name == "nt" else "app")
-    instrument = sys.platform == "linux"
+    instrument = sys.platform == "linux" and "--portable" not in sys.argv[2:]
     env = observe(work) if instrument else dict(os.environ, JABA_WORKERS="1")
     env.pop("JABA_NO_SLOT_OPT", None)
     for program, expected, location, fault in cases:

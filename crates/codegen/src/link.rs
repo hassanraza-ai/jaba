@@ -90,7 +90,18 @@ pub(super) fn link(input: &Path, output: &Path, opt: bool, shared: bool) -> io::
         cc.arg("-Wl,--gc-sections")
             .args(opt.then_some("-Wl,--strip-debug"));
         if shared {
-            cc.args(["-fPIC", "-shared", "-Wl,--exclude-libs,ALL", "-Wl,-z,defs"]);
+            cc.args(["-fPIC", "-shared", "-Wl,-z,defs"]);
+            if inputs.bundled() {
+                // Zig rejects --exclude-libs. Keep runtime symbols private using
+                // a fixed filename in the same fresh directory as library.c.
+                fs::write(
+                    input.with_file_name("exports.map"),
+                    "{ global: jaba_v1_*; local: *; };\n",
+                )?;
+                cc.arg("-Wl,--version-script=exports.map");
+            } else {
+                cc.arg("-Wl,--exclude-libs,ALL");
+            }
         }
         cc.args(["-ldl", "-lpthread", "-lm"]);
     }
