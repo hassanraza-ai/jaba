@@ -6,7 +6,7 @@ Base 3775fc0. Improve the generated C for ordinary Jaba programs. Preserve the p
 
 - [x] Profile release arithmetic, collection, parse, task and school requests with validated answers. Identify avoidable work and measure the cost of building the program.
 - [x] Implement a bounded optimization. Keep cleanup on returns, faults and cancellation. Compare generated code and end-to-end behavior against the baseline including overflow and nested calls.
-- [ ] In progress. Measure repeated paired runs, memory, instruction counts and build cost. Drop any unsafe change. Report regressions, raw data and host limits separately.
+- [x] Measure repeated paired runs, memory, instruction counts and build cost. Drop any unsafe change. Report regressions, raw data and host limits separately.
 - [ ] In progress. Run workspace, sanitizer, native, browser and desktop checks on the integrated changes.
 - [ ] Independent review remains separate. Trace generated cleanup and worker and foreign boundaries on the pinned revision. Record review findings in a separate file and coordinate fixes through the board. Do not treat these measurements as approval.
 
@@ -30,6 +30,42 @@ The native suite passed 200 executions and 110 Valgrind checks, including eight 
 ## First paired results at ce341d2
 
 Against 3775fc0 with an identical archive, [instruction counts and build samples](native-profile.json) show 36.94 to 10.71 million instructions for ten integer requests. Memcheck reported no errors or lost bytes. Both processes retained 9,216 reachable bytes. The [first](native-pair-1.json), [second](native-pair-2.json) and [third](native-pair-3.json) 300-round runs and [reversed 600-round run](native-reverse.json) show lower parsing and school medians throughout. For the reverse file, “before” is ce341d2. Integer medians rose in three runs and array p95 rose in the three forward runs. The new integer loop still reloads whole tagged values after separate field writes. Investigate the copy path and repeat the comparisons before closing the cycle.
+
+## Follow-up on scalar copies
+
+After verifying both operands have the same scalar type, emit a copy of the payload and reconstruct the known tag. This avoids a 16-byte reload following two separate 8-byte stores. The change leaves stack use, checked operations, result guards, heap ownership and cancellation points alone. The [snapshot test](../../crates/codegen/src/slots.rs) checks this lowering along with the debugger fallback.
+
+**Method.** Use the [paired and profiling commands](../../benchmarks/README.md#isolate-a-native-compiler-change) with 3775fc0 and the updated compiler. Ubuntu 24.04 x86-64, Rust 1.88.0, Clang 18.1.3, Valgrind 3.22.0, four Jaba workers, a shared machine exposing five logical CPUs and a four-CPU quota. The [profile](payload-profile.json) and three 300-round runs ([one](payload-pair-1.json), [two](payload-pair-2.json), [three](payload-pair-3.json)) plus a [600-round reverse run](payload-reverse.json) have matching runtime and executable hashes for each side. In every reverse file the new compiler is “before”. Reorient the data, concatenate the 1,500 observations per workload per compiler, then take the median and nearest-rank p95. Times include pipe overhead. Instructions include startup and ten identical requests per process.
+
+| Workload | Instruction change | Previous median / p95 (µs) | Updated median / p95 (µs) | Median change |
+| --- | ---: | ---: | ---: | ---: |
+| Integer loop | −73.7% | 274.14 / 641.16 | 132.11 / 366.97 | −51.8% |
+| Unicode text | −0.3% | 75.60 / 210.82 | 76.51 / 200.44 | +1.2% |
+| Array | −31.2% | 181.93 / 468.42 | 207.51 / 592.23 | +14.1% |
+| Parse file | −17.6% | 675.90 / 1573.02 | 684.83 / 1891.15 | +1.3% |
+| Four tasks | −70.1% | 1162.69 / 3796.58 | 782.87 / 3121.02 | −32.7% |
+| School report | −10.8% | 503.57 / 1185.65 | 462.72 / 1009.19 | −8.1% |
+
+The integer, task and school medians improved in all four runs. The reverse run measured array and parse medians 75.1% and 61.0% higher even though both fell in each forward run. Keep these regressions visible and repeat with constrained CPU placement. No reliable text gain.
+
+Six builds per compiler after warmup gave medians of 1.886 and 1.595 seconds. Generated C fell from 67,578 to 48,562 bytes and the executable from 5,724,256 to 5,691,280 bytes. Peak RSS across the four pairs ranged from 5,504 to 6,040 KiB previously and 5,508 to 5,812 KiB after the change. RSS increased in the three forward runs by 100, 4 and 164 KiB and decreased by 228 KiB in reverse. Memcheck counted 109,429 allocations and 14,282,285 bytes on each side across 60 mixed requests. Both ended with zero errors, no lost blocks and two reachable blocks totaling 9,216 bytes. These observations do not establish a memory saving.
+
+### CPU placement counterchecks
+
+Run the paired command with 600 rounds under `taskset -c 1` ([reverse](payload-cpu-1-reverse.json), [forward](payload-cpu-1-forward.json)) and `taskset -c 0-3` ([reverse](payload-cpu-0-3-reverse.json), [forward](payload-cpu-0-3-forward.json)). Both programs and the runner share the indicated affinity. The worker setting stays at four. Verified the compiler, runtime and executable hashes against the profile. The one-CPU runs deliberately restrict parallelism.
+
+| Workload | CPU 1 median change, reverse / forward | CPUs 0–3 median change, reverse / forward |
+| --- | ---: | ---: |
+| Integer loop | −60.4% / −61.0% | −51.6% / −53.1% |
+| Unicode text | +1.6% / +0.7% | +2.8% / +6.7% |
+| Array | −15.8% / −13.4% | −11.9% / −13.1% |
+| Parse file | −14.4% / −13.2% | −13.1% / −15.7% |
+| Four tasks | −49.9% / −48.5% | −30.7% / −37.0% |
+| School report | −9.7% / −6.4% | −10.1% / −8.6% |
+
+The large reverse-run array and parsing regressions did not recur under either CPU restriction. Their cause remains unresolved. Text medians increased in all four restricted runs. Text p95 rose 4.9% in the four-CPU forward run and fell in the other three. School p95 rose 3.4% in that forward run and fell in the other three. Array p95 rose 0.1% in the one-CPU reverse run. Peak RSS moved by −264, +84, +24 and +152 KiB in table order. Retain the arithmetic improvement and remeasure Unicode latency, array and parsing variance, school tails and memory on a quiet dedicated host before a freeze. These timings cover specific requests on one machine.
+
+The revised copy path passed formatting, strict Clippy, workspace and fallback codegen tests. Repeated the 200 native executions, 110 memory checks, sanitizer pairs, unexpected handle checks, differential comparisons, schedules, interop, precision and REPL tests successfully.
 
 ## Independent review handoff
 

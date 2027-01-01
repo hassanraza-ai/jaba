@@ -18,7 +18,10 @@ pub(super) fn scalar_tag(ty: Ty) -> Option<u8> {
 /// and equality on other types on their original runtime paths.
 pub(super) fn scalar_op(x: &Op, types: &[Ty], r: &impl Fn(Id) -> String) -> Option<String> {
     match *x {
-        Op::Read(src, _) => Some(r(src)),
+        // Checked producers write tag and payload separately. Reuse the
+        // verified tag so a read only needs the payload, avoiding a wider
+        // load immediately after those two stores in tight native loops.
+        Op::Read(src, _) => Some(format!("(V){{{},{}.n}}", scalar_tag(types[src])?, r(src))),
         Op::Unary("-", a) if types[a] == INT => Some(format!("calc('-',0,{}.n)", r(a))),
         Op::Binary(op, a, b) if types[a] == INT && types[b] == INT => {
             let (a, b) = (r(a), r(b));
@@ -185,7 +188,7 @@ mod tests {
         assert!(debug.contains("cleanup: for(size_t i=4;"));
         let normal = translation_unit(&program, files, false).unwrap();
         if std::env::var_os("JABA_NO_SLOT_OPT").is_none() {
-            assert!(normal.contains("r[3]=r[2];\nr[3]=ZERO;"));
+            assert!(normal.contains("r[3]=(V){1,r[2].n};\nr[3]=ZERO;"));
             assert!(normal.contains("jb_snapshot(r[0],r[3])"));
             assert!(normal.contains("cleanup: for(size_t i=2;"));
         } else {
