@@ -6,7 +6,7 @@ A Pakistani Pashto speaker should be able to learn, write, debug, package and ma
 
 [Quality, maturity and production readiness](quality/README.md) records the [eleven-job development rehearsal](quality/verification.md) on da1f3c1. [Stable 1.0 remains on hold](quality/decision.md).
 
-[Production roadmap P1–P12](production/README.md) starts with the [P1 compiler audit](production/01-audit.md). Current scope covers the maintainer checks. S1.0.3 remains open for a future independent reviewer.
+[Production roadmap P1–P12](production/README.md) starts with the [P1 compiler audit](production/01-audit.md). The [maintainer replay](production/p1-results.md) passed on the four published beta 2 kits. S1.0.3 remains open for a future independent reviewer.
 
 [Installation and editor setup](install/README.md) supplies the distribution baseline. The [first I1–I11 development pass](install/11-acceptance.md#integrated-development-build-f1941b9) passed seven hosted workflows at f1941b9. The [second pass](install/11-acceptance.md#second-pass-results) verified prepared installation and a GUI first project on Ubuntu, Windows and both Mac architectures. [Device checks, independent review and distribution decisions](install/11-acceptance.md#remaining-checks) remain open.
 
@@ -30,8 +30,7 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
-| [P1 maintainer tests](production/01-audit.md) · tests, scripts, .github/workflows/p1.yml, plan/production and board | Active | P1-audit · 2027-01-01 13:30 | Base fdf9b13. Public beta 2 at 210029e, Ubuntu archive 3554dff1… | 0dc4114 fixed the fixture. Four concurrency suites, kit checks and 16 development cleanup cases passed. Replay all four pinned downloads and record separate host results and review limits. Keep S1.0.3 separate. |
-| [S1.0.3](quality/runtime.md) · independent ownership, worker and foreign review | Ready | Independent reviewer | [Packaged baseline](reliability-review.md) and [bae6de2 compiler handoff](quality/optimization.md#independent-review-handoff) | Claim a separate review document and pin the source and package before starting. Leave human sign-off pending. |
+| [S1.0.3](quality/runtime.md) · independent ownership, worker and foreign review | Ready | Independent reviewer | [Beta 2 handoff](production/01-audit.md#handoff), [packaged baseline](reliability-review.md) and [bae6de2 compiler handoff](quality/optimization.md#independent-review-handoff) | Claim a separate review document and pin the source and package before starting. Leave human sign-off pending. |
 
 ## How to execute and record work
 
