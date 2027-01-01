@@ -7,7 +7,7 @@ Base 3775fc0. Improve the generated C for ordinary Jaba programs. Preserve the p
 - [x] Profile release arithmetic, collection, parse, task and school requests with validated answers. Identify avoidable work and measure the cost of building the program.
 - [x] Implement a bounded optimization. Keep cleanup on returns, faults and cancellation. Compare generated code and end-to-end behavior against the baseline including overflow and nested calls.
 - [x] Measure repeated paired runs, memory, instruction counts and build cost. Drop any unsafe change. Report regressions, raw data and host limits separately.
-- [ ] In progress. Run workspace, sanitizer, native, browser and desktop checks on the integrated changes.
+- [x] Run workspace, sanitizer, native, browser and desktop checks on the integrated changes.
 - [ ] Independent review remains separate. Trace generated cleanup and worker and foreign boundaries on the pinned revision. Record review findings in a separate file and coordinate fixes through the board. Do not treat these measurements as approval.
 
 This cycle leaves publication on hold and participant testing pending.
@@ -67,9 +67,27 @@ The large reverse-run array and parsing regressions did not recur under either C
 
 The revised copy path passed formatting, strict Clippy, workspace and fallback codegen tests. Repeated the 200 native executions, 110 memory checks, sanitizer pairs, unexpected handle checks, differential comparisons, schedules, interop, precision and REPL tests successfully.
 
+## Integrated checks at bae6de2
+
+All five jobs passed on [bae6de2f466f269c833ed7ed1cb1166db99a2857](https://github.com/hassanraza-ai/jaba/commit/bae6de2f466f269c833ed7ed1cb1166db99a2857). This is a development checkpoint. The broader [release rehearsal](verification.md) remains attached to its own revision.
+
+| Job | Evidence |
+| --- | --- |
+| [Ubuntu 24.04](https://github.com/hassanraza-ai/jaba/actions/runs/53070556658/job/164336810684) | Compiler and native suite, 200 executions, 110 memory checks, debugger breakpoints, locals, stepping and termination |
+| [Windows 2025](https://github.com/hassanraza-ai/jaba/actions/runs/53070556628/job/164336810905) and [macOS 15 Intel](https://github.com/hassanraza-ai/jaba/actions/runs/53070556628/job/164336810639) | Desktop, language server, both native build modes and Rust tests |
+| [Browser](https://github.com/hassanraza-ai/jaba/actions/runs/53070556767/job/164336810908) | WebAssembly arithmetic pairs and nine faults, Chromium practice and offline checks |
+| [Extracted Ubuntu package](https://github.com/hassanraza-ai/jaba/actions/runs/53070569880/job/164336859257) | Archive digest and binary comparisons, mutation, safety, schedules, interop, differential and benchmark runs |
+
+The package job printed the following SHA-256 values. Its temporary unsigned archive was discarded. Distinguish a fresh reviewer build by its own hashes.
+
+- Compiler `6320aafbdba7e80d89010df6f5903290da3b0d6c159c582105e7abf15b6e869c`
+- Runtime `8e621a73dde70335b8667cb49bcdb52a347e17ba136e0176d295fcdbb7754de3`
+
+On this separate Intel Xeon 6975P-C runner, the [30-sample language comparison](payload-host.json) measured 63.53 µs median for Jaba's integer loop and 66.86 µs for C. At p95 Jaba took 96.67 µs and C took 81.29 µs. The array median was 88.01 µs in Jaba and 8.21 µs in C. School reporting took 320.32 µs and 57.21 µs respectively. No general speed parity follows from one loop. Reproduce the table with `python3 benchmarks/table.py plan/quality/payload-host.json`. Next profile indexed collection access and record construction, retaining bounds, cancellation and ownership checks.
+
 ## Independent review handoff
 
-Claim S1.0.3 on the [board](../to-1.0.md) in a separate checkout. Pin the integrated revision, record host and package identities and write findings in a separate review file. Follow the [boundary checklist](../reliability-review.md#boundary-review-for-the-next-verifier). For the delta from 3775fc0, trace these cases in particular.
+Claim S1.0.3 on the [board](../to-1.0.md) in a separate checkout. Pin bae6de2f466f269c833ed7ed1cb1166db99a2857 and any subsequent changes, record host and package identities and write findings in a separate review file. Follow the [boundary checklist](../reliability-review.md#boundary-review-for-the-next-verifier). For the delta from 3775fc0, trace these cases in particular.
 
 1. Verify scalar producers on supplied and default paths, nested faults, wrong-tag results, early returns and snapshots. Check that no owner can be overwritten or skipped by the shorter cleanup scan.
 2. Trace single-use reads into all four added consumers, including an aliased input and an error. Verify that the original survives until the consumer returns.

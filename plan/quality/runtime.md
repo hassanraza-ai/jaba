@@ -2,7 +2,7 @@
 
 [Quality index](README.md) · [Reliability review](../reliability-review.md) · [Comparison procedure](../../benchmarks/README.md)
 
-[Native compiler optimization cycle](optimization.md) · In progress
+[Native compiler optimization cycle](optimization.md) · Five integrated checks passed at bae6de2. Independent review pending.
 
 Preserve rejection of invalid moves, deterministic cleanup, overflow and bounds checks, cancellation, typed failures and foreign buffer ownership. The prior 256-pupil request measured 312.19 µs median for Jaba and 42.36 µs for C on one worker. Separate input, construction, reporting, runtime calls and process costs before drawing conclusions.
 
