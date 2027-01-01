@@ -2,7 +2,7 @@ name: Offline kit recovery
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/recovery.yml', 'scripts/kit_manager.py', 'tests/kit_manager.py', 'tests/upgrade07.py', 'scripts/kit.py']
+    paths: ['.github/workflows/recovery.yml', 'scripts/kit_manager.py', 'tests/kit_manager.py', 'tests/portable_install.py', 'tests/upgrade07.py', 'scripts/kit.py']
   workflow_dispatch:
 permissions:
   contents: read
@@ -39,3 +39,4 @@ jobs:
           python3 scripts/notices.py dist/kit-notices
           python3 scripts/kit.py stage dist/kit --revision "$GITHUB_SHA" --build target/release --notices dist/kit-notices
           python3 tests/kit_manager.py dist/kit .legacy/downloads/jaba-0.6.0-linux-x86_64.tar.gz
+          python3 tests/portable_install.py dist/kit

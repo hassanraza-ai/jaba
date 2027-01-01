@@ -87,6 +87,23 @@ def test(work):
     assert manage(store, "current") == cli
     assert manage(store, "update", source=b, digest=sha2) == second
     assert manage(store, "rollback") == cli
+    record = state.read_bytes()
+    check = json.loads(manage(store, "select", two, preview=True))
+    assert check["current"] == label and check["kit"] == two and state.read_bytes() == record
+    expected = kit.digest(metadata)
+    missing = store / label / kit.RUNTIME
+    missing.unlink()
+    plan = json.loads(manage(store, "repair", source=beta, digest=expected, preview=True))
+    assert plan["missing"] == [kit.RUNTIME] and not missing.exists()
+    fails(store, "repair", source=a, digest=sha1)
+    with patch("kit_manager.os.link", side_effect=OSError("disk full")):
+        fails(store, "repair", source=beta, digest=expected)
+    assert state.read_bytes() == record and not missing.exists()
+    manage(store, "repair", source=beta, digest=expected)
+    assert manage(store, "current") == cli
+    missing.write_bytes(b"personal")
+    fails(store, "repair", source=beta, digest=expected)
+    assert missing.read_bytes() == b"personal"
     malformed = json.loads(state.read_bytes())
     malformed["kits"][label + "/.."] = sha1
     state.write_text(json.dumps(malformed))

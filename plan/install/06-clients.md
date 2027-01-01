@@ -14,3 +14,5 @@ Reuse scripts/editor_bundle.py, the tested private VSIX and existing adapters. K
 
 - `scripts/editor_bundle.py` verified the 0.6.4 private VSIX and source bundle at daa31a5. The local inventory included 38 files and eight dependency notices. The private build has no marketplace approval.
 - [x] Real Linux Helix 25.07.1 and Neovim 0.11.5 loaded connections written by the development CLI. `sh tests/clients.sh` passed J1001 diagnostics, formatting, Unicode file editing, Neovim repair and removal. The Helix LSP worked. Additional highlighting, text object and indentation queries are unavailable.
+
+- [x] [Private editor CI on daa31a5](https://github.com/hassanraza-ai/jaba/actions/runs/53088404143) passed on Linux, including VS Code, VSCodium and the separate client job. This is testing only.

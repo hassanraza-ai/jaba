@@ -16,3 +16,5 @@ Run `jaba حالت` or `jaba halat` to check files and see OS-specific guidance.
 
 - [x] Local Ubuntu implementation and tests. `tests/install_health.py` checked a new staged kit from a Unicode path, an invalid project beside it, both spellings, redaction, a shadowed compiler, a missing driver and a missing or replaced runtime. The native build succeeded with Clang 18. The build driver and runtime lookup come from the same code as normal compilation.
 - The existing doctor still handles LSP negotiation. SDK provisioning, distribution decisions and ordinary-shell Windows setup remain open. The public beta predates these commands.
+
+- [x] [Host matrix on 0f4e0ac](https://github.com/hassanraza-ai/jaba/actions/runs/53088217781) ran the native health fixture during Windows and both macOS builds. Private compilation and changed-runtime rejection passed on all three prepared runners.
