@@ -7,6 +7,8 @@ import re
 from pathlib import Path
 from shutil import copyfile
 
+from download_page import render
+
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--guide-only", action="store_true",
                     help="Stage just the guide, leaving playground and downloads untouched")
@@ -17,7 +19,7 @@ pages.mkdir(exist_ok=True, parents=True)
 archive = "jaba-0.6.0-linux-x86_64.tar.gz"
 repo = "https://github.com/hassanraza-ai/jaba"
 links = {
-    "beta": [(f"{repo}/releases/tag/v0.12.0-beta.1", "Get beta packages"),
+    "beta": [("install.html", "Get beta packages"),
              ("playground/course/", "Open the workbook")],
     "index": [("playground/#salam", "Write your first program →"),
               ("playground/#score", "Try the score puzzle")],
@@ -40,7 +42,7 @@ for source in site.iterdir():
     html = source.read_text(encoding="utf-8").replace(
         "Offline guide", f'<a href="{repo}">GitHub</a>'
     )
-    html = html.replace("</nav>", '<a href="playground/">Practice · تمرين</a></nav>')
+    html = html.replace("</nav>", '<a href="install.html">Install</a><a href="playground/">Practice · تمرين</a></nav>')
     if source.stem in links:
         actions = "".join(f'<a href="{url}">{label}</a>' for url, label in links[source.stem])
         html = html.replace("</h1>", f'</h1>\n<p class="actions">{actions}</p>', 1)
@@ -57,6 +59,7 @@ for source in site.iterdir():
     (pages / source.name).write_text(html, encoding="utf-8")
 
 assert (pages / "index.html").is_file()
+(pages / "install.html").write_text(render((pages / "beta.html").read_text(encoding="utf-8")), encoding="utf-8")
 if not args.guide_only:
     practice = pages / "playground"
     practice.mkdir(exist_ok=True)

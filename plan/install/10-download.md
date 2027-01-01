@@ -9,3 +9,9 @@ Add a bilingual entry point to the guide. Keep script-free navigation and a visi
 - [ ] Match the release manifest to Windows x64, Ubuntu x86-64 and both Macs. Show release, channel, package type, sizes, integrity and signing status, prerequisites and alternatives including browser practice.
 - [ ] Connect install, editor choice, one working greeting, typo repair, troubleshooting, offline instructions, older versions and rollback. Use real shipped commands and links only.
 - [ ] Verify checksums, broken links, narrow screens, keyboard access, script-disabled use and incorrect architecture selection on a staged site. Retain old downloads and respect the separate deployment decision.
+
+## I10.1 · Staged guide
+
+- [x] `python scripts/pages.py --guide-only` creates `dist/pages/install.html` with direct links to all six v0.12.0-beta.1 packages. Every hosted guide page links to Install. The beta route points there too. Visitors can choose Windows x64, Ubuntu 24.04 x86-64 or a Mac architecture, see prerequisites, compare a checksum, run a program and find the previous release. The browser hint never hides a platform or starts a download.
+- [x] `python tests/download_page.py dist/beta-release` compared byte sizes and SHA-256 with the six original downloads and their published checksum list. Chromium checked 320, 360 and 1280 pixel layouts, keyboard selection, hidden and visible file counts, a disabled-script visit and local guide links. Strict MkDocs, ten offline pages, 240 references and 45 fragments passed. Keep the file catalog and the published checksums paired when updating the release.
+- Staging is local. A separately authorized deployment must preserve downloads and the playground. Verify the new install page, actual downloads and any changed guide files online before marking deployment complete.
