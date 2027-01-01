@@ -1,8 +1,10 @@
 # Q6 · Release and recovery
 
+[Public beta v0.12.0-beta.1](../public-beta.md) is available for testing. v0.6.0 remains the stable download. The 1.0 release decision stays open.
+
 [Quality index](README.md) · [Current hold](../release-review.md) · [Owner checklist](../owner-review.md) · [Upgrade and rollback](../compatibility.md)
 
-**Hold publication.** v0.6.0 remains public. This cycle creates development evidence only.
+**Hold stable 1.0 publication.** v0.6.0 remains public. This cycle creates development evidence only.
 
 - [x] Summarize Q1–Q5 with exact sources, passed and failed checks, performance limits, pending evidence and known incompatibilities. Include what can be recovered offline.
 - [ ] On a frozen candidate, restore the previous matching compiler and runtime, original project, data backup and guide in isolation. Verify earlier output, locked dependencies and a fresh edit before recommending any rollout.

@@ -4,11 +4,11 @@
 
 A Pakistani Pashto speaker should be able to learn, write, debug, package and maintain useful programs using a Latin or Pashto keyboard. Use a school register written in Jaba as the first continuous test. The terminal remains sufficient. Preserve Pashto source, ordinary Latin identifiers, explicit Roman conversion and existing spellings. Prefer safety when an optimization would obscure ownership.
 
-[Quality, maturity and production readiness](quality/README.md) records the [eleven-job development rehearsal](quality/verification.md) on da1f3c1. [Publication remains on hold](quality/decision.md).
+[Quality, maturity and production readiness](quality/README.md) records the [eleven-job development rehearsal](quality/verification.md) on da1f3c1. [Stable 1.0 remains on hold](quality/decision.md).
 
 ## Delivery board
 
-These are proposed development milestones. The published version remains v0.6.0. Each row links to its implementation checklist, prerequisites and exit evidence. Work through the rows in order with application and regression tests alongside each change. A later independent task can proceed while an earlier one needs external access.
+These are proposed development milestones. The stable download remains v0.6.0. The [public beta](public-beta.md) packages development features for testing. Each row links to its implementation checklist, prerequisites and exit evidence. Work through the rows in order with application and regression tests alongside each change. A later independent task can proceed while an earlier one needs external access.
 
 | Stage | State | Outcome needed to advance |
 | --- | --- | --- |
@@ -17,6 +17,7 @@ These are proposed development milestones. The published version remains v0.6.0.
 | [v0.9](v0.9.md) | D9.1–D9.5 and D9.7 developed, D9.6 license pending | Install, update, debug, test, package and roll back on declared platforms |
 | [v0.10](v0.10.md) | B10.1–4 and B10.6–8 developed, B10.5 physical checks pending | Deliver tested libraries and optional packages used by complete applications |
 | [v0.11](v0.11.md) | Automated checks passed, real-device and human review pending | Take a learner from a blank browser file to a portable native project |
+| [v0.12.0-beta.1](public-beta.md) | [Public prerelease](https://github.com/hassanraza-ai/jaba/releases/tag/v0.12.0-beta.1) | Test the six native downloads and [playground](https://hassanraza-ai.github.io/jaba/playground/) before considering stable distribution |
 | [v1.0](v1.0.md) | [Candidate review ready](release-review.md). [Local and CI replays passed separately. Hosts differ](candidate.md#relocated-clean-runner). Publication on hold for independent review and owner decisions | Freeze documented behavior after compatibility, reliability and release review |
 
 ## Live claims and handoffs
@@ -25,7 +26,6 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
-| [Public beta](public-beta.md) · kit packaging and CI, CLI version, Pages, playground, guide and GitHub prerelease | Active | B12-kit · 2027-01-01 04:20 | Local beta CLI and LSP, notices, WebAssembly and Chromium passed. Pages base a1b1986. | Run native installer matrix, verify artifacts and deploy beta without replacing v0.6.0. |
 | [S1.0.3](quality/runtime.md) · independent ownership, worker and foreign review | Ready | Independent reviewer | [Packaged baseline](reliability-review.md) and [bae6de2 compiler handoff](quality/optimization.md#independent-review-handoff) | Claim a separate review document and pin the source and package before starting. Leave human sign-off pending. |
 
 ## How to execute and record work

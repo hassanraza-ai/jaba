@@ -1,6 +1,8 @@
 # Jaba 1.0 candidate decision
 
-**Hold publication.** The repository is ready for a development review. No public 1.0 build, release tag, marketplace listing or deployment has been approved. [v0.6.0](v0.6.md) remains the published baseline. Both the development compiler and the older archive can print 0.6.0. Use the source revision, target, manifest and runtime digest to identify a build.
+[Public beta v0.12.0-beta.1](public-beta.md) is available for testing. v0.6.0 remains the stable download. The 1.0 release decision stays open.
+
+**Hold stable 1.0 publication.** The repository is ready for a development review. No public 1.0 build, release tag, marketplace listing or deployment has been approved. [v0.6.0](v0.6.md) remains the published baseline. Both the development compiler and the older archive can print 0.6.0. Use the source revision, target, manifest and runtime digest to identify a build.
 
 [Delivery board](to-1.0.md) · [Acceptance checklist](v1.0.md) · [Owner decisions](owner-review.md) · [Recovery procedures](compatibility.md)
 
