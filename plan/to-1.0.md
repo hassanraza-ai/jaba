@@ -4,6 +4,8 @@
 
 A Pakistani Pashto speaker should be able to learn, write, debug, package and maintain useful programs using a Latin or Pashto keyboard. Use a school register written in Jaba as the first continuous test. The terminal remains sufficient. Preserve Pashto source, ordinary Latin identifiers, explicit Roman conversion and existing spellings. Prefer safety when an optimization would obscure ownership.
 
+[Quality, maturity and production readiness](quality/README.md) tracks the current development cycle.
+
 ## Delivery board
 
 These are proposed development milestones. The published version remains v0.6.0. Each row links to its implementation checklist, prerequisites and exit evidence. Work through the rows in order with application and regression tests alongside each change. A later independent task can proceed while an earlier one needs external access.
@@ -23,7 +25,8 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
-| Quality, maturity and production readiness · PLAN.md and plan/quality/ | Active | jaba-quality · 2027-01-01 01:15 | Base 55bdda1. Release hold and human review preserved. | Publish modules and select an independent engineering task. Leave S1.0.3 independent review available. |
+| [Q1](quality/identity.md) · scripts/kit.py and tests/kit.py | Active | jaba-quality · 2027-01-01 01:15 | Base c3dddeb. Both builds report 0.6.0. | Verify installed identity against manifest and revision without running the compiler. |
+| [S1.0.3](quality/runtime.md) · independent ownership, worker and foreign review | Ready | Independent reviewer | [Packaged baseline](reliability-review.md) | Claim a separate review document and pin the revision before starting. Leave human sign-off pending. |
 
 ## How to execute and record work
 

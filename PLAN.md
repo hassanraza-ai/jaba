@@ -1,5 +1,7 @@
 # Jaba · ژبه — design plan
 
+[**Quality, maturity and production readiness**](plan/quality/README.md)
+
 [**Active development · v0.7 to v1.0**](plan/to-1.0.md) · [School register](plan/school-application.md)
 
 **Development complete through v0.6.** See the [delivery sequence](plan/roadmap.md), [installed package evidence](plan/v0.6.md) and [compiler evaluation decisions](plan/evaluations.md). The development build adds [language features](plan/v0.2.md), [projects and tools](plan/v0.3.md), [libraries and interoperability](plan/v0.4.md), [concurrency and desktop portability](plan/v0.5.md) and the [ecosystem tools](plan/v0.6.md). [v0.6.0](https://github.com/hassanraza-ai/jaba/releases/tag/v0.6.0) is published.
