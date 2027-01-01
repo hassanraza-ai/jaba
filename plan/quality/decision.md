@@ -10,3 +10,11 @@
 - [ ] Resolve or explicitly defer external acceptance with documented limits. Keep pending participant and device work visible. Publish only after explicit authorization for the named revision and channels.
 
 If authorized later, stage the matching guide and playground alongside downloads. Test checksums, signatures, offline search, exported project and one clean installation before promoting. For a failed promotion stop distribution, keep prior assets reachable, record affected versions and follow the owner-approved rollback and reporting procedure.
+
+## Development assessment at da1f3c1
+
+* **Reproducible installation reports.** [Q1](identity.md) produced version, host, source and binary identities without executing the compiler. Preserve the compiler and runtime together. Compare the digest for that channel. A matching 0.6.0 version string is insufficient.
+* **Correctness and cost.** [Q2](runtime.md) kept a measured allocation reduction. The first experiment had inconsistent times and was dropped. Its initial revert at 5b00d4b failed compilation. The missing binding was restored at 56e1bfb. The packaged audit on the integrated revision passed. A material performance gap remains and the runtime needs independent review.
+* **Learning and application workflows.** [Q3](authoring.md) repaired unrelated examples and misleading suggestions. [Q4](applications.md) checked a shop against a separate calculation and the school register through native, browser and backup recovery. No real classroom data was used.
+* **Recovery rehearsal.** [Q5](verification.md) exercised an interrupted update and restored school data with v0.6.0. A previous compiler, matching runtime, source, lock, original database and offline guide should remain available before any upgrade. Preserve both copies until the reports agree. The shop restarts at zero and needs the original input file to reconstruct stock.
+* **External limits.** The earlier [host discrepancy](../candidate.md#comparing-the-runner-record) is still open. Obtain the matched environment and independent operator. The owner must select a candidate and support scope, resolve rights and authorize any distribution. Keep the participant study pending. There is no new evidence for real IME, screen reader or physical mobile acceptance.

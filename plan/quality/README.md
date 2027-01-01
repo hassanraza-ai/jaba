@@ -12,8 +12,8 @@ This cycle consolidates the [v0.7–1.0 work](../to-1.0.md). Version numbers the
 | --- | --- | --- |
 | [Q1 · Build identity](identity.md) | Offline identity developed | Verify actual selected packages |
 | [Q2 · Runtime safety and performance](runtime.md) | Allocation reduction tested locally | Independent review of shipped code |
-| [Q3 · Pashto authoring and diagnostics](authoring.md) | CLI and LSP passed | Real devices and consented observations pending |
-| [Q4 · Application maturity](applications.md) | Shop passed in both modes | Repeat on packaged builds |
+| [Q3 · Pashto authoring and diagnostics](authoring.md) | CLI, LSP and browser passed | Real devices and consented observations pending |
+| [Q4 · Application maturity](applications.md) | Shop and register passed | Repeat on frozen packages |
 | [Q5 · One revision across platforms](verification.md) | Collector tested, integrated checks running | Candidate selection and system-package comparison |
 | [Q6 · Release and recovery](decision.md) | Hold | Owner decisions, independent checks and explicit approval |
 

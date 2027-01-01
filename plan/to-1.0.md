@@ -25,7 +25,7 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
-| [Q6](quality/decision.md) · plan/quality evidence review, including Q5 workflow results | Active | jaba-quality · 2027-01-01 01:15 | Base da1f3c1. Verified local da1f3c1 kit and collector. Workflow checks running. | Record the integrated test evidence, remaining limits and decision. Hold distribution. |
+| [Q6](quality/decision.md) · plan/quality evidence review, including Q5 workflow results | Active | jaba-quality · 2027-01-01 01:55 | Base da1f3c1. Local kit, Ubuntu native, packaged reliability, browser, recovery, guide and Safari passed. | Verify remaining desktop jobs and collect evidence using ce38861. Hold distribution. |
 | [S1.0.3](quality/runtime.md) · independent ownership, worker and foreign review | Ready | Independent reviewer | [Packaged baseline](reliability-review.md) | Claim a separate review document and pin the revision before starting. Leave human sign-off pending. |
 
 ## How to execute and record work
