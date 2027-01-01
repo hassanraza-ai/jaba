@@ -25,7 +25,9 @@ def windows(root, work, out, name, version):
 AppName=Jaba development kit
 AppId={name}
 AppVersion={version}
-DefaultDirName={{localappdata}}\\Programs\\{name}
+DefaultDirName={{autopf}}\\{name}
+PrivilegesRequiredOverridesAllowed=dialog commandline
+ChangesEnvironment=yes
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64
 ArchitecturesInstallIn64BitMode=x64
@@ -35,7 +37,9 @@ OutputBaseFilename={name}-setup
 Compression=lzma2
 [Files]
 Source: "payload\\*"; DestDir: "{{app}}\\kit"; Flags: recursesubdirs createallsubdirs ignoreversion
-""", encoding="ascii")
+[UninstallDelete]
+Type: files; Name: "{{app}}\\.jaba-path"
+""" + Path(__file__).with_name("windows_path.iss").read_text(encoding="ascii"), encoding="ascii")
     compiler = shutil.which("ISCC.exe") or r"C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
     subprocess.run([compiler, "/Q", script], cwd=work, check=True, timeout=240)
 
@@ -60,9 +64,23 @@ def package(source, expected, destination):
             arch = "arm64" if kit.ARCH == "aarch64" else "x86_64"
             for binary in (kit.CLI, kit.RUNTIME):
                 subprocess.run(["lipo", root / binary, "-verify_arch", arch], check=True)
-            subprocess.run(["pkgbuild", "--root", root, "--identifier", receipt(info),
+            # macOS login shells consume path_helper entries. Avoid changing
+            # shell startup files or overwriting a user's local commands.
+            system = work / "system"
+            (system / "opt").mkdir(parents=True)
+            root.rename(system / "opt" / name)
+            entry = system / "private/etc/paths.d" / name
+            entry.parent.mkdir(parents=True)
+            entry.write_text(f"/opt/{name}/bin\n", encoding="ascii")
+            for directory in entry.parents:
+                if directory == work:
+                    break
+                directory.chmod(0o755)
+            (system / "opt").chmod(0o755)
+            entry.chmod(0o644)
+            subprocess.run(["pkgbuild", "--root", system, "--identifier", receipt(info),
                             "--version", "0.12.0.1" if info["compiler"] == kit.BETA else "0.9.0",
-                            "--install-location", "/opt/" + name,
+                            "--install-location", "/",
                             "--ownership", "recommended", out / f"{name}.pkg"], check=True)
         checks = "".join(f"{kit.digest(p)}  {p.name}\n" for p in sorted(out.iterdir()))
         (out / "SHA256SUMS").write_text(checks, encoding="ascii")

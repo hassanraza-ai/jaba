@@ -10,3 +10,9 @@ Retain separate portable formats. A standard install exposes jaba without asking
 - [ ] Windows x64 · support per-user and administrator-selected machine scope. Preserve existing environment entries and registry types. Test repair, changed PATH, fresh terminal, uninstall and cancellation under non-ASCII paths.
 - [ ] macOS arm64 and x86_64 · use package receipts and system path discovery, test a login shell on each architecture and document exact receipt-based removal. Verify existing tools are preserved.
 - [ ] Prepare channel-specific package definitions for apt, WinGet and Homebrew only when artifacts and update policies exist. Track signing, notarization and public repository approval separately.
+
+## In progress · native registration
+
+- Reproduced the absent Ubuntu command. The new Debian payload adds a relative package-owned link under `/usr/bin`. Only one development or beta Debian package can own that entry. Use the portable kit for a parallel installation. Python is optional for diagnostics.
+- Ran `python3 tests/ubuntu_package.py /tmp/beta-test/final` against a clean Ubuntu 24.04 private dpkg root with the beta compiler. The archive, registered command, template, greeting, editor probe, school project, 54-line register replay and purge passed. The unprivileged root could not append to the host dpkg log. It left the host installation untouched.
+- Windows setup offers per-user and administrator modes. The path registration records its own addition for uninstall. macOS registers the kit through `/etc/paths.d`. Open a new login shell after setup. Native hosted tests remain pending. No published installer has changed.

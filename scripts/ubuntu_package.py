@@ -33,13 +33,23 @@ def package(root, expected, output):
         kit.verify(payload, expected)
         for path in [package_root, payload.parent, payload, *payload.rglob("*")]:
             path.chmod(0o755 if path.is_dir() or path == payload / kit.CLI else 0o644)
+        # The package owns its entry point. A relative link also works in
+        # an isolated dpkg root. Keep the portable archive unchanged.
+        command = package_root / "usr/bin/jaba"
+        command.parent.mkdir(parents=True)
+        for folder in (command.parent, command.parent.parent):
+            folder.chmod(0o755)
+        command.symlink_to(Path("../../opt") / name / kit.CLI)
+        other = "jaba-dev-kit" if beta else "jaba-beta-kit"
         control = package_root / "DEBIAN"
         control.mkdir(mode=0o755)
         (control / "control").write_text(
             f"Package: {package_name}\nVersion: {version}\nArchitecture: amd64\n"
             "Maintainer: Jaba project <hassanraza-ai@users.noreply.github.com>\n"
             "Section: devel\nPriority: optional\n"
-            "Depends: clang-18, build-essential, python3 (>= 3.11)\n"
+            f"Conflicts: {other}\n"
+            "Depends: clang-18, build-essential\n"
+            "Suggests: python3 (>= 3.11)\n"
             "Description: Jaba development compiler, runtime and offline guide\n",
             encoding="ascii",
         )

@@ -16,10 +16,17 @@ def run(*args, **opts):
     return subprocess.run(args, check=True, timeout=120, **opts)
 
 
-def exercise(root, home, expected):
+def exercise(root, home, expected, commands):
     kit.verify(root, expected)
-    env = {"HOME": str(home), "PATH": f"{root}/bin:/usr/bin:/bin", "LANG": "C.UTF-8"}
-    assert shutil.which("jaba", path=env["PATH"]) == str(root / kit.CLI)
+    env = {"HOME": str(home), "PATH": f"{commands}:/usr/bin:/bin", "LANG": "C.UTF-8"}
+    path = shutil.which("jaba", path=env["PATH"])
+    assert path and Path(path).samefile(root / kit.CLI)
+    run("jaba", "--version", env=env, cwd=home)
+    run("jaba", "naway", "salam", env=env, cwd=home)
+    project = home / "salam"
+    run("jaba", "wagora", env=env, cwd=project)
+    greeting = run("jaba", "wachalawa", env=env, cwd=project, stdout=subprocess.PIPE)
+    assert "سلام" in greeting.stdout.decode(), greeting.stdout
     run(sys.executable, root / "scripts/editor_doctor.py", "--native", cwd=home, env=env)
     exe = home / "hello"
     run("jaba", "jor", "kra", root / "examples/salam.jaba", "-o", exe, cwd=home, env=env)
@@ -46,7 +53,7 @@ def test(source, work):
     deb, = out.glob("*.deb")
     run("tar", "-xzf", archive, "-C", work)
     with tempfile.TemporaryDirectory(dir=work) as home:
-        exercise(work / name, Path(home), expected)
+        exercise(work / name, Path(home), expected, work / name / "bin")
     run(sys.executable, "tests/templates.py", work / name / kit.CLI)
     first_session(work / name, "tar.gz")
     shutil.rmtree(work / name)
@@ -68,10 +75,12 @@ def test(source, work):
     run(*dpkg, "--install", deb)
     installed = root / "opt" / name
     with tempfile.TemporaryDirectory(dir=work) as home:
-        exercise(installed, Path(home), expected)
+        command = root / "usr/bin/jaba"
+        assert command.is_symlink() and command.samefile(installed / kit.CLI)
+        exercise(installed, Path(home), expected, command.parent)
     first_session(installed, "deb")
     run(*dpkg, "--purge", package_name)
-    assert not installed.exists()
+    assert not installed.exists() and not os.path.lexists(command)
     assert (source / kit.MANIFEST).is_file()
     print("Verified archive and isolated dpkg install, native greeting and removal", info["id"])
 

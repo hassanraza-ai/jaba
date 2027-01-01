@@ -34,6 +34,26 @@ def smoke(root, home, expected):
     kit.verify(root, expected)
 
 
+def registered(root, home, path):
+    env = dict(os.environ, PATH=path)
+    selected = shutil.which(Path(kit.CLI).name, path=path)
+    assert selected and (root / kit.CLI).samefile(selected), selected
+    run("jaba", "--version", cwd=home, env=env)
+    run("jaba", "naway", "salam", cwd=home, env=env)
+    run("jaba", "wagora", cwd=home / "salam", env=env)
+    reply = run("jaba", "wachalawa", cwd=home / "salam", env=env, stdout=subprocess.PIPE)
+    assert "سلام" in reply.stdout.decode(), reply.stdout
+
+
+def user_path():
+    import winreg
+    with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment") as key:
+        try:
+            return winreg.QueryValueEx(key, "Path")
+        except FileNotFoundError:
+            return "", None
+
+
 def test(work):
     source = work / "kit"
     out = work / "packages"
@@ -57,9 +77,21 @@ def test(work):
         first_session(work / name, "zip")
         shutil.rmtree(work / name)
         app = work / "Jaba نصب"
-        flags = ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"]
+        before = user_path()
+        flags = ["/CURRENTUSER", "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"]
         run(out / f"{name}-setup.exe", *flags, f"/DIR={app}")
         with tempfile.TemporaryDirectory(dir=work) as home:
+            current, kind = user_path()
+            assert current.split(";").count(str(app / "kit/bin")) == 1
+            assert before[1] is None or before[1] == kind
+            # On Windows CreateProcess resolves the executable on the
+            # parent's PATH before applying the environment passed to it.
+            original = os.environ["PATH"]
+            os.environ["PATH"] = original + ";" + os.path.expandvars(current)
+            try:
+                registered(app / "kit", Path(home), os.environ["PATH"])
+            finally:
+                os.environ["PATH"] = original
             smoke(app / "kit", Path(home), expected)
         first_session(app / "kit", "setup")
         run(app / "unins000.exe", *flags)
@@ -67,19 +99,26 @@ def test(work):
             if not app.exists():
                 break
             time.sleep(0.1)
-        assert not app.exists()
+        assert not app.exists() and user_path() == before
     else:
         dest = Path("/opt") / name
         if dest.exists() or dest.is_symlink() or subprocess.call(["pkgutil", "--pkg-info", receipt(info)]) == 0:
             raise RuntimeError("Expected a clean runner")
+        registration = Path("/etc/paths.d") / name
+        assert not os.path.lexists(registration)
         run("sudo", "installer", "-pkg", out / f"{name}.pkg", "-target", "/")
         run("pkgutil", "--pkg-info", receipt(info))
+        assert registration.read_text().strip() == str(dest / "bin")
+        path = run("/bin/zsh", "-lc", 'print -r -- "$PATH"', stdout=subprocess.PIPE,
+                   env={"HOME": str(work), "PATH": "/usr/bin:/bin"}).stdout.decode().strip()
+        registered(dest, work, path)
         smoke(dest, work, expected)
         first_session(dest, kit.HOST + ".pkg")
         # Only remove this revision's newly verified payload on the runner.
+        run("sudo", "rm", str(registration))
         run("sudo", "rm", "-r", str(dest))
         run("sudo", "pkgutil", "--forget", receipt(info))
-        assert not dest.exists()
+        assert not dest.exists() and not registration.exists()
     print("Verified desktop installation, native greeting and removal", info["id"])
 
     # Export the very same installers only after install, use and removal passed.
