@@ -23,6 +23,7 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
+| Quality, maturity and production readiness · PLAN.md and plan/quality/ | Active | jaba-quality · 2027-01-01 01:15 | Base 55bdda1. Release hold and human review preserved. | Publish modules and select an independent engineering task. Leave S1.0.3 independent review available. |
 
 ## How to execute and record work
 
