@@ -32,6 +32,8 @@ Deliver I1–5 first. Parallel work can use the contracts below. Check each modu
 
 ## Progress
 
+**Second pass in progress** · I-kit2 is working on the open engineering and validation rows. Keep the human study pending.
+
 **Development in progress.** The [quickstart](../../docs/development.md#first-run-after-installing-a-development-kit) applies to newly built kits. For the published beta follow [its own setup steps](../../BETA.md). At 3463c85 the Ubuntu package put the kit in /opt without registering a command. A test added its own PATH entry and hid that gap. Fresh system tests now check registration before using Jaba.
 
 | Module | Tested development work | Still open |
