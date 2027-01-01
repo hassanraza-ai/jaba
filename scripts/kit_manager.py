@@ -37,6 +37,12 @@ def read_state(path):
     data = json.loads(path.read_text(encoding="utf-8"))
     if data["schema"] != 1 or not isinstance(data["kits"], dict):
         raise ValueError("Unsupported installation record")
+    if "channel" in data:
+        policy = data["channel"]
+        if (not isinstance(policy, dict) or policy.get("name") not in ("development", "beta", "nightly")
+                or type(policy.get("build")) is not int or policy["build"] < 1
+                or not all(re.fullmatch("[0-9a-f]{64}", policy.get(key, "")) for key in ("root", "digest"))):
+            raise ValueError("Invalid signed channel record")
     for name, digest in data["kits"].items():
         development = r"0\.9\.0-dev\.[a-f0-9]{12}-" + re.escape(kit.HOST)
         if name != f"{kit.BETA}-{kit.HOST}" and not re.fullmatch(development, name):
@@ -101,7 +107,7 @@ def restore(root, source, digest, kits, preview):
     return json.dumps({"kit": name, "preview": preview, "missing": missing}, ensure_ascii=False)
 
 
-def manage(root, action, name=None, source=None, digest=None, preview=False):
+def manage(root, action, name=None, source=None, digest=None, preview=False, policy=None):
     if source and root.resolve().is_relative_to(source.resolve()):
         raise ValueError("Keep the store outside the source kit")
     if action not in ("list", "install", "update", "current", "select", "uninstall", "rollback", "repair"):
@@ -118,6 +124,18 @@ def manage(root, action, name=None, source=None, digest=None, preview=False):
         if action == "list":
             return json.dumps(state, indent=2, sort_keys=True)
         if action in ("install", "update"):
+            old = state.get("channel")
+            if old:
+                if not policy or (policy["name"], policy["root"]) != (old["name"], old["root"]):
+                    raise ValueError("Use the original signed channel for this store")
+                if policy["build"] < old["build"] or (policy["build"] == old["build"] and digest != old["digest"]):
+                    raise ValueError("Rejected downgrade or reused channel build")
+            elif policy and kits:
+                raise ValueError("Use a dedicated empty store")
+            if policy:
+                if policy["digest"] != digest:
+                    raise ValueError("Channel manifest changed")
+                state["channel"] = policy
             if action == "update" and not active:
                 raise ValueError("Install a kit first")
             if active:
@@ -164,6 +182,8 @@ def manage(root, action, name=None, source=None, digest=None, preview=False):
             return "Removed " + name
         if active != name:
             state["previous"], state["current"] = active, name
+            save(path, state)
+        elif policy:
             save(path, state)
         return folder / kit.CLI
 

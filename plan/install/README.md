@@ -41,7 +41,7 @@ Deliver I1–5 first. Parallel work can use the contracts below. Check each modu
 | [I1](01-layout.md) | Registered entry points, paired compiler and runtime, schema 1 and PATH warnings | Broader host replay of conflicting installations |
 | [I2](02-native.md) | Offline `jaba حالت` or `jaba halat`, optional native link, missing tools and recovery | Windows and Mac cold SDK setup and terminology review |
 | [I3](03-platforms.md) | Ubuntu apt, Windows per-user and all-users, Intel and Apple Silicon packages | Installation conflicts and cancellation, signing, public feeds |
-| [I4](04-maintenance.md) | Preview, offline update, select, repair, rollback, competing update and removal | Signed update service, platform recovery beyond Linux |
+| [I4](04-maintenance.md) | Preview, signed local import, offline update, repair, rollback, lock contention and removal | Signed update service, platform recovery beyond Linux |
 | [I5](05-discovery.md) | Ten editor hints, launcher and menu discovery, five reversible profiles, explicit launcher checks and two backup-based merges | Client edition and physical desktop checks |
 | [I6](06-clients.md) | Private VSIX, offline VS Code and VSCodium, standalone clients | Remaining adapters, rights and registry approvals |
 | [I7](07-manager.md) | Standalone Linux GUI, cancellation, projects and private repair | Hosted builds, signing and physical accessibility checks |

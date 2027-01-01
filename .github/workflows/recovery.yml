@@ -2,7 +2,7 @@ name: Offline kit recovery
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/recovery.yml', 'scripts/kit_manager.py', 'tests/kit_manager.py', 'tests/portable_install.py', 'tests/system_install.py', 'scripts/ubuntu_package.py', 'scripts/jaba_manager.py', 'tests/manager_ui.py', 'tests/desktop_actions.py', 'tests/manager_package.py', 'scripts/desktop_actions.py', 'scripts/manager_package.py', 'tests/upgrade07.py', 'scripts/kit.py']
+    paths: ['.github/workflows/recovery.yml', 'scripts/kit_manager.py', 'scripts/signed_import.py', 'scripts/signed-requirements.txt', 'tests/signed_import.py', 'tests/kit_manager.py', 'tests/portable_install.py', 'tests/system_install.py', 'scripts/ubuntu_package.py', 'scripts/jaba_manager.py', 'tests/manager_ui.py', 'tests/desktop_actions.py', 'tests/manager_package.py', 'scripts/desktop_actions.py', 'scripts/manager_package.py', 'tests/upgrade07.py', 'scripts/kit.py']
   workflow_dispatch:
 permissions:
   contents: read
@@ -45,5 +45,10 @@ jobs:
           /usr/bin/python3 -m venv "$RUNNER_TEMP/manager"
           "$RUNNER_TEMP/manager/bin/pip" install 'pyinstaller==6.16.0'
           xvfb-run -a "$RUNNER_TEMP/manager/bin/python" tests/manager_package.py dist/kit
+      - name: Verify the offline signed import with disposable keys and a real kit
+        run: |
+          python3 -m venv "$RUNNER_TEMP/channel"
+          "$RUNNER_TEMP/channel/bin/pip" install -r scripts/signed-requirements.txt
+          "$RUNNER_TEMP/channel/bin/python" tests/signed_import.py dist/kit
       - name: Exercise system registration on the disposable runner
         run: python3 tests/system_install.py

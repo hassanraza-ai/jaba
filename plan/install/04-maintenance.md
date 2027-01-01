@@ -41,4 +41,21 @@ For a future public updater use an established signed repository client such as 
 
 Stay on the explicitly chosen channel. Development, beta and stable are separate. Keep nightly disabled unless explicitly enabled and supported. Show the source, destination, bytes, dependencies and retained previous version before confirmation. Reject stale metadata, incompatible targets and implicit downgrades before staging. Allow an explicit local rollback to a verified retained copy without lowering the channel's last accepted metadata versions. After import, compare inventory, run health in isolation and switch atomically. Leave system updates to the system package manager.
 
-This is a design decision only. No feed, signing root, network updater or nightly was created. Before enabling downloads, test revoked keys, replay, expiry, offline failure, channel switching and rollback with disposable repositories. The current manager accepts explicit local inputs and a separately trusted manifest digest.
+The design now has an offline implementation for extracted private kits, below. A public network updater, production trust root and signed archive service remain separate.
+
+### Signed offline import rehearsal
+
+Use a separate Python 3.11+ environment for this optional administrator tool. The Ubuntu tests require a filesystem with symlinks, private directories and hard links. The mirror is a local folder of TUF metadata, separate from the unpacked kit. There is no network fetcher or release trust root in Jaba. Do not trust a root fingerprint supplied only with the transfer.
+
+```sh
+python -m pip install -r scripts/signed-requirements.txt
+python tests/signed_import.py KIT
+python scripts/signed_import.py STORE MIRROR ROOT_JSON KIT --root-sha256 PIN --channel development
+```
+
+The first test uses only temporary keys. For a separate rehearsal, supply a trusted initial root and its independent fingerprint, then preview with the final command. A preview advances trusted metadata in STORE/metadata and does not install or run the new compiler. Repeat with `--apply` to check a private copy with the trusted doctor's native and protocol probes before activation. Use `kit_manager.py --store STORE/kits` for local list, run and rollback. Retain the private metadata and state together.
+
+The TUF target is CHANNEL/HOST/jaba-kit.json. The target length and SHA-256 cover the manifest, which pins the extracted files. Its custom fields must match host, channel, id, private scope and a positive integer build. Use a dedicated store for each root and channel. A higher metadata version cannot authorize a lower build or a changed kit under the same build number. Explicit rollback retains the highest accepted build. Development and beta use different compiler identities. Nightly requires a deliberate channel choice and matching signed metadata. Stable is unavailable until a compatible stable kit schema is defined.
+
+- [x] Local Linux tests checked preview, wrong root, missing metadata, expiry, stale metadata, altered targets, mismatched kit and host, wrong channel, revoked targets key, lower sequence, reused sequence, failed health, ordinary unsigned import refusal and explicit rollback. A real Ubuntu kit passed native compilation after import. Tests used ephemeral keys only. The original offline manager tests also passed.
+- No archive extraction, production key management, signed feed, network updating or public support claim is included. Before enabling online use, add authenticated archive size and hash checks, validate delegated publisher roles, test recovery on all hosts and review the distribution policy independently.

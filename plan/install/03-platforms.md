@@ -9,7 +9,7 @@ Retain separate portable formats. A standard install exposes jaba without asking
 - [x] Ubuntu 24.04 amd64 · install using apt, keep the payload under /opt and expose a package-owned command in /usr/bin. Check package conflicts, link target, predictable ownership, dependencies and purge.
 - [ ] Windows x64 · support per-user and administrator-selected machine scope. Preserve existing environment entries and registry types. Test repair, changed PATH, fresh terminal, uninstall and cancellation under non-ASCII paths.
 - [ ] macOS arm64 and x86_64 · use package receipts and system path discovery, test a login shell on each architecture and document exact receipt-based removal. Verify existing tools are preserved.
-- [ ] Prepare channel-specific package definitions for apt, WinGet and Homebrew only when artifacts and update policies exist. Track signing, notarization and public repository approval separately.
+- [x] Prepare channel-specific package definitions for apt, WinGet and Homebrew only when artifacts and update policies exist. Track signing, notarization and public repository approval separately.
 
 ## In progress · native registration
 
@@ -24,3 +24,9 @@ Retain separate portable formats. A standard install exposes jaba without asking
 ### Second pass in progress
 
 The new Windows preflight rejects invalid paths and unrelated kit folders before file installation. The Windows test adds missing-file repair, duplicate detection and an unrelated PATH change before uninstall. A macOS preinstall hook refuses to replace an existing registration or kit. The hosted fixture tries an occupied registration first. Each prepared installation times creation, explicit compilation, native output and execution. Record results from the hosted matrix before accepting these cases.
+
+### Distribution review files
+
+- [x] `python scripts/channel_drafts.py dist/beta-release dist/channel-review` prepares only the existing v0.12.0-beta.1 artifacts. It verifies all six byte counts and digests before creating a flat Debian pool with Packages and Packages.gz, a WinGet per-user Inno installer and version manifest, and a Homebrew cask for Intel and Apple Silicon. The release contains links to the [Pages packages](https://hassanraza-ai.github.io/jaba/downloads/v0.12.0-beta.1/SHA256SUMS). There are no attached GitHub release assets.
+- `python tests/channel_drafts.py dist/beta-release` checked the beta package name and version, compressed apt index, WinGet scope and URL, Mac architecture hashes and a rejected checksum list. A disposable Ubuntu Ruby interpreter checked cask syntax. The beta macOS receipt follows the e6659f6 packager. Native WinGet validation and Homebrew audit still require their hosts and complete approved metadata.
+- Pin this prerelease to the beta channel only. Never automatically replace a stable installation. Keep old packages and require explicit approval to replace the version after a backup and tested uninstall. The apt Release signature, WinGet publisher and license manifest, registry identities, notarization and approval are intentionally absent. Do not submit the drafts or add an unsigned package source.

@@ -1,0 +1,3 @@
+# Only for development validation of local signed imports. No production root.
+tuf==6.0.0
+securesystemslib[crypto]==1.6.0
