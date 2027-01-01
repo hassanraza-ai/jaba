@@ -6,6 +6,8 @@ A Pakistani Pashto speaker should be able to learn, write, debug, package and ma
 
 [Quality, maturity and production readiness](quality/README.md) records the [eleven-job development rehearsal](quality/verification.md) on da1f3c1. [Stable 1.0 remains on hold](quality/decision.md).
 
+[Installation and editor setup](install/README.md) takes priority before the next production milestone.
+
 ## Delivery board
 
 These are proposed development milestones. The stable download remains v0.6.0. The [public beta](public-beta.md) packages development features for testing. Each row links to its implementation checklist, prerequisites and exit evidence. Work through the rows in order with application and regression tests alongside each change. A later independent task can proceed while an earlier one needs external access.
@@ -26,7 +28,7 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
-| I1–I11 installation programme · plan/install, kit layout, installers, manager, adapters, setup docs and tests | Active | I-kit · 2027-01-01 05:00 | Base 3463c85. No competing installation claim. | Publish modular plan and verify a fresh-shell native build. Leave S1.0.3 and compiler optimizations separate. |
+| [I1–I11 installation programme](install/README.md) · plan/install, kit layout, installers, manager, adapters, setup docs and tests | Active | I-kit · 2027-01-01 05:00 | Base 3463c85. No competing installation claim. | I1–3 and I11 in progress. Verify fresh shells and native checks. Leave S1.0.3 and compiler optimizations separate. |
 | [S1.0.3](quality/runtime.md) · independent ownership, worker and foreign review | Ready | Independent reviewer | [Packaged baseline](reliability-review.md) and [bae6de2 compiler handoff](quality/optimization.md#independent-review-handoff) | Claim a separate review document and pin the source and package before starting. Leave human sign-off pending. |
 
 ## How to execute and record work

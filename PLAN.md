@@ -2,6 +2,8 @@
 
 [Public beta v0.12.0-beta.1](plan/public-beta.md) is available for testing. v0.6.0 remains the stable download. The 1.0 release decision stays open.
 
+[**Installation and editor setup · I1–I11**](plan/install/README.md)
+
 [**Quality, maturity and production readiness**](plan/quality/README.md)
 
 [**Active development · v0.7 to v1.0**](plan/to-1.0.md) · [School register](plan/school-application.md)
