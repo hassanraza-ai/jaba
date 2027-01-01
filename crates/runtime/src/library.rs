@@ -93,6 +93,11 @@ pub(super) fn jb_split(x: V, y: V) -> V {
     let (Some(Data::Text(s)), Some(Data::Text(delimiter))) = (read(x), read(y)) else {
         return fault(9);
     };
+    let parts: Box<dyn Iterator<Item = &str>> = if delimiter.is_empty() {
+        Box::new(s.graphemes(true))
+    } else {
+        Box::new(s.split(&*delimiter))
+    };
     let data: Vec<_> = parts
         .take(1_000_001)
         .map(|p| Data::Text(p.into()))
