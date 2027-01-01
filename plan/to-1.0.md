@@ -28,7 +28,7 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
-| [I1–I11 installation programme](install/README.md) · plan/install, kit layout, installers, manager, adapters, setup docs and tests | Active | I-kit · 2027-01-01 08:05 | Base 3463c85. No competing installation claim. | Ubuntu GUI-only discovery passed. Check Mac and Windows client fixtures and record boundaries. Leave S1.0.3 and compiler optimizations separate. |
+| [I1–I11 installation programme](install/README.md) · plan/install, kit layout, installers, manager, adapters, setup docs and tests | Active | I-kit · 2027-01-01 08:05 | Base 3463c85. No competing installation claim. | f1941b9 passed shared Ubuntu account isolation, offline update contention, GIO, Windows and Apple Silicon setup. Record the final CI matrix. Leave S1.0.3 and compiler optimizations separate. |
 | [S1.0.3](quality/runtime.md) · independent ownership, worker and foreign review | Ready | Independent reviewer | [Packaged baseline](reliability-review.md) and [bae6de2 compiler handoff](quality/optimization.md#independent-review-handoff) | Claim a separate review document and pin the source and package before starting. Leave human sign-off pending. |
 
 ## How to execute and record work

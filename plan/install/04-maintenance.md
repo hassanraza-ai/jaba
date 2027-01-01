@@ -6,9 +6,9 @@ Retain the private store and atomic selection from scripts/kit_manager.py. Keep 
 
 ## Acceptance
 
-- [ ] Provide user-facing list, current, select, update, repair, rollback and uninstall with a preview. Reject incompatible hosts, corrupt manifests and unsafe paths. Keep the previous verified kit.
-- [ ] Exercise two versions offline, update interruption, disk-full or permission failure, two concurrent operations and stale state. Verify a fresh process launches the selected compiler. Do not remove modified files or the active version unexpectedly.
-- [ ] Design authenticated channel metadata with explicit stable, beta and optional nightly selection. Prevent accidental channel switches and automatic downgrades. Keep offline imports usable with an independently trusted digest.
+- [x] Provide user-facing list, current, select, update, repair, rollback and uninstall with a preview. Reject incompatible hosts, corrupt manifests and unsafe paths. Keep the previous verified kit.
+- [x] Exercise two versions offline, update interruption, disk-full or permission failure, two concurrent operations and stale state. Verify a fresh process launches the selected compiler. Do not remove modified files or the active version unexpectedly.
+- [x] Design authenticated channel metadata with explicit stable, beta and optional nightly selection. Prevent accidental channel switches and automatic downgrades. Keep offline imports usable with an independently trusted digest.
 
 ## In progress · beta compatibility
 
@@ -32,3 +32,13 @@ python3 scripts/kit_manager.py --preview repair KIT --sha256 DIGEST
 ```
 
 Keep projects and the manager outside managed copies. Private selection applies to `run`. The normal system command is unchanged. Automatic downloads and public channel metadata remain open.
+
+## I4.2 · Recovery evidence and policy for future channels
+
+- [x] [Shared-account test](09-offline.md) held the actual store lock during a second update process. The test also refused a stale selection that pointed to an uninstalled kit. The second update process reported a busy lock, wrote no alternate kit and left the selection byte-for-byte intact. After release, both accounts could update, execute the selected compiler from a new process, roll back and remove it. This complements the interrupted copy, selection failure, invalid state and simulated disk-full cases in `tests/kit_manager.py`. Windows lock contention has no equivalent device evidence yet.
+
+For a future public updater use an established signed repository client such as TUF. Keep a trusted root in the installed updater, independent of the download host. Require checked root rotation, timestamp, snapshot and delegated targets metadata, version monotonicity, expiry and consistent snapshots. Pin the exact OS, architecture, package scope, channel, monotonically increasing build number, compatibility range, artifact length, archive SHA-256 and extracted manifest SHA-256 in authenticated targets. Do not trust a checksum fetched only beside its archive.
+
+Stay on the explicitly chosen channel. Development, beta and stable are separate. Keep nightly disabled unless explicitly enabled and supported. Show the source, destination, bytes, dependencies and retained previous version before confirmation. Reject stale metadata, incompatible targets and implicit downgrades before staging. Allow an explicit local rollback to a verified retained copy without lowering the channel's last accepted metadata versions. After import, compare inventory, run health in isolation and switch atomically. Leave system updates to the system package manager.
+
+This is a design decision only. No feed, signing root, network updater or nightly was created. Before enabling downloads, test revoked keys, replay, expiry, offline failure, channel switching and rollback with disposable repositories. The current manager accepts explicit local inputs and a separately trusted manifest digest.

@@ -6,9 +6,9 @@ Add a bilingual entry point to the guide. Keep script-free navigation and a visi
 
 ## Acceptance
 
-- [ ] Match the release manifest to Windows x64, Ubuntu x86-64 and both Macs. Show release, channel, package type, sizes, integrity and signing status, prerequisites and alternatives including browser practice.
-- [ ] Connect install, editor choice, one working greeting, typo repair, troubleshooting, offline instructions, older versions and rollback. Use real shipped commands and links only.
-- [ ] Verify checksums, broken links, narrow screens, keyboard access, script-disabled use and incorrect architecture selection on a staged site. Retain old downloads and respect the separate deployment decision.
+- [x] Match the release manifest to Windows x64, Ubuntu x86-64 and both Macs. Show release, channel, package type, sizes, integrity and signing status, prerequisites and alternatives including browser practice.
+- [x] Connect install, editor choice, one working greeting, typo repair, troubleshooting, offline instructions, older versions and rollback. Use real shipped commands and links only.
+- [x] Verify checksums, broken links, narrow screens, keyboard access, script-disabled use and incorrect architecture selection on a staged site. Retain old downloads and respect the separate deployment decision.
 
 ## I10.1 · Staged guide
 
@@ -17,3 +17,5 @@ Add a bilingual entry point to the guide. Keep script-free navigation and a visi
 - Staging is local. A separately authorized deployment must preserve downloads and the playground. Verify the new install page, actual downloads and any changed guide files online before marking deployment complete.
 
 - [x] [Hosted guide checks](https://github.com/hassanraza-ai/jaba/actions/runs/53089732309) passed on d280571. The subsequent development quickstart passed a fresh strict build, 241 references, 45 fragments, browser search and the chooser test with actual release bytes.
+
+The chooser is a guide. A visitor can switch from Intel to Apple Silicon or back to all platforms even when the browser guessed a different OS. It never infers CPU from browser identity or starts an installer. Automated checks cover correcting the selection, not running a wrong-CPU installer on a physical device.

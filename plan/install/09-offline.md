@@ -7,8 +7,8 @@ Standard uses the OS installer. Portable keeps a paired kit in a relocatable dir
 ## Acceptance
 
 - [ ] Inventory component sizes, licenses, digests, CPU and OS requirements. Distinguish optional providers, system SDKs and dependencies that need advance provisioning. Verify a downloaded bundle before use.
-- [ ] Move the portable edition between two Unicode paths. Run a new project with the network disabled. Verify a read-only kit, writable per-user caches, no cross-user access and persistence of Pashto filenames.
-- [ ] Rehearse teacher provisioning and two student accounts on a shared machine. Include an offline update, rollback and clean removal. Document USB extraction, font checks, keyboard alternatives and low-memory constraints.
+- [x] Move the portable edition between two Unicode paths. Run a new project with the network disabled. Verify a read-only kit, writable per-user caches, no cross-user access and persistence of Pashto filenames.
+- [x] Rehearse teacher provisioning and two student accounts on a shared machine. Include an offline update, rollback and clean removal. Document USB extraction, font checks, keyboard alternatives and low-memory constraints.
 
 ## I9.1 · Read-only portable replay
 
@@ -30,3 +30,28 @@ Keep the printed classroom digest separately. Check the transferred folder befor
 
 - [x] A private Linux rehearsal used revision 93e1aca, an explicit kit digest, extension 0.6.4 and practice version `25cf9dd5ad05`. The folder contained 464 inventoried files, about 90 MiB on disk. A fresh manifest verified after relocation. Removing or modifying editor, WebAssembly and guide inputs failed verification. Chromium ran the score and loaded 13 lessons on a loopback server at 360 pixels. The browser policy blocked a direct file URL, so direct file navigation remains unverified here.
 - The adapter must match the native revision. The script verifies the practice asset hashes against the supplied worker. Record the practice build separately since these hashes alone do not prove a source revision. The host SDK, Python, Tk, fonts, editors and marketplace credentials are excluded. No packaging decision here authorizes redistribution.
+
+## I9.3 · Shared computer rehearsal
+
+- [x] Two unprivileged Linux accounts shared one offline Ubuntu 24.04 container and the same read-only kits. Each account ran a project under `زما درس` and a separate `زما تمرين.jaba`, then switched versions, rolled back, ran the original again and uninstalled both copies. Neither could open the other account’s source, selection or private cache marker for reading or writing. Separate mode 0700 homes, cleared supplementary groups and private temporary storage are **host requirements**. Jaba does not create or secure the school accounts.
+- [x] On f1941b9 the test used Clang 18, a development kit and v0.12.0-beta.1. A first attempt failed before running Jaba because the test script was owner-only. The test harness itself must be readable to both accounts. The successful run used a read-only container, disabled networking and a 550 MiB executable temporary filesystem. That size is a test allocation, not a measured minimum.
+
+To reproduce from a trusted checkout, use a prepared local Ubuntu 24.04 image with Python 3.12, Clang 18 and build-essential. Independently verify both extracted kits and their manifest digests before mounting them. Set DEV and BETA to absolute paths and IMAGE to the local image name. Use a disposable container only. The harness creates scratch homes and drops privileges **before** running either compiler or manager.
+
+```sh
+docker run --rm --pull never --network none --read-only \
+  --tmpfs /tmp:exec,size=550m,mode=1777 \
+  -v "$DEV:/opt/زما ژبه:ro" -v "$BETA:/beta:ro" \
+  -v "$PWD/tests/classroom_accounts.py:/test.py:ro" \
+  "$IMAGE" python3 -I /test.py '/opt/زما ژبه' /beta
+```
+
+### Teacher checklist
+
+1. Match the host architecture. Provision the native build tools and run `jaba halat --native` before disconnecting. For students using only browser practice, prepare a compatible browser and the local Python server. Tk is optional.
+2. Copy the verified folder from USB into a fresh location. For an archive, preserve executable modes and directories on extraction. If removable media disallows execution, copy to an approved local filesystem. Verify again against the independently retained classroom digest. Protect the original as read-only.
+3. Prepare private login homes and writable space for projects, caches and temporary output. Budget space for both versions and a staged copy during an update. The f1941b9 Ubuntu folder used about 90 MiB on disk, including 84 MiB for the kit, 792 KiB for adapters and 5.2 MiB for practice. The native kit includes 173 dependency notice entries. The adapter contains eight dependency notices. Review those texts and Jaba's own rights before sharing outside the authorized group.
+4. In each profile check that `ژبه`, `وليکه` and `سلام دنيا` render with joined letters. If glyphs are missing, have the administrator install a permitted Pashto-capable font. Try the Latin keyboard path with `jaba walika salam.jaba`, type `walika` and press Tab. Use one editor or browser tab at a time on constrained machines. Physical keyboard, font and low-memory performance still need device checks.
+5. Take the computer offline and run a greeting. Upgrade one profile, rehearse rollback and check the other profile before changing the shared copy. Save student work separately and stop the practice server after class. Do not serve a directory containing student work.
+
+These are scripted rehearsals. Classroom observations, Windows media, macOS removable volumes, offline SDK redistribution and minimum hardware measurements remain open.

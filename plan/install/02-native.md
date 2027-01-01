@@ -6,7 +6,7 @@ Reuse the actual C17 linker policy and scripts/editor_doctor.py. The consumer of
 
 ## Acceptance
 
-- [ ] Add an offline health command in both scripts with a stable JSON form and actionable Pashto repairs. Make a native compile and link probe explicit. Use a temporary trusted greeting and ignore project files.
+- [x] Add an offline health command in both scripts with a stable JSON form and actionable Pashto repairs. Make a native compile and link probe explicit. Use a temporary trusted greeting and ignore project files.
 - [ ] Check Clang 18 and build-essential on Ubuntu, Clang plus x64 MSVC libraries and Windows SDK on Windows, and Command Line Tools on both Macs. Verify from a normal shell, including a missing SDK and missing linker. Avoid shell interpolation.
 - [ ] Inventory redistribution terms, size, updates and supported targets for bundled components. Install OS dependencies through the approved platform flow with consent, or give exact manual remediation. Recheck after repair.
 
@@ -15,6 +15,8 @@ Reuse the actual C17 linker policy and scripts/editor_doctor.py. The consumer of
 Run `jaba حالت` or `jaba halat` to check files and see OS-specific guidance. Use `jaba halat --native` to compile and link a fixed greeting in a disposable directory. It never runs the generated program. Use `--json` for tools, `--show-paths` for local diagnosis. Exit 0 means the requested checks passed, 1 means a failed check and 2 means invalid input or an I/O failure.
 
 - [x] Local Ubuntu implementation and tests. `tests/install_health.py` checked a new staged kit from a Unicode path, an invalid project beside it, both spellings, redaction, a shadowed compiler, a missing driver and a missing or replaced runtime. The native build succeeded with Clang 18. The build driver and runtime lookup come from the same code as normal compilation.
-- The existing doctor still handles LSP negotiation. SDK provisioning, distribution decisions and ordinary-shell Windows setup remain open. The public beta predates these commands.
+- The existing doctor still handles LSP negotiation. SDK provisioning and distribution decisions remain open. I11 records the later Windows test with developer environment variables removed. The public beta predates these commands.
 
 - [x] [Host matrix on 0f4e0ac](https://github.com/hassanraza-ai/jaba/actions/runs/53088217781) ran the native health fixture during Windows and both macOS builds. Private compilation and changed-runtime rejection passed on all three prepared runners.
+
+- [x] Missing linker on f1941b9. In a read-only offline Ubuntu 24.04 container, UID 1001 ran `jaba حالت --json --native` with a temporary Clang 18 wrapper passing `-fuse-ld=/no/such/linker`. The process exited 1 with `driver_found=true`, `native_build=false`, a Pashto failure and the Ubuntu repair command. Removing the wrapper and rerunning the same check returned 0 with a successful build. Windows and Mac missing-SDK tests remain open.

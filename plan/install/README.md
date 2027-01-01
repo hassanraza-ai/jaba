@@ -32,5 +32,24 @@ Deliver I1–5 first. Parallel work can use the contracts below. Check each modu
 
 ## Progress
 
-- **In progress** · I1, I2, I3 and I11. At 3463c85 the Linux archive ran by absolute path on Ubuntu 24.04, but no bare `jaba` was discoverable. The Debian installer wrote only to `/opt` and its test inserted the kit into PATH. Reproduce using a private dpkg root with a standard command directory.
-- I4 (private selection) and I5 (discovery) are **in progress**. I6–10 start from the existing D9 and E1–5 evidence. Carry forward tested features. Each new checkbox describes an additional installation guarantee.
+**Development in progress.** The [quickstart](../../docs/development.md#first-run-after-installing-a-development-kit) applies to newly built kits. For the published beta follow [its own setup steps](../../BETA.md). At 3463c85 the Ubuntu package put the kit in /opt without registering a command. A test added its own PATH entry and hid that gap. Fresh system tests now check registration before using Jaba.
+
+| Module | Tested development work | Still open |
+| --- | --- | --- |
+| [I1](01-layout.md) | Registered entry points, paired compiler and runtime, schema 1 and PATH warnings | Additional version conflict reporting and stale links |
+| [I2](02-native.md) | Offline `jaba حالت` or `jaba halat`, optional native link, missing tools and recovery | Cold SDK setup, Windows and Mac missing SDKs, terminology review |
+| [I3](03-platforms.md) | Ubuntu apt, Windows per-user and all-users, Intel and Apple Silicon packages | Installation conflicts and cancellation, signing, public feeds |
+| [I4](04-maintenance.md) | Preview, offline update, select, repair, rollback, competing update and removal | Signed update service, platform recovery beyond Linux |
+| [I5](05-discovery.md) | Ten editor hints, launcher and menu discovery, reversible Neovim, Vim and Helix setup | Profile merging and additional desktop checks |
+| [I6](06-clients.md) | Private VSIX, offline VS Code and VSCodium, standalone clients | Remaining adapters, rights and registry approvals |
+| [I7](07-manager.md) | Optional Tk manager, local checks, project creation and repair | Standalone GUI builds, cancellation, physical accessibility checks |
+| [I8](08-desktop.md) | Linux text recognition and removal, personal defaults preserved | Windows and macOS opt-in desktop integration |
+| [I9](09-offline.md) | Verified classroom folder, offline practice, two accounts on a shared Ubuntu machine | Removable devices, resource limits and redistribution decisions |
+| [I10](10-download.md) | Staged bilingual chooser with all six public beta downloads verified | Separate Pages approval and live verification |
+| [I11](11-acceptance.md) | Platform automation and timed prepared-host rehearsal | Cold timing, physical devices, independent candidate replay and deferred participant work |
+
+### Next checks
+
+1. Prioritize clean SDK provisioning and removal on each target. Repeat the exact [I11 acceptance sequence](11-acceptance.md) on the proposed installer bytes and record cold timings separately.
+2. Keep installers, editors and the GUI independent. Test interactive cancellation, changed defaults, existing profiles and device accessibility before widening desktop integration.
+3. Record redistribution and signing decisions separately for each packaged component and channel. Publication requires a new owner decision. The installer, extension, classroom folder and staged page are development outputs.

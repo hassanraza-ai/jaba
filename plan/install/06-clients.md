@@ -6,7 +6,7 @@ Reuse scripts/editor_bundle.py, the tested private VSIX and existing adapters. K
 
 ## Acceptance
 
-- [ ] Validate offline VS Code and VSCodium installation without npm on the learner machine. Include version checks, diagnostics, launch, project commands and removal. Verify contents against tracked sources and third-party notices.
+- [x] Validate offline VS Code and VSCodium installation without npm on the learner machine. Include version checks, diagnostics, launch, project commands and removal. Verify contents against tracked sources and third-party notices.
 - [ ] Provide reversible Neovim, Vim, Helix, Emacs and Sublime setup. Ship a compatible Zed component when allowed. Keep JetBrains external tools available and validate native LSP support by product before promising a plugin.
 - [ ] Record separate publisher identity, license and approval for VS Marketplace, Open VSX and each client registry. Preserve a direct offline package option and document unsupported combinations.
 
@@ -16,3 +16,5 @@ Reuse scripts/editor_bundle.py, the tested private VSIX and existing adapters. K
 - [x] Real Linux Helix 25.07.1 and Neovim 0.11.5 loaded connections written by the development CLI. `sh tests/clients.sh` passed J1001 diagnostics, formatting, Unicode file editing, Neovim repair and removal. The Helix LSP worked. Additional highlighting, text object and indentation queries are unavailable.
 
 - [x] [Private editor CI on daa31a5](https://github.com/hassanraza-ai/jaba/actions/runs/53088404143) passed on Linux, including VS Code, VSCodium and the separate client job. This is testing only.
+
+- [x] [Extension lifecycle at f1941b9](https://github.com/hassanraza-ai/jaba/actions/runs/53106443172/job/164450589701) exercised VS Code 1.102.3 and VSCodium 1.143.17232 on Linux with external networking disabled. The build uses npm. The installed VSIX is self-contained and the client installs it from a file. Both hosts passed keyboard completion, undo, project debugging, build diagnostics, restricted editing, upgrade from 0.6.0, reinstall and removal. [Additional clients](https://github.com/hassanraza-ai/jaba/actions/runs/53106443172/job/164450589936) passed Vim, Emacs and Zed 1.33.0 checks. No new proprietary IDE compatibility is inferred.
