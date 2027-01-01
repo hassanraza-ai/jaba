@@ -28,6 +28,7 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
+| [Second public beta](public-beta.md#second-public-beta) · beta identifiers, packages, release and Pages | Active | B2-kit · 2027-01-01 10:20 | Base 22d3bf6. Preserve the stable and first beta downloads. | Rehearse distribution, wait for explicit owner license selection before licensing or publishing. Independent safety review remains separate. |
 | [S1.0.3](quality/runtime.md) · independent ownership, worker and foreign review | Ready | Independent reviewer | [Packaged baseline](reliability-review.md) and [bae6de2 compiler handoff](quality/optimization.md#independent-review-handoff) | Claim a separate review document and pin the source and package before starting. Leave human sign-off pending. |
 
 ## How to execute and record work

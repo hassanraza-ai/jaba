@@ -33,3 +33,12 @@ e580c7ff7e9e99cf613088e661657edcf768118aa6fd33907073adc064540515  jaba-0.12.0-be
 8f40eeacfbb44fbae15eb3367d44a068188b9c7e482178e48ec8a00e98d1abf7  jaba-0.12.0-beta.1-windows-x86_64-setup.exe
 219546976b21bd84d75f8499a1298502012f2774e6b64a0a5c6ad130a7eedba7  jaba-0.12.0-beta.1-windows-x86_64.zip
 ```
+
+## Second public beta
+
+**In progress.** The owner requested a second GitHub prerelease and an updated Pages site. Keep v0.6.0 stable, preserve v0.12.0-beta.1 and leave participant testing pending. No project license has been approved for this step.
+
+- [ ] Prepare v0.12.0-beta.2 with distinct native package versions, prior-kit compatibility and an upgrade and rollback guide.
+- [ ] Receive the owner's license decision before adding terms or license metadata. Keep third-party notices separate and check the actual packaged files.
+- [ ] Validate the native packages, offline guide, playground and download chooser. Record the exact source, checksums and known limitations.
+- [ ] Publish the prerelease and Pages from the owner account. Verify the live downloads, prior versions, documentation and practice environment.
