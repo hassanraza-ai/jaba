@@ -6,7 +6,7 @@ A Pakistani Pashto speaker should be able to learn, write, debug, package and ma
 
 [Quality, maturity and production readiness](quality/README.md) records the [eleven-job development rehearsal](quality/verification.md) on da1f3c1. [Stable 1.0 remains on hold](quality/decision.md).
 
-[Installation and editor setup](install/README.md) takes priority before the next production milestone.
+[Installation and editor setup](install/README.md) takes priority before the next production milestone. The [first I1–I11 development pass](install/11-acceptance.md#integrated-development-build-f1941b9) passed seven hosted workflows at f1941b9. [Further work and approval gates](install/11-acceptance.md#handoff) remain open.
 
 ## Delivery board
 
@@ -28,7 +28,6 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
-| [I1–I11 installation programme](install/README.md) · plan/install, kit layout, installers, manager, adapters, setup docs and tests | Active | I-kit · 2027-01-01 08:05 | Base 3463c85. No competing installation claim. | f1941b9 passed shared Ubuntu account isolation, offline update contention, GIO, Windows and Apple Silicon setup. Record the final CI matrix. Leave S1.0.3 and compiler optimizations separate. |
 | [S1.0.3](quality/runtime.md) · independent ownership, worker and foreign review | Ready | Independent reviewer | [Packaged baseline](reliability-review.md) and [bae6de2 compiler handoff](quality/optimization.md#independent-review-handoff) | Claim a separate review document and pin the source and package before starting. Leave human sign-off pending. |
 
 ## How to execute and record work

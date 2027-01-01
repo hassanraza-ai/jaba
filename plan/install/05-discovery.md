@@ -25,3 +25,5 @@ Follow editors/README.md and the E1 protocol. Use jaba khidmatgar over stdio. Ma
 
 - [x] The CLI now reports a separate `desktop_entry` in schema 1. It checks conventional Programs locations on Windows, application metadata on macOS and Linux desktop files including Flatpak and Snap. It never executes or interprets a launcher. The manager lists such hints separately. A stale entry alone is insufficient evidence of a working editor.
 - Ubuntu passed a simulated menu entry with a non-running command, PATH isolation and path redaction. Formatting, strict Clippy, 69 workspace tests and the Tk session passed locally. Native runners now include the editor setup fixture.
+
+- [x] [Desktop checks at f1941b9](https://github.com/hassanraza-ai/jaba/actions/runs/53106443131) passed the same isolated editor presence, repeat setup, personal edits, collision and removal fixture on Windows x64, Apple Silicon and Intel Mac hosts. The menu entries are fixtures. The real Linux editor tests are listed in [I6](06-clients.md).
