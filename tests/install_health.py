@@ -9,6 +9,7 @@ import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import kit
+import tool_inventory
 
 source = Path(sys.argv[1]).resolve(strict=True)
 with tempfile.TemporaryDirectory(prefix="Jaba حالت ") as tmp:
@@ -38,6 +39,28 @@ with tempfile.TemporaryDirectory(prefix="Jaba حالت ") as tmp:
     full = check("--native", "--show-paths")
     assert full["native_build"] and Path(full["paths"]["compiler"]).samefile(binary)
     assert set(home.iterdir()) == before
+    assert full["toolchain"] == "host"
+    driver = full["paths"]["driver"]
+    tool_inventory.report(driver)
+    # Exercise a deliberate path on Windows too, without relying on shell lookup.
+    def explicit(*args, override=driver):
+        return subprocess.run([binary, *args], cwd=home,
+                              env=dict(os.environ, PATH=path, JABA_CC=override),
+                              capture_output=True, timeout=90)
+    chosen = json.loads(explicit("halat", "--native", "--show-paths", "--json").stdout)
+    assert chosen["toolchain"] == "explicit" and chosen["native_build"]
+    assert Path(chosen["paths"]["driver"]).samefile(driver)
+    editor = json.loads(explicit("editor", "--json").stdout)
+    for key in ("toolchain", "driver", "driver_found", "runtime", "revision"):
+        assert editor[key] == chosen[key], key
+    invalid = explicit("halat", "--native", "--json", override="./clang")
+    assert invalid.returncode == 1 and not json.loads(invalid.stdout)["driver_found"]
+    # Even an absolute project PATH entry can't supply the implicit driver.
+    fake = home / Path(driver).name
+    fake.write_bytes(b"must never run")
+    fake.chmod(0o755)
+    assert not check(code=1, search=str(home))["driver_found"]
+    fake.unlink()
     # Use Clang's own test override in this disposable process only.
     # Exercise the real driver with SDK headers or the linker unavailable.
     for disabled in ("+-nostdinc", "+-fuse-ld=missing-jaba-linker"):
@@ -77,4 +100,9 @@ with tempfile.TemporaryDirectory(prefix="Jaba حالت ") as tmp:
     assert not check("--native", code=1)["runtime"]
     runtime.write_bytes(b"unexpected runtime")
     assert check("--native", code=1)["native_build"] is None
+    sample = home / "hello.jaba"
+    sample.write_text('وليکه("سلام")\n', encoding="utf-8")
+    output = home / ("hello.exe" if os.name == "nt" else "hello")
+    failed = explicit("jor", "kra", sample, "-o", output)
+    assert failed.returncode != 0 and b"matching compiler" in failed.stderr and not output.exists(), failed
     print("Installation health, private native probe, path precedence, missing and changed inputs passed")

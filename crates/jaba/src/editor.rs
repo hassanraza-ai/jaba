@@ -358,7 +358,11 @@ pub fn run(args: &[String]) -> io::Result<i32> {
                 );
             }
             if !args.is_empty() {
-                println!("{}", json!({"schema":1,"editors":list}));
+                let tools = jaba_codegen::native_inputs()?;
+                println!(
+                    "{}",
+                    json!({"schema":1,"editors":list,"toolchain":tools.selection,"driver":tools.name(),"driver_found":tools.driver.is_some(),"runtime":tools.runtime.is_some(),"revision":tools.revision,"issue":tools.issue})
+                );
             }
         }
         [flag, client, path] if flag == "--inspect" => {

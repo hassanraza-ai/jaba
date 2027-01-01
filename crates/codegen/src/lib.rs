@@ -12,8 +12,10 @@ mod bridge;
 mod link;
 mod session;
 mod slots;
+mod tools;
 pub use bridge::build_library;
 pub use session::BuildSession;
+pub use tools::{DISTRIBUTION, NativeInputs, executable as is_executable, native_inputs};
 fn bytes(v: &[u8]) -> String {
     let mut s = String::from("(const unsigned char[]){");
     for b in v {
@@ -395,11 +397,6 @@ fn translation_unit(
     }
     Ok(s)
 }
-/// Report precisely the same driver and runtime chosen by native builds.
-pub fn native_inputs() -> (&'static str, io::Result<PathBuf>) {
-    (link::CC, link::archive())
-}
-
 /// SHA-256 of a local build component, used to check the kit inventory.
 pub fn digest(p: &Path) -> io::Result<String> {
     use std::io::Read;

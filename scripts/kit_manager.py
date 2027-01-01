@@ -45,7 +45,8 @@ def read_state(path):
             raise ValueError("Invalid signed channel record")
     for name, digest in data["kits"].items():
         development = r"0\.9\.0-dev\.[a-f0-9]{12}-" + re.escape(kit.HOST)
-        if name not in {f"{v}-{kit.HOST}" for v in kit.SUPPORTED_BETAS} and not re.fullmatch(development, name):
+        base = name.removesuffix("-complete") if kit.HOST == "linux-x86_64" else name
+        if base not in {f"{v}-{kit.HOST}" for v in kit.SUPPORTED_BETAS} and not re.fullmatch(development, base):
             raise ValueError("Invalid kit ID")
         if not re.fullmatch("[0-9a-f]{64}", digest):
             raise ValueError("Invalid manifest digest")

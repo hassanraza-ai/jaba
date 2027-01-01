@@ -197,7 +197,7 @@ class Manager:
             channel = "beta" if info["compiler"] in kit.SUPPORTED_BETAS else "development"
             self.write(f"Channel · نسخه · {channel}    Compiler · {info['compiler']}\n"
                        f"This kit · {self.home}\nPATH · {report['path']}\n"
-                       f"Runtime · {report['runtime']}    {report['driver']} · {report['driver_found']}\n"
+                       f"Toolchain · {report.get('toolchain', 'host')}    Runtime · {report['runtime']}    {report['driver']} · {report['driver_found']}\n"
                        f"Native build · {link}\nEditors on PATH · {names}\nDesktop entries only · {desktop}\n" + "\n".join(report["issues"]))
 
         self.submit(inspect, display, cancelable=True)

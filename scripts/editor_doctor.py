@@ -27,9 +27,11 @@ def inspect(folder, compiler, native=False):
     if compiler and not Path(compiler).is_absolute():
         info["error"] = "د کمپایلر پوره لار وليکه. Use an absolute compiler path."
         return info
-    binary = compiler or shutil.which(
-        "jaba", path=os.pathsep.join(p for p in os.get_exec_path() if os.path.isabs(p))
-    )
+    # A private probe changes working directory. Drop project entries first.
+    search = os.pathsep.join(p for p in os.get_exec_path() if os.path.isabs(p)
+                             and Path(p).resolve() != folder
+                             and not (root and Path(p).resolve().is_relative_to(root)))
+    binary = compiler or shutil.which("jaba", path=search)
     if not binary:
         info["error"] = "ژبه په PATH کښې نشته. Install Jaba on PATH, then run jaba --version."
         return info
@@ -74,7 +76,7 @@ def inspect(folder, compiler, native=False):
             info["protocol"] = "LSP"
             info["server_version"] = server["version"]
             if native:
-                check_linker(info, Path(tmp))
+                check_linker(info, Path(tmp), search)
                 if "error" in info:
                     return info
             info["ok"] = True
@@ -91,7 +93,25 @@ def inspect(folder, compiler, native=False):
     return info
 
 
-def check_linker(info, tmp):
+def check_linker(info, tmp, paths):
+    # Use the compiler's own selection and private link probe when supported.
+    probe = subprocess.run([info["compiler"], "halat", "--json", "--native", "--show-paths"],
+                           cwd=tmp, env=dict(os.environ, PATH=paths), capture_output=True, timeout=55)
+    if probe.stdout.startswith(b"{"):
+        report = json.loads(probe.stdout)
+        if report["compiler"] != info["server_version"] or report["schema"] != 1:
+            info["error"] = "د کمپایلر نسخه ناسمه ده. Check the installation."
+            return
+        info.update(driver=report["driver"], toolchain=report.get("toolchain", "host"),
+                    revision=report["revision"], runtime=report["paths"]["runtime"],
+                    linker=report["paths"]["driver"], native_build=report["native_build"])
+        if probe.returncode or not report["ok"] or not report["native_build"]:
+            info["error"] = " ".join(report["issues"]) or "Native check failed."
+        return
+    # Earlier Lite compilers predate halat. Never retry a failed modern probe.
+    if probe.returncode == 0 or info["version"] == "Jaba 0.12.0-beta.2":
+        info["error"] = "Native health report unavailable."
+        return
     base = Path(info["compiler"]).parent
     archive = "jaba_runtime.lib" if os.name == "nt" else "libjaba_runtime.a"
     runtime = next((p / archive for p in (base, base.parent / "lib") if (p / archive).is_file()), None)
@@ -100,7 +120,6 @@ def check_linker(info, tmp):
         return
     info["runtime"] = str(runtime.resolve())
     driver = "clang-18" if sys.platform.startswith("linux") else "clang"
-    paths = os.pathsep.join(p for p in os.get_exec_path() if os.path.isabs(p))
     linker = shutil.which(driver, path=paths)
     if not linker:
         info["error"] = f"{driver} په PATH کښې نشته. Install {driver} and the host development tools."

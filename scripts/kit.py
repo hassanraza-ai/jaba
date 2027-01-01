@@ -21,7 +21,14 @@ BETA = "0.12.0-beta.2"
 SUPPORTED_BETAS = ("0.12.0-beta.1", BETA)
 
 
-def kit_id(compiler, revision, host):
+COMPLETE = "zig-0.14.1-x86_64-linux-gnu.2.39"
+
+
+def kit_id(compiler, revision, host, toolchain=None):
+    if toolchain is not None:
+        if host != "linux-x86_64" or toolchain != COMPLETE:
+            raise ValueError("Unsupported bundled toolchain")
+        return kit_id(compiler, revision, host) + "-complete"
     if compiler in SUPPORTED_BETAS:
         return f"{compiler}-{host}"
     if compiler == "0.6.0":
@@ -68,11 +75,16 @@ def verify(root, expected=None):
     data = json.loads(raw.decode("utf-8"))
     rev = data["revision"]
     if (data["schema"] != 1 or data["host"] != HOST or not re.fullmatch("[a-f0-9]{40}", rev)
-            or data["id"] != kit_id(data["compiler"], rev, HOST)
+            or data["id"] != kit_id(data["compiler"], rev, HOST, data.get("toolchain"))
             or data["server"] != data["compiler"]
             or data["protocol"] != "LSP"):
         raise ValueError("د بنډل نسخه يا نظام سم نه دے")
     records = inventory(root)
+    if data.get("toolchain") == COMPLETE:
+        if not (root / "toolchain/zig").is_file() or not (root / "toolchain/lib/std/std.zig").is_file():
+            raise ValueError("Missing Complete toolchain")
+    elif (root / "toolchain").exists():
+        raise ValueError("Unexpected toolchain in Lite kit")
     if data["compiler"] == BETA:
         for name in ("LICENSE", "LICENSING.md"):
             if name not in records:

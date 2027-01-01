@@ -13,6 +13,7 @@ struct Inputs {
     compiler: String,
     runtime: String,
     driver: Vec<u8>,
+    driver_path: PathBuf,
     target: &'static str,
     release: bool,
     c_source: String,
@@ -50,14 +51,16 @@ impl BuildSession {
     /// from the same inputs and its contents still match. Never execute it.
     pub fn build(&mut self, source: &str, out: &Path, release: bool) -> io::Result<bool> {
         let previous = self.last.take();
-        let driver = Command::new(link::CC).arg("--version").output()?;
+        let tools = native_inputs()?;
+        let driver = tools.command()?.arg("--version").output()?;
         if !driver.status.success() {
             return Err(io::Error::other("Clang نشته"));
         }
         let inputs = Inputs {
             executable: executable(out),
             compiler: digest(&std::env::current_exe()?)?,
-            runtime: digest(&link::archive()?)?,
+            runtime: digest(tools.runtime.as_ref().unwrap())?,
+            driver_path: tools.driver.unwrap(),
             driver: driver.stdout,
             target: std::env::consts::ARCH,
             release,

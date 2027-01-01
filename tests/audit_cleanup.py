@@ -72,7 +72,7 @@ size_t __wrap_jb_live(void) {
 exec "$TEST_CLANG" "$TEST_SHIM" "$@" -Wl,--wrap=jb_live
 """)
     wrapper.chmod(0o700)
-    env = dict(os.environ, TEST_CLANG=shutil.which("clang-18"), TEST_SHIM=str(shim),
+    env = dict(os.environ, TEST_CLANG=shutil.which("clang-18"), TEST_SHIM=str(shim), JABA_CC=str(wrapper),
                PATH=str(work) + os.pathsep + os.environ["PATH"], JABA_WORKERS="1")
     return env
 

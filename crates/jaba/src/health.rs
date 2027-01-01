@@ -7,19 +7,7 @@ use std::{
     process::{Command, Stdio},
 };
 
-pub(super) fn executable(path: &Path) -> bool {
-    let Ok(meta) = path.metadata() else {
-        return false;
-    };
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        if meta.permissions().mode() & 0o111 == 0 {
-            return false;
-        }
-    }
-    meta.is_file()
-}
+pub(super) use jaba_codegen::is_executable as executable;
 
 fn find(dirs: &[PathBuf], name: &str) -> Option<PathBuf> {
     let file = format!("{name}{}", env::consts::EXE_SUFFIX);
@@ -35,7 +23,7 @@ fn candidate_version(exe: &Path) -> Option<String> {
     }
     let file = bin.parent()?.join("jaba-kit.json");
     let meta = file.symlink_metadata().ok()?;
-    if !meta.is_file() || meta.len() > 2 * 1024 * 1024 {
+    if !meta.is_file() || meta.len() > 8 * 1024 * 1024 {
         return None;
     }
     let data: Value = serde_json::from_slice(&fs::read(file).ok()?).ok()?;
@@ -87,44 +75,7 @@ fn candidates(dirs: &[PathBuf], exe: &Path, paths: bool) -> Vec<Value> {
     list
 }
 
-fn verify(exe: &Path, archive: &Path) -> io::Result<Option<String>> {
-    let bin = exe.parent().ok_or_else(|| io::Error::other("bin"))?;
-    let Some(root) = bin.parent().filter(|_| bin.ends_with("bin")) else {
-        return Ok(None);
-    };
-    let manifest = root.join("jaba-kit.json");
-    if !manifest.try_exists()? {
-        return Ok(None);
-    }
-    let m: Value = serde_json::from_reader(fs::File::open(manifest)?)?;
-    let rev = m["revision"].as_str().unwrap_or_default();
-    if m["schema"] != 1
-        || m["compiler"] != DISTRIBUTION
-        || m["server"] != DISTRIBUTION
-        || m["host"] != format!("{}-{}", env::consts::OS, env::consts::ARCH)
-        || rev.len() != 40
-        || !rev.bytes().all(|b| b.is_ascii_hexdigit())
-    {
-        return Err(io::Error::other("kit"));
-    }
-    for (folder, p) in [("bin", exe), ("lib", archive)] {
-        let file = p
-            .file_name()
-            .and_then(|n| n.to_str())
-            .ok_or_else(|| io::Error::other("file"))?;
-        let key = format!("{folder}/{file}");
-        let expected = root.join(&key);
-        if !expected.symlink_metadata()?.is_file()
-            || expected.canonicalize()? != p.canonicalize()?
-            || m["files"][&key] != jaba_codegen::digest(p)?
-        {
-            return Err(io::Error::other("digest"));
-        }
-    }
-    Ok(Some(rev.to_owned()))
-}
-
-fn probe(exe: &Path, dirs: &[PathBuf]) -> io::Result<bool> {
+fn probe(exe: &Path, dirs: &[PathBuf]) -> io::Result<Option<&'static str>> {
     let tmp = tempfile::tempdir()?;
     fs::write(tmp.path().join("hello.jaba"), "وليکه(\"سلام دنيا\")\n")?;
     let status = Command::new(exe)
@@ -133,13 +84,27 @@ fn probe(exe: &Path, dirs: &[PathBuf]) -> io::Result<bool> {
         .current_dir(tmp.path())
         .stdin(Stdio::null())
         .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .status()?;
-    Ok(status.success()
+        .output()?;
+    if status.status.success()
         && tmp
             .path()
             .join(format!("hello{}", env::consts::EXE_SUFFIX))
-            .is_file())
+            .is_file()
+    {
+        return Ok(None);
+    }
+    // Keep machine paths out of the normal report.
+    let reason = String::from_utf8_lossy(&status.stderr);
+    Ok(Some(
+        if reason.contains("file not found") || reason.contains("cannot open include") {
+            "د C سرليکونه او SDK وګوره. Check the C headers and SDK."
+        } else if reason.contains("linker") || reason.contains("ld:") || reason.contains("link.exe")
+        {
+            "لينکر او کتابتونونه وګوره. Check the linker and system libraries."
+        } else {
+            "لنډمهاله فولډر او لينکر وګوره. Check the temporary folder and linker."
+        },
+    ))
 }
 
 fn repair() -> &'static str {
@@ -170,44 +135,40 @@ pub fn run(args: impl Iterator<Item = String>) -> io::Result<i32> {
     let dirs: Vec<_> = env::split_paths(&env::var_os("PATH").unwrap_or_default())
         .filter(|p| p.is_absolute())
         .collect();
-    let (driver, archive) = jaba_codegen::native_inputs();
-    let runtime = archive.ok();
+    let tools = jaba_codegen::native_inputs()?;
+    let driver = tools.name();
+    let runtime = tools.runtime.as_ref();
     let selected = find(&dirs, "jaba").and_then(|p| p.canonicalize().ok());
     let on_path = match &selected {
         None => "missing",
         Some(p) if p == &exe => "current",
         Some(_) => "different",
     };
-    let cc = find(&dirs, driver);
-    let inventory = runtime.as_deref().map(|p| verify(&exe, p)).transpose();
+    let cc = tools.driver.as_ref();
     let mut linked = None;
     let mut issues = Vec::new();
-    if runtime.is_none() {
-        issues
-            .push("کتابتون نشته. اصلي بنډل بيا نصب کړه. Restore the matching runtime in the kit's lib folder.".to_owned());
-    } else if inventory.is_err() {
-        issues.push(
-            "بنډل سم نه دے. اصلي بنډل بيا نصب کړه. Restore the original compiler and runtime from the same kit."
-                .to_owned(),
-        );
-    }
-    if cc.is_none() {
-        issues.push(format!("{driver} نشته. {}", repair()));
+    if let Some(issue) = &tools.issue {
+        issues.push(issue.clone());
+    } else if cc.is_none() {
+        issues.push(format!("{driver} په PATH کښې نشته. {}", repair()));
     }
     if native && issues.is_empty() {
-        let ok = probe(&exe, &dirs).unwrap_or(false);
-        linked = Some(ok);
-        if !ok {
-            issues.push(format!(
-                "پروګرام جوړ نه شو. لنډمهاله فولډر او لينکر وګوره. Check the temporary folder and linker. {}",
+        let reason = probe(&exe, tools.search_path())
+            .unwrap_or(Some("لنډمهاله فولډر وګوره. Check the temporary folder."));
+        linked = Some(reason.is_none());
+        if let Some(reason) = reason {
+            let advice = if tools.selection.starts_with("zig-") {
+                "اصلي بنډل بيا نصب کړه. Restore the Complete kit and check the user cache."
+            } else {
                 repair()
-            ));
+            };
+            issues.push(format!("پروګرام جوړ نه شو. {reason} {advice}"));
         }
     }
-    let revision = inventory.ok().flatten().flatten();
+    let revision = tools.revision;
     let alternatives = candidates(&dirs, &exe, paths);
     let mut report = json!({"schema":1,"compiler":DISTRIBUTION,"revision":revision,"path":on_path,
-        "candidates":alternatives, "runtime":runtime.is_some(),"driver":driver,"driver_found":cc.is_some(),"native_build":linked,
+        "candidates":alternatives, "runtime":runtime.is_some(),"driver":driver,"toolchain":tools.selection,"driver_found":cc.is_some(),"native_build":linked,
         "ok":issues.is_empty(),"issues":issues});
     if paths {
         report["paths"] = json!({"compiler":exe,"selected":selected,"runtime":runtime,"driver":cc});
@@ -215,7 +176,10 @@ pub fn run(args: impl Iterator<Item = String>) -> io::Result<i32> {
     if machine {
         println!("{report}");
     } else {
-        println!("ژبه · Jaba {DISTRIBUTION} · PATH {on_path}");
+        println!(
+            "ژبه · Jaba {DISTRIBUTION} · PATH {on_path} · {}",
+            tools.selection
+        );
         if let Some(rev) = revision {
             println!("Kit {}", &rev[..12]);
         }

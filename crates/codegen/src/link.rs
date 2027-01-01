@@ -6,7 +6,7 @@ pub(super) const CC: &str = if cfg!(target_os = "linux") {
 } else {
     "clang"
 };
-const RUNTIME: &str = if cfg!(target_env = "msvc") {
+pub(super) const RUNTIME: &str = if cfg!(target_env = "msvc") {
     "jaba_runtime.lib"
 } else {
     "libjaba_runtime.a"
@@ -19,24 +19,15 @@ pub(super) const LIB: &str = if cfg!(target_env = "msvc") {
     "libjaba.so"
 };
 
-pub(super) fn archive() -> io::Result<PathBuf> {
-    let exe = std::env::current_exe()?;
-    let dir = exe.parent().unwrap();
-    [dir.join(RUNTIME), dir.join("../lib").join(RUNTIME)]
-        .into_iter()
-        .find(|p| p.is_file())
-        .ok_or_else(|| {
-            io::Error::other(format!("{RUNTIME} نشته — cargo build --workspace --locked"))
-        })
-}
-
 pub(super) fn link(input: &Path, output: &Path, opt: bool, shared: bool) -> io::Result<()> {
-    let mut cc = Command::new(CC);
+    let inputs = native_inputs()?;
+    let mut cc = inputs.command()?;
+    cc.current_dir(input.parent().unwrap());
     cc.env_remove("CFLAGS")
         .env_remove("LDFLAGS")
         .args(["-std=c17", if opt { "-O2" } else { "-O0" }])
-        .arg(input)
-        .arg(archive()?);
+        .arg(std::path::absolute(input)?)
+        .arg(inputs.runtime.as_ref().unwrap());
     if cfg!(target_env = "msvc") {
         cc.args([
             "-fms-runtime-lib=dll",
@@ -74,7 +65,7 @@ pub(super) fn link(input: &Path, output: &Path, opt: bool, shared: bool) -> io::
         }
         if shared {
             let mut name = std::ffi::OsString::from("/IMPLIB:");
-            name.push(output.with_extension("lib"));
+            name.push(std::path::absolute(output.with_extension("lib"))?);
             cc.args(["-shared", "-Xlinker"]).arg(name);
         }
     } else if cfg!(target_os = "macos") {
@@ -105,9 +96,9 @@ pub(super) fn link(input: &Path, output: &Path, opt: bool, shared: bool) -> io::
     }
     let res = cc
         .arg("-o")
-        .arg(output)
+        .arg(std::path::absolute(output)?)
         .output()
-        .map_err(|e| io::Error::other(format!("{CC}: {e}")))?;
+        .map_err(|e| io::Error::other(format!("{}: {e}", inputs.name())))?;
     if !res.status.success() {
         return Err(io::Error::other(format!(
             "{}{}",

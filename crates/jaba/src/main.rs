@@ -1,8 +1,4 @@
-// A distribution label is separate from the project manifest compatibility version.
-#[cfg(feature = "public-beta")]
-const DISTRIBUTION: &str = "0.12.0-beta.2";
-#[cfg(not(feature = "public-beta"))]
-const DISTRIBUTION: &str = env!("CARGO_PKG_VERSION");
+use jaba_codegen::DISTRIBUTION;
 
 mod editor;
 mod health;

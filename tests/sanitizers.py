@@ -54,6 +54,7 @@ exec "$JABA_TEST_CLANG" "$mode" -fsanitize=address,undefined -fno-sanitize=funct
         "PATH": os.pathsep.join([tmp, "/usr/bin", "/bin"]),
         "HOME": tmp,
         "JABA_TEST_CLANG": compiler,
+        "JABA_CC": str(wrapper),
         "JABA_WORKERS": "1",
         "ASAN_OPTIONS": "detect_leaks=1:halt_on_error=1",
         "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1",
