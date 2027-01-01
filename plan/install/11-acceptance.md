@@ -18,3 +18,9 @@ Keep a matrix per exact source, compiler, runtime, installer digest, OS, archite
 | Windows x64 | [Hosted setup](https://github.com/hassanraza-ai/jaba/actions/runs/53087948705) and per-user registration | Ordinary non-developer shell, administrator scope |
 | Both Mac architectures | Same run, installed package, fresh zsh lookup and removal | Hardware and independent replay |
 | Linux development checkout | Workspace formatting, strict Clippy and 69 Rust tests passed. [Client evidence](06-clients.md). | Physical keyboards and human study remain pending |
+
+### System tests in progress
+
+- [x] [Hosted recovery at 23b3410](https://github.com/hassanraza-ai/jaba/actions/runs/53089512166) passed with the Tk manager and portable kit. The [native compiler and CLI workflow](https://github.com/hassanraza-ai/jaba/actions/runs/53088217784) passed on 0f4e0ac.
+- [ ] Run `tests/system_install.py` only on a fresh GitHub-hosted Ubuntu machine. Pre-provision the C toolchain, install via apt without downloads, verify the manifest, native health, language server, greeting and cleanup. Record the time from install to first output and keep the project.
+- [ ] Rehearse the all-users Windows installation in Program Files on the disposable runner with a registry-derived PATH and without the preloaded Visual Studio developer environment. Check removal and retained user settings independently of the per-user setup.

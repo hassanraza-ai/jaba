@@ -34,8 +34,14 @@ def smoke(root, home, expected):
     kit.verify(root, expected)
 
 
-def registered(root, home, path):
+def registered(root, home, path, clean=False):
     env = dict(os.environ, PATH=path)
+    if clean:
+        # Keep OS conventions but remove the build job's SDK and compiler hints.
+        env = {k: v for k, v in env.items() if k.upper() in {
+            "PATH", "PATHEXT", "SYSTEMROOT", "SYSTEMDRIVE", "WINDIR", "USERPROFILE",
+            "TEMP", "TMP", "COMSPEC", "PROGRAMFILES", "PROGRAMFILES(X86)", "PROGRAMW6432",
+            "LOCALAPPDATA", "APPDATA", "PROGRAMDATA", "PROCESSOR_ARCHITECTURE"}}
     selected = shutil.which(Path(kit.CLI).name, path=path)
     assert selected and (root / kit.CLI).samefile(selected), selected
     run("jaba", "--version", cwd=home, env=env)
@@ -45,9 +51,11 @@ def registered(root, home, path):
     assert "سلام" in reply.stdout.decode(), reply.stdout
 
 
-def user_path():
+def registry_path(system=False):
     import winreg
-    with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment") as key:
+    root = winreg.HKEY_LOCAL_MACHINE if system else winreg.HKEY_CURRENT_USER
+    where = r"SYSTEM\CurrentControlSet\Control\Session Manager\Environment" if system else "Environment"
+    with winreg.OpenKey(root, where) as key:
         try:
             return winreg.QueryValueEx(key, "Path")
         except FileNotFoundError:
@@ -78,11 +86,11 @@ def test(work):
         first_session(work / name, "zip")
         shutil.rmtree(work / name)
         app = work / "Jaba نصب"
-        before = user_path()
+        before = registry_path()
         flags = ["/CURRENTUSER", "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"]
         run(out / f"{name}-setup.exe", *flags, f"/DIR={app}")
         with tempfile.TemporaryDirectory(dir=work) as home:
-            current, kind = user_path()
+            current, kind = registry_path()
             assert current.split(";").count(str(app / "kit/bin")) == 1
             assert before[1] is None or before[1] == kind
             # On Windows CreateProcess resolves the executable on the
@@ -100,7 +108,35 @@ def test(work):
             if not app.exists():
                 break
             time.sleep(0.1)
-        assert not app.exists() and user_path() == before
+        assert not app.exists() and registry_path() == before
+        # Also exercise the all-users choice with no developer prompt.
+        system = Path(os.environ["ProgramW6432"]) / name
+        if os.path.lexists(system):
+            raise RuntimeError("Expected an unused installation path")
+        baseline = registry_path(True)
+        admin = ["/ALLUSERS", *flags[1:]]
+        run(out / f"{name}-setup.exe", *admin, f"/DIR={system}")
+        try:
+            path, kind = registry_path(True)
+            assert path.split(";").count(str(system / "kit/bin")) == 1
+            assert baseline[1] == kind and registry_path() == before
+            search = os.path.expandvars(path + ";" + before[0])
+            # Resolve Jaba in a fresh process. Do not
+            # inherit a toolchain search path from the running job.
+            original = os.environ["PATH"]
+            os.environ["PATH"] = search
+            try:
+                with tempfile.TemporaryDirectory(dir=work) as home:
+                    registered(system / "kit", Path(home), search, clean=True)
+            finally:
+                os.environ["PATH"] = original
+        finally:
+            run(system / "unins000.exe", *admin)
+        for _ in range(100):
+            if not system.exists():
+                break
+            time.sleep(0.1)
+        assert not system.exists() and registry_path(True) == baseline
     else:
         dest = Path("/opt") / name
         if dest.exists() or dest.is_symlink() or subprocess.call(["pkgutil", "--pkg-info", receipt(info)]) == 0:

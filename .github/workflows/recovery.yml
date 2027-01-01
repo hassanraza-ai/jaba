@@ -2,7 +2,7 @@ name: Offline kit recovery
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/recovery.yml', 'scripts/kit_manager.py', 'tests/kit_manager.py', 'tests/portable_install.py', 'scripts/jaba_manager.py', 'tests/manager_ui.py', 'tests/upgrade07.py', 'scripts/kit.py']
+    paths: ['.github/workflows/recovery.yml', 'scripts/kit_manager.py', 'tests/kit_manager.py', 'tests/portable_install.py', 'tests/system_install.py', 'scripts/ubuntu_package.py', 'scripts/jaba_manager.py', 'tests/manager_ui.py', 'tests/upgrade07.py', 'scripts/kit.py']
   workflow_dispatch:
 permissions:
   contents: read
@@ -41,3 +41,5 @@ jobs:
           python3 tests/kit_manager.py dist/kit .legacy/downloads/jaba-0.6.0-linux-x86_64.tar.gz
           python3 tests/portable_install.py dist/kit
           xvfb-run -a /usr/bin/python3 tests/manager_ui.py dist/kit
+      - name: Exercise system registration on the disposable runner
+        run: python3 tests/system_install.py
