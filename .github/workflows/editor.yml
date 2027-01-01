@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['scripts/editor_bundle.py', 'tests/editor-input.jaba', 'editors/**', 'scripts/editor_assets.py', 'tests/emacs.el', 'tests/vim.vim', 'tests/zed.sh', 'crates/jaba/src/server.rs', 'crates/jaba/src/server/**', 'scripts/editor-lifecycle.sh', 'scripts/editor-offline.sh', 'scripts/editor_doctor.py', 'tests/editor-contract.py', 'tests/editor-trust.js', 'tests/restricted.js', 'scripts/editor-restricted.sh', 'scripts/editor-test.sh', 'tests/editor.js', '.github/workflows/editor.yml']
+    paths: ['scripts/editor_bundle.py', 'tests/editor-input.jaba', 'editors/**', 'scripts/editor_assets.py', 'tests/emacs.el', 'tests/vim.vim', 'tests/zed.sh', 'crates/jaba/src/server.rs', 'crates/jaba/src/server/**', 'scripts/editor-lifecycle.sh', 'scripts/editor-offline.sh', 'scripts/editor_doctor.py', 'tests/editor_profile.py', 'tests/editor-contract.py', 'tests/editor-trust.js', 'tests/restricted.js', 'scripts/editor-restricted.sh', 'scripts/editor-test.sh', 'tests/editor.js', '.github/workflows/editor.yml']
 permissions:
   contents: read
 jobs:
@@ -71,6 +71,7 @@ jobs:
           sudo apt-get install -y emacs-nox vim-nox
           node tests/editor-paths.js
           node tests/editor-trust.js
+          python3 tests/editor_profile.py
           cargo build -p jaba --locked
           vim --version | sed -n "1,2p"
           PATH="$PWD/target/debug:$PATH" timeout 30 vim -Nu NONE -n -es -S tests/vim.vim

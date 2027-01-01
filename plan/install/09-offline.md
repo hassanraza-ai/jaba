@@ -6,7 +6,7 @@ Standard uses the OS installer. Portable keeps a paired kit in a relocatable dir
 
 ## Acceptance
 
-- [ ] Inventory component sizes, licenses, digests, CPU and OS requirements. Distinguish optional providers, system SDKs and dependencies that need advance provisioning. Verify a downloaded bundle before use.
+- [x] Inventory component sizes, licenses, digests, CPU and OS requirements. Distinguish optional providers, system SDKs and dependencies that need advance provisioning. Verify a downloaded bundle before use.
 - [x] Move the portable edition between two Unicode paths. Run a new project with the network disabled. Verify a read-only kit, writable per-user caches, no cross-user access and persistence of Pashto filenames.
 - [x] Rehearse teacher provisioning and two student accounts on a shared machine. Include an offline update, rollback and clean removal. Document USB extraction, font checks, keyboard alternatives and low-memory constraints.
 
@@ -55,3 +55,16 @@ docker run --rm --pull never --network none --read-only \
 5. Take the computer offline and run a greeting. Upgrade one profile, rehearse rollback and check the other profile before changing the shared copy. Save student work separately and stop the practice server after class. Do not serve a directory containing student work.
 
 These are scripted rehearsals. Classroom observations, Windows media, macOS removable volumes, offline SDK redistribution and minimum hardware measurements remain open.
+
+### Auditable components
+
+- [x] New classroom builds include COMPONENTS.json. The original 464-file f1941b9 folder still verified. Restaging those inputs produced 465 inventoried files, manifest SHA-256 `7fe28849516c2791aa9190d8b6b4b91ede0c968b252ee32c2c4c8faca1670ee8`. The relocation test checked per-component file counts and sizes, rejected changes to the inventory and passed the local WebAssembly exercise.
+- Each component lists its total file bytes, SHA-256 of its sorted relative-path and hash mapping, and the location and digest of its license index or notice text. Individual file hashes remain in classroom.json. The report records host, architecture, prerequisites and update policy. No redistribution rights are inferred from a dependency license or local digest.
+
+| Component in the test | Bytes | Notice file | Update path |
+| --- | ---: | --- | --- |
+| Native tools, runtime, examples and guide | 85,353,297 | kit/notices/DEPENDENCIES.txt | Verified host-matched kit |
+| Private adapters | 594,214 | adapters/bundle.json and adapters/notices | Rebuild at the same revision |
+| Browser practice | 5,260,413 | practice/notices.txt | Replace the full worker and its matching assets |
+
+The school administrator must obtain OS build tools from each platform vendor. No LLVM, Microsoft or Apple SDK redistribution is proposed. Keep optional Python, Tk, fonts, browsers, editors and device providers on their normal update channels. The separate frozen manager needs its own Python, Tcl/Tk, freezer and platform dependency notice review before distribution.

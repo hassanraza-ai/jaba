@@ -1,5 +1,6 @@
 """Stage and verify a private, offline teaching folder from prebuilt components."""
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import shutil
@@ -52,6 +53,29 @@ def components(native, editors, practice, digest):
     return info
 
 
+def inventory(folder, info, mapping):
+    notices = {"kit": "kit/notices/DEPENDENCIES.txt",
+               "adapters": "adapters/bundle.json", "practice": "practice/notices.txt"}
+    parts = {}
+    for group, notice in notices.items():
+        require(notice in mapping, "Missing third-party notices for " + group)
+        items = {path: sha for path, sha in mapping.items() if path.startswith(group + "/")}
+        size = sum((folder / path).stat().st_size for path in items)
+        index = json.dumps(items, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+        parts[group] = dict(files=len(items), bytes=size, index_sha256=hashlib.sha256(index).hexdigest(),
+                            notice=notice, notice_sha256=mapping[notice])
+    system = info["host"].split("-")[0]
+    sdk = {"windows": "x64 MSVC, Windows SDK and LLVM Clang",
+           "macos": "Xcode Command Line Tools",
+           "linux": "Ubuntu 24.04 x86-64 with clang-18 and build-essential"}[system]
+    return dict(schema=1, host=info["host"], revision=info["revision"], components=parts,
+                project_license=None, redistribution_approved=False,
+                updates="Replace with a separately verified matching set. Retain the previous folder.",
+                provision_separately=[sdk, "Python 3.11+ for management and local practice server",
+                                      "Tk for the optional source manager", "fonts and editors",
+                                      "optional OS, database, media and device providers"])
+
+
 def verify(folder, expected):
     record = folder / RECORD
     require(not record.is_symlink() and kit.digest(record) == expected, "Wrong classroom digest")
@@ -64,6 +88,9 @@ def verify(folder, expected):
                       mapping["kit/jaba-kit.json"])
     require(info["host"] == data["host"] and info["revision"] == data["revision"],
             "Unexpected kit identity")
+    if "COMPONENTS.json" in mapping:
+        declared = json.loads((folder / "COMPONENTS.json").read_bytes())
+        require(declared == inventory(folder, info, mapping), "Mismatched component inventory")
     return data
 
 
@@ -90,6 +117,7 @@ def stage(native, editors, practice, digest, dest):
 <h1>Jaba classroom · ژبه</h1>
 <p lang="ps" dir="rtl">لومړے سبق پرانيزئ. خپل پروګرام په خپل فولډر کښې وساتئ.</p>
 <p>Private preview · {info['host']} · {info['revision'][:12]}</p>
+<p>Check <a href="COMPONENTS.json">component sizes, prerequisites and notice locations</a> before sharing. This preview is private.</p>
 <h2>1. Open the <a href="kit/guide/index.html">offline guide</a></h2>
 <p>Use a separate folder for each learner. Keep the original kit and adapter files together and read-only.</p>
 <h2>2. Try the browser exercises</h2>
@@ -104,6 +132,10 @@ In PowerShell use <code>.\\bin\\jaba.exe</code>. Expect <bdi>حسن — 18</bdi>
 <p>Choose an editor in <code>adapters/editors/README.md</code>. Use only trusted projects and packages.
 No account, public connection or editor extension is required for the native example.</p></html>""", encoding="utf-8")
         contents = files(folder)
+        report = folder / "COMPONENTS.json"
+        report.write_text(json.dumps(inventory(folder, info, contents), indent=2, sort_keys=True)
+                          + "\n", encoding="utf-8")
+        contents[report.name] = kit.digest(report)
         record = dict(schema=1, private=True, revision=info["revision"], host=info["host"], files=contents)
         index = folder / RECORD
         index.write_text(json.dumps(record, sort_keys=True, indent=2, ensure_ascii=False)+"\n", encoding="utf-8")

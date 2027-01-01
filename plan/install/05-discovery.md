@@ -7,7 +7,7 @@ Follow editors/README.md and the E1 protocol. Use jaba khidmatgar over stdio. Ma
 ## Acceptance
 
 - [ ] Discover installed clients from trusted OS locations and explicit paths. Explain missing fonts, unavailable protocol features and version conflicts. Test a GUI launched without the terminal environment.
-- [ ] Offer separate connect and disconnect actions for detected clients. Preview exact edits, preserve user choices, back up settings and avoid duplicates. No silent installs or automatic workspace commands.
+- [x] Offer separate connect and disconnect actions for detected clients. Preview exact edits, preserve user choices, back up settings and avoid duplicates. No silent installs or automatic workspace commands.
 - [ ] Verify J1001 after an emoji, walika completion, a repair, format, navigation, run and debug where supported. Record the exact client version and compiler path for local testing. Redact shared diagnostics.
 
 ## I5.1 · Editor finds installed Jaba
@@ -29,3 +29,5 @@ Follow editors/README.md and the E1 protocol. Use jaba khidmatgar over stdio. Ma
 - [x] [Desktop checks at f1941b9](https://github.com/hassanraza-ai/jaba/actions/runs/53106443131) passed the same isolated editor presence, repeat setup, personal edits, collision and removal fixture on Windows x64, Apple Silicon and Intel Mac hosts. The menu entries are fixtures. The real Linux editor tests are listed in [I6](06-clients.md).
 
 - [x] Ubuntu tested explicit absolute launcher inspection with no execution or path disclosure, rejected relative and missing launchers, and checked five reversible client profiles. See [profile and font guidance](../../editors/README.md#installed-editor-profiles). Physical font and keyboard accessibility remain open.
+
+- [x] [Existing user profiles](../../editors/README.md#existing-settings-in-helix-and-sublime-text) support separate preview, apply and disconnect. The optional Python helper accepts explicitly named files. `python tests/editor_profile.py` checked existing unrelated settings, CRLF preservation, missing final newline, malformed and duplicate input, personal changes after setup, repeated connection and exact restoration. Preview is local because it can contain private settings. Standalone files remain under the native receipt checks.

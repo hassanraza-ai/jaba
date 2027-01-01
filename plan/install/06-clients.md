@@ -20,3 +20,15 @@ Reuse scripts/editor_bundle.py, the tested private VSIX and existing adapters. K
 - [x] [Extension lifecycle at f1941b9](https://github.com/hassanraza-ai/jaba/actions/runs/53106443172/job/164450589701) exercised VS Code 1.102.3 and VSCodium 1.143.17232 on Linux with external networking disabled. The build uses npm. The installed VSIX is self-contained and the client installs it from a file. Both hosts passed keyboard completion, undo, project debugging, build diagnostics, restricted editing, upgrade from 0.6.0, reinstall and removal. [Additional clients](https://github.com/hassanraza-ai/jaba/actions/runs/53106443172/job/164450589936) passed Vim, Emacs and Zed 1.33.0 checks. No new proprietary IDE compatibility is inferred.
 
 - [x] Added Emacs and Sublime Text to the same native reversible setup used for Neovim, Vim and Helix. The Ubuntu fixture covers five clients, an existing file, an edited file, repeat connection and dangling links. Emacs activation is explicit. Sublime syntax is active after restart and language-server settings remain a reviewable example. No existing startup file is edited automatically.
+
+### Distribution decisions
+
+| Client or channel | Identity and current path | Decision needed |
+| --- | --- | --- |
+| VS Code Marketplace | Private `hassanraza-ai.jaba-pashto` 0.6.4 VSIX | Verify publisher access, choose license, review third-party notices and approve publication |
+| Open VSX and VSCodium | Same offline VSIX. No namespace verified | Verify namespace and registry terms independently |
+| Zed | Local development extension and host test, no registry submission | Review component rights, extension repository identity and host version |
+| Neovim, Vim, Helix, Emacs, Sublime | User-level source adapters. No package registry authentication used | Any future registry requires its own maintainer identity, license and approval |
+| IntelliJ IDEA and PyCharm | Manual [External Tools](../../editors/README.md) only | Check exact product, edition, LSP API and version before claiming plugin support |
+
+No release license was selected. The account used for GitHub commits gives no authority over these registries. Use local, trusted test artifacts only.

@@ -1,6 +1,7 @@
 """Probe a verified private classroom copy. Never alter the supplied folder."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import json
 import os
 from pathlib import Path
 import shutil
@@ -35,7 +36,13 @@ with tempfile.TemporaryDirectory(prefix="Jaba ښوونځی ") as work:
     root = Path(work) / "زما ژبه"
     shutil.copytree(source, root)
     reject(root, "0" * 64)
-    for rel in ["adapters/bundle.json", "practice/jaba.wasm", "kit/guide/index.html"]:
+    components = json.loads((root / "COMPONENTS.json").read_bytes())
+    assert components["project_license"] is None and not components["redistribution_approved"]
+    for part in ("kit", "practice", "adapters"):
+        sizes = [p.stat().st_size for p in (root / part).rglob("*") if p.is_file()]
+        entry = components["components"][part]
+        assert entry["files"] == len(sizes) and entry["bytes"] == sum(sizes)
+    for rel in ["COMPONENTS.json", "adapters/bundle.json", "practice/jaba.wasm", "kit/guide/index.html"]:
         item = root / rel
         saved = item.read_bytes()
         item.unlink()

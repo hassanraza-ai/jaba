@@ -65,3 +65,16 @@ Preview with `jaba editor CLIENT`, connect with `jaba editor CLIENT --connect` a
 - For `emacs`, the command installs a mode under the default .emacs.d/jaba folder. In Emacs 29 or newer use **M-x load-file** on the displayed jaba-mode.el, open your file and choose **M-x eglot** in a trusted project. A custom init file stays untouched.
 - For `sublime`, restart Sublime Text after the syntax is installed. For diagnostics install the separate LSP package and review the provided LSP.sublime-settings.example before adding its Jaba client to your own settings. Disconnect removes the syntax and example only.
 - If you see boxes instead of `ژبه`, choose a font with Pashto letter coverage such as Noto Naskh Arabic and enable a fallback font in your editor. For misplaced cursor positions check bidirectional rendering and UTF-16 position support. A syntax-only client has no completion or debugger. If the editor and terminal disagree, compare the editor's user-level compiler selection to `jaba halat --show-paths`. Never run an unknown binary from a project to identify its version.
+
+### Existing settings in Helix and Sublime Text
+
+The native command refuses an existing settings file. For an optional merge, close the editor, use a trusted checkout or private adapter bundle, and preview locally with Python 3.11+. Replace SETTINGS with the absolute path to your existing languages.toml. For Sublime Text use `sublime` and the path to LSP.sublime-settings. The preview can contain personal settings. Keep it private.
+
+```sh
+python3 editors/profile_settings.py helix connect SETTINGS
+python3 editors/profile_settings.py helix connect SETTINGS --apply
+python3 editors/profile_settings.py helix disconnect SETTINGS
+python3 editors/profile_settings.py helix disconnect SETTINGS --apply
+```
+
+The helper keeps a private backup beside the file and restores the original bytes on disconnect. Existing Jaba entries, invalid settings, links or manual edits stop automatic changes. Helix comments are retained. Sublime requires strict JSON, without comments or duplicate keys, and its formatting may change until restoration. For other profiles follow the individual client's instructions.
