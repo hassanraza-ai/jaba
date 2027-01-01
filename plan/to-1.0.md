@@ -25,6 +25,7 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
+| [Public beta](public-beta.md) · kit packaging and CI, CLI version, Pages, playground, guide and GitHub prerelease | Active | B12-kit · 2027-01-01 04:20 | Base 1c29244, Pages a1b1986. Owner authorized beta distribution. | Test platform packages, offline practice and publication. Preserve v0.6.0. |
 | [S1.0.3](quality/runtime.md) · independent ownership, worker and foreign review | Ready | Independent reviewer | [Packaged baseline](reliability-review.md) and [bae6de2 compiler handoff](quality/optimization.md#independent-review-handoff) | Claim a separate review document and pin the source and package before starting. Leave human sign-off pending. |
 
 ## How to execute and record work
