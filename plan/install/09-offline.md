@@ -68,3 +68,7 @@ These are scripted rehearsals. Classroom observations, Windows media, macOS remo
 | Browser practice | 5,260,413 | practice/notices.txt | Replace the full worker and its matching assets |
 
 The school administrator must obtain OS build tools from each platform vendor. No LLVM, Microsoft or Apple SDK redistribution is proposed. Keep optional Python, Tk, fonts, browsers, editors and device providers on their normal update channels. The separate frozen manager needs its own Python, Tcl/Tk, freezer and platform dependency notice review before distribution.
+
+### Classroom resource checks
+
+On Ubuntu 24.04 with Clang 18, the 2391d39 classroom CLI passed a native health build, new project, offline check and greeting with 1024, 512 and 256 MiB **per-process virtual address limits**. Applied `prlimit --as` to the test shell and child processes. At 256 MiB, GNU time reported a peak resident set of 182,840 KiB. Container cgroup counters did not confirm the requested whole-machine cap, so these measurements cannot establish the minimum RAM for a computer or browser. Test the entire lesson on the intended school hardware before deployment.

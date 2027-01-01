@@ -6,7 +6,8 @@ Build a thin graphical client of the same local services used by the terminal. T
 
 ## Acceptance
 
-- [ ] Show installed release, active channel, runtime and native status, editors and a plain-language repair. Add Pashto and English strings, logical keyboard order, accessible labels and readable mixed text.
+- [x] Show installed release, active channel, runtime and native status, editors and a plain-language repair. Include Pashto and English strings and keyboard navigation.
+- [ ] Verify logical focus order, accessible labels and mixed-script readability with real keyboards, displays and screen readers.
 - [x] Support selecting a kit, repair, rollback, editor connection, opening the guide and creating a first project. Preview changes and confirm elevation or removal. Keep the user in control of updates.
 - [x] Test cancellation, slow or failed work, offline startup, missing dependencies, keyboard-only use and recovery. Never report success solely because an installer process launched.
 
@@ -33,3 +34,5 @@ Keep the generated kit and JabaManager siblings together. Open JabaManager/JabaM
 - [x] On Debian 13, `tests/manager_package.py` froze the GUI and launched it from a Pashto path with only /usr/bin and /bin on PATH. The first build missed Tcl 9 libraries on this Python distribution. The new builder explicitly includes those libraries from the interpreter when present. The standalone launch and inventory recheck passed. The Ubuntu declaration of native requirements still applies to the corresponding kit.
 - [x] `tests/manager_ui.py` tested Tab movement, an Escape interruption of a slow subprocess, canceled and accepted dialog responses, private repair and confirmed removal, no-op rejection of unavailable rollback, file trust prompts, and recovery. Stop is available while reading, checking or running. It cannot interrupt a file update already confirmed. During a write the manager finishes the transaction first.
 - The title identifies the launching kit. Channel and compiler are visible with native status and repair text. Editor options now include Emacs and Sublime. The personal copy list distinguishes current and previous. Physical screen reader and mixed-script review, and signed binaries remain outside this automation.
+
+- [x] [Windows interactive installation and GUI](https://github.com/hassanraza-ai/jaba/actions/runs/53110756386/job/164463923985), [installed Linux GUI](https://github.com/hassanraza-ai/jaba/actions/runs/53110756432) and [Apple Silicon standalone GUI](https://github.com/hassanraza-ai/jaba/actions/runs/53109403732/job/164459737724) passed. The frozen build is separate from the normal development package. A standalone startup test verifies pairing and loading. A GUI first-run test drives the installed kit through a new project, native link and execution.

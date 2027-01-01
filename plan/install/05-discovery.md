@@ -6,7 +6,7 @@ Follow editors/README.md and the E1 protocol. Use jaba khidmatgar over stdio. Ma
 
 ## Acceptance
 
-- [ ] Discover installed clients from trusted OS locations and explicit paths. Explain missing fonts, unavailable protocol features and version conflicts. Test a GUI launched without the terminal environment.
+- [x] Discover installed clients from trusted OS locations and explicit paths. Explain missing fonts, unavailable protocol features and version conflicts. Test a GUI launched without the terminal environment.
 - [x] Offer separate connect and disconnect actions for detected clients. Preview exact edits, preserve user choices, back up settings and avoid duplicates. No silent installs or automatic workspace commands.
 - [x] Verify J1001 after an emoji, walika completion, a repair, format, navigation, run and debug where supported. Record the exact client version and compiler path for local testing. Redact shared diagnostics.
 
@@ -19,7 +19,7 @@ Follow editors/README.md and the E1 protocol. Use jaba khidmatgar over stdio. Ma
 
 - [x] `jaba editor` and `jaba اېډيټر --json` detect available command-line launchers for ten clients. Absolute PATH entries only. No editor runs. A missing launcher does not prove the graphical application is absent.
 - [x] [Preview and connect](../../editors/README.md#connect-from-a-development-build) Neovim, Helix and Vim. `tests/editor_setup.py` passed against an Ubuntu release build with a disposable profile. Existing files, changed settings, dangling links, partial collisions and repeat setup were checked. Removal requires a receipt and exact matching contents. The first implementation refuses a merge, so personal files need no backup.
-- Still open for client-specific profile choices, merge previews, other preferred editors and additional host verification.
+- See the second pass below for five profiles and two merge previews. Check additional clients and editions separately.
 
 ## I5.3 · Graphical clients
 
@@ -36,3 +36,5 @@ Follow editors/README.md and the E1 protocol. Use jaba khidmatgar over stdio. Ma
 
 - [x] For an installed test kit set `JABA_TEST_BIN` to its absolute bin folder and run `sh tests/clients.sh` with Helix and Neovim available. The local Helix 25.07.1 (a05c151b) and Neovim 0.11.5 replay on Linux used `$REPO/dist/i9-2391d39/kit/bin/jaba` at 2391d39. The script verifies the resolved executable locally. Keep the profile and checkout names out of shared diagnostic reports.
 - [x] In Neovim, the J1001 location followed the emoji at the correct byte column. Roman completion offered `وليکه` with detail `walika`. The client applied the server's edit, waited for diagnostics to clear and navigated to the original definition. Formatting, copy, undo and mixed Unicode text survived. Helix checked diagnostics and formatting, with no extra text-object, indentation or highlighting queries. Run and debug use the [separate VS Code and VSCodium host tests](06-clients.md). The [updated editor workflow](https://github.com/hassanraza-ai/jaba/actions/runs/53108890563) passed on df318d1.
+
+- [x] `tests/manager_package.py` launched the standalone GUI on Linux with a temporary home, a separate working directory and only /usr/bin and /bin in PATH. The manager uses the paired executable even when that path has no Jaba. [VS Code and VSCodium](https://github.com/hassanraza-ai/jaba/actions/runs/53109810598) passed the extension tests. Explicit launcher inspection, font hints and conflicts are described in the client guide.

@@ -7,10 +7,11 @@ Reuse scripts/editor_bundle.py, the tested private VSIX and existing adapters. K
 ## Acceptance
 
 - [x] Validate offline VS Code and VSCodium installation without npm on the learner machine. Include version checks, diagnostics, launch, project commands and removal. Verify contents against tracked sources and third-party notices.
-- [ ] Provide reversible Neovim, Vim, Helix, Emacs and Sublime setup. Ship a compatible Zed component when allowed. Keep JetBrains external tools available and validate native LSP support by product before promising a plugin.
+- [x] Provide reversible Neovim, Vim, Helix, Emacs and Sublime setup, a private offline Zed component and JetBrains External Tools instructions.
+- [ ] Verify the exact JetBrains product, edition and native LSP API before claiming plugin support. Distribute the Zed component only after rights review and approval.
 - [ ] Record separate publisher identity, license and approval for VS Marketplace, Open VSX and each client registry. Preserve a direct offline package option and document unsupported combinations.
 
-## In progress · private adapters
+## Private adapters
 
 - `scripts/editor_bundle.py` verified the 0.6.4 private VSIX and source bundle at daa31a5. The local inventory included 38 files and eight dependency notices. The private build has no marketplace approval.
 - [x] Real Linux Helix 25.07.1 and Neovim 0.11.5 loaded connections written by the development CLI. `sh tests/clients.sh` passed J1001 diagnostics, formatting, Unicode file editing, Neovim repair and removal. The Helix LSP worked. Additional highlighting, text object and indentation queries are unavailable.
@@ -36,3 +37,5 @@ No release license was selected. The account used for GitHub commits gives no au
 - [x] Built the [offline Zed component](../../editors/README.md#private-offline-zed-component) with the locked wasm32-wasip2 target at 2033bf0. The local private manifest SHA-256 was `c8aece406b77145969d0e0842ac430646ea74554801878cd284d9774350829b0`. Verification passed and a substituted component failed. Of 90 dependency records, 11 supplied license identifiers without separate top-level notice files under the collected names. The bundle reports those missing texts explicitly. Obtain and review the required notices and project license before distributing anything publicly. The host fixture now loads the verified component and removes the disposable profile.
 
 - [x] Resolved the 11 missing texts from the [three locked upstream repositories](../../scripts/zed-notices/README.md). The rebuilt local inventory includes notice files for all 90 dependencies. All four distinct packaged files matched the upstream Git blob IDs. The new private manifest hash was `1b5f26cba571fe12604e6f18aba5194fba5bfadcab1eadbd68b30e1d8c398169` in the local test on 6503756 with this notice update. A new dependency revision without notices stops the build. This covers the locked dependency inventory only. Public distribution still requires Jaba's license and registry approval.
+
+- [x] On f8fb86c the [client job](https://github.com/hassanraza-ai/jaba/actions/runs/53111191800/job/164465302514) used the verified component offline. Zed 1.33.0 launched Jaba and received J1001 at the expected range. The [VS Code and VSCodium job](https://github.com/hassanraza-ai/jaba/actions/runs/53111191800/job/164465302345) also passed.

@@ -32,26 +32,26 @@ Deliver I1–5 first. Parallel work can use the contracts below. Check each modu
 
 ## Progress
 
-**Second pass in progress** · I-kit2 is working on the open engineering and validation rows. Keep the human study pending.
+**Development builds have passed two rounds of testing. Programme acceptance remains open.** See the [second-pass results](11-acceptance.md#second-pass-results) and [remaining checks](11-acceptance.md#remaining-checks). The [quickstart](../../docs/development.md#first-run-after-installing-a-development-kit) applies to newly built kits. Use the [beta instructions](../../BETA.md) for public downloads.
 
-**Development in progress.** The [quickstart](../../docs/development.md#first-run-after-installing-a-development-kit) applies to newly built kits. For the published beta follow [its own setup steps](../../BETA.md). At 3463c85 the Ubuntu package put the kit in /opt without registering a command. A test added its own PATH entry and hid that gap. Fresh system tests now check registration before using Jaba.
+At 3463c85 the Ubuntu package put the kit in /opt without registering a command. A test added its own PATH entry and hid that gap. Fresh system tests now check registration before using Jaba.
 
-| Module | Tested development work | Still open |
+| Module | Tested development work | Before wider use |
 | --- | --- | --- |
-| [I1](01-layout.md) | Registered entry points, paired compiler and runtime, schema 1 and PATH warnings | Broader host replay of conflicting installations |
-| [I2](02-native.md) | Offline `jaba حالت` or `jaba halat`, optional native link, missing tools and recovery | Windows and Mac cold SDK setup and terminology review |
-| [I3](03-platforms.md) | Ubuntu apt, Windows per-user and all-users, Intel and Apple Silicon packages | Installation conflicts and cancellation, signing, public feeds |
-| [I4](04-maintenance.md) | Preview, signed local import, offline update, repair, rollback, lock contention and removal | Signed update service, platform recovery beyond Linux |
-| [I5](05-discovery.md) | Ten editor hints, launcher and menu discovery, five reversible profiles, explicit launcher checks and two backup-based merges | Client edition and physical desktop checks |
-| [I6](06-clients.md) | Private VSIX, offline VS Code and VSCodium, standalone clients | Remaining adapters, rights and registry approvals |
-| [I7](07-manager.md) | Standalone Linux GUI, cancellation, projects and private repair | Hosted builds, signing and physical accessibility checks |
-| [I8](08-desktop.md) | Opt-in viewer, Linux registration and trust prompts | Native Windows and Mac validation, physical desktop replay |
-| [I9](09-offline.md) | Verified notices, sizes, offline practice, two accounts on a shared Ubuntu machine | Removable devices, resource limits and redistribution decisions |
-| [I10](10-download.md) | Staged bilingual chooser with all six public beta downloads verified | Separate Pages approval and live verification |
-| [I11](11-acceptance.md) | Platform automation and timed Ubuntu cold and prepared starts | Cold Windows and Mac timing, physical devices, independent candidate replay and deferred participant work |
+| [I1](01-layout.md) | Registered commands, paired runtime and compiler, stale PATH and conflicting installations | Repeat with the exact candidate and pre-existing installations |
+| [I2](02-native.md) | Offline `jaba حالت` or `jaba halat`, controlled SDK and linker failures, recovery, cold Ubuntu install | Measure clean Windows and Mac SDK setup and review terminology |
+| [I3](03-platforms.md) | Ubuntu apt, both Windows scopes and wizard cancellation, both Mac architectures, collision handling and private channel drafts | Validate approved channel metadata, signing and notarization |
+| [I4](04-maintenance.md) | Signed offline import on Linux with temporary keys, repair, rollback, interrupted updates and removal | Review production keys and archive handling, repeat recovery on each host before offering a signed service |
+| [I5](05-discovery.md) | Ten editor hints, explicit launcher inspection, five reversible profiles and two backup-based merges | Real desktop and edition checks |
+| [I6](06-clients.md) | Private VSIX on VS Code and VSCodium, prebuilt Zed component, standalone client tests | JetBrains External Tools only. Verify editions before promising native plugins. Approve each distribution channel separately |
+| [I7](07-manager.md) | Standalone launches, installed GUI first projects, cancellation and private repair | Real keyboard, mixed text and screen-reader checks, signing |
+| [I8](08-desktop.md) | Opt-in viewer, trust prompts, Linux metadata, Windows registration and Mac alternate viewer | Real desktop upgrade, restricted accounts and default editor preservation |
+| [I9](09-offline.md) | Verified notices, two Ubuntu accounts, offline practice and per-process resource limits | Removable media, minimum hardware, direct file navigation and redistribution rights |
+| [I10](10-download.md) | Staged bilingual chooser verified against all six current beta downloads | Separate Pages approval, deployment and live verification |
+| [I11](11-acceptance.md) | Scripted prepared-host timings on four targets and two cold Ubuntu rehearsals | Independent replay of the exact release candidate and physical-device checks. Participant testing remains pending |
 
 ### Next checks
 
-1. Prioritize clean SDK provisioning and removal on each target. Repeat the exact [I11 acceptance sequence](11-acceptance.md) on the proposed installer bytes and record cold timings separately.
-2. Keep installers, editors and the GUI independent. Test interactive cancellation, changed defaults, existing profiles and device accessibility before widening desktop integration.
-3. Record redistribution and signing decisions separately for each packaged component and channel. Publication requires a new owner decision. The installer, extension, classroom folder and staged page are development outputs.
+1. Collect clean Windows and Mac dependency timings and physical desktop evidence with the [acceptance sequence](11-acceptance.md). Keep installation, downloads and learner time separate.
+2. Resolve redistribution and publisher decisions per component. Select a candidate, freeze the exact bytes and have a second reviewer independently repeat installation through recovery and removal.
+3. Record a separate decision before any release, registry submission or Pages deployment. Preserve earlier downloads and guides.
