@@ -5,6 +5,7 @@
   "version": "0.6.4",
   "publisher": "hassanraza-ai",
   "private": true,
+  "license": "Apache-2.0",
   "repository": {
     "type": "git",
     "url": "https://github.com/hassanraza-ai/jaba.git"

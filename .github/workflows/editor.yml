@@ -32,7 +32,7 @@ jobs:
            npx --yes @vscode/vsce@3.6.2 package --skip-license -o ../../../dist/previous.vsix)
           cd editors/vscode
           npm ci --ignore-scripts
-          npx --yes @vscode/vsce@3.6.2 package --skip-license -o ../../dist/jaba.vsix
+          npx --yes @vscode/vsce@3.6.2 package -o ../../dist/jaba.vsix
       - name: Verify private editor bundle and reject a stale VSIX
         run: |
           python3 scripts/editor_bundle.py dist/jaba.vsix dist/editor-kit

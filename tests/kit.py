@@ -35,12 +35,16 @@ with tempfile.TemporaryDirectory(prefix="د ژبې بنډل ") as tmp:
     command = [sys.executable, verify, "verify", copy, "--sha256", digest]
     assert digest in execute(*command).stdout
     manifest = json.loads((copy / "jaba-kit.json").read_bytes())
-    version = "0.12.0-beta.1" if manifest["id"].startswith("0.12.0-beta.1-") else "0.6.0"
-    assert manifest["compiler"] == version
+    version = manifest["compiler"]
+    assert version in ("0.6.0", "0.12.0-beta.1", "0.12.0-beta.2")
     assert execute(copy / "bin" / binary, "--version").stdout.strip() == "Jaba " + version
-    if version == "0.12.0-beta.1":
+    if version != "0.6.0":
+        assert manifest["id"] == version + "-" + manifest["host"]
         assert (copy / "BETA.md").is_file()
         assert (copy / "examples/shop/src/main.jaba").is_file()
+    if version == "0.12.0-beta.2":
+        for name in ("LICENSE", "LICENSING.md"):
+            assert (copy / name).read_bytes() == (Path(__file__).resolve().parents[1] / name).read_bytes()
     trusted = Path(__file__).resolve().parents[1] / "scripts/kit.py"
     identify = [sys.executable, trusted, "identity", copy, "--sha256", digest,
                 "--revision", manifest["revision"]]

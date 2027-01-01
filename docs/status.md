@@ -92,4 +92,8 @@ The development build has **advanced beta** maturity. This is an engineering jud
 
 The compiler revision passed 200 native executions and 110 Valgrind checks on Linux. Five jobs covered Linux, Windows, Intel macOS, browser practice and an extracted Ubuntu development package. These checks validate specific cases on those hosts.
 
-Before a stable release, Jaba needs independent safety and package review, more real applications, tested upgrades and rollback, a compatibility policy, and decisions on licensing, signing and support. Feedback from Pakistani Pashto speakers and real-device accessibility checks are still pending. The [public beta](beta.md) is available separately from the stable **v0.6.0** download.
+Before a stable release, Jaba needs independent safety and package review, more real applications, tested upgrades and rollback, a compatibility policy, and decisions on signing and support. Feedback from Pakistani Pashto speakers and real-device accessibility checks are still pending. The [public beta](beta.md) is available separately from the stable **v0.6.0** download.
+
+## License
+
+Jaba’s original software and lessons use the Apache License 2.0 included in the kit as `LICENSE`. You choose the terms for your own programs. When you share an executable that includes runtime code, keep the license and applicable notices as explained in `LICENSING.md`. Third-party packages retain their own terms.

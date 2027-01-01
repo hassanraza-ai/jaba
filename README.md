@@ -156,6 +156,10 @@ Windows x64 and Intel macOS have also passed [development source-build checks](p
 
 Try changing a [lesson](docs/learn.md) in your own words. If an error is hard to understand, share a tiny example, the command you ran, the result you expected and the build revision. Leave private data out.
 
-The next priorities are independent safety review, collection performance, deeper libraries, package distribution, real applications, compatibility and feedback from Pashto speakers. Signing, licensing, support and recovery still need decisions before a stable release. See the [readiness plan](plan/quality/README.md) and [release checklist](plan/v1.0.md).
+The next priorities are independent safety review, collection performance, deeper libraries, package distribution, real applications, compatibility and feedback from Pashto speakers. Signing, support and recovery still need decisions before a stable release. See the [readiness plan](plan/quality/README.md) and [release checklist](plan/v1.0.md).
 
 [Build and test](docs/development.md) · [Specification](plan/spec.md) · [Design index](PLAN.md) · [Roadmap](plan/to-1.0.md) · [Compiler experiments](plan/evaluations.md)
+
+## License
+
+Jaba’s original code, examples and teaching materials use the [Apache License 2.0](LICENSE). You choose the license for your own programs. See [what to include when sharing a compiled program](LICENSING.md#programs-you-write).

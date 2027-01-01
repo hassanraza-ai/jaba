@@ -79,7 +79,7 @@ def check(root, mirror, bootstrap, pin, source, channel, apply=False):
                 or metadata.get("scope") != "private" or type(metadata.get("build")) is not int
                 or metadata["build"] < 1):
             raise ValueError("Incompatible channel metadata")
-        if ((channel == "beta") != (info["compiler"] == kit.BETA)
+        if ((channel == "beta") != (info["compiler"] in kit.SUPPORTED_BETAS)
                 or channel == "stable"):
             raise ValueError("No compatible compiler for this channel")
         policy = dict(name=channel, root=pin, build=metadata["build"], digest=digest)

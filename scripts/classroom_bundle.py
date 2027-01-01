@@ -69,7 +69,7 @@ def inventory(folder, info, mapping):
            "macos": "Xcode Command Line Tools",
            "linux": "Ubuntu 24.04 x86-64 with clang-18 and build-essential"}[system]
     return dict(schema=1, host=info["host"], revision=info["revision"], components=parts,
-                project_license=None, redistribution_approved=False,
+                project_license="Apache-2.0", redistribution_approved=False,
                 updates="Replace with a separately verified matching set. Retain the previous folder.",
                 provision_separately=[sdk, "Python 3.11+ for management and local practice server",
                                       "Tk for the optional source manager", "fonts and editors",

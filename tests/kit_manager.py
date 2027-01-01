@@ -76,14 +76,28 @@ def test(work):
     assert not json.loads(manage(store, "list"))["kits"]
     assert config.read_bytes() == b"settings"
     assert kit.verify(a, sha1) and kit.verify(b, sha2)
+    old = work / "beta1"
+    fixture(old, "3")
+    prior = old / kit.MANIFEST
+    data = json.loads(prior.read_text())
+    previous = "0.12.0-beta.1"
+    data.update(compiler=previous, server=previous, id=f"{previous}-{kit.HOST}")
+    prior.write_text(json.dumps(data))
+    first_beta = manage(store, "install", source=old, digest=kit.digest(prior))
+    assert manage(store, "current") == first_beta
     beta = work / "beta"
     fixture(beta, "4")
+    for name in ("LICENSE", "LICENSING.md"):
+        (beta / name).write_bytes((kit.REPO / name).read_bytes())
     metadata = beta / kit.MANIFEST
     data = json.loads(metadata.read_text())
     label = kit.kit_id(kit.BETA, data["revision"], kit.HOST)
-    data.update(compiler=kit.BETA, server=kit.BETA, id=label)
+    data.update(files=kit.inventory(beta), compiler=kit.BETA, server=kit.BETA, id=label)
     metadata.write_text(json.dumps(data))
-    cli = manage(store, "install", source=beta, digest=kit.digest(metadata))
+    cli = manage(store, "update", source=beta, digest=kit.digest(metadata))
+    assert cli != first_beta
+    assert manage(store, "rollback") == first_beta
+    assert manage(store, "select", label) == cli
     assert manage(store, "current") == cli
     assert manage(store, "update", source=b, digest=sha2) == second
     assert manage(store, "rollback") == cli

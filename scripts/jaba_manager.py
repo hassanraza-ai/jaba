@@ -194,7 +194,7 @@ class Manager:
             names = ", ".join(c["id"] for c in clients if c["on_path"]) or "—"
             desktop = ", ".join(c["id"] for c in clients if c.get("desktop_entry") and not c["on_path"]) or "—"
             link = {None: "Not tested", True: "Passed", False: "Failed"}[report["native_build"]]
-            channel = "beta" if info["compiler"] == kit.BETA else "development"
+            channel = "beta" if info["compiler"] in kit.SUPPORTED_BETAS else "development"
             self.write(f"Channel · نسخه · {channel}    Compiler · {info['compiler']}\n"
                        f"This kit · {self.home}\nPATH · {report['path']}\n"
                        f"Runtime · {report['runtime']}    {report['driver']} · {report['driver_found']}\n"

@@ -2,11 +2,11 @@
 
 [Candidate checklist](v1.0.md) · [Delivery board](to-1.0.md) · [Kit evidence](v0.9.md)
 
-**Decision packet only.** The owner has not selected a project license or authorized distribution here. Keep D9.6 and S1.0.8 open. For each decision record the approver, date, scope, effective revision, exceptions and evidence link. An unknown permission blocks the affected item until cleared or removed.
+**Beta 2 decision.** The owner approved [Apache-2.0](../LICENSE) for original Jaba material, the second public beta and GitHub Pages. See the [scope and conditions](../LICENSING.md). This does not authorize third-party registries or stable promotion. Keep remaining rights and production review items open. For each decision record the approver, date, scope, effective revision, exceptions and evidence link. An unknown permission blocks the affected item until cleared or removed.
 
 ## Decisions for the owner
 
-- [ ] **Rights and license.** Confirm rights holders and prior contributions. Decide terms separately for compiler, static runtime and headers, generated C and linked user programs, dictionaries, examples, teaching material, models, web assets and editor adapters. Review third-party obligations against each proposed use. Approve exact texts, metadata and where recipients find them.
+- [ ] **Rights and license.** Confirm rights holders and prior contributions. Apply the approved license to Jaba-owned material only. Check rights to third-party code, data, models, web assets and editor adapters. Review third-party obligations against each proposed use. Approve exact texts, metadata and where recipients find them.
 - [ ] **Incoming changes.** Decide the contribution grant and whether to require sign-off or a contributor agreement. Define provenance checks for code, translations, data and generated assets, treatment of earlier contributions and a process for disputed material. Keep student work and private reports out of fixtures.
 - [ ] **Governance.** Name who accepts language and compatibility changes, resolves disputes or conflicts of interest, approves exceptions and can stop or restart a release. Set review quorum, succession rules and a public decision log with a private security exception.
 - [ ] **Maintainers and access.** Record a primary and backup for compiler/runtime, packages, editors, browser/guide, providers, incident response and releases. Approve repository and CI permissions, separate review and signing roles, key custody, recovery, access review and prompt offboarding. Store no credentials here.

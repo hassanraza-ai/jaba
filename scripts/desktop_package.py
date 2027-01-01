@@ -46,6 +46,8 @@ Type: files; Name: "{{app}}\\.jaba-path"
 
 def package(source, expected, destination):
     info = kit.verify(source, expected)
+    if info["compiler"] in kit.SUPPORTED_BETAS and info["compiler"] != kit.BETA:
+        raise ValueError("Use the matching checkout to repackage an older beta")
     if kit.HOST not in ("windows-x86_64", "macos-x86_64", "macos-aarch64"):
         raise ValueError("Use a native Windows x64 or macOS Intel/Apple Silicon host")
     if destination.exists() or destination.is_symlink() or destination.resolve().is_relative_to(source.resolve()):
@@ -94,7 +96,7 @@ done
 """, encoding="ascii")
             guard.chmod(0o755)
             subprocess.run(["pkgbuild", "--root", system, "--scripts", hooks, "--identifier", receipt(info),
-                            "--version", "0.12.0.1" if info["compiler"] == kit.BETA else "0.9.0",
+                            "--version", kit.BETA.replace("-beta.", ".") if info["compiler"] == kit.BETA else "0.9.0",
                             "--install-location", "/",
                             "--ownership", "recommended", out / f"{name}.pkg"], check=True)
         checks = "".join(f"{kit.digest(p)}  {p.name}\n" for p in sorted(out.iterdir()))

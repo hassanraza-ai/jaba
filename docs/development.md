@@ -1,6 +1,6 @@
 # Build and test
 
-For the **public beta** use the `v0.12.0-beta.1` tag. In the build command below add `--features jaba/public-beta`. Check for `Jaba 0.12.0-beta.1` with `jaba --version`. See the [beta setup and rollback guide](beta.md).
+For the **public beta** use the `v0.12.0-beta.2` tag. In the build command below add `--features jaba/public-beta`. Check for `Jaba 0.12.0-beta.2` with `jaba --version`. See the [beta setup and rollback guide](beta.md).
 
 **Choose a checkout first.** Use the `v0.6.0` tag to match the public Linux archive. Use a separate checkout of `main` for development features such as arrays of named records. Run `git rev-parse HEAD` and keep the result with the compiler and its runtime. Both editions can report 0.6.0. [Compare editions](status.md#which-jaba-am-i-using) or [read the latest measurements](performance.md).
 
@@ -150,7 +150,7 @@ The tool checks the candidate entry and its imports in memory before writing. Ke
 
 ### Trying v0.7 development code with a v0.6 project
 
-The stable compiler is v0.6.0. The public beta reports 0.12.0-beta.1. The development CLI currently reports the same package version. Keep the build revision with each compiler and its matching static runtime. Put each pair in its own directory. Run the new CLI by its full path and rebuild executables from source.
+The stable compiler is v0.6.0. The public beta reports 0.12.0-beta.2. The ordinary development CLI reports 0.6.0. Keep the build revision with each compiler and its matching static runtime. Put each pair in its own directory. Run the new CLI by its full path and rebuild executables from source.
 
 1. Keep a backup of the original project, manifest, lock, data and old toolchain. Create a working copy without generated executables. Work offline with the dependency cache populated.
 2. In the copy run `jaba wagora --locked --offline`, `jaba wazmoya --locked --offline` and `jaba wachalawa --locked --offline`. Compare output with your existing build using the same input. If a project has no lock, generate one in a copy with its original compiler using `jaba taza_ka --offline` first.
@@ -270,7 +270,7 @@ Only the most recent successful result is retained in memory. The module cache r
 
 <p dir="rtl" lang="ps">نوی ټرمينل خلاص کړئ او د ژبې حالت وګورئ. د خپل پروګرام دپاره يو بېل فولډر جوړ کړئ.</p>
 
-These commands are being tested on main. If you downloaded the public beta, follow the [beta instructions](beta.md) instead. After installing a new development package, open a fresh terminal in a writable folder and try
+With beta 2 or a new development package, open a fresh terminal in a writable folder and try
 
 ```sh
 jaba --version
@@ -360,7 +360,7 @@ Use your Python 3 interpreter. Compare the file digest against the build record 
 - Windows x64. Choose current user or administrator setup. The installer registers its `kit\bin` directory. Open a new terminal and check `jaba halat --native`. If the SDK is missing, install Visual Studio C++ tools, Windows SDK and Clang, then try an x64 developer shell. For a portable ZIP use `.\bin\jaba.exe` from the extracted folder. Use the setup uninstaller or delete only your portable copy after saving personal work.
 - Intel or Apple Silicon macOS. Use Installer with administrator access to place the package under `/opt/jaba-0.9.0-dev.<revision>-macos-<architecture>`. Start a new login shell. To remove it, verify the installation inventory and receipt and save any personal files. The administrator should remove only this kit and its matching entry under `/etc/paths.d`, then forget the receipt with `sudo pkgutil --forget io.github.hassanraza-ai.jaba.dev.<revision>`. Use the first twelve characters of the source SHA. Forgetting a receipt alone leaves files installed.
 
-Keep personal projects outside the kit. These disposable installer checks cover local development builds. The public beta uses its original installation layout.
+Keep personal projects outside the kit. These disposable installer checks cover local development builds. For versioned public packages see the [beta installation guide](beta.md).
 
 ### Keep several development kits offline
 

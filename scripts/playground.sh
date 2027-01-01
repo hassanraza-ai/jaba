@@ -18,7 +18,7 @@ for key,file in [('stats','stats/src/main'),('school','school/src/main'),('modul
     samples[key]=Path('examples/'+file+'.jaba').read_text()
 samples['blank']=''
 Path("dist/playground/examples.json").write_text(json.dumps(samples,ensure_ascii=False))
-licenses = []
+licenses = ["Jaba · Apache-2.0", Path("LICENSE").read_text(), "Third-party notices"]
 for pkg,meta in json.loads(Path('playground/package-lock.json').read_text())['packages'].items():
     if not pkg or not Path('playground',pkg).exists() or 'esbuild' in pkg or 'prettier' in pkg: continue
     for license in Path('playground',pkg).glob('LICENSE*'):

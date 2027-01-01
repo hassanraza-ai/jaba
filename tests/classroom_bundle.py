@@ -37,7 +37,7 @@ with tempfile.TemporaryDirectory(prefix="Jaba ښوونځی ") as work:
     shutil.copytree(source, root)
     reject(root, "0" * 64)
     components = json.loads((root / "COMPONENTS.json").read_bytes())
-    assert components["project_license"] is None and not components["redistribution_approved"]
+    assert components["project_license"] == "Apache-2.0" and not components["redistribution_approved"]
     for part in ("kit", "practice", "adapters"):
         sizes = [p.stat().st_size for p in (root / part).rglob("*") if p.is_file()]
         entry = components["components"][part]

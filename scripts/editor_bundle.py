@@ -35,6 +35,9 @@ def assemble(vsix, output):
     paths = subprocess.check_output(["git", "ls-files", "-z", "--", "editors"], cwd=REPO)
     with tempfile.TemporaryDirectory(dir=output.parent) as folder:
         stage = Path(folder) / "bundle"
+        for name in ("LICENSE", "LICENSING.md"):
+            stage.mkdir(exist_ok=True)
+            shutil.copyfile(REPO / name, stage / name)
         for raw in paths.split(b"\0"):
             if not raw:
                 continue
@@ -50,6 +53,9 @@ def assemble(vsix, output):
         with ZipFile(candidate) as archive:
             if archive.testzip() or len(set(archive.namelist())) != len(archive.namelist()):
                 raise ValueError("Invalid VSIX")
+            if (package.get("license") != "Apache-2.0"
+                    or archive.read("extension/LICENSE.txt") != (stage / "LICENSE").read_bytes()):
+                raise ValueError("Missing or stale Jaba license")
             for path in (stage / "editors/vscode").iterdir():
                 if path.suffix in (".js", ".json") and path.name != "package-lock.json":
                     if archive.read("extension/" + path.name) != path.read_bytes():
@@ -71,7 +77,7 @@ def assemble(vsix, output):
                 notices[manifest["name"]] = [dep["version"], dep["license"]]
         record = {
             "revision": revision, "vsix": candidate.name, "engine": package["engines"]["vscode"],
-            "private": True, "project_license": None, "dependencies": notices,
+            "private": True, "project_license": package["license"], "dependencies": notices,
             "compiler": "Use the development compiler at this revision",
         }
         (stage / "bundle.json").write_text(json.dumps(record, indent=2, sort_keys=True) + "\n")

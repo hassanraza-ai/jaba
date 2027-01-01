@@ -16,12 +16,14 @@ import tempfile
 
 REPO = Path(__file__).resolve().parents[1]
 MANIFEST = "jaba-kit.json"
-BETA = "0.12.0-beta.1"
+BETA = "0.12.0-beta.2"
+# Older, already published kits remain readable for explicit offline rollback.
+SUPPORTED_BETAS = ("0.12.0-beta.1", BETA)
 
 
 def kit_id(compiler, revision, host):
-    if compiler == BETA:
-        return f"{BETA}-{host}"
+    if compiler in SUPPORTED_BETAS:
+        return f"{compiler}-{host}"
     if compiler == "0.6.0":
         return f"0.9.0-dev.{revision[:12]}-{host}"
     raise ValueError("Unsupported kit compiler")
@@ -71,6 +73,10 @@ def verify(root, expected=None):
             or data["protocol"] != "LSP"):
         raise ValueError("د بنډل نسخه يا نظام سم نه دے")
     records = inventory(root)
+    if data["compiler"] == BETA:
+        for name in ("LICENSE", "LICENSING.md"):
+            if name not in records:
+                raise ValueError("Missing Jaba licensing file: " + name)
     for name in REQUIRED:
         if name not in records:
             raise ValueError(f"فايل نشته — {name}")
@@ -100,7 +106,7 @@ def stage(root, build, notices, revision):
         copy(build / Path(RUNTIME).name, RUNTIME)
         for name in ("words.txt", "glosses.txt", "examples.txt"):
             copy(REPO / "crates/input/src" / name, "share/jaba/"+name)
-        for name in ("Cargo.lock", "scripts/editor_doctor.py", "scripts/kit.py", "scripts/kit_manager.py", "scripts/jaba_manager.py", "scripts/desktop_actions.py",
+        for name in ("LICENSE", "LICENSING.md", "Cargo.lock", "scripts/editor_doctor.py", "scripts/kit.py", "scripts/kit_manager.py", "scripts/jaba_manager.py", "scripts/desktop_actions.py",
                      "examples/salam.jaba", "examples/score.jaba", "examples/school/jaba.toml",
                      "examples/school/src/main.jaba", "examples/school/src/حساب.jaba",
                      "examples/school/tests/score.jaba", "examples/school/tests/score.stdout",
@@ -123,6 +129,8 @@ def stage(root, build, notices, revision):
         info = json.loads(result)
         editor = json.loads((REPO/"editors/vscode/package.json").read_text(encoding="utf-8"))
         compiler = info["version"].split()[-1]
+        if compiler in SUPPORTED_BETAS and compiler != BETA:
+            raise ValueError("Use the matching checkout to stage an older beta")
         if compiler == BETA:
             for name in ("README.md", "day.txt", "expected.txt", "jaba.toml", "src/main.jaba"):
                 copy(REPO/"examples/shop"/name, "examples/shop/"+name)

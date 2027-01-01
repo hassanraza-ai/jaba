@@ -38,6 +38,7 @@ def verify(folder, expected):
     report = json.loads(index.read_bytes())
     manifest = tomllib.loads((folder / "jaba/extension.toml").read_text(encoding="utf-8"))
     if (report["files"] != files or report["private"] is not True or manifest["id"] != "jaba"
+            or (folder / "jaba/LICENSE").read_bytes() != (ROOT.parents[1] / "LICENSE").read_bytes()
             or manifest["version"] != report["version"] or not report["dependencies"]
             or (folder / "jaba/extension.wasm").read_bytes()[:8] != b"\0asm\x0d\0\x01\0"):
         raise ValueError("Unexpected Zed component metadata or contents")
@@ -84,6 +85,7 @@ def build(destination):
         stage = Path(tmp) / "stage"
         payload = stage / "jaba"
         payload.mkdir(parents=True)
+        shutil.copyfile(ROOT.parents[1] / "LICENSE", payload / "LICENSE")
         shutil.copyfile(artifact, payload / "extension.wasm")
         shutil.copyfile(ROOT / "extension.toml", payload / "extension.toml")
         shutil.copytree(ROOT / "languages", payload / "languages", symlinks=True)

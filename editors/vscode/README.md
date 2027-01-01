@@ -12,7 +12,7 @@ If more than one fallback kit matches, choose the intended release in user setti
 
 ## Build locally
 
-Use Node.js 22 or newer, npm and the VS Code extension packaging tool. In this directory run `npm ci --ignore-scripts`, then `npx --yes @vscode/vsce@3.6.2 package --allow-missing-repository --skip-license`. Install the resulting file with **Extensions → Install from VSIX**. The installed extension needs neither npm nor a hosted service. Jaba itself runs without this extension.
+Use Node.js 22 or newer, npm and the VS Code extension packaging tool. In this directory run `npm ci --ignore-scripts`, then `npx --yes @vscode/vsce@3.6.2 package --allow-missing-repository`. Install the resulting file with **Extensions → Install from VSIX**. The installed extension needs neither npm nor a hosted service. Jaba itself runs without this extension.
 
 ## First session
 
@@ -48,11 +48,11 @@ On Ubuntu 24.04 with Python 3.11+, run these commands from the repository root a
 ```sh
 (cd editors/vscode && npm ci --ignore-scripts)
 mkdir -p dist
-(cd editors/vscode && npx --yes @vscode/vsce@3.6.2 package --skip-license -o ../../dist/jaba.vsix)
+(cd editors/vscode && npx --yes @vscode/vsce@3.6.2 package -o ../../dist/jaba.vsix)
 python3 scripts/editor_bundle.py dist/jaba.vsix dist/editor-kit
 (cd dist/editor-kit && sha256sum --quiet -c SHA256SUMS)
 ```
 
-Use the versioned VSIX inside the new directory. The full source revision is in `bundle.json`. The `editors` directory includes source adapters, setup instructions and removal steps. Some adapters require a separate build or their own dependencies. The `notices` directory supplies upstream license texts for the installed npm dependencies. The project license is undecided. This local package is unsigned and has not been submitted to a marketplace.
+Use the versioned VSIX inside the new directory. The full source revision is in `bundle.json`. The `editors` directory includes source adapters, setup instructions and removal steps. Some adapters require a separate build or their own dependencies. The `notices` directory supplies upstream license texts for the installed npm dependencies. Jaba’s own extension code uses Apache 2.0. This local package is unsigned and has not been submitted to a marketplace.
 
 To remove, uninstall **Jaba · ژبه** from Extensions, restart the host and remove only the compiler path setting you added. Restore a saved VSIX and the matching compiler to roll back. Keep your projects and personal settings. For [support](https://github.com/hassanraza-ai/jaba/issues), include the OS, host version, kit revision and a minimal fictional example. Remove personal paths and data from logs before sharing.

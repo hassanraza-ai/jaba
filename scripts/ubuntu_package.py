@@ -15,6 +15,8 @@ def package(root, expected, output):
     if (kit.HOST, os_info["ID"], os_info["VERSION_ID"]) != ("linux-x86_64", "ubuntu", "24.04"):
         raise ValueError("Build on Ubuntu 24.04 x86-64")
     info = kit.verify(root, expected)
+    if info["compiler"] in kit.SUPPORTED_BETAS and info["compiler"] != kit.BETA:
+        raise ValueError("Use the matching checkout to repackage an older beta")
     if not os.access(root / kit.CLI, os.X_OK):
         raise ValueError("Compiler is not executable")
     if output.exists() or output.is_symlink() or output.resolve().is_relative_to(root.resolve()):
@@ -22,7 +24,7 @@ def package(root, expected, output):
     name = "jaba-" + info["id"]
     beta = info["compiler"] == kit.BETA
     package_name = "jaba-beta-kit" if beta else "jaba-dev-kit"
-    version = "0.12.0~beta.1" if beta else "0.9.0~dev." + info["revision"][:12]
+    version = kit.BETA.replace("-beta.", "~beta.") if beta else "0.9.0~dev." + info["revision"][:12]
     with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
         work = Path(tmp)
         results = work / "results"

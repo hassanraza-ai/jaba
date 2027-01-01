@@ -36,9 +36,15 @@ e580c7ff7e9e99cf613088e661657edcf768118aa6fd33907073adc064540515  jaba-0.12.0-be
 
 ## Second public beta
 
-**In progress.** The owner requested a second GitHub prerelease and an updated Pages site. Keep v0.6.0 stable, preserve v0.12.0-beta.1 and leave participant testing pending. No project license has been approved for this step.
+**In progress.** The owner requested a second GitHub prerelease and an updated Pages site. Keep v0.6.0 stable, preserve v0.12.0-beta.1 and leave participant testing pending. The owner selected Apache-2.0 only for original Jaba material. Preserve all applicable third-party terms. This approval covers the second GitHub beta and Pages. Marketplace submission, external package registries, code signing, notarization and stable promotion are separate.
 
-- [ ] Prepare v0.12.0-beta.2 with distinct native package versions, prior-kit compatibility and an upgrade and rollback guide.
-- [ ] Receive the owner's license decision before adding terms or license metadata. Keep third-party notices separate and check the actual packaged files.
+- [x] Prepare v0.12.0-beta.2 with distinct native package versions, prior-kit compatibility and an upgrade and rollback guide.
+- [x] The owner selected [Apache License 2.0](../LICENSE) on 2027-01-01. See [scope and runtime redistribution](../LICENSING.md). The license applies to this revision onwards.
+- [ ] Verify the license and dependency notices in the packaged files.
 - [ ] Validate the native packages, offline guide, playground and download chooser. Record the exact source, checksums and known limitations.
 - [ ] Publish the prerelease and Pages from the owner account. Verify the live downloads, prior versions, documentation and practice environment.
+
+### Candidate preparation
+
+- Local test builds report 0.12.0-beta.2 in both the CLI and language server. Locked workspace formatting, strict Clippy and all 69 Rust tests passed. A synthetic store upgraded from beta 1 and rolled back. A real portable Ubuntu run verified switching, native compilation, repair, selection and removal with the first beta.
+- The first isolated dpkg run lacked /usr/sbin in its test PATH. The next guide check caught external links in offline pages. Restored the host utilities and used kit-local references. Checked 173 native dependency notice entries and the Rust library notice inventory. These local runs are preparation only. Use the hosted artifact hashes for publication.

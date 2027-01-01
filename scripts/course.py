@@ -21,7 +21,7 @@ def number(n):
 def bundle(lesson, solved):
     kind = "solution" if solved else "start"
     name = lesson.key + "-" + kind + ".zip"
-    files = {"jaba.toml": manifest, "stdin.txt": "", "main.jaba": lesson.source(solved),
+    files = {"LICENSE.txt": (root / "LICENSE").read_text(), "jaba.toml": manifest, "stdin.txt": "", "main.jaba": lesson.source(solved),
              **lesson.files}
     with ZipFile(dest / name, "w") as archive:
         for path, content in files.items():

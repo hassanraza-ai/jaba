@@ -51,7 +51,8 @@ def network(folder, expected):
 
 def check(path, lesson, solved, expected):
     with tempfile.TemporaryDirectory(prefix="سبق ") as d, ZipFile(path) as z:
-        files = {"src/main.jaba", "jaba.toml", "stdin.txt"}
+        assert z.read("practice/LICENSE.txt") == (root / "LICENSE").read_bytes()
+        files = {"LICENSE.txt", "src/main.jaba", "jaba.toml", "stdin.txt"}
         files.update(("src/" if f.endswith(".jaba") else "") + f for f in lesson.files)
         assert sorted(z.namelist()) == sorted("practice/" + name for name in files)
         folder = Path(d)
