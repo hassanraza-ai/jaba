@@ -35,6 +35,19 @@ with tempfile.TemporaryDirectory(prefix="Jaba اېډيټر ") as tmp:
     run("vscode", "--connect", fail=True)
     run("../untrusted", "--connect", fail=True)
     assert set(work.iterdir()) == {tools}
+    env["XDG_DATA_HOME"] = str(work / "data")
+    if os.name == "nt":
+        entry = work / "Programs/Microsoft VS Code/Code.exe"
+    elif sys.platform == "darwin":
+        entry = work / "Applications/Visual Studio Code.app/Contents/Info.plist"
+    else:
+        entry = work / "data/applications/code.desktop"
+    entry.parent.mkdir(parents=True)
+    entry.write_bytes(b"[Desktop Entry]\nExec=touch UNEXPECTED\n")
+    report = run("--json")
+    client = next(c for c in json.loads(report)["editors"] if c["id"] == "vscode")
+    assert client["desktop_entry"] and not client["on_path"] and not client["connect"]
+    assert str(work) not in report and not (work / "UNEXPECTED").exists()
     for client in ["neovim", "helix", "vim"]:
         preview = run(client)
         paths = [Path(line) for line in preview.splitlines()[:-1]]

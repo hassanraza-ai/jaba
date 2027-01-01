@@ -66,6 +66,84 @@ fn absolute(key: &str) -> Option<PathBuf> {
         .filter(|p| p.is_absolute())
 }
 
+// A menu entry is a hint, not a trusted executable. Never parse Exec lines,
+// launch a client or run shell discovery commands to obtain this information.
+fn desktop_entry(client: &str) -> bool {
+    let (roots, names): (Vec<PathBuf>, &[&str]) = if cfg!(windows) {
+        let roots = [
+            absolute("LOCALAPPDATA").map(|p| p.join("Programs")),
+            absolute("ProgramFiles"),
+            absolute("ProgramFiles(x86)"),
+        ];
+        let names: &[&str] = match client {
+            "vscode" => &["Microsoft VS Code/Code.exe"],
+            "vscodium" => &["VSCodium/VSCodium.exe"],
+            "sublime" => &["Sublime Text/sublime_text.exe"],
+            "zed" => &["Zed/Zed.exe"],
+            "neovim" => &["Neovim/bin/nvim.exe"],
+            _ => return false,
+        };
+        (roots.into_iter().flatten().collect(), names)
+    } else if cfg!(target_os = "macos") {
+        let mut roots = vec![PathBuf::from("/Applications")];
+        if let Some(home) = absolute("HOME") {
+            roots.push(home.join("Applications"));
+        }
+        let names: &[&str] = match client {
+            "vscode" => &["Visual Studio Code.app/Contents/Info.plist"],
+            "vscodium" => &["VSCodium.app/Contents/Info.plist"],
+            "sublime" => &["Sublime Text.app/Contents/Info.plist"],
+            "zed" => &["Zed.app/Contents/Info.plist"],
+            "idea" => &[
+                "IntelliJ IDEA.app/Contents/Info.plist",
+                "IntelliJ IDEA CE.app/Contents/Info.plist",
+            ],
+            "pycharm" => &[
+                "PyCharm.app/Contents/Info.plist",
+                "PyCharm CE.app/Contents/Info.plist",
+            ],
+            "emacs" => &["Emacs.app/Contents/Info.plist"],
+            "vim" => &["MacVim.app/Contents/Info.plist"],
+            _ => return false,
+        };
+        (roots, names)
+    } else {
+        let mut roots = vec![
+            PathBuf::from("/usr/share/applications"),
+            PathBuf::from("/usr/local/share/applications"),
+            PathBuf::from("/var/lib/flatpak/exports/share/applications"),
+            PathBuf::from("/var/lib/snapd/desktop/applications"),
+        ];
+        if let Some(data) =
+            absolute("XDG_DATA_HOME").or_else(|| absolute("HOME").map(|p| p.join(".local/share")))
+        {
+            roots.push(data.join("applications"));
+            roots.push(data.join("flatpak/exports/share/applications"));
+        }
+        let names: &[&str] = match client {
+            "vscode" => &[
+                "code.desktop",
+                "com.visualstudio.code.desktop",
+                "code_code.desktop",
+            ],
+            "vscodium" => &["codium.desktop", "com.vscodium.codium.desktop"],
+            "sublime" => &["sublime_text.desktop", "com.sublimetext.three.desktop"],
+            "zed" => &["dev.zed.Zed.desktop", "zed.desktop"],
+            "idea" => &["jetbrains-idea.desktop", "jetbrains-idea-ce.desktop"],
+            "pycharm" => &["jetbrains-pycharm.desktop", "jetbrains-pycharm-ce.desktop"],
+            "emacs" => &["emacs.desktop"],
+            "vim" => &["gvim.desktop"],
+            "neovim" => &["nvim.desktop"],
+            "helix" => &["Helix.desktop", "helix.desktop"],
+            _ => return false,
+        };
+        (roots, names)
+    };
+    roots
+        .iter()
+        .any(|root| names.iter().any(|name| root.join(name).is_file()))
+}
+
 fn config(client: &str) -> io::Result<PathBuf> {
     let dir = if cfg!(windows) {
         match client {
@@ -215,12 +293,15 @@ pub fn run(args: &[String]) -> io::Result<i32> {
             let mut list = Vec::new();
             for &(id, cmd, help) in CLIENTS {
                 let available = present(cmd);
+                let desktop = desktop_entry(id);
                 let connect = !files(id).is_empty();
                 if args.is_empty() {
                     println!(
                         "{id}: {} · {help}",
                         if available {
                             "په PATH کښې شته"
+                        } else if desktop {
+                            "د اېډيټر نښه شته · Desktop entry only"
                         } else {
                             "په PATH کښې نشته"
                         }
@@ -229,7 +310,9 @@ pub fn run(args: &[String]) -> io::Result<i32> {
                         println!("  jaba editor {id}");
                     }
                 }
-                list.push(json!({"id":id,"on_path":available,"connect":connect}));
+                list.push(
+                    json!({"id":id,"on_path":available,"desktop_entry":desktop,"connect":connect}),
+                );
             }
             if !args.is_empty() {
                 println!("{}", json!({"schema":1,"editors":list}));

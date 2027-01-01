@@ -134,10 +134,11 @@ class Manager:
             self.title.set("ژبه    Jaba " + info["id"])
             self.status.set("Checks passed · سم دے" if report["ok"] else "Review setup · حالت وګورئ")
             names = ", ".join(c["id"] for c in clients if c["on_path"]) or "—"
+            desktop = ", ".join(c["id"] for c in clients if c.get("desktop_entry") and not c["on_path"]) or "—"
             link = {None: "Not tested", True: "Passed", False: "Failed"}[report["native_build"]]
             self.write(f"This kit · {self.home}\nPATH · {report['path']}\n"
                        f"Runtime · {report['runtime']}    {report['driver']} · {report['driver_found']}\n"
-                       f"Native build · {link}\nEditors on PATH · {names}\n" + "\n".join(report["issues"]))
+                       f"Native build · {link}\nEditors on PATH · {names}\nDesktop entries only · {desktop}\n" + "\n".join(report["issues"]))
 
         self.submit(inspect, display)
 

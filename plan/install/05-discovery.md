@@ -20,3 +20,8 @@ Follow editors/README.md and the E1 protocol. Use jaba khidmatgar over stdio. Ma
 - [x] `jaba editor` and `jaba اېډيټر --json` detect available command-line launchers for ten clients. Absolute PATH entries only. No editor runs. A missing launcher does not prove the graphical application is absent.
 - [x] [Preview and connect](../../editors/README.md#connect-from-a-development-build) Neovim, Helix and Vim. `tests/editor_setup.py` passed against an Ubuntu release build with a disposable profile. Existing files, changed settings, dangling links, partial collisions and repeat setup were checked. Removal requires a receipt and exact matching contents. The first implementation refuses a merge, so personal files need no backup.
 - Still open for GUI-only discovery, client-specific profile choices, merge previews, other preferred editors and additional host verification.
+
+## I5.3 · Graphical clients
+
+- [x] The CLI now reports a separate `desktop_entry` in schema 1. It checks conventional Programs locations on Windows, application metadata on macOS and Linux desktop files including Flatpak and Snap. It never executes or interprets a launcher. The manager lists such hints separately. A stale entry alone is insufficient evidence of a working editor.
+- Ubuntu passed a simulated menu entry with a non-running command, PATH isolation and path redaction. Formatting, strict Clippy, 69 workspace tests and the Tk session passed locally. Native runners now include the editor setup fixture.

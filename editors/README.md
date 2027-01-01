@@ -34,7 +34,7 @@ jaba editor neovim
 jaba editor neovim --connect
 ```
 
-The third command previews the exact paths. Use `helix` or `vim` instead of `neovim` for their default profiles. Restart the editor and open a trusted project. To remove an unchanged adapter, use `jaba editor neovim --disconnect`. Never run editor setup with elevated privileges. The CLI works offline and checks PATH without launching any editor. A graphical installation may have no command-line launcher. Use `jaba اېډيټر --json` for a path-free report.
+The third command previews the exact paths. Use `helix` or `vim` instead of `neovim` for their default profiles. Restart the editor and open a trusted project. To remove an unchanged adapter, use `jaba editor neovim --disconnect`. Never run editor setup with elevated privileges. The CLI checks PATH and standard desktop locations without launching any editor. A desktop entry is a hint, even when the launcher is absent from PATH. The check covers common Windows installation folders, macOS Applications folders and Linux menu entries. Unlisted portable or custom installs can still work. Use `jaba اېډيټر --json` for a path-free report.
 
 If you already have a Helix languages file, a manually installed adapter or a custom profile, use the table above to merge the settings yourself. The CLI refuses to replace personal files. Disconnect before changing an adapter version. For VS Code and VSCodium, use a private VSIX with the setup walkthrough.
 

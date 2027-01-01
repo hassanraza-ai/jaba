@@ -284,7 +284,7 @@ Look for **سلام دنيا**. The compiler only needs its matching runtime and
 
 ### Connect an editor
 
-Run `jaba editor` to see which client commands are on PATH. A graphical app may be installed without a command. Preview the paths, connect and restart the editor. For example, with Neovim 0.11 or newer
+Run `jaba editor` to see client commands and hints for desktop-only installations. A menu entry alone does not confirm the connection. Preview the paths, connect and restart the editor. For example, with Neovim 0.11 or newer
 
 ```sh
 jaba editor neovim
