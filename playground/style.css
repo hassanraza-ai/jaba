@@ -708,3 +708,46 @@ dialog pre {
     min-height: 40px;
   }
 }
+
+#projectList, #projectForm { display: grid; gap: 10px; margin-block: 16px; }
+#projectList button { white-space: normal; height: auto; justify-content: start; overflow-wrap: anywhere; }
+#projectForm input { margin: 0; min-width: 0; max-width: 100%; }
+#projectForm > div { display: flex; gap: 8px; flex-wrap: wrap; }
+#preview { max-height: 9rem; overflow: auto; }
+#preview:empty, #projectMessage:empty, #projectList:empty { display: none; }
+#projectMessage { color: var(--muted); }
+#topic { overflow-wrap: anywhere; }
+
+#points, #frames { display: flex; gap: 6px; flex-wrap: wrap; margin-block: 10px; }
+#points:empty, #frames:empty { display: none; }
+#frames button, #points button { white-space: normal; overflow-wrap: anywhere; height: auto; min-height: 32px; }
+#frames button, #quickFix { color: #241843; background: #e4dbff; }
+#debugDialog input { display: block; max-width: 100%; box-sizing: border-box; margin: 8px 0; }
+
+#tokens { max-height: 52vh; overflow: auto; text-align: left; }
+#tokens bdi { white-space: pre-wrap; overflow-wrap: anywhere; }
+#tokens li { padding: 5px; }
+#matches { margin-block: .5rem; }
+#choices button, #code .cm-tooltip-autocomplete ul li { min-height: 44px; }
+#code .cm-tooltip-autocomplete ul li { display: flex; align-items: center; }
+#code .cm-tooltip-autocomplete { max-width: min(85vw, 32rem); }
+#dictionary p, #goal, #help, #topic { text-align: start; }
+html:lang(ps) :is(#dictionary p, #projectDialog p, #orderHelp, #projectMessage) { direction: rtl; }
+:is(button, a, input, select, textarea):focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.editor .status { flex-wrap: wrap; height: auto; min-height: 44px; gap: 6px; }
+@media (max-width: 760px) {
+  header .wrap, nav { flex-wrap: wrap; height: auto; }
+  nav { justify-content: end; }
+  header .wrap { min-height: 62px; padding-block: 4px; }
+  #saved { display: inline; }
+  .editor .status button { min-height: 44px; }
+  .editor .status { gap: 4px; }
+  #position, #saved { font-size: 11px; }
+}
+
+#options { max-height: 55dvh; overflow: auto; padding: 6px; }
+#options button {
+  width: 100%; min-height: 48px; height: auto; justify-content: space-between;
+  flex-wrap: wrap; overflow-wrap: anywhere; white-space: normal; border-bottom: 1px solid var(--line);
+}
+#options bdi { color: var(--muted); font-size: 14px; }

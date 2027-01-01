@@ -1,0 +1,2392 @@
+{
+  "schema": 1,
+  "milestone": "0.11-dev",
+  "entries": [
+    {
+      "id": 0,
+      "operation": "Bars",
+      "module": "انځور",
+      "name": "ستنې",
+      "roman": "stane",
+      "arguments": [
+        "Text",
+        "Texts",
+        "Ints",
+        "Text"
+      ],
+      "result": "Checked(&Bool)",
+      "capability": "native",
+      "note": "Native graphics engine and host fonts"
+    },
+    {
+      "id": 1,
+      "operation": "Lines",
+      "module": "انځور",
+      "name": "کرښه",
+      "roman": "karkha",
+      "arguments": [
+        "Text",
+        "Texts",
+        "Ints",
+        "Text"
+      ],
+      "result": "Checked(&Bool)",
+      "capability": "native",
+      "note": "Native graphics engine and host fonts"
+    },
+    {
+      "id": 2,
+      "operation": "Report",
+      "module": "انځور",
+      "name": "راپور",
+      "roman": "rapor",
+      "arguments": [
+        "Texts",
+        "Ints"
+      ],
+      "result": "Checked(&Text)",
+      "capability": "native",
+      "note": "Native graphics engine and host fonts"
+    },
+    {
+      "id": 3,
+      "operation": "ImageSize",
+      "module": "انځور",
+      "name": "اندازه",
+      "roman": "andaza",
+      "arguments": [
+        "Text"
+      ],
+      "result": "Checked(&Ints)",
+      "capability": "native",
+      "note": "Native graphics engine and host fonts"
+    },
+    {
+      "id": 4,
+      "operation": "Pixel",
+      "module": "انځور",
+      "name": "رنګ",
+      "roman": "rang",
+      "arguments": [
+        "Text",
+        "Int",
+        "Int"
+      ],
+      "result": "Checked(&Ints)",
+      "capability": "native",
+      "note": "Native graphics engine and host fonts"
+    },
+    {
+      "id": 5,
+      "operation": "Crop",
+      "module": "انځور",
+      "name": "پرې_کړه",
+      "roman": "pre_ka",
+      "arguments": [
+        "Text",
+        "Text",
+        "Ints"
+      ],
+      "result": "Checked(&Bool)",
+      "capability": "native",
+      "note": "Native graphics engine and host fonts"
+    },
+    {
+      "id": 6,
+      "operation": "Resize",
+      "module": "انځور",
+      "name": "بدل_کړه",
+      "roman": "badal_ka",
+      "arguments": [
+        "Text",
+        "Text",
+        "Int",
+        "Int"
+      ],
+      "result": "Checked(&Bool)",
+      "capability": "native",
+      "note": "Native graphics engine and host fonts"
+    },
+    {
+      "id": 7,
+      "operation": "Measure",
+      "module": "انځور",
+      "name": "اوږدوالے",
+      "roman": "ogdwalay",
+      "arguments": [
+        "Text",
+        "Int",
+        "Int"
+      ],
+      "result": "Checked(&Ints)",
+      "capability": "native",
+      "note": "Native graphics engine and host fonts"
+    },
+    {
+      "id": 8,
+      "operation": "Distance",
+      "module": "هندسه",
+      "name": "واټن",
+      "roman": "watan",
+      "arguments": [
+        "Ints",
+        "Ints"
+      ],
+      "result": "Checked(&Decimal)",
+      "capability": "native",
+      "note": "Native graphics engine and host fonts"
+    },
+    {
+      "id": 9,
+      "operation": "Intersection",
+      "module": "هندسه",
+      "name": "ګډ",
+      "roman": "gad",
+      "arguments": [
+        "Ints",
+        "Ints"
+      ],
+      "result": "Checked(&Bool)",
+      "capability": "native",
+      "note": "Native graphics engine and host fonts"
+    },
+    {
+      "id": 10,
+      "operation": "Silence",
+      "module": "غږ",
+      "name": "چوپ",
+      "roman": "choop",
+      "arguments": [
+        "Int"
+      ],
+      "result": "Checked(&Ints)",
+      "capability": "native",
+      "note": "Native media or desktop device provider"
+    },
+    {
+      "id": 11,
+      "operation": "WavWrite",
+      "module": "غږ",
+      "name": "وليکه",
+      "roman": "walika",
+      "arguments": [
+        "Text",
+        "Ints",
+        "Int"
+      ],
+      "result": "Checked(&Int)",
+      "capability": "native",
+      "note": "Native media or desktop device provider"
+    },
+    {
+      "id": 12,
+      "operation": "WavRead",
+      "module": "غږ",
+      "name": "ولوله",
+      "roman": "walola",
+      "arguments": [
+        "Text"
+      ],
+      "result": "Checked(&Ints)",
+      "capability": "native",
+      "note": "Native media or desktop device provider"
+    },
+    {
+      "id": 13,
+      "operation": "Mix",
+      "module": "غږ",
+      "name": "ګډ_کړه",
+      "roman": "gad_ka",
+      "arguments": [
+        "Ints",
+        "Ints"
+      ],
+      "result": "Checked(&Ints)",
+      "capability": "native",
+      "note": "Native media or desktop device provider"
+    },
+    {
+      "id": 14,
+      "operation": "Play",
+      "module": "غږ",
+      "name": "واوروه",
+      "roman": "waorawa",
+      "arguments": [
+        "Ints",
+        "Int"
+      ],
+      "result": "Checked(&Int)",
+      "capability": "native",
+      "note": "Native media or desktop device provider"
+    },
+    {
+      "id": 15,
+      "operation": "RecordSound",
+      "module": "غږ",
+      "name": "ثبت_کړه",
+      "roman": "sabt_ka",
+      "arguments": [
+        "Int",
+        "Int"
+      ],
+      "result": "Checked(&Ints)",
+      "capability": "native",
+      "note": "Native media or desktop device provider"
+    },
+    {
+      "id": 16,
+      "operation": "Form",
+      "module": "کړکۍ",
+      "name": "فورمه",
+      "roman": "forma",
+      "arguments": [
+        "Text",
+        "Text",
+        "Texts",
+        "Int"
+      ],
+      "result": "Checked(&Text)",
+      "capability": "native",
+      "note": "Native media or desktop device provider"
+    },
+    {
+      "id": 17,
+      "operation": "Events",
+      "module": "کړکۍ",
+      "name": "پېښې",
+      "roman": "pekhe",
+      "arguments": [
+        "Text",
+        "Text",
+        "Texts",
+        "Int"
+      ],
+      "result": "Checked(&Texts)",
+      "capability": "native",
+      "note": "Native media or desktop device provider"
+    },
+    {
+      "id": 18,
+      "operation": "Device",
+      "module": "غږ",
+      "name": "وسيله",
+      "roman": "waseela",
+      "arguments": [],
+      "result": "Checked(&Texts)",
+      "capability": "native",
+      "note": "Native media or desktop device provider"
+    },
+    {
+      "id": 19,
+      "operation": "AssertNum",
+      "module": "ازموينه",
+      "name": "شمېره",
+      "roman": "shmera",
+      "arguments": [
+        "Int",
+        "Int"
+      ],
+      "result": "Checked(&Bool)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 20,
+      "operation": "AssertText",
+      "module": "ازموينه",
+      "name": "ليک",
+      "roman": "leek",
+      "arguments": [
+        "Text",
+        "Text"
+      ],
+      "result": "Checked(&Bool)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 21,
+      "operation": "AssertRows",
+      "module": "ازموينه",
+      "name": "قطارونه",
+      "roman": "qatarona",
+      "arguments": [
+        "Ints",
+        "Ints"
+      ],
+      "result": "Checked(&Bool)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 22,
+      "operation": "AssertError",
+      "module": "ازموينه",
+      "name": "غلطي",
+      "roman": "ghalti",
+      "arguments": [
+        "Text",
+        "Text"
+      ],
+      "result": "Checked(&Bool)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 23,
+      "operation": "Property",
+      "module": "ازموينه",
+      "name": "خاصيت",
+      "roman": "khasiyat",
+      "arguments": [
+        "Int",
+        "Int",
+        "Predicate"
+      ],
+      "result": "Checked(&Bool)",
+      "capability": "native",
+      "note": "Native test runner and thread fixtures"
+    },
+    {
+      "id": 24,
+      "operation": "TempDir",
+      "module": "ازموينه",
+      "name": "پوښۍ",
+      "roman": "poshai",
+      "arguments": [],
+      "result": "Checked(&Text)",
+      "capability": "native",
+      "note": "Native test runner and thread fixtures"
+    },
+    {
+      "id": 25,
+      "operation": "EndTemp",
+      "module": "ازموينه",
+      "name": "پاک_کړه",
+      "roman": "paak_ka",
+      "arguments": [
+        "Text"
+      ],
+      "result": "Checked(&Bool)",
+      "capability": "native",
+      "note": "Native test runner and thread fixtures"
+    },
+    {
+      "id": 26,
+      "operation": "Freeze",
+      "module": "ازموينه",
+      "name": "ساعت",
+      "roman": "saat",
+      "arguments": [
+        "Int"
+      ],
+      "result": "Int",
+      "capability": "native",
+      "note": "Native test runner and thread fixtures"
+    },
+    {
+      "id": 27,
+      "operation": "Tick",
+      "module": "ازموينه",
+      "name": "تېر_کړه",
+      "roman": "ter_ka",
+      "arguments": [
+        "Int"
+      ],
+      "result": "Checked(&Int)",
+      "capability": "native",
+      "note": "Native test runner and thread fixtures"
+    },
+    {
+      "id": 28,
+      "operation": "Restore",
+      "module": "ازموينه",
+      "name": "اصلي_وخت",
+      "roman": "asli_wakht",
+      "arguments": [],
+      "result": "Int",
+      "capability": "native",
+      "note": "Native test runner and thread fixtures"
+    },
+    {
+      "id": 29,
+      "operation": "Event",
+      "module": "ریکارډ",
+      "name": "وليکه",
+      "roman": "walika",
+      "arguments": [
+        "Int",
+        "Int",
+        "Text",
+        "Bool"
+      ],
+      "result": "Checked(&Bool)",
+      "capability": "native",
+      "note": "Native process diagnostics"
+    },
+    {
+      "id": 30,
+      "operation": "Context",
+      "module": "ریکارډ",
+      "name": "تفصيل",
+      "roman": "tafseel",
+      "arguments": [
+        "Text",
+        "Text"
+      ],
+      "result": "Text",
+      "capability": "native",
+      "note": "Native process diagnostics"
+    },
+    {
+      "id": 31,
+      "operation": "Address",
+      "module": "شبکه",
+      "name": "پته",
+      "roman": "pata",
+      "arguments": [
+        "Text"
+      ],
+      "result": "Checked(&Text)",
+      "capability": "native",
+      "note": "Native networking library"
+    },
+    {
+      "id": 32,
+      "operation": "Resolve",
+      "module": "شبکه",
+      "name": "پتې",
+      "roman": "pate",
+      "arguments": [
+        "Text"
+      ],
+      "result": "Checked(&Texts)",
+      "capability": "native",
+      "note": "Native networking library"
+    },
+    {
+      "id": 33,
+      "operation": "Tcp",
+      "module": "شبکه",
+      "name": "TCP",
+      "roman": "tcp",
+      "arguments": [
+        "Text",
+        "Text",
+        "Int",
+        "Int"
+      ],
+      "result": "Checked(&Text)",
+      "capability": "native",
+      "note": "Native networking library"
+    },
+    {
+      "id": 34,
+      "operation": "Udp",
+      "module": "شبکه",
+      "name": "UDP",
+      "roman": "udp",
+      "arguments": [
+        "Text",
+        "Text",
+        "Int",
+        "Int"
+      ],
+      "result": "Checked(&Text)",
+      "capability": "native",
+      "note": "Native networking library"
+    },
+    {
+      "id": 35,
+      "operation": "UrlJoin",
+      "module": "URL",
+      "name": "يوځاے_کړه",
+      "roman": "yozay_ka",
+      "arguments": [
+        "Text",
+        "Text"
+      ],
+      "result": "Checked(&Text)",
+      "capability": "native",
+      "note": "Native networking library"
+    },
+    {
+      "id": 36,
+      "operation": "UrlAdd",
+      "module": "URL",
+      "name": "پوښتنه",
+      "roman": "pokhtana",
+      "arguments": [
+        "Text",
+        "Text",
+        "Text"
+      ],
+      "result": "Checked(&Text)",
+      "capability": "native",
+      "note": "Native networking library"
+    },
+    {
+      "id": 37,
+      "operation": "UrlRead",
+      "module": "URL",
+      "name": "قيمت",
+      "roman": "qeemat",
+      "arguments": [
+        "Text",
+        "Text"
+      ],
+      "result": "Checked(&Maybe(&Text))",
+      "capability": "native",
+      "note": "Native networking library"
+    },
+    {
+      "id": 38,
+      "operation": "HttpGet",
+      "module": "HTTP",
+      "name": "راواخله",
+      "roman": "rawakhla",
+      "arguments": [
+        "Text",
+        "Texts",
+        "Int",
+        "Int"
+      ],
+      "result": "Checked(&Texts)",
+      "capability": "native",
+      "note": "Native networking library"
+    },
+    {
+      "id": 39,
+      "operation": "HttpPost",
+      "module": "HTTP",
+      "name": "ولېږه",
+      "roman": "walega",
+      "arguments": [
+        "Text",
+        "Text",
+        "Int",
+        "Int"
+      ],
+      "result": "Checked(&Texts)",
+      "capability": "native",
+      "note": "Native networking library"
+    },
+    {
+      "id": 40,
+      "operation": "Serve",
+      "module": "HTTP",
+      "name": "خدمت",
+      "roman": "khidmat",
+      "arguments": [
+        "Text",
+        "Text",
+        "Text",
+        "Int"
+      ],
+      "result": "Checked(&Int)",
+      "capability": "native",
+      "note": "Native networking library"
+    },
+    {
+      "id": 41,
+      "operation": "WsText",
+      "module": "WebSocket",
+      "name": "ليک",
+      "roman": "leek",
+      "arguments": [
+        "Text",
+        "Text",
+        "Int",
+        "Int"
+      ],
+      "result": "Checked(&Texts)",
+      "capability": "native",
+      "note": "Native networking library"
+    },
+    {
+      "id": 42,
+      "operation": "WsBinary",
+      "module": "WebSocket",
+      "name": "بايټونه",
+      "roman": "byteona",
+      "arguments": [
+        "Text",
+        "Ints",
+        "Int",
+        "Int"
+      ],
+      "result": "Checked(&Ints)",
+      "capability": "native",
+      "note": "Native networking library"
+    },
+    {
+      "id": 43,
+      "operation": "JsonGet",
+      "module": "JSON",
+      "name": "قيمت",
+      "roman": "qeemat",
+      "arguments": [
+        "Text",
+        "Text"
+      ],
+      "result": "Checked(&Text)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 44,
+      "operation": "JsonText",
+      "module": "JSON",
+      "name": "ليک",
+      "roman": "leek",
+      "arguments": [
+        "Text",
+        "Text"
+      ],
+      "result": "Checked(&Text)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 45,
+      "operation": "JsonInt",
+      "module": "JSON",
+      "name": "شمېره",
+      "roman": "shmera",
+      "arguments": [
+        "Text",
+        "Text"
+      ],
+      "result": "Checked(&Int)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 46,
+      "operation": "JsonPretty",
+      "module": "JSON",
+      "name": "سينګار_کړه",
+      "roman": "singar_ka",
+      "arguments": [
+        "Text"
+      ],
+      "result": "Checked(&Text)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 47,
+      "operation": "JsonArray",
+      "module": "JSON",
+      "name": "لړۍ",
+      "roman": "larai",
+      "arguments": [
+        "Texts"
+      ],
+      "result": "Checked(&Text)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 48,
+      "operation": "JsonStream",
+      "module": "JSON",
+      "name": "قطارونه",
+      "roman": "qatarona",
+      "arguments": [
+        "Text",
+        "Int"
+      ],
+      "result": "Checked(&Texts)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 49,
+      "operation": "CsvRead",
+      "module": "CSV",
+      "name": "ولوله",
+      "roman": "walola",
+      "arguments": [
+        "Text",
+        "Text"
+      ],
+      "result": "Checked(&Texts)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 50,
+      "operation": "CsvObjects",
+      "module": "CSV",
+      "name": "سرليک",
+      "roman": "sarleek",
+      "arguments": [
+        "Text",
+        "Text"
+      ],
+      "result": "Checked(&Texts)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 51,
+      "operation": "CsvWrite",
+      "module": "CSV",
+      "name": "وليکه",
+      "roman": "walika",
+      "arguments": [
+        "Texts",
+        "Text"
+      ],
+      "result": "Checked(&Text)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 52,
+      "operation": "Hex",
+      "module": "بايټ",
+      "name": "شپاړس",
+      "roman": "shparras",
+      "arguments": [
+        "Ints"
+      ],
+      "result": "Checked(&Text)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 53,
+      "operation": "Unhex",
+      "module": "بايټ",
+      "name": "ولوله",
+      "roman": "walola",
+      "arguments": [
+        "Text"
+      ],
+      "result": "Checked(&Ints)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 54,
+      "operation": "B64",
+      "module": "بايټ",
+      "name": "واړوه",
+      "roman": "warawa",
+      "arguments": [
+        "Ints"
+      ],
+      "result": "Checked(&Text)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 55,
+      "operation": "Un64",
+      "module": "بايټ",
+      "name": "راواړوه",
+      "roman": "rawarawa",
+      "arguments": [
+        "Text"
+      ],
+      "result": "Checked(&Ints)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 56,
+      "operation": "WriteInt",
+      "module": "بايټ",
+      "name": "وليکه",
+      "roman": "walika",
+      "arguments": [
+        "Int",
+        "Int",
+        "Bool"
+      ],
+      "result": "Checked(&Ints)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 57,
+      "operation": "ReadInt",
+      "module": "بايټ",
+      "name": "شمېره",
+      "roman": "shmera",
+      "arguments": [
+        "Ints",
+        "Int",
+        "Int",
+        "Bool"
+      ],
+      "result": "Checked(&Int)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 58,
+      "operation": "Compress",
+      "module": "زېرمه",
+      "name": "کم_کړه",
+      "roman": "kam_ka",
+      "arguments": [
+        "Ints"
+      ],
+      "result": "Checked(&Ints)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 59,
+      "operation": "Decompress",
+      "module": "زېرمه",
+      "name": "خلاص_کړه",
+      "roman": "khlas_ka",
+      "arguments": [
+        "Ints",
+        "Int"
+      ],
+      "result": "Checked(&Ints)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 60,
+      "operation": "TarList",
+      "module": "زېرمه",
+      "name": "فهرست",
+      "roman": "fehrist",
+      "arguments": [
+        "Text",
+        "Int"
+      ],
+      "result": "Checked(&Texts)",
+      "capability": "native",
+      "note": "Host filesystem"
+    },
+    {
+      "id": 61,
+      "operation": "TarRead",
+      "module": "زېرمه",
+      "name": "ولوله",
+      "roman": "walola",
+      "arguments": [
+        "Text",
+        "Text",
+        "Int"
+      ],
+      "result": "Checked(&Ints)",
+      "capability": "native",
+      "note": "Host filesystem"
+    },
+    {
+      "id": 62,
+      "operation": "SqlExec",
+      "module": "ډېټابېس",
+      "name": "چلوه",
+      "roman": "chalawa",
+      "arguments": [
+        "Text",
+        "Text",
+        "Text"
+      ],
+      "result": "Checked(&Int)",
+      "capability": "native",
+      "note": "Native SQLite database"
+    },
+    {
+      "id": 63,
+      "operation": "SqlBatch",
+      "module": "ډېټابېس",
+      "name": "درج_کړه",
+      "roman": "daraj_ka",
+      "arguments": [
+        "Text",
+        "Text",
+        "Texts"
+      ],
+      "result": "Checked(&Int)",
+      "capability": "native",
+      "note": "Native SQLite database"
+    },
+    {
+      "id": 64,
+      "operation": "SqlQuery",
+      "module": "ډېټابېس",
+      "name": "ولټوه",
+      "roman": "walatawa",
+      "arguments": [
+        "Text",
+        "Text",
+        "Text",
+        "Int"
+      ],
+      "result": "Checked(&Texts)",
+      "capability": "native",
+      "note": "Native SQLite database"
+    },
+    {
+      "id": 65,
+      "operation": "SqlVersion",
+      "module": "SQL",
+      "name": "نسخه",
+      "roman": "nuskha",
+      "arguments": [],
+      "result": "Text",
+      "capability": "native",
+      "note": "Native SQLite database"
+    },
+    {
+      "id": 66,
+      "operation": "SqlMigrate",
+      "module": "SQL",
+      "name": "بدلون",
+      "roman": "badloon",
+      "arguments": [
+        "Text",
+        "Int",
+        "Texts"
+      ],
+      "result": "Checked(&Bool)",
+      "capability": "native",
+      "note": "Native SQLite database"
+    },
+    {
+      "id": 67,
+      "operation": "FileRead",
+      "module": "فايل",
+      "name": "ولوله",
+      "roman": "walola",
+      "arguments": [
+        "Text"
+      ],
+      "result": "Checked(&Text)",
+      "capability": "virtual",
+      "note": "Temporary flat files per run"
+    },
+    {
+      "id": 68,
+      "operation": "FileWrite",
+      "module": "فايل",
+      "name": "وليکه",
+      "roman": "walika",
+      "arguments": [
+        "Text",
+        "Text"
+      ],
+      "result": "Checked(&Int)",
+      "capability": "virtual",
+      "note": "Temporary flat files per run"
+    },
+    {
+      "id": 69,
+      "operation": "FileAppend",
+      "module": "فايل",
+      "name": "ورزيات_کړه",
+      "roman": "warzyaat_ka",
+      "arguments": [
+        "Text",
+        "Text"
+      ],
+      "result": "Checked(&Int)",
+      "capability": "virtual",
+      "note": "Temporary flat files per run"
+    },
+    {
+      "id": 70,
+      "operation": "FileSize",
+      "module": "فايل",
+      "name": "اندازه",
+      "roman": "andaza",
+      "arguments": [
+        "Text"
+      ],
+      "result": "Checked(&Int)",
+      "capability": "virtual",
+      "note": "Temporary flat files per run"
+    },
+    {
+      "id": 71,
+      "operation": "FileList",
+      "module": "فايل",
+      "name": "فهرست",
+      "roman": "fehrist",
+      "arguments": [
+        "Text"
+      ],
+      "result": "Checked(&Texts)",
+      "capability": "virtual",
+      "note": "Temporary flat files per run"
+    },
+    {
+      "id": 72,
+      "operation": "FileTemp",
+      "module": "فايل",
+      "name": "لنډمهاله",
+      "roman": "landmahala",
+      "arguments": [
+        "Text"
+      ],
+      "result": "Checked(&Text)",
+      "capability": "native",
+      "note": "Host filesystem"
+    },
+    {
+      "id": 73,
+      "operation": "FileWatch",
+      "module": "فايل",
+      "name": "بدلون",
+      "roman": "badloon",
+      "arguments": [
+        "Text",
+        "Int"
+      ],
+      "result": "Checked(&Bool)",
+      "capability": "native",
+      "note": "Host filesystem"
+    },
+    {
+      "id": 74,
+      "operation": "Directory",
+      "module": "فايل",
+      "name": "پوښۍ",
+      "roman": "poshai",
+      "arguments": [
+        "Text"
+      ],
+      "result": "Checked(&Bool)",
+      "capability": "native",
+      "note": "Host filesystem"
+    },
+    {
+      "id": 75,
+      "operation": "FileRemove",
+      "module": "فايل",
+      "name": "لرې_کړه",
+      "roman": "lare_ka",
+      "arguments": [
+        "Text"
+      ],
+      "result": "Checked(&Bool)",
+      "capability": "virtual",
+      "note": "Temporary flat files per run"
+    },
+    {
+      "id": 76,
+      "operation": "PathJoin",
+      "module": "لار",
+      "name": "يوځاے_کړه",
+      "roman": "yawzay_ka",
+      "arguments": [
+        "Text",
+        "Text"
+      ],
+      "result": "Text",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 77,
+      "operation": "PathParts",
+      "module": "لار",
+      "name": "برخې",
+      "roman": "barkhe",
+      "arguments": [
+        "Text"
+      ],
+      "result": "Texts",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 78,
+      "operation": "PathNormal",
+      "module": "لار",
+      "name": "سمه_کړه",
+      "roman": "sama_ka",
+      "arguments": [
+        "Text"
+      ],
+      "result": "Text",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 79,
+      "operation": "PathExt",
+      "module": "لار",
+      "name": "وروستاړی",
+      "roman": "wrostaray",
+      "arguments": [
+        "Text"
+      ],
+      "result": "Text",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 80,
+      "operation": "PathRoot",
+      "module": "لار",
+      "name": "پروژه",
+      "roman": "proja",
+      "arguments": [
+        "Text"
+      ],
+      "result": "Checked(&Text)",
+      "capability": "native",
+      "note": "Host filesystem"
+    },
+    {
+      "id": 81,
+      "operation": "Platform",
+      "module": "نظام",
+      "name": "نوم",
+      "roman": "nom",
+      "arguments": [],
+      "result": "Text",
+      "capability": "virtual",
+      "note": "Reports browser-wasm32"
+    },
+    {
+      "id": 82,
+      "operation": "Env",
+      "module": "نظام",
+      "name": "چاپېريال",
+      "roman": "chaperyal",
+      "arguments": [
+        "Text"
+      ],
+      "result": "Checked(&Maybe(&Text))",
+      "capability": "native",
+      "note": "Process environment and control"
+    },
+    {
+      "id": 83,
+      "operation": "Args",
+      "module": "نظام",
+      "name": "ارزښتونه",
+      "roman": "arzakhtona",
+      "arguments": [],
+      "result": "Checked(&Texts)",
+      "capability": "virtual",
+      "note": "No command arguments"
+    },
+    {
+      "id": 84,
+      "operation": "Process",
+      "module": "نظام",
+      "name": "چلوه",
+      "roman": "chalawa",
+      "arguments": [
+        "Text",
+        "Texts",
+        "Text",
+        "Int"
+      ],
+      "result": "Checked(&Texts)",
+      "capability": "native",
+      "note": "Process environment and control"
+    },
+    {
+      "id": 85,
+      "operation": "Exit",
+      "module": "نظام",
+      "name": "وتل",
+      "roman": "watal",
+      "arguments": [
+        "Int"
+      ],
+      "result": "Checked(&Bool)",
+      "capability": "native",
+      "note": "Process environment and control"
+    },
+    {
+      "id": 86,
+      "operation": "Prompt",
+      "module": "نظام",
+      "name": "پوښتنه",
+      "roman": "pokhtana",
+      "arguments": [
+        "Text"
+      ],
+      "result": "Checked(&Maybe(&Text))",
+      "capability": "virtual",
+      "note": "Reads supplied input lines"
+    },
+    {
+      "id": 87,
+      "operation": "Stderr",
+      "module": "نظام",
+      "name": "خبرتيا",
+      "roman": "khabartya",
+      "arguments": [
+        "Text"
+      ],
+      "result": "Checked(&Bool)",
+      "capability": "native",
+      "note": "Process environment and control"
+    },
+    {
+      "id": 88,
+      "operation": "Setting",
+      "module": "TOML",
+      "name": "قيمت",
+      "roman": "qeemat",
+      "arguments": [
+        "Text",
+        "Text"
+      ],
+      "result": "Checked(&Text)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 89,
+      "operation": "Flags",
+      "module": "اختيارونه",
+      "name": "ولوله",
+      "roman": "walola",
+      "arguments": [
+        "Texts",
+        "Texts"
+      ],
+      "result": "Checked(&Texts)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 90,
+      "operation": "Help",
+      "module": "اختيارونه",
+      "name": "مرسته",
+      "roman": "mrasta",
+      "arguments": [
+        "Text",
+        "Texts"
+      ],
+      "result": "Text",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 91,
+      "operation": "Bytes",
+      "module": "UTF8",
+      "name": "بايټونه",
+      "roman": "byteona",
+      "arguments": [
+        "Text"
+      ],
+      "result": "Ints",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 92,
+      "operation": "Decode",
+      "module": "UTF8",
+      "name": "وليکه",
+      "roman": "walika",
+      "arguments": [
+        "Ints"
+      ],
+      "result": "Checked(&Text)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 93,
+      "operation": "Valid",
+      "module": "UTF8",
+      "name": "سم_دے",
+      "roman": "sam_day",
+      "arguments": [
+        "Ints"
+      ],
+      "result": "Bool",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 94,
+      "operation": "Codepoints",
+      "module": "UTF8",
+      "name": "حرفونه",
+      "roman": "harfoona",
+      "arguments": [
+        "Text"
+      ],
+      "result": "Int",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 95,
+      "operation": "Slice",
+      "module": "ليک",
+      "name": "برخه_واخله",
+      "roman": "barkha_wakhla",
+      "arguments": [
+        "Text",
+        "Int",
+        "Int"
+      ],
+      "result": "Checked(&Text)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 96,
+      "operation": "Starts",
+      "module": "ليک",
+      "name": "پيل",
+      "roman": "pail",
+      "arguments": [
+        "Text",
+        "Text"
+      ],
+      "result": "Bool",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 97,
+      "operation": "Ends",
+      "module": "ليک",
+      "name": "پای",
+      "roman": "pai",
+      "arguments": [
+        "Text",
+        "Text"
+      ],
+      "result": "Bool",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 98,
+      "operation": "Normalize",
+      "module": "ليک",
+      "name": "يو_شان",
+      "roman": "yaw_shan",
+      "arguments": [
+        "Text"
+      ],
+      "result": "Text",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 99,
+      "operation": "Compare",
+      "module": "ليک",
+      "name": "پرتله",
+      "roman": "partala",
+      "arguments": [
+        "Text",
+        "Text"
+      ],
+      "result": "Int",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 100,
+      "operation": "Match",
+      "module": "ليک",
+      "name": "بڼه",
+      "roman": "bana",
+      "arguments": [
+        "Text",
+        "Text"
+      ],
+      "result": "Checked(&Maybe(&Texts))",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 101,
+      "operation": "LocalDigits",
+      "module": "ليک",
+      "name": "پښتو_شمېرې",
+      "roman": "pashto_shmere",
+      "arguments": [
+        "Text"
+      ],
+      "result": "Text",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 102,
+      "operation": "Isolate",
+      "module": "ليک",
+      "name": "لوری",
+      "roman": "loray",
+      "arguments": [
+        "Text"
+      ],
+      "result": "Text",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 103,
+      "operation": "ParseDecimal",
+      "module": "ليک",
+      "name": "اعشاري_ولوله",
+      "roman": "ashari_walola",
+      "arguments": [
+        "Text"
+      ],
+      "result": "Checked(&Decimal)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 104,
+      "operation": "BigAdd",
+      "module": "حساب",
+      "name": "لويه_جمع",
+      "roman": "loya_jama",
+      "arguments": [
+        "Text",
+        "Text"
+      ],
+      "result": "Checked(&Text)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 105,
+      "operation": "BigMultiply",
+      "module": "حساب",
+      "name": "لوے_ضرب",
+      "roman": "loy_zarab",
+      "arguments": [
+        "Text",
+        "Text"
+      ],
+      "result": "Checked(&Text)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 106,
+      "operation": "Absolute",
+      "module": "حساب",
+      "name": "مطلق",
+      "roman": "mutlaq",
+      "arguments": [
+        "Int"
+      ],
+      "result": "Checked(&Int)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 107,
+      "operation": "Root",
+      "module": "حساب",
+      "name": "جذر",
+      "roman": "jazar",
+      "arguments": [
+        "Decimal"
+      ],
+      "result": "Checked(&Decimal)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 108,
+      "operation": "Log",
+      "module": "حساب",
+      "name": "لوګ",
+      "roman": "log",
+      "arguments": [
+        "Decimal"
+      ],
+      "result": "Checked(&Decimal)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 109,
+      "operation": "Cos",
+      "module": "حساب",
+      "name": "کوساين",
+      "roman": "cosine",
+      "arguments": [
+        "Decimal"
+      ],
+      "result": "Decimal",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 110,
+      "operation": "Sin",
+      "module": "حساب",
+      "name": "ساين",
+      "roman": "sine",
+      "arguments": [
+        "Decimal"
+      ],
+      "result": "Decimal",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 111,
+      "operation": "Pi",
+      "module": "حساب",
+      "name": "پای",
+      "roman": "pai",
+      "arguments": [],
+      "result": "Decimal",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 112,
+      "operation": "Mean",
+      "module": "احصايه",
+      "name": "اوسط",
+      "roman": "awsat",
+      "arguments": [
+        "Ints"
+      ],
+      "result": "Checked(&Decimal)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 113,
+      "operation": "Median",
+      "module": "احصايه",
+      "name": "منځ",
+      "roman": "manz",
+      "arguments": [
+        "Ints"
+      ],
+      "result": "Checked(&Decimal)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 114,
+      "operation": "Quantile",
+      "module": "احصايه",
+      "name": "سلنه",
+      "roman": "salana",
+      "arguments": [
+        "Ints",
+        "Int"
+      ],
+      "result": "Checked(&Decimal)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 115,
+      "operation": "Variance",
+      "module": "احصايه",
+      "name": "توپير",
+      "roman": "topir",
+      "arguments": [
+        "Ints"
+      ],
+      "result": "Checked(&Decimal)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 116,
+      "operation": "Running",
+      "module": "احصايه",
+      "name": "روانه_مجموعه",
+      "roman": "rawana_majmoa",
+      "arguments": [
+        "Ints"
+      ],
+      "result": "Checked(&Ints)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 117,
+      "operation": "Frequencies",
+      "module": "احصايه",
+      "name": "تکرار",
+      "roman": "takrar",
+      "arguments": [
+        "Ints"
+      ],
+      "result": "Ints",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 118,
+      "operation": "Shuffle",
+      "module": "تصادفي",
+      "name": "ګډ_کړه",
+      "roman": "gad_ka",
+      "arguments": [
+        "Ints",
+        "Int"
+      ],
+      "result": "Ints",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 119,
+      "operation": "Draw",
+      "module": "تصادفي",
+      "name": "شمېره",
+      "roman": "shmera",
+      "arguments": [
+        "Int",
+        "Int"
+      ],
+      "result": "Checked(&Int)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 120,
+      "operation": "Sample",
+      "module": "تصادفي",
+      "name": "نمونه",
+      "roman": "namuna",
+      "arguments": [
+        "Ints",
+        "Int",
+        "Int"
+      ],
+      "result": "Checked(&Ints)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 121,
+      "operation": "Date",
+      "module": "وخت",
+      "name": "نېټه",
+      "roman": "neta",
+      "arguments": [
+        "Text"
+      ],
+      "result": "Checked(&Text)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 122,
+      "operation": "Zone",
+      "module": "وخت",
+      "name": "سيمه",
+      "roman": "seema",
+      "arguments": [
+        "Int",
+        "Text"
+      ],
+      "result": "Checked(&Text)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 123,
+      "operation": "Instant",
+      "module": "وخت",
+      "name": "ثانيې",
+      "roman": "sanye",
+      "arguments": [
+        "Text"
+      ],
+      "result": "Checked(&Int)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 124,
+      "operation": "Elapsed",
+      "module": "وخت",
+      "name": "تېر_وخت",
+      "roman": "ter_wakht",
+      "arguments": [],
+      "result": "Int",
+      "capability": "native",
+      "note": "Host clocks"
+    },
+    {
+      "id": 125,
+      "operation": "Now",
+      "module": "وخت",
+      "name": "اوس",
+      "roman": "os",
+      "arguments": [],
+      "result": "Int",
+      "capability": "native",
+      "note": "Host clocks"
+    },
+    {
+      "id": 126,
+      "operation": "Duration",
+      "module": "وخت",
+      "name": "موده",
+      "roman": "muda",
+      "arguments": [
+        "Int",
+        "Int"
+      ],
+      "result": "Checked(&Int)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 127,
+      "operation": "DecodeParts",
+      "module": "UTF8",
+      "name": "دوه_برخې",
+      "roman": "dwa_barkhe",
+      "arguments": [
+        "Ints",
+        "Ints"
+      ],
+      "result": "Checked(&Text)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 128,
+      "operation": "Buffer",
+      "module": "UTF8",
+      "name": "زېرمه",
+      "roman": "zerma",
+      "arguments": [
+        "Ints",
+        "Int",
+        "Int"
+      ],
+      "result": "Checked(&Ints)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 129,
+      "operation": "DictNew",
+      "module": "قاموس",
+      "name": "نوے",
+      "roman": "naway",
+      "arguments": [],
+      "result": "Dictionary",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 130,
+      "operation": "DictGet",
+      "module": "قاموس",
+      "name": "راواخله",
+      "roman": "rawakhla",
+      "arguments": [
+        "Dictionary",
+        "MapKey"
+      ],
+      "result": "Maybe(&MapValue)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 131,
+      "operation": "DictPut",
+      "module": "قاموس",
+      "name": "وساته",
+      "roman": "wasata",
+      "arguments": [
+        "Dictionary",
+        "MapKey",
+        "MapValue"
+      ],
+      "result": "Dictionary",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 132,
+      "operation": "DictRemove",
+      "module": "قاموس",
+      "name": "لرې_کړه",
+      "roman": "lare_ka",
+      "arguments": [
+        "Dictionary",
+        "MapKey"
+      ],
+      "result": "Dictionary",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 133,
+      "operation": "DictKeys",
+      "module": "قاموس",
+      "name": "کيلۍ",
+      "roman": "kilai",
+      "arguments": [
+        "Dictionary"
+      ],
+      "result": "MapKeys",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 134,
+      "operation": "SetNew",
+      "module": "ټولګه",
+      "name": "نوے",
+      "roman": "naway",
+      "arguments": [],
+      "result": "SetOf",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 135,
+      "operation": "SetAdd",
+      "module": "ټولګه",
+      "name": "ورزيات_کړه",
+      "roman": "warzyaat_ka",
+      "arguments": [
+        "SetOf",
+        "Item"
+      ],
+      "result": "SetOf",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 136,
+      "operation": "SetRemove",
+      "module": "ټولګه",
+      "name": "لرې_کړه",
+      "roman": "lare_ka",
+      "arguments": [
+        "SetOf",
+        "Item"
+      ],
+      "result": "SetOf",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 137,
+      "operation": "SetItems",
+      "module": "ټولګه",
+      "name": "ارزښتونه",
+      "roman": "arzakhtona",
+      "arguments": [
+        "SetOf"
+      ],
+      "result": "Items",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 138,
+      "operation": "Member",
+      "module": "ټولګه",
+      "name": "شته",
+      "roman": "shta",
+      "arguments": [
+        "SetOf",
+        "Item"
+      ],
+      "result": "Bool",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 139,
+      "operation": "Union",
+      "module": "ټولګه",
+      "name": "ګډ",
+      "roman": "gad",
+      "arguments": [
+        "SetOf",
+        "SetOf"
+      ],
+      "result": "SetOf",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 140,
+      "operation": "Intersect",
+      "module": "ټولګه",
+      "name": "شريک",
+      "roman": "shareek",
+      "arguments": [
+        "SetOf",
+        "SetOf"
+      ],
+      "result": "SetOf",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 141,
+      "operation": "Difference",
+      "module": "ټولګه",
+      "name": "فرق",
+      "roman": "farq",
+      "arguments": [
+        "SetOf",
+        "SetOf"
+      ],
+      "result": "SetOf",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 142,
+      "operation": "Enqueue",
+      "module": "کتار",
+      "name": "ورزيات_کړه",
+      "roman": "warzyaat_ka",
+      "arguments": [
+        "Ints",
+        "Int",
+        "Int"
+      ],
+      "result": "Checked(&Ints)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 143,
+      "operation": "First",
+      "module": "کتار",
+      "name": "اول",
+      "roman": "awal",
+      "arguments": [
+        "Ints"
+      ],
+      "result": "Maybe(&Int)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 144,
+      "operation": "Last",
+      "module": "کتار",
+      "name": "اخر",
+      "roman": "akhar",
+      "arguments": [
+        "Ints"
+      ],
+      "result": "Maybe(&Int)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 145,
+      "operation": "Dequeue",
+      "module": "کتار",
+      "name": "اول_لرې_کړه",
+      "roman": "awal_lare_ka",
+      "arguments": [
+        "Ints"
+      ],
+      "result": "Maybe(&Ints)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 146,
+      "operation": "Pop",
+      "module": "کتار",
+      "name": "اخر_لرې_کړه",
+      "roman": "akhar_lare_ka",
+      "arguments": [
+        "Ints"
+      ],
+      "result": "Maybe(&Ints)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 147,
+      "operation": "Priority",
+      "module": "کتار",
+      "name": "لومړيتوب",
+      "roman": "lumritob",
+      "arguments": [
+        "Ints"
+      ],
+      "result": "Maybe(&Ints)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 148,
+      "operation": "ArraySlice",
+      "module": "لړۍ",
+      "name": "برخه_واخله",
+      "roman": "barkha_wakhla",
+      "arguments": [
+        "Ints",
+        "Int",
+        "Int"
+      ],
+      "result": "Checked(&Ints)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 149,
+      "operation": "Reserve",
+      "module": "لړۍ",
+      "name": "ځاے",
+      "roman": "zay",
+      "arguments": [
+        "Ints",
+        "Int"
+      ],
+      "result": "Checked(&Ints)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 150,
+      "operation": "Insert",
+      "module": "لړۍ",
+      "name": "کېږده",
+      "roman": "kegda",
+      "arguments": [
+        "Ints",
+        "Int",
+        "Int"
+      ],
+      "result": "Checked(&Ints)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 151,
+      "operation": "Remove",
+      "module": "لړۍ",
+      "name": "لرې_کړه",
+      "roman": "lare_ka",
+      "arguments": [
+        "Ints",
+        "Int"
+      ],
+      "result": "Checked(&Ints)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 152,
+      "operation": "BinarySearch",
+      "module": "لړۍ",
+      "name": "نيم_لټون",
+      "roman": "nim_latun",
+      "arguments": [
+        "Ints",
+        "Int"
+      ],
+      "result": "Checked(&Maybe(&Int))",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 153,
+      "operation": "Enumerate",
+      "module": "لړۍ",
+      "name": "شمېرې",
+      "roman": "shmere",
+      "arguments": [
+        "Ints"
+      ],
+      "result": "Ints",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 154,
+      "operation": "Zip",
+      "module": "لړۍ",
+      "name": "جوړې",
+      "roman": "jore",
+      "arguments": [
+        "Ints",
+        "Ints"
+      ],
+      "result": "Ints",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 155,
+      "operation": "Flatten",
+      "module": "لړۍ",
+      "name": "نښلوه",
+      "roman": "nakhlawa",
+      "arguments": [
+        "Ints",
+        "Ints"
+      ],
+      "result": "Ints",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 156,
+      "operation": "Group",
+      "module": "لړۍ",
+      "name": "ډلې",
+      "roman": "dale",
+      "arguments": [
+        "Ints"
+      ],
+      "result": "Ints",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 157,
+      "operation": "Take",
+      "module": "لړۍ",
+      "name": "واخله",
+      "roman": "wakhla",
+      "arguments": [
+        "Ints",
+        "Int"
+      ],
+      "result": "Checked(&Ints)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 158,
+      "operation": "Map",
+      "module": "لړۍ",
+      "name": "واړوه",
+      "roman": "warawa",
+      "arguments": [
+        "Ints",
+        "Unary"
+      ],
+      "result": "Ints",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 159,
+      "operation": "TakeMap",
+      "module": "لړۍ",
+      "name": "لږ_واړوه",
+      "roman": "lag_warawa",
+      "arguments": [
+        "Ints",
+        "Int",
+        "Unary"
+      ],
+      "result": "Checked(&Ints)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 160,
+      "operation": "Filter",
+      "module": "لړۍ",
+      "name": "چاڼ",
+      "roman": "chaan",
+      "arguments": [
+        "Ints",
+        "Predicate"
+      ],
+      "result": "Ints",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 161,
+      "operation": "Partition",
+      "module": "لړۍ",
+      "name": "ووېشه",
+      "roman": "wawesha",
+      "arguments": [
+        "Ints",
+        "Predicate"
+      ],
+      "result": "Ints",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 162,
+      "operation": "Fold",
+      "module": "لړۍ",
+      "name": "راټول_کړه",
+      "roman": "ratol_ka",
+      "arguments": [
+        "Ints",
+        "Int",
+        "Binary"
+      ],
+      "result": "Int",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 163,
+      "operation": "SortBy",
+      "module": "لړۍ",
+      "name": "په_ترتيب",
+      "roman": "pa_tarteeb",
+      "arguments": [
+        "Ints",
+        "CompareFn"
+      ],
+      "result": "Ints",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 164,
+      "operation": "ByteLength",
+      "module": "UTF8",
+      "name": "اوږدوالے",
+      "roman": "ogdwalay",
+      "arguments": [
+        "Text"
+      ],
+      "result": "Int",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 165,
+      "operation": "ByteSlice",
+      "module": "UTF8",
+      "name": "برخه_واخله",
+      "roman": "barkha_wakhla",
+      "arguments": [
+        "Text",
+        "Int",
+        "Int"
+      ],
+      "result": "Checked(&Text)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 166,
+      "operation": "ScalarSlice",
+      "module": "ليک",
+      "name": "د_حرفونو_برخه",
+      "roman": "da_harfoono_barkha",
+      "arguments": [
+        "Text",
+        "Int",
+        "Int"
+      ],
+      "result": "Checked(&Text)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 167,
+      "operation": "FileReplace",
+      "module": "فايل",
+      "name": "بدل_کړه",
+      "roman": "badal_ka",
+      "arguments": [
+        "Text",
+        "Text"
+      ],
+      "result": "Checked(&Int)",
+      "capability": "native",
+      "note": "Host filesystem"
+    },
+    {
+      "id": 168,
+      "operation": "FileChunk",
+      "module": "فايل",
+      "name": "برخه_واخله",
+      "roman": "barkha_wakhla",
+      "arguments": [
+        "Text",
+        "Int",
+        "Int"
+      ],
+      "result": "Checked(&Text)",
+      "capability": "native",
+      "note": "Host filesystem"
+    },
+    {
+      "id": 169,
+      "operation": "DateShift",
+      "module": "وخت",
+      "name": "ورزيات_کړه",
+      "roman": "warzyaat_ka",
+      "arguments": [
+        "Text",
+        "Int"
+      ],
+      "result": "Checked(&Text)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 170,
+      "operation": "LatinDigits",
+      "module": "ليک",
+      "name": "شمېرې",
+      "roman": "shmere",
+      "arguments": [
+        "Text"
+      ],
+      "result": "Text",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 171,
+      "operation": "PathChild",
+      "module": "لار",
+      "name": "ورزيات_کړه",
+      "roman": "warzyaat_ka",
+      "arguments": [
+        "Text",
+        "Text"
+      ],
+      "result": "Checked(&Text)",
+      "capability": "shared",
+      "note": "In-memory operation"
+    },
+    {
+      "id": 172,
+      "operation": "Routes",
+      "module": "HTTP",
+      "name": "پتې",
+      "roman": "pate",
+      "arguments": [
+        "Text",
+        "Texts",
+        "Texts",
+        "Int"
+      ],
+      "result": "Checked(&Int)",
+      "capability": "native",
+      "note": "Native networking library"
+    }
+  ]
+}

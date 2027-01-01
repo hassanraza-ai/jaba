@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beta · Jaba</title>
+<link rel="stylesheet" href="guide.css">
+<header><a href="index.html" class="brand">ژبه &nbsp; Jaba</a><small><a href="beta.html">v0.12.0-beta.1</a> · <a href="index.html#install-jaba-v060">v0.6.0</a></small></header>
+<nav aria-label="Guide"><a href="index.html">Start</a><a href="beta.html" aria-current="page">Beta</a><a href="status.html">About Jaba</a><a href="input.html">Keyboard</a><a href="learn.html">Lessons</a><a href="reference.html">Reference</a><a href="interop.html">Interop</a><a href="errors.html">Errors</a><a href="development.html">Build</a><a href="performance.html">Performance</a><a href="playground/">Practice · تمرين</a></nav>
+<label for="q">Search · لټون</label>
+<input id="q" type="search" placeholder="J1001, وليکه, walika">
+<ul id="results" aria-live="polite"></ul>
+<main data-guide="beta"><h1 id="try-jaba-0120-beta1">عامه بېټا · Try Jaba 0.12.0-beta.1</h1>
+<p class="actions"><a href="https://github.com/hassanraza-ai/jaba/releases/tag/v0.12.0-beta.1">Get beta packages</a><a href="playground/course/">Open the workbook</a></p>
+<p dir="rtl" lang="ps">دا د ازموينې نسخه ده. خپل پخواني فايلونه بېل وساتئ. اول د نمرو مثال وچلوئ او بيا خپل پروګرام وليکئ.</p>
+
+<p>Try arrays of records, tuples, dictionaries, sets, callbacks, more precise diagnostics, the class register and the shop. This beta also includes the <a href="performance.html">native compiler optimizations</a>. It is an unsigned testing release. Keep your previous installation and backups. Independent safety and participant review remain open.</p>
+<h2 id="run-the-browser-edition">Run the browser edition</h2>
+<p>Open <strong>Practice</strong> in the online guide. The 15 exercises include scores, borrowing and modules. Open <strong>سبقونه</strong> for a separate 13-lesson workbook with starter and solution downloads. <strong>کتابتون</strong> lists the library operations available directly, using temporary browser data, or on native hosts.</p>
+<p>Use <strong>Projects</strong> to save a draft on this device. Export a ZIP before clearing storage or switching devices. The offline control downloads the practice files after a successful online visit. Wait for confirmation before disconnecting. Browser storage can be evicted. A native compiler is still needed for packages, SQLite, system APIs, concurrency and foreign libraries.</p>
+<h2 id="choose-a-native-package">Choose a native package</h2>
+<p>Use the beta release page and compare your download against <strong>SHA256SUMS</strong> before opening it. Check the CPU architecture as well as the operating system. The packages have no code signature or notarization. Follow your organization's security policy. If an installer is blocked, use the browser or <a href="development.html">build from source</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Host</th>
+<th>Requirements and package</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ubuntu 24.04 x86-64</td>
+<td>Clang 18 and build-essential. Unpack the tar.gz into a new folder or install the local .deb with apt.</td>
+</tr>
+<tr>
+<td>Windows x64</td>
+<td>Clang, Visual Studio C++ tools and Windows SDK. Extract the ZIP or choose per-user setup. Use a developer shell.</td>
+</tr>
+<tr>
+<td>macOS Intel</td>
+<td>Xcode Command Line Tools and the macos-x86_64 package.</td>
+</tr>
+<tr>
+<td>macOS Apple Silicon</td>
+<td>Xcode Command Line Tools and the macos-aarch64 package.</td>
+</tr>
+</tbody>
+</table>
+<p>Open the extracted folder. For Windows setup open its <code>kit</code> directory. The Ubuntu and macOS system packages install in <code>/opt/jaba-0.12.0-beta.1-HOST</code>, with HOST matching the platform in the filename. Use Python 3.11 or later for the optional diagnostic scripts.</p>
+<h2 id="check-the-version-and-score">Check the version and score</h2>
+<pre><code class="language-sh">./bin/jaba --version
+./bin/jaba wachalawa examples/score.jaba
+</code></pre>
+<p>In PowerShell use <code>.\bin\jaba.exe</code>. Expect <code>Jaba 0.12.0-beta.1</code> and <code>حسن — 18</code>. Keep the <code>bin</code> and <code>lib</code> folders together. The kit manifest records the revision and file digests. The <code>0.6.0</code> compatibility field in projects is intentional. Do not rewrite it to the beta label.</p>
+<p>Copy <code>examples/shop</code> to a writable directory. Follow its README to enter sales and check the closing stock. For a larger project try <code>examples/roster</code>. See the <a href="status.html#pick-a-project">project guide</a> for the differences between editions.</p>
+<h2 id="go-back-safely">Go back safely</h2>
+<p>Use separate folders for each version. Save your work before removing a portable copy or using the Windows uninstaller. On Ubuntu the beta package name is <code>jaba-beta-kit</code>. On macOS ask the installer administrator to check the package receipt and remove only the matching beta files. Return to the earlier PATH, confirm <code>jaba --version</code> and restore copies of your original projects and data. Rebuild executables with the compiler and runtime from the same kit.</p></main>
+<footer>ژبه · <a href="https://github.com/hassanraza-ai/jaba">GitHub</a> &nbsp; / &nbsp; <a href="status.html">About Jaba</a> &nbsp; / &nbsp; <a href="index.html#install-jaba-v060">Install v0.6.0</a></footer>
+<script src="index-data.js"></script>
+<script src="guide.js"></script>
+</html>

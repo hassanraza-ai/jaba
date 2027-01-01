@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="ps-PK" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ژبه · د پروګرام ليکلو مشقونه</title>
+  <link href="course.css" rel="stylesheet">
+</head>
+<body id="top">
+  <a class="skip" href="#salam">اولني سبق ته لاړ شه</a>
+  <header class="mast"><strong>ژبه</strong><a href="../">تمرين</a><a href="../catalog.html">کتابتون</a></header>
+  <main>
+    <section class="intro">
+      <h1>راځه چې پروګرام وليکو</h1>
+      <p>د سلام نه يې شروع کړه. بيا به د ټولګي د نمرو حساب په خپله کوې.
+        په هر مشق کښې يوه غلطي شته. اول ځواب اټکل کړه، بيا يې وچلوه.</p>
+      <a class="primary" href="#salam">اولنے سبق ←</a>
+    </section>
+    <section class="guide">
+      <h2>مشق څنګه وکړم؟</h2>
+      <ol>
+        <li>د سبق د مشق ZIP واخله. د براؤزر دپاره يې همداسې بند پرېږده.</li>
+        <li>تمرين خلاص کړه. په <bdi>Projects</bdi> کښې ZIP خوښ کړه.
+          د فايلونو نومونه وګوره او په نوي نوم يې محفوظ کړه.</li>
+        <li><bdi>Run</bdi> ووهه. ځواب د سبق د سم ځواب سره پرتله کړه.
+          که غلطي راغله نو اول د کرښې نمبر وګوره. کوډ سم کړه او بيا يې وچلوه.</li>
+        <li>که ضرورت وي اشاره وګوره. اخر کښې خپل کوډ د حل سره پرتله کړه.</li>
+      </ol>
+      <p>که پښتو کيبورډ نه لرې، <bdi>walika</bdi> وليکه او <bdi>Tab</bdi> ووهه.
+        په کوډ کښې کرښې د کيڼې خوا نه شروع کېږي. د شرط لاندې څلور خالي ځايونه پرېږده.</p>
+      <p>د پروژې فايلونه په دې براؤزر کښې پاتې کېږي. په شريک کمپيوټر شخصي معلومات مه ليکه.
+        د خپل کار د ساتلو دپاره د پروژې ZIP واخله. په ZIP کښې د پروګرام سره نور فايلونه او ورکړے شوے انپټ هم وي.</p>
+    </section>
+    <nav id="lessons" aria-label="سبقونه"><a href="#salam"><span>۱</span> اولنی سلام</a><a href="#numbers"><span>۲</span> د دوو نمرو حساب</a><a href="#condition"><span>۳</span> په پوله ولاړه نمره</a><a href="#list"><span>۴</span> د نمرو لړۍ</a><a href="#loop"><span>۵</span> يو په يو حساب</a><a href="#function"><span>۶</span> يو کار څو ځله</a><a href="#largest"><span>۷</span> تر ټولو زياتې نمرې</a><a href="#ownership"><span>۸</span> د نوم نقل</a><a href="#error"><span>۹</span> غلطي هم يو ځواب دے</a><a href="#register"><span>۱۰</span> د ټولګي فايل</a><a href="#module"><span>۱۱</span> حساب په بېل فايل کښې</a><a href="#sqlite"><span>۱۲</span> په ډېټابېس کښې نمرې</a><a href="#http"><span>۱۳</span> په خپل کمپيوټر يو ځواب</a></nav>
+    <article id="salam" tabindex="-1">
+    <header><span>سبق ۱ / ۱۳</span><span>په براؤزر يا کمپيوټر کښې</span></header>
+    <h2>اولنی سلام</h2><p>په پرده سلام وليکه. په کوډ کښې د مريم د نوم غلطي پيدا کړه.</p>
+    <div class="links"><a class="primary" href="salam-start.zip" download>مشق واخله · ZIP</a><a class="action" href="../#blank">تمرين خلاص کړه</a></div>
+    <h3>د مشق کوډ</h3><pre dir="ltr" tabindex="0"><code>نوم = &quot;مريم&quot;
+وليکه(&quot;سلام {نام}&quot;)</code></pre>
+    <h3>سم ځواب</h3><pre dir="ltr" tabindex="0"><code>سلام مريم</code></pre>
+    <details><summary>اشاره</summary><p>د نوم دپاره په دواړو کرښو کښې يو شان ټکي وليکه. د چاپ دپاره walika وليکه او Tab ووهه.</p></details>
+    <details><summary>حل وګوره</summary><pre dir="ltr" tabindex="0"><code>نوم = &quot;مريم&quot;
+وليکه(&quot;سلام {نوم}&quot;)</code></pre>
+    <a href="salam-solution.zip" download>د حل فايل واخله · ZIP</a></details>
+    <aside><strong>اوس يې پخپله وازمويه</strong><p>د مريم په ځاے خپل نوم وليکه. اوس به په پرده څه راځي؟</p></aside>
+    <footer><a href="#numbers">بل سبق ←</a><a href="#lessons">ټول سبقونه</a></footer></article>
+<article id="numbers" tabindex="-1">
+    <header><span>سبق ۲ / ۱۳</span><span>په براؤزر يا کمپيوټر کښې</span></header>
+    <h2>د دوو نمرو حساب</h2><p>حسن په يو سوال کښې اته او په بل کښې لس نمرې اخستې دي. دواړه جمع کړه.</p>
+    <div class="links"><a class="primary" href="numbers-start.zip" download>مشق واخله · ZIP</a><a class="action" href="../#blank">تمرين خلاص کړه</a></div>
+    <h3>د مشق کوډ</h3><pre dir="ltr" tabindex="0"><code>اول = ۸
+دويم = ۱۰
+وليکه(اول منفي دويم)</code></pre>
+    <h3>سم ځواب</h3><pre dir="ltr" tabindex="0"><code>18</code></pre>
+    <details><summary>اشاره</summary><p>د منفي په ځاے د جمع ټکی وکاروه. د جمع نښه هم همدا کار کوي.</p></details>
+    <details><summary>حل وګوره</summary><pre dir="ltr" tabindex="0"><code>اول = ۸
+دويم = ۱۰
+وليکه(اول جمع دويم)</code></pre>
+    <a href="numbers-solution.zip" download>د حل فايل واخله · ZIP</a></details>
+    <aside><strong>اوس يې پخپله وازمويه</strong><p>اوس د دويم سوال نمرې صفر کړه. د حساب نه مخکښې ځواب اټکل کړه.</p></aside>
+    <footer><a href="#condition">بل سبق ←</a><a href="#lessons">ټول سبقونه</a></footer></article>
+<article id="condition" tabindex="-1">
+    <header><span>سبق ۳ / ۱۳</span><span>په براؤزر يا کمپيوټر کښې</span></header>
+    <h2>په پوله ولاړه نمره</h2><p>د دې مشق دپاره اتيا يا زياتې نمرې لوړې ګڼو. وګوره چې اتيا هم په کښې راځي که نه.</p>
+    <div class="links"><a class="primary" href="condition-start.zip" download>مشق واخله · ZIP</a><a class="action" href="../#blank">تمرين خلاص کړه</a></div>
+    <h3>د مشق کوډ</h3><pre dir="ltr" tabindex="0"><code>نمره = ۸۰
+که نمره د ۸۰ نه زيات دے نو
+    وليکه(&quot;لوړه&quot;)
+ګنې
+    وليکه(&quot;بله&quot;)</code></pre>
+    <h3>سم ځواب</h3><pre dir="ltr" tabindex="0"><code>لوړه</code></pre>
+    <details><summary>اشاره</summary><p>د «نه زيات» او «يا زيات» فرق په هغه وخت څرګندېږي چې دواړه شمېرې برابرې وي.</p></details>
+    <details><summary>حل وګوره</summary><pre dir="ltr" tabindex="0"><code>نمره = ۸۰
+که نمره ۸۰ يا زيات دے نو
+    وليکه(&quot;لوړه&quot;)
+ګنې
+    وليکه(&quot;بله&quot;)</code></pre>
+    <a href="condition-solution.zip" download>د حل فايل واخله · ZIP</a></details>
+    <aside><strong>اوس يې پخپله وازمويه</strong><p>په ۷۹، ۸۰ او ۸۱ يې بيا وچلوه. د هر ځواب وجه ووايه.</p></aside>
+    <footer><a href="#list">بل سبق ←</a><a href="#lessons">ټول سبقونه</a></footer></article>
+<article id="list" tabindex="-1">
+    <header><span>سبق ۴ / ۱۳</span><span>په براؤزر يا کمپيوټر کښې</span></header>
+    <h2>د نمرو لړۍ</h2><p>د لړۍ اولنۍ نمره، د نمرو شمېر او د ټولو جمع ښکاره کړه.</p>
+    <div class="links"><a class="primary" href="list-start.zip" download>مشق واخله · ZIP</a><a class="action" href="../#blank">تمرين خلاص کړه</a></div>
+    <h3>د مشق کوډ</h3><pre dir="ltr" tabindex="0"><code>نمرې = [۰، ۸۰، ۱۰۰]
+وليکه(نمرې[۱])
+وليکه(اوږدوالے(نمرې))
+وليکه(مجموعه(نمرې))</code></pre>
+    <h3>سم ځواب</h3><pre dir="ltr" tabindex="0"><code>0
+3
+180</code></pre>
+    <details><summary>اشاره</summary><p>په لړۍ کښې د اولني توکي پته صفر ده. صفر نمره هم په شمېر کښې راځي.</p></details>
+    <details><summary>حل وګوره</summary><pre dir="ltr" tabindex="0"><code>نمرې = [۰، ۸۰، ۱۰۰]
+وليکه(نمرې[۰])
+وليکه(اوږدوالے(نمرې))
+وليکه(مجموعه(نمرې))</code></pre>
+    <a href="list-solution.zip" download>د حل فايل واخله · ZIP</a></details>
+    <aside><strong>اوس يې پخپله وازمويه</strong><p>يوه بله نمره ورسره وليکه. د لړۍ اوږدوالے او جمع څنګه بدلېږي؟</p></aside>
+    <footer><a href="#loop">بل سبق ←</a><a href="#lessons">ټول سبقونه</a></footer></article>
+<article id="loop" tabindex="-1">
+    <header><span>سبق ۵ / ۱۳</span><span>په براؤزر يا کمپيوټر کښې</span></header>
+    <h2>يو په يو حساب</h2><p>صرف هغه نمرې جمع کړه چې پنځوس يا زياتې دي.</p>
+    <div class="links"><a class="primary" href="loop-start.zip" download>مشق واخله · ZIP</a><a class="action" href="../#blank">تمرين خلاص کړه</a></div>
+    <h3>د مشق کوډ</h3><pre dir="ltr" tabindex="0"><code>بدلېدونکی ټول = ۰
+د هر نمره په [۱۰، ۵۰، ۷۰] کښې
+    که نمره &lt;= ۵۰ نو
+        دوام ورکړه
+    ټول = ټول + نمره
+وليکه(ټول)</code></pre>
+    <h3>سم ځواب</h3><pre dir="ltr" tabindex="0"><code>120</code></pre>
+    <details><summary>اشاره</summary><p>دوام ورکړه بلې نمرې ته ځي. د پنځوسو نه کمه نمره پرېږده.</p></details>
+    <details><summary>حل وګوره</summary><pre dir="ltr" tabindex="0"><code>بدلېدونکی ټول = ۰
+د هر نمره په [۱۰، ۵۰، ۷۰] کښې
+    که نمره &lt; ۵۰ نو
+        دوام ورکړه
+    ټول = ټول + نمره
+وليکه(ټول)</code></pre>
+    <a href="loop-solution.zip" download>د حل فايل واخله · ZIP</a></details>
+    <aside><strong>اوس يې پخپله وازمويه</strong><p>که ټولې نمرې د پنځوسو نه کمې وي نو څو به پاتې شي؟</p></aside>
+    <footer><a href="#function">بل سبق ←</a><a href="#lessons">ټول سبقونه</a></footer></article>
+<article id="function" tabindex="-1">
+    <header><span>سبق ۶ / ۱۳</span><span>په براؤزر يا کمپيوټر کښې</span></header>
+    <h2>يو کار څو ځله</h2><p>هر شاګرد ته دوه نمرې ورزياتې کړه، خو د شلو نه زياتې مه ورکوه.</p>
+    <div class="links"><a class="primary" href="function-start.zip" download>مشق واخله · ZIP</a><a class="action" href="../#blank">تمرين خلاص کړه</a></div>
+    <h3>د مشق کوډ</h3><pre dir="ltr" tabindex="0"><code>کار_وکړه زياتول(n: پوره شمېره) -&gt; پوره شمېره
+    که n + ۲ &gt; ۲۰ نو
+        واپس ورکړه ۲۱
+    n + ۲
+وليکه(زياتول(۱۶))
+وليکه(زياتول(۱۹))</code></pre>
+    <h3>سم ځواب</h3><pre dir="ltr" tabindex="0"><code>18
+20</code></pre>
+    <details><summary>اشاره</summary><p>که جمع د شلو نه زياته شي نو هم هلته شل واپس ورکړه. د کار د ليکلو دپاره kar_oka وکاروه.</p></details>
+    <details><summary>حل وګوره</summary><pre dir="ltr" tabindex="0"><code>کار_وکړه زياتول(n: پوره شمېره) -&gt; پوره شمېره
+    که n + ۲ &gt; ۲۰ نو
+        واپس ورکړه ۲۰
+    n + ۲
+وليکه(زياتول(۱۶))
+وليکه(زياتول(۱۹))</code></pre>
+    <a href="function-solution.zip" download>د حل فايل واخله · ZIP</a></details>
+    <aside><strong>اوس يې پخپله وازمويه</strong><p>دا کار په ۱۸، ۱۹ او ۲۰ وازمويه. د حد خبره په يوه کرښه کښې بدله کړه.</p></aside>
+    <footer><a href="#largest">بل سبق ←</a><a href="#lessons">ټول سبقونه</a></footer></article>
+<article id="largest" tabindex="-1">
+    <header><span>سبق ۷ / ۱۳</span><span>په براؤزر يا کمپيوټر کښې</span></header>
+    <h2>تر ټولو زياتې نمرې</h2><p>په يوه چکر کښې د ټولګي تر ټولو زياتې نمرې پيدا کړه. دلته هره نمره د صفر نه تر سلو پورې ده.</p>
+    <div class="links"><a class="primary" href="largest-start.zip" download>مشق واخله · ZIP</a><a class="action" href="../#blank">تمرين خلاص کړه</a></div>
+    <h3>د مشق کوډ</h3><pre dir="ltr" tabindex="0"><code>بدلېدونکی زياتې = ۰
+د هر نمره په [۱۲، ۹۵، ۵۰، ۹۵] کښې
+    که نمره &lt; زياتې نو
+        زياتې = نمره
+وليکه(زياتې)</code></pre>
+    <h3>سم ځواب</h3><pre dir="ltr" tabindex="0"><code>95</code></pre>
+    <details><summary>اشاره</summary><p>تر دې ځايه تر ټولو لويه شمېره ياده ساته. نوې نمره صرف هغه وخت واخله چې د زړې نه زياته وي.</p></details>
+    <details><summary>حل وګوره</summary><pre dir="ltr" tabindex="0"><code>بدلېدونکی زياتې = ۰
+د هر نمره په [۱۲، ۹۵، ۵۰، ۹۵] کښې
+    که نمره &gt; زياتې نو
+        زياتې = نمره
+وليکه(زياتې)</code></pre>
+    <a href="largest-solution.zip" download>د حل فايل واخله · ZIP</a></details>
+    <aside><strong>اوس يې پخپله وازمويه</strong><p>د نمرو ترتيب بدل کړه. ځواب بايد هم هغه وي. که لړۍ تشه وي نو د صفر او تشې لړۍ فرق به څنګه کوې؟</p></aside>
+    <footer><a href="#ownership">بل سبق ←</a><a href="#lessons">ټول سبقونه</a></footer></article>
+<article id="ownership" tabindex="-1">
+    <header><span>سبق ۸ / ۱۳</span><span>په براؤزر يا کمپيوټر کښې</span></header>
+    <h2>د نوم نقل</h2><p>د نوم يوه بله کاپي جوړه کړه چې دواړه نومونه بيا هم چاپ کولے شې.</p>
+    <div class="links"><a class="primary" href="ownership-start.zip" download>مشق واخله · ZIP</a><a class="action" href="../#blank">تمرين خلاص کړه</a></div>
+    <h3>د مشق کوډ</h3><pre dir="ltr" tabindex="0"><code>نوم = &quot;حسن&quot;
+دويم = نوم
+وليکه(دويم)
+وليکه(نوم)</code></pre>
+    <h3>سم ځواب</h3><pre dir="ltr" tabindex="0"><code>حسن
+حسن</code></pre>
+    <details><summary>اشاره</summary><p>که يو نوم بل ته وسپارې نو پخوانے نوم بيا نشې کارولے. په نقل سره هر يو خپل ليک لري.</p></details>
+    <details><summary>حل وګوره</summary><pre dir="ltr" tabindex="0"><code>نوم = &quot;حسن&quot;
+دويم = نقل(نوم)
+وليکه(دويم)
+وليکه(نوم)</code></pre>
+    <a href="ownership-solution.zip" download>د حل فايل واخله · ZIP</a></details>
+    <aside><strong>اوس يې پخپله وازمويه</strong><p>اوس نقل لرې کړه. د غلطۍ په پيغام کښې د پخواني نوم کرښه پيدا کړه.</p></aside>
+    <footer><a href="#error">بل سبق ←</a><a href="#lessons">ټول سبقونه</a></footer></article>
+<article id="error" tabindex="-1">
+    <header><span>سبق ۹ / ۱۳</span><span>په براؤزر يا کمپيوټر کښې</span></header>
+    <h2>غلطي هم يو ځواب دے</h2><p>يوه کرښه شمېره ده او بله ليک دے. د هرې کرښې نتيجه بېله ښکاره کړه.</p>
+    <div class="links"><a class="primary" href="error-start.zip" download>مشق واخله · ZIP</a><a class="action" href="../#blank">تمرين خلاص کړه</a></div>
+    <h3>د مشق کوډ</h3><pre dir="ltr" tabindex="0"><code>د هر کرښه په [&quot;۱۸&quot;، &quot;الف&quot;] کښې
+    وګوره شمېره_ولوله(کرښه)
+        کامياب(n)
+            وليکه(n)
+        غلطي(e)
+            وليکه(&quot;0&quot;)</code></pre>
+    <h3>سم ځواب</h3><pre dir="ltr" tabindex="0"><code>18
+شمېره نه ده</code></pre>
+    <details><summary>اشاره</summary><p>په کامياب کښې شمېره چاپ کړه. په غلطي کښې لوستونکي ته ووايه چې دا شمېره نه ده.</p></details>
+    <details><summary>حل وګوره</summary><pre dir="ltr" tabindex="0"><code>د هر کرښه په [&quot;۱۸&quot;، &quot;الف&quot;] کښې
+    وګوره شمېره_ولوله(کرښه)
+        کامياب(n)
+            وليکه(n)
+        غلطي(e)
+            وليکه(&quot;شمېره نه ده&quot;)</code></pre>
+    <a href="error-solution.zip" download>د حل فايل واخله · ZIP</a></details>
+    <aside><strong>اوس يې پخپله وازمويه</strong><p>د «الف» په ځاے ۰ وليکه. صفر ولې کاميابه نتيجه ده؟</p></aside>
+    <footer><a href="#register">بل سبق ←</a><a href="#lessons">ټول سبقونه</a></footer></article>
+<article id="register" tabindex="-1">
+    <header><span>سبق ۱۰ / ۱۳</span><span>په براؤزر يا کمپيوټر کښې</span></header>
+    <h2>د ټولګي فايل</h2><p>د نمرو فايل خلاص کړه. د دوو کرښو نمرې جمع کړه. د غلطۍ کرښه پيدا کړه او بيا يې سمه کړه.</p>
+    <div class="links"><a class="primary" href="register-start.zip" download>مشق واخله · ZIP</a><a class="action" href="../#blank">تمرين خلاص کړه</a></div>
+    <h3>د مشق کوډ</h3><pre dir="ltr" tabindex="0"><code>وګوره فايل_ولوله(&quot;نمرې.txt&quot;)
+    کامياب(متن)
+        بدلېدونکی ټول = ۰
+        د هر کرښه په کرښې(متن) کښې
+            وګوره شمېره_ولوله(کرښه)
+                کامياب(n)
+                    ټول = ټول + n
+                غلطي(e)
+                    وليکه(&quot;غلطي&quot;)
+        وليکه(ټوله)
+    غلطي(e)
+        وليکه(e)</code></pre><h3><bdi>نمرې.txt</bdi></h3><pre dir="ltr" tabindex="0"><code>۰
+۸۰</code></pre>
+    <h3>سم ځواب</h3><pre dir="ltr" tabindex="0"><code>80</code></pre>
+    <details><summary>اشاره</summary><p>د وليکه په قوسونو کښې هغه نوم وکاروه چې د جمع دپاره دې جوړ کړے دے. د فايل نوم مه بدلوه.</p></details>
+    <details><summary>حل وګوره</summary><pre dir="ltr" tabindex="0"><code>وګوره فايل_ولوله(&quot;نمرې.txt&quot;)
+    کامياب(متن)
+        بدلېدونکی ټول = ۰
+        د هر کرښه په کرښې(متن) کښې
+            وګوره شمېره_ولوله(کرښه)
+                کامياب(n)
+                    ټول = ټول + n
+                غلطي(e)
+                    وليکه(&quot;غلطي&quot;)
+        وليکه(ټول)
+    غلطي(e)
+        وليکه(e)</code></pre>
+    <a href="register-solution.zip" download>د حل فايل واخله · ZIP</a></details>
+    <aside><strong>اوس يې پخپله وازمويه</strong><p>په نمرې.txt کښې ۲۰ په بله کرښه وليکه. بيا يې وچلوه، د پروژې ZIP واخله او په بل نوم يې بېرته خلاص کړه. دواړه ځوابونه سره پرتله کړه.</p></aside>
+    <footer><a href="#module">بل سبق ←</a><a href="#lessons">ټول سبقونه</a></footer></article>
+<article id="module" tabindex="-1">
+    <header><span>سبق ۱۱ / ۱۳</span><span>په براؤزر يا کمپيوټر کښې</span></header>
+    <h2>حساب په بېل فايل کښې</h2><p>د حساب کار د بل فايل نه راواخله. د عادي نمرې او د حد دواړو ازموينه وکړه.</p>
+    <div class="links"><a class="primary" href="module-start.zip" download>مشق واخله · ZIP</a><a class="action" href="../#blank">تمرين خلاص کړه</a></div>
+    <h3>د مشق کوډ</h3><pre dir="ltr" tabindex="0"><code>د حساب نه راوړه جمع په_نوم زياتول
+وليکه(زياتول(۱۶، ۲))
+وليکه(زياتول(۱۹، ۰))</code></pre><h3><bdi>حساب.jaba</bdi></h3><pre dir="ltr" tabindex="0"><code>ښکاره برخه حساب
+ښکاره کار_وکړه جمع(a: پوره شمېره، b: پوره شمېره) -&gt; پوره شمېره
+    که a + b &gt; ۲۰ نو
+        واپس ورکړه ۲۰
+    a + b</code></pre>
+    <h3>سم ځواب</h3><pre dir="ltr" tabindex="0"><code>18
+20</code></pre>
+    <details><summary>اشاره</summary><p>په حساب.jaba کښې کار جمع نومېږي. د دويمې ازموينې دپاره ۱۹ او ۳ ورکړه.</p></details>
+    <details><summary>حل وګوره</summary><pre dir="ltr" tabindex="0"><code>د حساب نه راوړه جمع په_نوم زياتول
+وليکه(زياتول(۱۶، ۲))
+وليکه(زياتول(۱۹، ۳))</code></pre>
+    <a href="module-solution.zip" download>د حل فايل واخله · ZIP</a></details>
+    <aside><strong>اوس يې پخپله وازمويه</strong><p>په حساب.jaba کښې حد ۲۵ کړه. د دواړو ازموينو نوې نتيجې وليکه او بيا يې وچلوه.</p></aside>
+    <footer><a href="#sqlite">بل سبق ←</a><a href="#lessons">ټول سبقونه</a></footer></article>
+<article id="sqlite" tabindex="-1">
+    <header><span>سبق ۱۲ / ۱۳</span><span>صرف په خپل کمپيوټر کښې</span></header>
+    <h2>په ډېټابېس کښې نمرې</h2><p>په خپل کمپيوټر کښې د مشق يو وړوکے جدول جوړ کړه. د يو شاګرد نمرې د نمبر په ذريعه راواخله.</p>
+    <div class="links"><a class="primary" href="sqlite-start.zip" download>مشق واخله · ZIP</a><a href="../../">د ژبې د لګولو طريقه</a></div>
+    <p>په خپل کمپيوټر کښې ZIP په نوي خالي فولډر کښې خلاص کړه.
+        کوډ وګوره او د <bdi>practice</bdi> فولډر نه دا حکمونه وچلوه.
+        د مشق دپاره فرضي نمرې وکاروه.</p><p>دا مشق په فولډر کښې د SQLite فايل جوړوي. په پرده د موندلو شوو قطارونو شمېر راځي.</p><pre dir="ltr" tabindex="0"><code>jaba wagora --offline
+jaba wachalawa --offline</code></pre><h3>د مشق کوډ</h3><pre dir="ltr" tabindex="0"><code>راوړه SQL
+راوړه ډېټابېس
+کار_وکړه ثبت() -&gt; نتيجه[پوره شمېره]
+    db = &quot;ټولګی.db&quot;
+    جدول = &quot;CREATE TABLE marks(id INTEGER PRIMARY KEY, mark INTEGER) STRICT&quot;
+    جوړ = کوشش_وکړه(SQL.بدلون(db، ۱، [جدول]))
+    ليکل = &quot;INSERT OR REPLACE INTO marks VALUES(?,?)&quot;
+    شمېر = کوشش_وکړه(ډېټابېس.چلوه(db، ليکل، &quot;[7,80]&quot;))
+    پوښتنه = &quot;SELECT mark FROM marks WHERE id=?&quot;
+    قطارونه = کوشش_وکړه(ډېټابېس.ولټوه(db، پوښتنه، &quot;[8]&quot;، ۱))
+    کامياب(اوږدوالے(قطارونه))
+وګوره ثبت()
+    کامياب(n)
+        وليکه(n)
+    غلطي(e)
+        وليکه(e)</code></pre>
+    <h3>سم ځواب</h3><pre dir="ltr" tabindex="0"><code>1</code></pre>
+    <details><summary>اشاره</summary><p>د پوښتنې نمبر د شاګرد د نمبر سره برابر کړه. د سوال د نښې په ځاے قيمت بېل ورکول کېږي.</p></details>
+    <details><summary>حل وګوره</summary><pre dir="ltr" tabindex="0"><code>راوړه SQL
+راوړه ډېټابېس
+کار_وکړه ثبت() -&gt; نتيجه[پوره شمېره]
+    db = &quot;ټولګی.db&quot;
+    جدول = &quot;CREATE TABLE marks(id INTEGER PRIMARY KEY, mark INTEGER) STRICT&quot;
+    جوړ = کوشش_وکړه(SQL.بدلون(db، ۱، [جدول]))
+    ليکل = &quot;INSERT OR REPLACE INTO marks VALUES(?,?)&quot;
+    شمېر = کوشش_وکړه(ډېټابېس.چلوه(db، ليکل، &quot;[7,80]&quot;))
+    پوښتنه = &quot;SELECT mark FROM marks WHERE id=?&quot;
+    قطارونه = کوشش_وکړه(ډېټابېس.ولټوه(db، پوښتنه، &quot;[7]&quot;، ۱))
+    کامياب(اوږدوالے(قطارونه))
+وګوره ثبت()
+    کامياب(n)
+        وليکه(n)
+    غلطي(e)
+        وليکه(e)</code></pre>
+    <a href="sqlite-solution.zip" download>د حل فايل واخله · ZIP</a></details>
+    <aside><strong>اوس يې پخپله وازمويه</strong><p>دوباره يې وچلوه. په يوه نمبر دوه شاګردان ولې نه جوړېږي؟ د مشق نه پس خپل جوړ کړے ټولګی.db وساته يا يې پاک کړه.</p></aside>
+    <footer><a href="#http">بل سبق ←</a><a href="#lessons">ټول سبقونه</a></footer></article>
+<article id="http" tabindex="-1">
+    <header><span>سبق ۱۳ / ۱۳</span><span>صرف په خپل کمپيوټر کښې</span></header>
+    <h2>په خپل کمپيوټر يو ځواب</h2><p>په خپل کمپيوټر د نمرو دپاره يوه پته جوړه کړه. يو ځل ترې پوښتنه وکړه او د ځواب نمبر وګوره.</p>
+    <div class="links"><a class="primary" href="http-start.zip" download>مشق واخله · ZIP</a><a href="../../">د ژبې د لګولو طريقه</a></div>
+    <p>په خپل کمپيوټر کښې ZIP په نوي خالي فولډر کښې خلاص کړه.
+        کوډ وګوره او د <bdi>practice</bdi> فولډر نه دا حکمونه وچلوه.
+        د مشق دپاره فرضي نمرې وکاروه.</p><p>دا مشق په خپل کمپيوټر د لسو سېکنډو دپاره يوې غوښتنې ته انتظار کوي.
+            په همدې کمپيوټر بل پروګرام هم ځواب اخستے شي. د بل ټرمينل حکم تيار وساته.</p><pre dir="ltr" tabindex="0"><code>jaba jor kra --offline -o lesson
+./lesson 127.0.0.1:8765</code></pre><p>په بل ټرمينل کښې سمدستي دا حکم وچلوه. په اولني ټرمينل کښې د ځواب نمبر وګوره.</p><pre dir="ltr" tabindex="0"><code>curl -i http://127.0.0.1:8765/marks</code></pre><h3>د مشق کوډ</h3><pre dir="ltr" tabindex="0"><code>راوړه HTTP
+راوړه نظام
+کار_وکړه ځواب() -&gt; نتيجه[پوره شمېره]
+    args = کوشش_وکړه(نظام.ارزښتونه())
+    که اوږدوالے(args) != ۱ نو
+        واپس ورکړه غلطي(&quot;پته وليکه&quot;)
+    HTTP.خدمت(args[۰]، &quot;/mark&quot;، &quot;[0,80]&quot;، ۱۰۰۰۰)
+وګوره ځواب()
+    کامياب(n)
+        وليکه(n)
+    غلطي(e)
+        وليکه(e)</code></pre>
+    <h3>سم ځواب</h3><pre dir="ltr" tabindex="0"><code>200</code></pre>
+    <details><summary>اشاره</summary><p>د غوښتنې پته او د پروګرام پته سره برابرې کړه. ۴۰۴ وايي چې پته پيدا نه شوه. د سم ځواب نمبر ۲۰۰ دے.</p></details>
+    <details><summary>حل وګوره</summary><pre dir="ltr" tabindex="0"><code>راوړه HTTP
+راوړه نظام
+کار_وکړه ځواب() -&gt; نتيجه[پوره شمېره]
+    args = کوشش_وکړه(نظام.ارزښتونه())
+    که اوږدوالے(args) != ۱ نو
+        واپس ورکړه غلطي(&quot;پته وليکه&quot;)
+    HTTP.خدمت(args[۰]، &quot;/marks&quot;، &quot;[0,80]&quot;، ۱۰۰۰۰)
+وګوره ځواب()
+    کامياب(n)
+        وليکه(n)
+    غلطي(e)
+        وليکه(e)</code></pre>
+    <a href="http-solution.zip" download>د حل فايل واخله · ZIP</a></details>
+    <aside><strong>اوس يې پخپله وازمويه</strong><p>د ځواب لړۍ بدله کړه. پروګرام بيا چالان کړه او يو ځل بيا ترې پوښتنه وکړه. د اصلي شاګردانو معلومات مه کاروه.</p></aside>
+    <footer><a href="#top">بېرته سر ته</a><a href="#lessons">ټول سبقونه</a></footer></article>
+  </main>
+</body>
+</html>

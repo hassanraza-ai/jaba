@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html data-practice="25cf9dd5ad05c3a42e26d0a786fc7f7c448e15b0a213d3a1c747bd5ea4506543" lang="ps">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -29,6 +29,7 @@
         </div>
         <em></em><span class="crumb">Playground</span>
         <nav>
+          <button id="language" lang="en">English</button>
           <a
             id="guide"
             href="../"
@@ -66,7 +67,7 @@
           <button data-icon="step" id="step" title="Step through the program">
             Step
           </button>
-          <button data-icon="play" id="run" class="primary" disabled>
+          <button data-icon="play" id="run" aria-keyshortcuts="Control+Enter" class="primary" disabled>
             Run <b lang="ps">وچلوه</b>
           </button>
           <button data-icon="stop" id="stop" hidden>Stop</button>
@@ -115,8 +116,9 @@
           </div>
           <div id="code" dir="ltr"></div>
           <div class="status">
-            <span id="position"></span><span id="saved"></span
+            <span id="position"></span><span id="saved" role="status" aria-atomic="true"></span
             ><button id="remove" hidden>Remove file</button
+            ><button id="complete" aria-keyshortcuts="Control+Space">Suggest</button
             ><button data-icon="keyboard" id="words">Roman Pashto</button>
           </div>
         </section>
@@ -134,9 +136,11 @@
                 data-icon="trash"
               ></button>
             </div>
-            <div id="result">
+            <div id="result" dir="ltr">
               <pre id="output" aria-live="polite"></pre>
+              <div id="frames" aria-label="Call stack"></div>
               <div id="variables"></div>
+              <button id="quickFix" hidden></button>
               <button id="jump" hidden>Go to error</button>
             </div>
             <div id="inputs" hidden>
@@ -150,7 +154,7 @@
             </div>
             <div id="generated" hidden></div>
             <div class="status">
-              <span id="state" role="status">Loading Jaba…</span
+              <span id="state" role="status" aria-atomic="true">Loading Jaba…</span
               ><span id="duration"></span>
             </div>
           </section>
@@ -159,19 +163,25 @@
               <strong data-icon="target">Practice</strong
               ><span id="number"></span>
             </div>
-            <h2 id="topic" lang="ps" dir="rtl"></h2>
-            <p id="goal"></p>
+            <h2 id="topic" dir="auto"></h2>
+            <p id="goal" dir="auto"></p>
             <div class="row">
               <button id="hint" data-icon="bulb">Hint</button
               ><button id="next">Next lesson →</button>
             </div>
-            <p id="help" hidden></p>
+            <p id="help" dir="auto" hidden></p>
           </section>
         </aside>
       </div>
       <footer>
-        <span>Jaba 0.6.0 · WebAssembly</span
+        <span>Jaba 0.12.0-beta.1 · WebAssembly</span
+        ><button id="offline">Offline</button
+        ><button id="order">Token order</button
+        ><button id="debug">Debug · Terminal</button
+        ><button id="projects">Projects · پروژې</button
         ><button id="limits">Browser limits</button
+        ><a href="course/" lang="ps">سبقونه</a
+        ><a href="catalog.html" target="_blank" rel="noopener">کتابتون</a
         ><a href="notices.txt">Notices</a
         ><span class="shortcut"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> Run</span
         ><a
@@ -182,14 +192,35 @@
         >
       </footer>
     </main>
-    <dialog id="dictionary">
+    <dialog id="offlineDialog" aria-labelledby="offlineTitle">
       <form method="dialog"><button aria-label="Close">×</button></form>
-      <h2>Roman Pashto · پښتو</h2>
+      <h2 id="offlineTitle">Offline practice</h2>
+      <p id="offlineHelp" dir="auto">Save practice, the workbook and the catalog on this device. Clear removes only this offline copy. Keep a ZIP backup of your current project. Browser storage can be evicted.</p>
+      <p id="offlineState" dir="auto" role="status"></p>
+      <button id="backupCache">Export current project ZIP</button>
+      <button id="updateCache">Save or update offline copy</button>
+      <button id="applyCache" hidden>Apply update and reload</button>
+      <button id="clearCache">Clear offline copy</button>
+    </dialog>
+    <dialog id="orderView" aria-labelledby="orderTitle">
+      <form method="dialog"><button aria-label="Close">×</button></form>
+      <h2 id="orderTitle">Current line in source order</h2>
+      <p id="orderHelp">Numbers show the order of the parts as typed. This view leaves the file unchanged.</p>
+      <ol id="tokens" dir="ltr"></ol>
+    </dialog>
+    <dialog id="suggestions" aria-labelledby="suggestTitle">
+      <form method="dialog"><button aria-label="Close">×</button></form>
+      <h2 id="suggestTitle">Suggestions</h2>
+      <div id="options"></div>
+    </dialog>
+    <dialog id="dictionary" aria-labelledby="dictTitle">
+      <form method="dialog"><button aria-label="Close">×</button></form>
+      <h2 id="dictTitle">Roman Pashto · پښتو</h2>
       <p>
         Type <code>walika</code> in the editor and press Tab for <b>وليکه</b>.
         Choose with the arrow keys or tap a word below. Escape closes
         suggestions. With suggestions closed, press Escape then Tab to leave the
-        editor.
+        editor. Ctrl+Space shows suggestions. Ctrl+Enter runs the program.
       </p>
       <input
         id="query"
@@ -197,6 +228,7 @@
         aria-label="Search words"
         placeholder="Search Roman or Pashto words"
       />
+      <div id="matches" role="status"></div>
       <div id="choices"></div>
     </dialog>
     <dialog id="details">
@@ -253,6 +285,49 @@ jaba wachalawa &lt; stdin.txt</pre>
         Only run code you trust. Use <code>jaba wachalawa</code> without
         redirection for interactive input.
       </p>
+    </dialog>
+    <dialog id="debugDialog" aria-labelledby="debugTitle">
+      <form method="dialog"><button aria-label="Close">×</button></form>
+      <h2 id="debugTitle">Breakpoints</h2>
+      <form id="pointForm">
+        <label for="lineNumber">Line in <bdi id="debugFile"></bdi></label>
+        <input type="number" min="1" required id="lineNumber" />
+        <button id="setPoint">Add breakpoint</button>
+      </form>
+      <div id="points"></div>
+      <button class="primary" id="continue">Continue to breakpoint</button>
+      <p>Choose a statement line. Step or Continue replays from the start.
+        Line numbers stay fixed when you edit. Select a stack frame to inspect its locals.</p>
+      <h2>Virtual terminal</h2>
+      <form id="commandForm">
+        <label for="command">jaba wachalawa · jaba wagora · step · help</label>
+        <input id="command" autocomplete="off" placeholder="jaba wachalawa" />
+        <button>Execute</button>
+      </form>
+      <p id="commandResult" role="status"></p>
+      <p>64 KiB project · 200,000 steps · 96 call frames · 3 seconds.
+        Commands run in the browser without a shell or host files.</p>
+    </dialog>
+    <dialog id="projectDialog" aria-labelledby="projectsHeading">
+      <form method="dialog"><button aria-label="Close">×</button></form>
+      <h2 id="projectsHeading">پروژې · Local projects</h2>
+      <p>Choose a draft or save the current files and input as a new project.
+        Your browser stores projects on this device. Avoid secrets.</p>
+      <div id="projectList"></div>
+      <form id="projectForm">
+        <label for="bundle">Preview a playground ZIP</label>
+        <input type="file" id="bundle" accept=".zip" />
+        <pre id="preview" dir="auto"></pre>
+        <div id="projectMessage" role="status"></div>
+        <label for="projectName">Project name</label>
+        <input id="projectName" maxlength="80" dir="auto" required />
+        <div>
+          <button type="button" id="cancelImport" hidden>Cancel import</button>
+          <button class="primary" id="saveProject">Save a copy</button>
+        </div>
+      </form>
+      <p>Use + to create files such as tools/score.jaba. Download a project
+        ZIP from Native tools for a separate backup.</p>
     </dialog>
     <dialog id="addDialog">
       <form id="newFile">

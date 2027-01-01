@@ -1,0 +1,32 @@
+:root { color-scheme:light; --teal:#075b52; --ink:#152f36; --rule:#c9d9d3 }
+* { box-sizing:border-box }
+body { margin:0 auto; max-width:62rem; padding:0 1rem 5rem; background:#f5f5ef; color:var(--ink);
+  font:1.2rem/1.95 "Noto Naskh Arabic","Segoe UI",sans-serif; overflow-wrap:anywhere }
+a, summary { color:var(--teal); font-weight:bold; text-underline-offset:.24em; padding:.3rem .1rem;
+  display:inline-block; min-height:46px }
+summary { cursor:pointer; display:list-item }
+a:hover, summary:hover { color:#893806 }
+:focus-visible { outline:3px solid #c45c00; outline-offset:4px }
+.skip { position:absolute; top:-10rem }
+.skip:focus { top:.4rem; background:white }
+.mast, article header, footer, .links { display:flex; gap:.8rem; align-items:center; flex-wrap:wrap }
+.mast { padding:1rem 0; border-bottom:1px solid var(--rule) }
+.mast strong { font-size:2rem; margin-left:auto }
+h1,h2,h3,p { margin:.5em 0; line-height:1.8 }
+h1 { font-size:clamp(1.85rem,5vw,3.5rem) }
+h2 { font-size:1.65rem }
+h3 { font-size:1.2rem }
+.intro { padding:1.5rem 0; max-width:40rem }
+.primary { color:white; text-decoration:none; background:var(--teal); border-radius:.5rem; padding:.35rem 1.2rem }
+.primary:hover { background:#174041; color:white }
+article,.guide,nav { margin:1.6rem 0; padding:clamp(.85rem,4vw,2.3rem); border:1px solid var(--rule);
+  border-radius:.85rem; background:#fff; scroll-margin-top:.8rem }
+article:target { border-color:var(--teal) }
+nav { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(14rem,100%),1fr)); gap:.2rem 1rem }
+nav span { padding-left:.5rem; color:#97510a }
+article header,footer { justify-content:space-between; color:#455f60 }
+pre { margin:.7rem 0 1.4rem; background:#122f36; color:#f3ffec; border-radius:.55rem; padding:1rem;
+  font:1rem/1.85 monospace; overflow:auto; white-space:pre; overflow-wrap:normal; tab-size:4; text-align:left }
+details { border-top:1px solid var(--rule); padding:.55rem 0 }
+aside { background:#e6f5ee; border-radius:.55rem; padding:1rem; margin:1rem 0 }
+ol { padding-inline-start:1.5rem }

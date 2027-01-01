@@ -4,13 +4,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Build · Jaba</title>
 <link rel="stylesheet" href="guide.css">
-<header><a href="index.html" class="brand">ژبه &nbsp; Jaba</a><small><a href="status.html#which-jaba-am-i-using">v0.6.0 release · main preview</a></small></header>
-<nav aria-label="Guide"><a href="index.html">Start</a><a href="status.html">About Jaba</a><a href="input.html">Keyboard</a><a href="learn.html">Lessons</a><a href="reference.html">Reference</a><a href="interop.html">Interop</a><a href="errors.html">Errors</a><a href="development.html" aria-current="page">Build</a><a href="performance.html">Performance</a><a href="playground/">Practice · تمرين</a></nav>
+<header><a href="index.html" class="brand">ژبه &nbsp; Jaba</a><small><a href="beta.html">v0.12.0-beta.1</a> · <a href="index.html#install-jaba-v060">v0.6.0</a></small></header>
+<nav aria-label="Guide"><a href="index.html">Start</a><a href="beta.html">Beta</a><a href="status.html">About Jaba</a><a href="input.html">Keyboard</a><a href="learn.html">Lessons</a><a href="reference.html">Reference</a><a href="interop.html">Interop</a><a href="errors.html">Errors</a><a href="development.html" aria-current="page">Build</a><a href="performance.html">Performance</a><a href="playground/">Practice · تمرين</a></nav>
 <label for="q">Search · لټون</label>
 <input id="q" type="search" placeholder="J1001, وليکه, walika">
 <ul id="results" aria-live="polite"></ul>
 <main data-guide="development"><h1 id="build-and-test">Build and test</h1>
 <p class="actions"><a href="https://github.com/hassanraza-ai/jaba">Browse the source</a><a href="https://github.com/hassanraza-ai/jaba/tree/v0.6.0">View the release tag</a></p>
+<p>For the <strong>public beta</strong> use the <code>v0.12.0-beta.1</code> tag. In the build command below add <code>--features jaba/public-beta</code>. Check for <code>Jaba 0.12.0-beta.1</code> with <code>jaba --version</code>. See the <a href="beta.html">beta setup and rollback guide</a>.</p>
 <p><strong>Choose a checkout first.</strong> Use the <code>v0.6.0</code> tag to match the public Linux archive. Use a separate checkout of <code>main</code> for development features such as arrays of named records. Run <code>git rev-parse HEAD</code> and keep the result with the compiler and its runtime. Both editions can report 0.6.0. <a href="status.html#which-jaba-am-i-using">Compare editions</a> or <a href="performance.html">read the latest measurements</a>.</p>
 <p>Use Ubuntu 24.04 x86-64, rustup, Clang 18, build-essential, libasan8, libubsan1, Python 3 with venv, GNU time, Valgrind, OpenSSL and the fonts-dejavu-core and fonts-noto-core packages. Run the following from the repository root. The first commands download pinned dependencies.</p>
 <pre><code class="language-sh">cargo fetch --locked
@@ -186,7 +187,7 @@ jaba sanaduna
 </ul>
 <p>The tool checks the candidate entry and its imports in memory before writing. Keep changes under version control and rerun <code>jaba wazmoya</code> to check project-specific behavior.</p>
 <h3 id="trying-v07-development-code-with-a-v06-project">Trying v0.7 development code with a v0.6 project</h3>
-<p>The public compiler is still v0.6.0. The development CLI currently reports the same package version. Keep the build revision with each compiler and its matching static runtime. Put each pair in its own directory. Run the new CLI by its full path and rebuild executables from source.</p>
+<p>The stable compiler is v0.6.0. The public beta reports 0.12.0-beta.1. The development CLI currently reports the same package version. Keep the build revision with each compiler and its matching static runtime. Put each pair in its own directory. Run the new CLI by its full path and rebuild executables from source.</p>
 <ol>
 <li>Keep a backup of the original project, manifest, lock, data and old toolchain. Create a working copy without generated executables. Work offline with the dependency cache populated.</li>
 <li>In the copy run <code>jaba wagora --locked --offline</code>, <code>jaba wazmoya --locked --offline</code> and <code>jaba wachalawa --locked --offline</code>. Compare output with your existing build using the same input. If a project has no lock, generate one in a copy with its original compiler using <code>jaba taza_ka --offline</code> first.</li>
