@@ -7,7 +7,7 @@ Use platform-native file types, icons and optional actions. Preserve the user's 
 ## Acceptance
 
 - [ ] Implement opt-in registration for Windows, Linux desktops and macOS. Provide explicit check, run and open terminal where supported. Confirm trust before executing a local program.
-- [ ] Test filenames containing spaces, quotes, Pashto, shell punctuation and leading hyphens. Pass a path as one argument. No evaluation in a shell or project-controlled launcher.
+- [x] Test filenames containing spaces, quotes, Pashto, shell punctuation and leading hyphens. Pass a path as one argument. No evaluation in a shell or project-controlled launcher.
 - [ ] Verify registration, upgrade, removal and restoration of earlier defaults. Leave choices changed after installation intact. Check restricted accounts and machines without a graphical desktop.
 
 ## I8.1 · Linux source recognition
@@ -20,3 +20,11 @@ Use platform-native file types, icons and optional actions. Preserve the user's 
 
 - [x] On Debian 13 with GIO, run `python3 tests/desktop_mime.py /path/to/trusted.deb`. The test unpacks the Ubuntu package into a private directory without installation and recompiles the local type database twice. The f1941b9 development package identified four literal filenames with Pashto, spaces, quotes, a leading hyphen, command substitution and shell punctuation. All returned to their previous types after removal. Contents and the sample personal default stayed identical. No editor or project launched.
 - This validates Linux metadata, including a second registration. Interactive file opening, user-selected actions, Windows and macOS remain separate.
+
+## Opt-in viewer
+
+Open the [standalone manager](07-manager.md#standalone-manager) and choose **Add viewer**. Inspect the target and confirm. Choose **Remove viewer** before moving the folder. You can also preview from a trusted checkout with `python scripts/desktop_actions.py /full/path/to/desktop`. Append `add` or `remove` after reviewing the result. No elevation is requested.
+
+- Windows uses a private ProgID under HKCU and an OpenWithProgids value, leaving the .jaba default untouched. macOS declares an alternate Viewer and explicitly registers or unregisters the app with Launch Services. Linux uses a per-user desktop entry for text/x-jaba, which the Debian kit declares. The desktop may need a session refresh.
+- A regular UTF-8 source file up to 2 MiB opens read-only. The viewer offers Check, Run and Terminal. These actions each require a separate trust decision. It re-reads the source after confirmation and refuses changed text. Only open a terminal in a trusted folder. A project can include additional modules.
+- [x] Linux ran `tests/desktop_actions.py` and `tests/manager_ui.py` with spaces, a leading hyphen, apostrophes, quotes, shell punctuation and Pashto. The desktop entry passed desktop-file-validate. Repeating registration preserved the entry. Edited entries prevented setup and removal. A changed personal default survived removal. Tk confirmed a single literal file argument and no dispatch on open or rejection. Windows registry and Mac bundle tests run separately.

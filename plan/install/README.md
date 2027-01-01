@@ -38,14 +38,14 @@ Deliver I1–5 first. Parallel work can use the contracts below. Check each modu
 
 | Module | Tested development work | Still open |
 | --- | --- | --- |
-| [I1](01-layout.md) | Registered entry points, paired compiler and runtime, schema 1 and PATH warnings | Additional version conflict reporting and stale links |
+| [I1](01-layout.md) | Registered entry points, paired compiler and runtime, schema 1 and PATH warnings | Broader host replay of conflicting installations |
 | [I2](02-native.md) | Offline `jaba حالت` or `jaba halat`, optional native link, missing tools and recovery | Cold SDK setup, Windows and Mac missing SDKs, terminology review |
 | [I3](03-platforms.md) | Ubuntu apt, Windows per-user and all-users, Intel and Apple Silicon packages | Installation conflicts and cancellation, signing, public feeds |
 | [I4](04-maintenance.md) | Preview, offline update, select, repair, rollback, competing update and removal | Signed update service, platform recovery beyond Linux |
-| [I5](05-discovery.md) | Ten editor hints, launcher and menu discovery, reversible Neovim, Vim and Helix setup | Profile merging and additional desktop checks |
+| [I5](05-discovery.md) | Ten editor hints, launcher and menu discovery, five reversible profiles and explicit client inspection | Profile merging and additional desktop checks |
 | [I6](06-clients.md) | Private VSIX, offline VS Code and VSCodium, standalone clients | Remaining adapters, rights and registry approvals |
-| [I7](07-manager.md) | Optional Tk manager, local checks, project creation and repair | Standalone GUI builds, cancellation, physical accessibility checks |
-| [I8](08-desktop.md) | Linux text recognition and removal, personal defaults preserved | Windows and macOS opt-in desktop integration |
+| [I7](07-manager.md) | Standalone Linux GUI, cancellation, projects and private repair | Hosted builds, signing and physical accessibility checks |
+| [I8](08-desktop.md) | Opt-in viewer, Linux registration and trust prompts | Native Windows and Mac validation, physical desktop replay |
 | [I9](09-offline.md) | Verified classroom folder, offline practice, two accounts on a shared Ubuntu machine | Removable devices, resource limits and redistribution decisions |
 | [I10](10-download.md) | Staged bilingual chooser with all six public beta downloads verified | Separate Pages approval and live verification |
 | [I11](11-acceptance.md) | Platform automation and timed prepared-host rehearsal | Cold timing, physical devices, independent candidate replay and deferred participant work |

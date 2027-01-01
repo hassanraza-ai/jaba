@@ -100,7 +100,7 @@ def stage(root, build, notices, revision):
         copy(build / Path(RUNTIME).name, RUNTIME)
         for name in ("words.txt", "glosses.txt", "examples.txt"):
             copy(REPO / "crates/input/src" / name, "share/jaba/"+name)
-        for name in ("Cargo.lock", "scripts/editor_doctor.py", "scripts/kit.py", "scripts/kit_manager.py", "scripts/jaba_manager.py",
+        for name in ("Cargo.lock", "scripts/editor_doctor.py", "scripts/kit.py", "scripts/kit_manager.py", "scripts/jaba_manager.py", "scripts/desktop_actions.py",
                      "examples/salam.jaba", "examples/score.jaba", "examples/school/jaba.toml",
                      "examples/school/src/main.jaba", "examples/school/src/حساب.jaba",
                      "examples/school/tests/score.jaba", "examples/school/tests/score.stdout",
