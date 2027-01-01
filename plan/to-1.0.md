@@ -4,7 +4,7 @@
 
 A Pakistani Pashto speaker should be able to learn, write, debug, package and maintain useful programs using a Latin or Pashto keyboard. Use a school register written in Jaba as the first continuous test. The terminal remains sufficient. Preserve Pashto source, ordinary Latin identifiers, explicit Roman conversion and existing spellings. Prefer safety when an optimization would obscure ownership.
 
-[Quality, maturity and production readiness](quality/README.md) tracks the current development cycle.
+[Quality, maturity and production readiness](quality/README.md) records the [eleven-job development rehearsal](quality/verification.md) on da1f3c1. [Publication remains on hold](quality/decision.md).
 
 ## Delivery board
 
@@ -25,7 +25,6 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
-| [Q6](quality/decision.md) · plan/quality evidence review, including Q5 workflow results | Active | jaba-quality · 2027-01-01 01:55 | Base da1f3c1. Local kit, Ubuntu native, packaged reliability, browser, recovery, guide and Safari passed. | Verify remaining desktop jobs and collect evidence using ce38861. Hold distribution. |
 | [S1.0.3](quality/runtime.md) · independent ownership, worker and foreign review | Ready | Independent reviewer | [Packaged baseline](reliability-review.md) | Claim a separate review document and pin the revision before starting. Leave human sign-off pending. |
 
 ## How to execute and record work

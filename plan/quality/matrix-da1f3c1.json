@@ -1,0 +1,154 @@
+{
+  "automated_checks_passed": true,
+  "checks": [
+    {
+      "attempt": 1,
+      "conclusion": "success",
+      "event": "push",
+      "jobs": [
+        {
+          "id": 164316036986,
+          "missing_steps": [],
+          "name": "linux",
+          "success": true
+        }
+      ],
+      "state": "passed",
+      "url": "https://github.com/hassanraza-ai/jaba/actions/runs/53064161151",
+      "workflow": "ci"
+    },
+    {
+      "attempt": 1,
+      "conclusion": "success",
+      "event": "push",
+      "jobs": [
+        {
+          "id": 164316036758,
+          "missing_steps": [],
+          "name": "desktop (macos-15-intel)",
+          "success": true
+        },
+        {
+          "id": 164316037022,
+          "missing_steps": [],
+          "name": "desktop (windows-2025)",
+          "success": true
+        }
+      ],
+      "state": "passed",
+      "url": "https://github.com/hassanraza-ai/jaba/actions/runs/53064161049",
+      "workflow": "desktop"
+    },
+    {
+      "attempt": 1,
+      "conclusion": "success",
+      "event": "workflow_dispatch",
+      "jobs": [
+        {
+          "id": 164316103207,
+          "missing_steps": [],
+          "name": "package (macos-15, macos-aarch64)",
+          "success": true
+        },
+        {
+          "id": 164316103474,
+          "missing_steps": [],
+          "name": "package (windows-2025, windows-x86_64)",
+          "success": true
+        },
+        {
+          "id": 164316103632,
+          "missing_steps": [],
+          "name": "package (macos-15-intel, macos-x86_64)",
+          "success": true
+        }
+      ],
+      "state": "passed",
+      "url": "https://github.com/hassanraza-ai/jaba/actions/runs/53064179732",
+      "workflow": "kits"
+    },
+    {
+      "attempt": 1,
+      "conclusion": "success",
+      "event": "workflow_dispatch",
+      "jobs": [
+        {
+          "id": 164316113426,
+          "missing_steps": [],
+          "name": "offline",
+          "success": true
+        }
+      ],
+      "state": "passed",
+      "url": "https://github.com/hassanraza-ai/jaba/actions/runs/53064183220",
+      "workflow": "guide"
+    },
+    {
+      "attempt": 1,
+      "conclusion": "success",
+      "event": "push",
+      "jobs": [
+        {
+          "id": 164316036729,
+          "missing_steps": [],
+          "name": "browser",
+          "success": true
+        }
+      ],
+      "state": "passed",
+      "url": "https://github.com/hassanraza-ai/jaba/actions/runs/53064161090",
+      "workflow": "playground"
+    },
+    {
+      "attempt": 1,
+      "conclusion": "success",
+      "event": "workflow_dispatch",
+      "jobs": [
+        {
+          "id": 164316126031,
+          "missing_steps": [],
+          "name": "safari",
+          "success": true
+        }
+      ],
+      "state": "passed",
+      "url": "https://github.com/hassanraza-ai/jaba/actions/runs/53064186619",
+      "workflow": "safari"
+    },
+    {
+      "attempt": 1,
+      "conclusion": "success",
+      "event": "workflow_dispatch",
+      "jobs": [
+        {
+          "id": 164316093156,
+          "missing_steps": [],
+          "name": "package",
+          "success": true
+        }
+      ],
+      "state": "passed",
+      "url": "https://github.com/hassanraza-ai/jaba/actions/runs/53064176692",
+      "workflow": "reliability"
+    },
+    {
+      "attempt": 1,
+      "conclusion": "success",
+      "event": "workflow_dispatch",
+      "jobs": [
+        {
+          "id": 164316137305,
+          "missing_steps": [],
+          "name": "recovery",
+          "success": true
+        }
+      ],
+      "state": "passed",
+      "url": "https://github.com/hassanraza-ai/jaba/actions/runs/53064190170",
+      "workflow": "recovery"
+    }
+  ],
+  "repository": "hassanraza-ai/jaba",
+  "revision": "da1f3c1ee228d7e89c18691336b24ffb8438ffea",
+  "schema": 1
+}
