@@ -93,11 +93,6 @@ pub(super) fn jb_split(x: V, y: V) -> V {
     let (Some(Data::Text(s)), Some(Data::Text(delimiter))) = (read(x), read(y)) else {
         return fault(9);
     };
-    let parts: Box<dyn Iterator<Item = &str>> = if delimiter.is_empty() {
-        Box::new(s.graphemes(true))
-    } else {
-        Box::new(s.split(&*delimiter))
-    };
     let data: Vec<_> = parts
         .take(1_000_001)
         .map(|p| Data::Text(p.into()))
@@ -172,6 +167,26 @@ pub(super) fn jb_order(v: V) -> V {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn split_delimiters() {
+        for (text, separator, expected) in [
+            ("1,حسن,,", ",", vec!["1", "حسن", "", ""]),
+            ("،پښتو،", "،", vec!["", "پښتو", ""]),
+            ("بِ👩‍💻", "", vec!["بِ", "👩‍💻"]),
+            ("", "", vec![]),
+            ("", ",", vec![""]),
+            ("aaab", "aa", vec!["", "ab"]),
+        ] {
+            let x = put(Data::Text(text.into()));
+            let y = put(Data::Text(separator.into()));
+            let parts = jb_split(x, y);
+            jb_drop(x);
+            jb_drop(y);
+            let want: Vec<_> = expected.into_iter().map(|s| Data::Text(s.into())).collect();
+            assert_eq!(read(parts), Some(Data::Array(want.into())));
+            jb_drop(parts);
+        }
+    }
     #[test]
     fn parse_digits() {
         for s in ["123", "۱۲۳", "١٢٣", "+123"] {

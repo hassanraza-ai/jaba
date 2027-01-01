@@ -25,7 +25,7 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
-| [Q2](quality/runtime.md) · benchmarks/paired.py and crates/runtime/src/library.rs | Active | jaba-quality · 2027-01-01 01:15 | Base 3e1d528. Q1 local kit passed. | Measure splitting costs and compare native builds with the existing six workloads. |
+| [Q2](quality/runtime.md) · crates/runtime/src/input.rs and paired evidence | Active | jaba-quality · 2027-01-01 01:15 | Base 6391323. Split experiment reverted, six delimiter cases passed. | Measure direct record allocation and check all six workloads. |
 | [S1.0.3](quality/runtime.md) · independent ownership, worker and foreign review | Ready | Independent reviewer | [Packaged baseline](reliability-review.md) | Claim a separate review document and pin the revision before starting. Leave human sign-off pending. |
 
 ## How to execute and record work

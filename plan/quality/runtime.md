@@ -10,3 +10,9 @@ Preserve rejection of invalid moves, deterministic cleanup, overflow and bounds 
 - [ ] A separate reviewer traces ownership transfer, worker shutdown and foreign allocation and release on the chosen source and packages. Preserve unresolved risks and scope exclusions. Automated tests cannot sign this off.
 
 Keep benchmark data by machine and source. Repeat noisy comparisons. A faster median with a repeatable tail or memory regression requires review. A crash, wrong result, leak or lost check cancels the change.
+
+### Experiment 1 · Splitting the register
+
+At 6391323, the [paired runner](../../benchmarks/paired.py) compared the unchanged Ubuntu build with an experiment replacing the boxed split iterator with generic grapheme, single-character and substring iterators. The release builds used Rust 1.88, Clang 18, four task workers and the same machine. Run `python3 benchmarks/paired.py BEFORE/bin/jaba AFTER/bin/jaba --rounds 200 --samples new.json` with matching runtime libraries. The runner alternates order each round after four warmups. It checks every reply and records raw nanoseconds and peak process KiB. Use trusted, stationary builds.
+
+School medians in µs were [527.54 to 506.58](split-1.json), [527.98 to 519.38](split-2.json) and [494.57 to 498.58](split-3.json). The 95th percentile rose in the last two runs. Dropped the experiment. Kept regression tests for empty, trailing, repeated, Pashto, grapheme and substring delimiters. The benchmark includes pipes and scheduling on a shared host. Do not compare absolute times with the earlier GitHub machine.
