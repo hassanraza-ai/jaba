@@ -48,4 +48,8 @@ The [read-only preview workflow](../.github/workflows/guide.yml) builds the nine
 
 - [x] Distinguish the public v0.6.0 compiler, native development builds and browser practice. Include a runnable puzzle, known limits, the design goals, subjective maturity estimates and release criteria in [About Jaba](../docs/status.md).
 - [x] Verify the [performance guide](../docs/performance.md) and [README](../README.md) against the same 30-sample source data. Include tail latency, regressions and separate CPU placement experiments.
-- [ ] In progress. Verify the hosted guide, search and practice links. Retain the existing release archives, checksums and practice application.
+- [x] Verify the hosted guide, search and practice links. Retain the existing release archives, checksums and practice application.
+
+The [source at d02483c](https://github.com/hassanraza-ai/jaba/commit/d02483c038c9a7dfabdb9319ee318f2ddb884bd6) passed [offline documentation](https://github.com/hassanraza-ai/jaba/actions/runs/53073691852) with 197 local references, 42 fragments and Chromium at 360 and 1280 pixels. [Linux conformance](https://github.com/hassanraza-ai/jaba/actions/runs/53073691796) passed 15 runnable lessons, 200 native executions and 110 memory checks. The verified public v0.6.0 compiler also ran all 15 guide programs locally.
+
+[Pages deployment a1b1986](https://github.com/hassanraza-ai/jaba/actions/runs/53073713526) updated nine HTML pages, styles, scripts and offline search data. The live files matched the staged guide. Live Chromium checks opened the score, blank, greeting, marks and traffic lessons. The download and playground trees match ca43c25, including the byte-verified v0.6.0 archive and checksum. No compiler or package release was made. Independent review and participant testing remain open.

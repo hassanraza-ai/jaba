@@ -25,7 +25,6 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
-| Jaba maturity assessment · README, docs, guide theme, documentation checks and Pages guide | Active | D-status · 2027-01-01 02:45 | Nine guide pages tested. Both compilers ran 15 examples. Five staged playground links passed with the published assets. | Publish the guide only against Pages ca43c25 and verify the live content and unchanged assets. |
 | [S1.0.3](quality/runtime.md) · independent ownership, worker and foreign review | Ready | Independent reviewer | [Packaged baseline](reliability-review.md) and [bae6de2 compiler handoff](quality/optimization.md#independent-review-handoff) | Claim a separate review document and pin the source and package before starting. Leave human sign-off pending. |
 
 ## How to execute and record work
