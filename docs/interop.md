@@ -1,5 +1,7 @@
 # Calling across languages
 
+**Use the native compiler for this chapter.** The browser sandbox cannot load a shared library or launch Python. Work with trusted code and test invalid results and buffer ownership as well as successful calls. See [how Jaba handles memory](status.md#what-happens-when-i-press-build).
+
 A teacher has three scores, 12, 15 and 12. The examples in `examples/bridge` use the same arithmetic mean, 13, in Jaba, C and Rust. These instructions target the Linux x86-64 v0.6.0 build with Clang 18 and Rust 1.88.
 
 ## Call Jaba from C or Rust

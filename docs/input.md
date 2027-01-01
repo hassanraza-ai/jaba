@@ -4,6 +4,8 @@
 
 ## In the browser
 
+Try the [score exercise](learn.md#make-a-decision) after your greeting. The same UTF-8 source works in an ordinary editor and the native CLI.
+
 In the practice workspace, choose **New program**. Type `walika` and press Tab to insert `وليکه`. Type `("Jaba")` after it. Press **Run** to see `Jaba`. Use **Roman Pashto** to search the dictionary and insert a word by touch. In the editor, Tab completion leaves strings and comments alone. Use the dictionary button for an intentional insertion inside quotes. Press Escape to dismiss a suggestion, then Escape followed by Tab to leave the editor.
 
 ## Type with Latin letters in the terminal

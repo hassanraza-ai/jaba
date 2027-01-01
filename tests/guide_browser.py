@@ -33,10 +33,24 @@ with sync_playwright() as pw:
             page.goto(root + path.name)
             expect(page.locator("nav [aria-current]")).to_have_count(1)
             assert page.evaluate("document.documentElement.scrollWidth") <= width, path
+        page.goto(root + "performance.html")
+        first = page.locator("tbody tr").first
+        expect(first.locator("td").nth(1)).to_have_text("63.53 / 96.67")
+        assert first.locator("td").nth(1).bounding_box()["height"] < 60
+        page.goto(root + "status.html")
+        expect(page.locator("details p")).to_be_hidden()
+        page.locator("summary").press("Enter")
+        expect(page.locator("details p")).to_be_visible()
+        if width == 360:
+            assert page.locator("table").evaluate_all(
+                "tables => tables.every(t => t.scrollWidth <= t.clientWidth)"
+            )
         page.goto(root + "index.html")
         expect(page.locator('p[lang="ps"]').first).to_have_css("direction", "rtl")
         q = page.locator("#q")
         for term, target in [
+            ("shopkeeper", "status"),
+            ("95th percentile", "performance"),
             ("J1001", "errors"),
             ("وليکه", "index"),
             ("WALIKA", "input"),

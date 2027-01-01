@@ -1,5 +1,7 @@
 # Build and test
 
+**Choose a checkout first.** Use the `v0.6.0` tag to match the public Linux archive. Use a separate checkout of `main` for development features such as arrays of named records. Run `git rev-parse HEAD` and keep the result with the compiler and its runtime. Both editions can report 0.6.0. [Compare editions](status.md#which-jaba-am-i-using) or [read the latest measurements](performance.md).
+
 Use Ubuntu 24.04 x86-64, rustup, Clang 18, build-essential, libasan8, libubsan1, Python 3 with venv, GNU time, Valgrind, OpenSSL and the fonts-dejavu-core and fonts-noto-core packages. Run the following from the repository root. The first commands download pinned dependencies.
 
 ```sh
@@ -205,7 +207,7 @@ node tests/practice.mjs
 python3 -m http.server 8000 --bind 127.0.0.1 --directory dist/playground
 ```
 
-Open the loopback address in the terminal. The local server serves static files only. To include the guide, build it with MkDocs, run `python3 scripts/pages.py` and serve `dist/pages` instead. The public deployment keeps verified release downloads alongside these files.
+Open the loopback address in the terminal. The local server serves static files only. To include the guide, build it with MkDocs, run `python3 scripts/pages.py` and serve `dist/pages` instead. For documentation changes alone, `python3 scripts/pages.py --guide-only` stages just the guide. Keep the existing `playground/` and `downloads/` directories when publishing it. The public deployment keeps verified release downloads alongside these files.
 
 ## Optional library lab
 

@@ -42,4 +42,10 @@ Keep Markdown under `docs/` during development. Use a pinned MkDocs build with l
 
 ## Development guide checks
 
-The [read-only preview workflow](../.github/workflows/guide.yml) builds the seven-page guide and runs [browser tests](../tests/guide_browser.py). Chromium passed the packaged content at 360 and 1280 pixels. The harness disables network access and serves only files from the built site through Playwright. It checks page widths, right-to-left text, active navigation, searches for `WALIKA`, `وليکه` and `J1001`, keyboard navigation and the exact indentation and character order in a copied program. Both a simulated clipboard and manual selection are covered. The [compiler checks](../tests/guide.py) run all 14 lessons and inspect local links. These automated checks leave independent reader and speaker feedback open.
+The [read-only preview workflow](../.github/workflows/guide.yml) builds the nine-page guide and runs [browser tests](../tests/guide_browser.py). Chromium passed the packaged content at 360 and 1280 pixels. The harness disables network access and serves only files from the built site through Playwright. It checks page widths, right-to-left text, active navigation, searches for `WALIKA`, `وليکه` and `J1001`, keyboard navigation and the exact indentation and character order in a copied program. Both a simulated clipboard and manual selection are covered. The [compiler checks](../tests/guide.py) run all 15 lessons and inspect local links. These automated checks leave independent reader and speaker feedback open.
+
+## Language assessment and guide refresh
+
+- [x] Distinguish the public v0.6.0 compiler, native development builds and browser practice. Include a runnable puzzle, known limits, the design goals, subjective maturity estimates and release criteria in [About Jaba](../docs/status.md).
+- [x] Verify the [performance guide](../docs/performance.md) and [README](../README.md) against the same 30-sample source data. Include tail latency, regressions and separate CPU placement experiments.
+- [ ] In progress. Verify the hosted guide, search and practice links. Retain the existing release archives, checksums and practice application.

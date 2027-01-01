@@ -9,9 +9,11 @@ hooks: [scripts/guide.py]
 markdown_extensions: [tables, fenced_code]
 nav:
   - Start: index.md
+  - About Jaba: status.md
   - Keyboard: input.md
   - Lessons: learn.md
   - Reference: reference.md
   - Interop: interop.md
   - Errors: errors.md
   - Build: development.md
+  - Performance: performance.md

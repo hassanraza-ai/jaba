@@ -1,24 +1,50 @@
 """Check every executable lesson, expected output and local guide link."""
 import html
+import json
+import math
+import statistics
 from pathlib import Path
 import re
 import subprocess as sp
 import sys
 import tempfile
 
+from first_session import check_guide
+
 cli = Path(sys.argv[1]).resolve()
 site = Path(sys.argv[2])
-expected = {"index": ["سلام دنيا"], "errors": ["حسن"],
+expected = {"status": ["دومره مال نشته"], "index": ["سلام دنيا"], "errors": ["حسن"],
             "learn": ["حسن — 16", "حسن — 18", "3\n2\n39", "35", "حسن\nحسن", "ودرېږه\nپام کوه\nځه", "7\nحسن — 18\nغيرحاضر", "0", "37.5\n0.3\n5.36\n2.34\n-2", "حسن\nعمر\nعمر\nحسن","سلام حسن\nسلام عمر","12\n15\n12\n15\nسلام عمر"]}
 count = 0
+check_guide(site)
+# The published walkthrough, the exercise and the native example should agree.
+readme = Path("README.md").read_text()
+score = Path("examples/score.jaba").read_text().split("\n", 1)[1]
+assert f"```text\n{score}```" in readme
+assert score in Path("docs/learn.md").read_text()
+
+# Guard the two public benchmark tables against transcription errors.
+languages = json.loads(Path("plan/quality/payload-host.json").read_text())["languages"]
+performance = Path("docs/performance.md").read_text()
+for key, title in [("integer", "Integer loop"), ("text", "Unicode text"), ("array", "Array"),
+                   ("parse", "Parse file"), ("tasks", "Four tasks"), ("school", "School report")]:
+    medians, pairs = [], []
+    for name in ("C", "Rust", "Go", "Python", "Jaba"):
+        values = sorted(languages[name]["request_us"][key])
+        assert len(values) == 30
+        median = f"{statistics.median(values):.2f}"
+        medians.append(median)
+        pairs.append(f"{median} / {values[math.ceil(.95 * len(values)) - 1]:.2f}")
+    for text, row in [(readme, medians), (performance, [pairs[-1], *pairs[:-1]])]:
+        assert "| " + " | ".join([title, *row]) + " |" in text.replace("**", ""), title
+
 pages = list(site.glob("*.html"))
-assert len(pages) == 7
+assert {p.stem for p in pages} == {"index", "input", "learn", "errors", "reference", "development",
+                                   "interop", "status", "performance"}
 with tempfile.TemporaryDirectory() as tmp:
     src = Path(tmp) / "lesson.jaba"
     for page in pages:
         raw = page.read_text()
-        for url in re.findall(r'(?:href|src)="([^"]+)"', raw):
-            assert (site / url.split("#")[0]).is_file(), (page, url)
         snippets = re.findall(r'<code class="language-jaba">(.*?)</code>', raw, re.S)
         assert len(snippets) == len(expected.get(page.stem, [])), page
         for i, snippet in enumerate(snippets):

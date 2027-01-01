@@ -38,3 +38,13 @@ for (const block of document.querySelectorAll('pre')) {
   };
   block.before(button);
 }
+
+// On narrow screens each project or assessment row reads as one short entry.
+// Derive labels from the table so edits and translations stay in sync.
+for (const table of document.querySelectorAll('[data-guide="status"] table')) {
+  const headings = Array.from(table.tHead.rows[0].cells, cell => cell.textContent);
+  for (const row of table.tBodies[0].rows) {
+    for (const cell of row.cells) cell.dataset.label = headings[cell.cellIndex];
+  }
+  table.classList.add('entries');
+}

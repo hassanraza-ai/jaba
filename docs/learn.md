@@ -14,7 +14,7 @@ Read the first line as “store Hassan under the name نوم”. The braces look
 
 ## Make a decision
 
-Save this as `score.jaba` and run `jaba wachalawa score.jaba`.
+**Can Hassan pass with 16 marks?** The pass mark is 18. Look at the default value of `اضافه` before you decide. Save this as `score.jaba` and run `jaba wachalawa score.jaba`.
 
 ```jaba
 ## Add a bonus to a score.
@@ -30,6 +30,13 @@ Save this as `score.jaba` and run `jaba wachalawa score.jaba`.
 ```
 
 The function `حساب` adds a bonus of two when the caller omits the second value. The last expression gives its result. The condition includes 18, so this prints `حسن — 18`. Replace `۱۶` with `۱۵` to get `بیا کوشش وکړه`. Each branch begins four spaces deeper than its header. Align `ګنې` with `که`.
+
+<details>
+<summary>Bonus round · Can you make the result 20 in two ways?</summary>
+<p>Keep the default bonus and call <code>حساب(۱۸)</code>. Or keep Hassan's original mark and call <code>حساب(۱۶، ۴)</code>. The explicit second argument replaces the default.</p>
+</details>
+
+Ready for a different puzzle? [Decide whether a shop has enough pens](status.md#try-the-shopkeepers-puzzle).
 
 ## Work with a list
 

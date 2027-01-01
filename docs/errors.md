@@ -2,6 +2,8 @@
 
 <p dir="rtl" lang="ps">که کمپيوټر يو نوم نه پېژني، د نوم توري د لومړۍ کرښې سره پرتله کړئ. د غلطۍ شمېره او د کرښې ځاے وګورئ.</p>
 
+Start with the file, line and column. Fix the first error and check again. If a working example fails in a different environment, [compare the editions](status.md#which-jaba-am-i-using). A browser message with J6502 means the operation needs a native host.
+
 ## J1001 — unknown name
 
 Save the following **deliberately incorrect** text in `name.jaba`.

@@ -2,13 +2,22 @@
 
 <p dir="rtl" lang="ps">په ژبه کښې کمپيوټر ته په پښتو هدايت ورکوو. راځئ چې په پرده «سلام دنيا» وليکو.</p>
 
-A program is a list of instructions. In this lesson you will write one line, check it and turn it into a program that runs by itself.
+**Jaba is a compiled programming language for Pakistani Pashto.** Write one line, check it and turn it into a program that runs by itself. No special editor is required.
+
+## Choose your first five minutes
+
+- **I want to start typing.** [Write a greeting](#write) or [use a Latin keyboard](input.md).
+- **I like a puzzle.** [Can Hassan pass with 16 marks?](learn.md#make-a-decision) Try the example, then change one digit.
+- **I'm choosing a language.** [See what you can build](status.md), how the compiler works and [how fast it is](performance.md).
+- **I'm setting up a computer.** [Install the public release](#install-jaba-v060) or [build a development checkout](development.md).
+
+The public download is **v0.6.0**. This guide also covers newer work on the development branch. [Compare the editions](status.md#which-jaba-am-i-using) before choosing an example.
 
 ## Install Jaba v0.6.0
 
 Use Ubuntu 24.04 on an x86-64 computer. Install `clang-18` and `build-essential` before working offline. Checking and composing need no linker. The interactive terminal uses `stty` from coreutils.
 
-Download the Linux archive and its SHA-256 file from the Jaba v0.6.0 release on GitHub. From the directory with the archive and checksum, run the following in a terminal.
+Download the Linux archive and its SHA-256 file from the Jaba website. If you already extracted this guide with the compiler, use the matching bin directory. From the directory with the archive and checksum, run the following in a terminal.
 
 ```sh
 sha256sum -c jaba-0.6.0-linux-x86_64.tar.gz.sha256 &&

@@ -1,5 +1,7 @@
 # د ژبې اصول · Reference
 
+Use this page to look up a rule. For a first program, try the [classroom score](learn.md#make-a-decision). Sections marked **Development** describe features on `main`. [Check your edition](status.md#which-jaba-am-i-using) before using them. Host libraries and hardware can impose additional requirements.
+
 ## Files and names
 
 Use one UTF-8 `.jaba` file up to 4 MiB. Indent each block by four spaces. Inside brackets or parentheses you can continue on the next line. End statements with a newline. `#` starts a comment outside quotes. `##` above a declaration documents it. Accept LF or CRLF.

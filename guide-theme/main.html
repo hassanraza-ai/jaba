@@ -4,13 +4,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{{ page.title|e }} · Jaba</title>
 <link rel="stylesheet" href="guide.css">
-<header><a href="index.html" class="brand">ژبه &nbsp; Jaba</a><small>v0.6.0</small></header>
+<header><a href="index.html" class="brand">ژبه &nbsp; Jaba</a><small><a href="status.html#which-jaba-am-i-using">v0.6.0 release · main preview</a></small></header>
 <nav aria-label="Guide">{% for item in nav %}<a href="{{ item.url|url }}"{% if item.active %} aria-current="page"{% endif %}>{{ item.title|e }}</a>{% endfor %}</nav>
 <label for="q">Search · لټون</label>
 <input id="q" type="search" placeholder="J1001, وليکه, walika">
 <ul id="results" aria-live="polite"></ul>
-<main>{{ page.content }}</main>
-<footer>ژبه · Offline guide &nbsp; / &nbsp; Ubuntu 24.04 x86-64</footer>
+<main data-guide="{{ page.file.name|e }}">{{ page.content }}</main>
+<footer>ژبه · Offline guide &nbsp; / &nbsp; <a href="status.html">About Jaba</a> &nbsp; / &nbsp; <a href="index.html#install-jaba-v060">Install v0.6.0</a></footer>
 <script src="index-data.js"></script>
 <script src="guide.js"></script>
 </html>

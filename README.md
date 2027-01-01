@@ -1,37 +1,135 @@
-# Jaba · ژبه
+# ژبه · Jaba
 
-**په پښتو کښې پروګرام وليکئ.** Jaba compiles Pakistani Pashto source into a native Linux executable. Write ordinary UTF-8 or use a Latin keyboard with the offline input tool. The packaged release targets Ubuntu 24.04 x86-64.
+**په پښتو کښې پروګرام وليکئ.** Write a program in Pakistani Pashto. Compile it to a native executable. Send it to a friend with a compatible computer. They can run it without installing Jaba.
+
+[**▶ Play with the code**](https://hassanraza-ai.github.io/jaba/playground/#score) · [First lesson](https://hassanraza-ai.github.io/jaba/) · [Type with a Latin keyboard](https://hassanraza-ai.github.io/jaba/input.html) · [Editor setup](editors/README.md) · [Download v0.6.0](#install-jaba-v060)
+
+## Can Hassan pass with 16 marks? 🎒
+
+The pass mark is 18. Read the first two lines before you bet against him.
 
 ```text
+کار_وکړه حساب(نمرې، اضافه = 2)
+    نمرې جمع اضافه
+
 نوم = "حسن"
-وليکه("سلام {نوم}")
+ټول = حساب(۱۶)
+که ټول 18 يا زيات دے نو
+    وليکه("{نوم} — {ټول}")
+ګنې
+    وليکه("بیا کوشش وکړه")
 ```
 
-[Practice in your browser](https://hassanraza-ai.github.io/jaba/playground/) · [Editor setup](editors/README.md) · [Editor plan](plan/editor-experience.md) · [Read the guide](https://hassanraza-ai.github.io/jaba/) · [v0.6.0 release notes](https://github.com/hassanraza-ai/jaba/releases/tag/v0.6.0) · [Verification and known limits](plan/v0.6.md)
+<details>
+<summary><strong>Show me the answer</strong></summary>
 
-**Upgrading from v0.1.0?** This release fixes the J5005 error after copying an integer, character or Boolean. Rebuild your programs with the new compiler and its matching runtime.
+**حسن — 18** 🎉
+
+The function adds two bonus marks by default. `جمع` means “add”, `که` means “if”, and `ګنې` introduces the other branch. The comparison includes 18.
+
+[Open the score exercise](https://hassanraza-ai.github.io/jaba/playground/#score), change `۱۶` to `۱۵` and press **Run**. You should see `بیا کوشش وکړه` (“try again”). Now see if you can get **20** without changing the bonus.
+
+</details>
+
+**Only have a Latin keyboard?** Open a [blank program](https://hassanraza-ai.github.io/jaba/playground/#blank), type `walika`, press **Tab** and add `("سلام دنيا")`. Press **Run** to greet the world in Pashto.
+
+## Pick your next experiment
+
+| Try this | What happens | Where |
+| --- | --- | --- |
+| [Count the marks](https://hassanraza-ai.github.io/jaba/playground/#marks) | Three scores, two identical numbers. Can you predict all three lines of output? | Browser |
+| [Change a traffic light](https://hassanraza-ai.github.io/jaba/playground/#traffic) | Remove a case and see how the compiler catches it. | Browser |
+| [Call another language](examples/bridge) | Calculate the same classroom average with Jaba, C and Rust. | Native Linux |
+| [Run a class register](examples/roster) | Tell a zero apart from an absence, then undo a group of edits. | Native development build |
+| [Mind the shop](examples/shop) | Stock 12 pens, sell three, then try to sell ten. Does the stock count survive? | Native development build |
+
+The [playground](https://hassanraza-ai.github.io/jaba/playground/) checks your code and runs it in a WebAssembly sandbox. You can step through a program and export a project ZIP. Switch to native Jaba for packages, concurrency, SQLite, network access, system APIs and foreign calls.
+
+## How much of a language is Jaba?
+
+**Jaba is a working, statically typed, general-purpose compiled language.** We describe the development build as advanced beta in maturity. The [public release is v0.6.0](https://github.com/hassanraza-ai/jaba/releases/tag/v0.6.0). The newer work on `main` is still under review for production use.
+
+Jaba has its own grammar, parser, type system and ownership checks. The Rust compiler checks a typed intermediate representation, generates C17 and invokes Clang to link the program with Jaba's runtime. You write Pashto all the way down to the last line of your program.
+
+| What we want to learn from | What you can try today | Where we still need evidence |
+| --- | --- | --- |
+| Python's readability | Indented blocks, inferred types and Pashto words for operators | How easily new Pashto speakers can predict output and fix mistakes |
+| Rust's memory safety | Move and borrow checks, checked results and automatic cleanup | Independent review of ownership, workers and foreign buffers |
+| C's speed | Native executables, checked arithmetic and optimized scalar copies | Faster collections, parsing and larger applications |
+| Go's productivity | One CLI for projects, builds, testing, formatting and debugging | Easier distribution and more third-party packages |
+
+<details>
+<summary><strong>How mature is each part?</strong> Open the full assessment</summary>
+
+These are subjective engineering estimates for the development snapshot at [bae6de2](https://github.com/hassanraza-ai/jaba/commit/bae6de2f466f269c833ed7ed1cb1166db99a2857). They reflect perceived maturity. They cannot measure test coverage or safety, or predict a v1.0 date. The [guide explains the evidence and gaps](https://hassanraza-ai.github.io/jaba/status.html).
+
+| Area | Estimate | What to look at |
+| --- | ---: | --- |
+| Syntax and grammar | 95% | [Grammar](plan/spec-grammar.md), names and operator rules |
+| Native compiler | 90% | [Checked lowering](crates/codegen) and standalone executables |
+| Type system | 85% | Records, alternatives, exhaustive matching, generics and traits |
+| Memory management and ownership | 80% | [Moves and loans](plan/ownership-checks.md), reference counts and cleanup |
+| Errors and diagnostics | 90% | [Pashto explanations](docs/errors.md), positions and suggested corrections |
+| Concurrency and asynchronous work | 75% | [Tasks](examples/tasks.jaba), channels, locks and cancellation |
+| Standard library | 70% | [Text, collections, files, formats and services](docs/reference.md) |
+| Package management | 65% | Manifests, locked dependencies and offline builds |
+| Editor experience | 85% | [Editor support](editors/README.md), language server, REPL and debugger |
+| Learning materials | 85% | [Lessons](docs/learn.md), offline search and [workbook](course) |
+| Interoperability | 70% | [C, Rust and Python adapters](docs/interop.md) with host and type restrictions |
+| Performance optimization | 70% | [Reproducible measurements](plan/quality/optimization.md) |
+| Production readiness | 55% | [Review, recovery and distribution](plan/quality/decision.md) still open |
+| Third-party ecosystem | 10% | Early examples and packages, few independent adopters |
+
+</details>
+
+<details>
+<summary><strong>Could I build my next project in it?</strong></summary>
+
+**A good fit today** includes calculators, teaching exercises, command-line tools, file processing, bounded inventory and school projects. Native examples also cover [SQLite and HTTP](examples/classroom), [worker tasks](examples/tasks.jaba) and [interoperability](examples/bridge).
+
+**Try a prototype first** for graphical applications, web services and projects that depend on a specific database, system library or device. A [window example](examples/window) and HTTP tools cover individual operations. Full desktop and professional web frameworks are still early.
+
+**Choose a proven platform for now** for mobile deployment, kernels, drivers and critical enterprise systems. Jaba has no established support story for those uses. Keep real records backed up and use fictional data while learning.
+
+</details>
+
+<details>
+<summary><strong>How fast is it?</strong> See Jaba alongside C, Rust, Go and Python</summary>
+
+Median time in microseconds per checked request, lower is faster. One Ubuntu runner, four logical CPUs, three warmups and 30 samples per workload. The compiler was built from `bae6de2`. These numbers describe that development build.
+
+| Request | C | Rust | Go | Python | Jaba |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Integer loop | 66.86 | 67.32 | 69.04 | 509.58 | **63.53** |
+| Unicode text | 27.13 | 35.59 | 39.81 | 48.49 | **21.53** |
+| Array | 8.21 | 32.44 | 32.04 | 113.19 | **88.01** |
+| Parse file | 98.86 | 43.74 | 75.07 | 172.76 | **377.68** |
+| Four tasks | 156.73 | 142.65 | 89.87 | 2062.55 | **501.79** |
+| School report | 57.21 | 44.45 | 56.98 | 146.46 | **320.32** |
+
+The integer loop was close to C on this machine. The school report took about 5.6 times as long. Separate comparisons with the earlier Jaba compiler found faster arithmetic and tasks, mixed array and parsing results, and a small text slowdown under fixed CPU placement. See [how to read the numbers](https://hassanraza-ai.github.io/jaba/performance.html), [raw samples](plan/quality/payload-host.json) and [reproduction steps](benchmarks/README.md).
+
+</details>
 
 ## Install Jaba v0.6.0
 
-On Ubuntu 24.04 x86-64, install `clang-18` and `build-essential` to build programs. Download the [Linux archive](https://hassanraza-ai.github.io/jaba/downloads/jaba-0.6.0-linux-x86_64.tar.gz) and [SHA-256 checksum](https://hassanraza-ai.github.io/jaba/downloads/jaba-0.6.0-linux-x86_64.tar.gz.sha256) into the same directory. Run the following commands there.
+On **Ubuntu 24.04 x86-64**, install `clang-18` and `build-essential`. Download the [Linux archive](https://hassanraza-ai.github.io/jaba/downloads/jaba-0.6.0-linux-x86_64.tar.gz) and its [SHA-256 file](https://hassanraza-ai.github.io/jaba/downloads/jaba-0.6.0-linux-x86_64.tar.gz.sha256) into the same directory. In that directory, run
 
 ```sh
 sha256sum -c jaba-0.6.0-linux-x86_64.tar.gz.sha256 &&
-  tar -xzf jaba-0.6.0-linux-x86_64.tar.gz
-cd jaba-0.6.0-linux-x86_64
-export PATH="$PWD/bin:$PATH"
-jaba wachalawa examples/score.jaba
+  tar -xzf jaba-0.6.0-linux-x86_64.tar.gz &&
+  cd jaba-0.6.0-linux-x86_64 &&
+  export PATH="$PWD/bin:$PATH" &&
+  jaba wachalawa examples/score.jaba
 ```
 
-Expect `حسن — 18`. Open `guide/index.html` for offline lessons or use the [Latin keyboard walkthrough](https://hassanraza-ai.github.io/jaba/input.html) to write your own program.
+Look for `حسن — 18`. Open `guide/index.html` for the offline lessons included in that release. If you're upgrading from v0.1.0, rebuild with the matching compiler and runtime. This fixes the old J5005 fault after copying an integer, character or Boolean.
 
 ## Build v0.6.0 from source
 
-Jaba v0.6.0 adds [named types, exhaustive matching, checked outcomes, decimals, borrowing and generic functions](plan/v0.2.md). It also includes [projects and tools](plan/v0.3.md), [C, Rust and Python adapters](docs/interop.md), [SQLite and HTTP](examples/classroom) and [headless reports](examples/chart). See the [roadmap and verification results](plan/roadmap.md) for the scope of each milestone.
+Choose the [v0.6.0 tag](https://github.com/hassanraza-ai/jaba/tree/v0.6.0) for the published language or a separate checkout of `main` for newer features such as arrays of student records. Both may report 0.6.0. Record `git rev-parse HEAD` and keep each compiler with the runtime built beside it.
 
-The [development guide](docs/development.md) covers tasks and channels, the terminal debugger, REPL, migration previews, optional VS Code integration and the browser playground. Windows x64 and Intel macOS have passed the [desktop source-build suite](plan/v0.5.md). The [compiler experiments](plan/evaluations.md) are separate from the normal build.
-
-Check out the v0.6.0 tag. Install Rust through rustup, Clang 18, build-essential and Python 3. The workspace pins Rust 1.88.0. Fetch dependencies once, then build the compiler and its runtime together.
+Install Rust through rustup, Clang 18, build-essential and Python 3 on Ubuntu. The workspace pins Rust 1.88.0. From your chosen checkout, run
 
 ```sh
 cargo fetch --locked
@@ -42,12 +140,12 @@ jaba jor kra examples/score.jaba --release -o ./score.out
 ./score.out
 ```
 
-Expect `حسن — 18`. Change `۱۶` to `۱۵` and rebuild to try the other branch. The executable runs independently of Jaba. Run only programs you trust.
+Windows x64 and Intel macOS have also passed [development source-build checks](plan/quality/optimization.md#integrated-checks-at-bae6de2). Run only programs you trust.
 
-[First lesson](docs/index.md) · [Roman input](docs/input.md) · [Cookbook](docs/learn.md) · [Language and library](docs/reference.md) · [Errors](docs/errors.md)
+## Help shape Jaba
 
-## Contributing
+Try changing a [lesson](docs/learn.md) in your own words. If an error is hard to understand, share a tiny example, the command you ran, the result you expected and the build revision. Leave private data out.
 
-Run `scripts/smoke.sh` for the toolchain check. [Verification](docs/development.md) covers the complete test suite, local site and packaging. The compiler uses Rust for the front end and runtime, lowers checked operations to C17 and calls Clang. The language checks ownership statically. Immutable backing storage for text and arrays uses reference counts and compiler-inserted cleanup. There is no tracing collector.
+The next priorities are independent safety review, collection performance, deeper libraries, package distribution, real applications, compatibility and feedback from Pashto speakers. Signing, licensing, support and recovery still need decisions before a stable release. See the [readiness plan](plan/quality/README.md) and [release checklist](plan/v1.0.md).
 
-[Ecosystem](plan/v0.6.md) · [Desktop review](plan/v0.5.md) · [Specification](plan/spec.md) · [Design index](PLAN.md) · [Roadmap](plan/roadmap.md). Desktop builds passed on Ubuntu, Windows and Intel macOS.
+[Build and test](docs/development.md) · [Specification](plan/spec.md) · [Design index](PLAN.md) · [Roadmap](plan/to-1.0.md) · [Compiler experiments](plan/evaluations.md)
