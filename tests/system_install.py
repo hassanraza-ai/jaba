@@ -58,6 +58,7 @@ def test():
             print(f"Prepared Ubuntu apt install to greeting {elapsed:.2f}s", flush=True)
             assert elapsed < 300
             before = (project / "src/main.jaba").read_bytes()
+            run("xvfb-run", "-a", "/usr/bin/python3", "tests/gui_install.py", target)
             run(sys.executable, target / "scripts/editor_doctor.py", cwd=project, env=env)
         finally:
             run("sudo", "dpkg", "--purge", "jaba-dev-kit")

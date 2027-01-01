@@ -55,6 +55,8 @@ def registered(root, home, path, started, clean=False):
     elapsed = time.monotonic() - started
     print(f"Prepared {kit.HOST} {root} install through build and greeting {elapsed:.2f}s", flush=True)
     assert elapsed < 300
+    if os.environ.get("JABA_INSTALL_GUI") == "1":
+        run(sys.executable, "tests/gui_install.py", root, env=env)
 
 
 def registry_path(system=False):
@@ -96,6 +98,10 @@ def test(work):
         before = registry_path()
         flags = ["/CURRENTUSER", "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"]
         installer = out / f"{name}-setup.exe"
+        if os.environ.get("JABA_INSTALL_GUI") == "1":
+            from windows_cancel import cancel
+            cancel(installer, work / "لغوه")
+            assert registry_path() == before
         occupied = work / "زما فولډر"
         sentinel = occupied / "kit/personal"
         sentinel.parent.mkdir(parents=True)

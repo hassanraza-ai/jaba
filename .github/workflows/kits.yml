@@ -2,7 +2,7 @@ name: Desktop package checks
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/kits.yml', 'scripts/desktop_package.py', 'scripts/manager_package.py', 'scripts/jaba_manager.py', 'scripts/desktop_actions.py', 'tests/manager_package.py', 'tests/desktop_actions.py', 'scripts/windows_path.iss', 'scripts/kit.py', 'scripts/notices.py', 'scripts/editor_doctor.py', 'tests/desktop_package.py', 'tests/editor_setup.py', 'tests/install_health.py', 'crates/jaba/src/editor.rs', 'crates/jaba/src/health.rs', 'tests/kit.py', 'tests/first_session.py', 'examples/handoff/**']
+    paths: ['.github/workflows/kits.yml', 'scripts/desktop_package.py', 'scripts/manager_package.py', 'scripts/jaba_manager.py', 'scripts/desktop_actions.py', 'tests/manager_package.py', 'tests/desktop_actions.py', 'scripts/windows_path.iss', 'scripts/kit.py', 'scripts/notices.py', 'scripts/editor_doctor.py', 'tests/desktop_package.py', 'tests/gui_install.py', 'tests/windows_cancel.py', 'tests/editor_setup.py', 'tests/install_health.py', 'crates/jaba/src/editor.rs', 'crates/jaba/src/health.rs', 'tests/kit.py', 'tests/first_session.py', 'examples/handoff/**']
   workflow_dispatch:
 permissions:
   contents: read
@@ -58,12 +58,17 @@ jobs:
             python -m venv .guide-env
             py=.guide-env/Scripts/python.exe
           else
-            python3 -m venv .guide-env
+            if python3 -c 'import tkinter'; then
+              python3 -m venv .guide-env
+            else
+              brew install python-tk@3.13
+              "$(brew --prefix python@3.13)/bin/python3.13" -m venv .guide-env
+            fi
             py=.guide-env/bin/python
           fi
           "$py" -m pip install -r docs-requirements.txt
           "$py" -m mkdocs build --strict
-          "$py" tests/desktop_package.py "${{ matrix.kit }}"
+          JABA_INSTALL_GUI=1 "$py" tests/desktop_package.py "${{ matrix.kit }}"
       - name: Build and exercise the optional standalone desktop manager
         shell: bash
         run: |
@@ -71,11 +76,6 @@ jobs:
             py=.guide-env/Scripts/python.exe
           else
             py=.guide-env/bin/python
-            if ! "$py" -c 'import tkinter'; then
-              brew install python-tk@3.13
-              "$(brew --prefix python@3.13)/bin/python3.13" -m venv .desktop-env
-              py=.desktop-env/bin/python
-            fi
           fi
           "$py" -m pip install 'pyinstaller==6.16.0'
           "$py" tests/desktop_actions.py

@@ -8,7 +8,7 @@ Follow editors/README.md and the E1 protocol. Use jaba khidmatgar over stdio. Ma
 
 - [ ] Discover installed clients from trusted OS locations and explicit paths. Explain missing fonts, unavailable protocol features and version conflicts. Test a GUI launched without the terminal environment.
 - [x] Offer separate connect and disconnect actions for detected clients. Preview exact edits, preserve user choices, back up settings and avoid duplicates. No silent installs or automatic workspace commands.
-- [ ] Verify J1001 after an emoji, walika completion, a repair, format, navigation, run and debug where supported. Record the exact client version and compiler path for local testing. Redact shared diagnostics.
+- [x] Verify J1001 after an emoji, walika completion, a repair, format, navigation, run and debug where supported. Record the exact client version and compiler path for local testing. Redact shared diagnostics.
 
 ## I5.1 · Editor finds installed Jaba
 
@@ -31,3 +31,8 @@ Follow editors/README.md and the E1 protocol. Use jaba khidmatgar over stdio. Ma
 - [x] Ubuntu tested explicit absolute launcher inspection with no execution or path disclosure, rejected relative and missing launchers, and checked five reversible client profiles. See [profile and font guidance](../../editors/README.md#installed-editor-profiles). Physical font and keyboard accessibility remain open.
 
 - [x] [Existing user profiles](../../editors/README.md#existing-settings-in-helix-and-sublime-text) support separate preview, apply and disconnect. The optional Python helper accepts explicitly named files. `python tests/editor_profile.py` checked existing unrelated settings, CRLF preservation, missing final newline, malformed and duplicate input, personal changes after setup, repeated connection and exact restoration. Preview is local because it can contain private settings. Standalone files remain under the native receipt checks.
+
+### Installed tools and clients
+
+- [x] For an installed test kit set `JABA_TEST_BIN` to its absolute bin folder and run `sh tests/clients.sh` with Helix and Neovim available. The local Helix 25.07.1 (a05c151b) and Neovim 0.11.5 replay on Linux used `$REPO/dist/i9-2391d39/kit/bin/jaba` at 2391d39. The script verifies the resolved executable locally. Keep the profile and checkout names out of shared diagnostic reports.
+- [x] In Neovim, the J1001 location followed the emoji at the correct byte column. Roman completion offered `وليکه` with detail `walika`. The client applied the server's edit, waited for diagnostics to clear and navigated to the original definition. Formatting, copy, undo and mixed Unicode text survived. Helix checked diagnostics and formatting, with no extra text-object, indentation or highlighting queries. Run and debug use the [separate VS Code and VSCodium host tests](06-clients.md). The [updated editor workflow](https://github.com/hassanraza-ai/jaba/actions/runs/53108890563) passed on df318d1.
