@@ -40,7 +40,9 @@ def test():
         env = {"HOME": tmp, "PATH": "/usr/local/bin:/usr/bin:/bin", "LANG": "C.UTF-8"}
         project = Path(tmp) / "salam"
         started = time.monotonic()
-        run("sudo", "apt-get", "-y", "--no-remove", "--no-download", "install", str(deb.resolve()))
+        # APT 2.8 skips local file acquisition with --no-download. Block
+        # networking at the process boundary and keep the normal apt flow.
+        run("sudo", "unshare", "--net", "--", "apt-get", "-y", "--no-remove", "install", str(deb.resolve()))
         try:
             assert command.samefile(target / kit.CLI)
             kit.verify(target, digest)
