@@ -32,3 +32,5 @@ Reuse scripts/editor_bundle.py, the tested private VSIX and existing adapters. K
 | IntelliJ IDEA and PyCharm | Manual [External Tools](../../editors/README.md) only | Check exact product, edition, LSP API and version before claiming plugin support |
 
 No release license was selected. The account used for GitHub commits gives no authority over these registries. Use local, trusted test artifacts only.
+
+- [x] Built the [offline Zed component](../../editors/README.md#private-offline-zed-component) with the locked wasm32-wasip2 target at 2033bf0. The local private manifest SHA-256 was `c8aece406b77145969d0e0842ac430646ea74554801878cd284d9774350829b0`. Verification passed and a substituted component failed. Of 90 dependency records, 11 supplied license identifiers without separate top-level notice files under the collected names. The bundle reports those missing texts explicitly. Obtain and review the required notices and project license before distributing anything publicly. The host fixture now loads the verified component and removes the disposable profile.

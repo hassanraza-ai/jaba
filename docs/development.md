@@ -291,11 +291,29 @@ jaba editor neovim
 jaba editor neovim --connect
 ```
 
-Use `helix` or `vim` for their default profiles. Use `--disconnect` to remove an unchanged connection. Setup refuses to overwrite your files. Use your regular account. With the private VS Code or VSCodium extension, set the user-level `jaba.compilerPath` if more than one kit is installed. Open trusted projects only. A plain UTF-8 editor and `jaba wagora` are always an option.
+Use `helix`, `vim`, `emacs` or `sublime` for their default profiles. Use `--disconnect` to remove an unchanged connection. Setup refuses to overwrite your files. Use your regular account. With the private VS Code or VSCodium extension, set the user-level `jaba.compilerPath` if more than one kit is installed. Open trusted projects only. A plain UTF-8 editor and `jaba wagora` are always an option.
+
+For a custom launcher, try `jaba editor --inspect neovim /absolute/path/to/nvim`. This checks that the path is executable without launching the editor. If Pashto appears as empty boxes, choose a font with Pashto coverage. For Emacs run **M-x load-file** on the installed jaba-mode.el and **M-x eglot** in a trusted project. For Sublime Text restart the editor to load the syntax. Its LSP example stays separate from your settings.
+
+Already have a Helix or Sublime profile? Close the editor and use the optional profile helper in the source or private adapter bundle. Run `python3 editors/profile_settings.py helix connect SETTINGS` with the absolute path to your existing languages.toml. Review the local diff, which may include private settings. Add `--apply` to back up the original file and apply the edit. Use `disconnect` in place of `connect` to preview restoration. For Sublime use `sublime` and LSP.sublime-settings in strict JSON. The helper leaves personal edits in place if settings changed after setup.
 
 ### Optional desktop manager
 
-From a trusted staged kit folder, run `python3 scripts/jaba_manager.py` with Python 3.11+ and Tk. Use `py -3` on Windows. Ubuntu users can install the optional `python3-tk` package. Try the build check or choose a new project folder. The top panel checks the kit that launched the window. The private store below selects copies for the manager's run command. No network or administrator privileges are needed.
+<p dir="rtl" lang="ps">د خپل پروګرام دپاره نوی فولډر غوره کړئ. د بل چا پروګرام يوازې هله وچلوئ چې باور پرې لرئ.</p>
+
+If you have a private standalone desktop build, keep the kit folder beside the manager. Open **JabaManager** inside its folder on Windows or Linux, or **JabaManager.app** on macOS. This bundle includes Python and Tk. You still need the host build tools for native programs.
+
+1. Choose **Build check** to test compilation. Use **New project** and choose a new writable folder outside the kit.
+2. Choose **Add viewer** to review the optional file registration. Open src/main.jaba using **Open With**. Review the source before choosing **Check** or **Run**. Only approve actions in projects you trust. Look for **سلام دنيا**.
+3. Press Escape to stop a long check or run. A confirmed settings update finishes before the next action. Choose **Remove viewer** before moving the manager folder. Your chosen editor remains your own.
+
+From a trusted staged kit folder without the standalone launcher, run `python3 scripts/jaba_manager.py` with Python 3.11+ and Tk. Use `py -3` on Windows. Ubuntu users can install the optional `python3-tk` package. Try the build check or choose a new project folder. The top panel checks the kit that launched the window. The private store below selects copies for the manager's run command. No network or administrator privileges are needed.
+
+### Take a lesson offline
+
+A prepared classroom folder contains START.html, COMPONENTS.json, a native kit, adapters, browser practice and a workbook. Ask the administrator to check the transferred classroom manifest against the independent digest before use. Leave the original read-only and save your files in your own home folder.
+
+If your browser blocks local HTML files, run `python3 -m http.server 8765 --bind 127.0.0.1 --directory practice` from the verified folder. Use `py -3` on Windows. Open `http://127.0.0.1:8765/course/` on this machine. Stop the server with Ctrl+C. Keep personal files out of the served folder.
 
 ## Verify a development kit
 

@@ -14,8 +14,13 @@ export PATH="$d/bin:$PATH" LIBGL_ALWAYS_SOFTWARE=1 ZED_ALLOW_EMULATED_GPU=1
 pkg="$XDG_DATA_HOME/zed/extensions/installed/jaba"
 mkdir -p "$pkg" "$d/bin" "$d/run" "$d/config/zed" "$d/lesson"
 chmod 700 "$d/run"
-cp -r editors/zed/{extension.toml,languages} "$pkg/"
-cp editors/zed/target/wasm32-wasip2/release/jaba_zed.wasm "$pkg/extension.wasm"
+if [ -n "${JABA_ZED_FOLDER:-}" ]; then
+  python3 scripts/zed_package.py verify "$JABA_ZED_FOLDER" --sha256 "${JABA_ZED_DIGEST:?Set component digest}"
+  cp -r "$JABA_ZED_FOLDER/jaba/." "$pkg/"
+else
+  cp -r editors/zed/{extension.toml,languages} "$pkg/"
+  cp editors/zed/target/wasm32-wasip2/release/jaba_zed.wasm "$pkg/extension.wasm"
+fi
 printf '%s' '{"telemetry":{"diagnostics":false,"metrics":false},"auto_update":false,"session":{"trust_all_worktrees":true}}' >"$d/config/zed/settings.json"
 printf '#!/bin/bash\n%q "$@" | tee %q\n' "$cli" "$d/server.log" >"$d/bin/jaba"
 chmod +x "$d/bin/jaba"

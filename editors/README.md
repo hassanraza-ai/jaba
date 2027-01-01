@@ -78,3 +78,16 @@ python3 editors/profile_settings.py helix disconnect SETTINGS --apply
 ```
 
 The helper keeps a private backup beside the file and restores the original bytes on disconnect. Existing Jaba entries, invalid settings, links or manual edits stop automatic changes. Helix comments are retained. Sublime requires strict JSON, without comments or duplicate keys, and its formatting may change until restoration. For other profiles follow the individual client's instructions.
+
+### Private offline Zed component
+
+For development testing, a maintainer can stage a precompiled component with its dependency inventory. From the trusted checkout run
+
+```sh
+rustup target add wasm32-wasip2
+cargo fetch --locked --manifest-path editors/zed/Cargo.toml
+python3 scripts/zed_package.py build dist/zed-kit
+python3 scripts/zed_package.py verify dist/zed-kit --sha256 DIGEST
+```
+
+Keep the printed digest separately. Replace DIGEST with that value after transferring a private test folder. For the isolated Linux host fixture, set `JABA_ZED_FOLDER` to the absolute verified directory and `JABA_ZED_DIGEST` to the expected hash. The test copies the prebuilt jaba folder into its temporary profile. Closing the fixture removes the profile. Never replace an existing user's extension directory. Public redistribution remains on hold pending license and registry review.

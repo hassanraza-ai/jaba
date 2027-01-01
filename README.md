@@ -117,7 +117,9 @@ The integer loop was close to C on this machine. The school report took about 5.
 
 ## Testing a development installer?
 
-Open a fresh terminal and try `jaba halat --native`. Then use `jaba editor` to find your editor. [Try a first project](docs/development.md#first-run-after-installing-a-development-kit) or [follow the installation work](plan/install/README.md). These commands are newer than the public beta.
+Give your new install a two-command checkup. Open a fresh terminal, run `jaba حالت --native` (or `jaba halat --native`), then try `jaba editor`. If the editor list is empty, you can still [make a project and run it](docs/development.md#first-run-after-installing-a-development-kit).
+
+Prefer a window? The [desktop manager](docs/development.md#optional-desktop-manager) previews your setup and lets you inspect a file before running it. These tools are in development. For a public download, [follow the beta instructions](BETA.md). See the [installation checklist](plan/install/README.md) for tested platforms and remaining work.
 
 ## Install Jaba v0.6.0
 
