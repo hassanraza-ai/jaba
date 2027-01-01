@@ -27,6 +27,10 @@ Ubuntu 24.04 x86-64, Rust 1.88.0 and Clang 18.1.3. Formatting, strict workspace 
 
 The native suite passed 200 executions and 110 Valgrind checks, including eight paired ownership rejections. The decimal oracle passed 700 comparisons. REPL rollback, task cancellation, channels, locks, 12 seeded schedules, C and Rust interop, containers, standard operations, typed outcomes and generated-C ASan/UBSan tests passed. The Rust archive is outside the sanitizer instrumentation. The instrumented full register run via `scripts/slots.sh` recorded 255,091 allocations and matching releases with optimizations enabled and 288,395 each with all slot optimizations disabled. Both ended with zero live handles. These counters cover more than the change since 3775fc0.
 
+## First paired results at ce341d2
+
+Against 3775fc0 with an identical archive, [instruction counts and build samples](native-profile.json) show 36.94 to 10.71 million instructions for ten integer requests. Memcheck reported no errors or lost bytes. Both processes retained 9,216 reachable bytes. The [first](native-pair-1.json), [second](native-pair-2.json) and [third](native-pair-3.json) 300-round runs and [reversed 600-round run](native-reverse.json) show lower parsing and school medians throughout. For the reverse file, “before” is ce341d2. Integer medians rose in three runs and array p95 rose in the three forward runs. The new integer loop still reloads whole tagged values after separate field writes. Investigate the copy path and repeat the comparisons before closing the cycle.
+
 ## Independent review handoff
 
 Claim S1.0.3 on the [board](../to-1.0.md) in a separate checkout. Pin the integrated revision, record host and package identities and write findings in a separate review file. Follow the [boundary checklist](../reliability-review.md#boundary-review-for-the-next-verifier). For the delta from 3775fc0, trace these cases in particular.
