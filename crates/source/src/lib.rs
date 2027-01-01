@@ -176,9 +176,13 @@ impl Error {
                 s += &format!(
                     "\nلومړی کرښه {l}، ځای {c} وګوره. د سمولو نه پس بیا وګوره.\n{}",
                     match self.code {
-                        2003 => "نمرې: لړۍ[پوره شمېره] = [۰، ۱۸]",
+                        6 => "د يوې شمېرې ټولې هندسې په يو ډول وليکه. د شمېرې قيمت مه بدلوه.",
+                        2003 =>
+                            "وګوره چې دلته کوم قسم پکار دے او تا کوم قسم ورکړے دے. «۲» او «\"۲\"» بېل قسمونه دي.",
                         2008 => "کار_وکړه وښيه(نوم: ليک)\n    وليکه(نوم)\nوښيه(نوم = \"حسن\")",
-                        2030 | 2034 =>
+                        2030 =>
+                            "د هرې پاتې برخې دپاره په «وګوره» کښې يوه څانګه زياته کړه. که شرط لرې، بې شرطه څانګه ورپسې وليکه.",
+                        2034 =>
                             "وګوره شمېره_ولوله(\"۲\")\n    کامياب(n)\n        وليکه(n)\n    غلطي(e)\n        وليکه(e)",
                         0..=999 => "که سم نو\n    وليکه(\"سلام\")",
                         1000..=1999 => "نوم = \"حسن\"\nوليکه(نوم)",
@@ -345,6 +349,7 @@ fn scan_inner(src: &str, incomplete: bool) -> Result<(Vec<Token>, Vec<Error>), V
             } else if let Some((family, d)) = digit(x) {
                 let mut s = d.to_string();
                 let mut fractional = false;
+                let prior = ds.len();
                 for y in line[i..].chars() {
                     if y == '.'
                         && !fractional
@@ -357,12 +362,32 @@ fn scan_inner(src: &str, incomplete: bool) -> Result<(Vec<Token>, Vec<Error>), V
                     }
                     if let Some((other, d)) = digit(y) {
                         if family != other && ds.len() < 20 {
-                            ds.push(err(at + i, 6, "شمېرې په يو ډول وليکه").hint("18 يا ۱۸"))
+                            ds.push(err(at + i, 6, "شمېرې په يو ډول وليکه"))
                         }
                         s.push(d);
                         i += y.len_utf8()
                     } else {
                         break;
+                    }
+                }
+                if ds.len() > prior {
+                    // A suggestion covers the whole literal. Preserve its digits,
+                    // leading zeros and decimal point. Bound repeated output.
+                    let hint = if s.len() <= 48 {
+                        let local: String = s
+                            .chars()
+                            .map(|c| match c {
+                                '0'..='9' => char::from_u32('۰' as u32 + c as u32 - '0' as u32)
+                                    .expect("Pashto digit"),
+                                _ => c,
+                            })
+                            .collect();
+                        format!("ټوله شمېره داسې وليکه — {s} يا {local}")
+                    } else {
+                        "په ټوله شمېره کښې يو ډول هندسې وکاروه".into()
+                    };
+                    for error in &mut ds[prior..] {
+                        error.hint.clone_from(&hint);
                     }
                 }
                 s

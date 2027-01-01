@@ -25,7 +25,7 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
-| [Q3](quality/authoring.md) · crates/source/src/lib.rs and tests/cli.py | Active | jaba-quality · 2027-01-01 01:15 | Base 56e1bfb. Q2 allocation reduction verified with Memcheck and Callgrind. | Replace unrelated beginner examples. Rehearse error correction with Pashto source. |
+| [Q4](quality/applications.md) · examples/shop, tests/shop.py and scripts/check.sh | Active | jaba-quality · 2027-01-01 01:15 | Base bae6c15. Q3 native authoring and LSP passed. | Exercise locked stock ledger, replay and rejected entries. |
 | [S1.0.3](quality/runtime.md) · independent ownership, worker and foreign review | Ready | Independent reviewer | [Packaged baseline](reliability-review.md) | Claim a separate review document and pin the revision before starting. Leave human sign-off pending. |
 
 ## How to execute and record work

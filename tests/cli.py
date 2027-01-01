@@ -136,3 +136,52 @@ yes
     f.write_bytes(b" " * (4194304+1))
     run("wagora", f, status=2)
 print(runs, "CLI calls and terminal walkthrough passed")
+
+# A beginner needs a repair for this literal, including each side of a decimal.
+with tempfile.TemporaryDirectory(prefix="زما د ژبې سبق ") as tmp:
+    os.chdir(tmp)
+    lesson = Path("زما حساب.jaba")
+    for literal, ascii_form, local_form, output in [
+        ("۷5", "75", "۷۵", "75"),
+        ("۲.5", "2.5", "۲.۵", "2.5"),
+        ("٠9۳", "093", "۰۹۳", "93"),
+    ]:
+        original = f'وليکه("بِ")\nوليکه({literal})\n'.encode()
+        lesson.write_bytes(original)
+        message = run("وګوره", lesson, "--diagnostics=beginner", status=1).stderr
+        assert "J0006 غلطي" in message and "کرښه 2" in message
+        hint = f"{ascii_form} يا {local_form}"
+        assert hint in message and "که سم نو" not in message, message
+        raw = run("wagora", lesson, "--diagnostics=machine", status=1).stderr
+        errors = list(map(json.loads, raw.splitlines()))
+        assert len(errors) == (2 if literal == "٠9۳" else 1)
+        for err in errors:
+            assert (err["code"], err["line"], err["path"]) == ("J0006", 2, str(lesson))
+            assert hint in err["suggestions"][0]
+            assert original[err["start"]:err["end"]].decode() in literal
+        assert lesson.read_bytes() == original
+        for repair in (ascii_form, local_form):
+            lesson.write_bytes(original.replace(literal.encode(), repair.encode()))
+            run("سينګار_کړه", lesson)
+            formatted = lesson.read_bytes()
+            run("singar_ka", lesson)
+            assert formatted == lesson.read_bytes() and repair.encode() in formatted
+            run("wagora", lesson)
+            assert run("وچلوه", lesson).stdout == "بِ\n" + output + "\n"
+    lesson.write_text("x = 1" + "۲" * 60)
+    raw = run("wagora", lesson, "--diagnostics=machine", status=1).stderr
+    assert [json.loads(row)["code"] for row in raw.splitlines()] == ["J0006"] * 20 + ["J0012"]
+    assert all("۲۲" not in json.loads(row)["suggestions"][0] for row in raw.splitlines()[:-1])
+    for case in json.loads(Path(__file__).with_name("diagnostics.json").read_text()):
+        if case["code"] not in ("J2003", "J2030"):
+            continue
+        lesson.write_text(case["source"])
+        msg = run("wagora", lesson, "--diagnostics=beginner", status=1).stderr
+        assert case["code"] in msg
+        if case["code"] == "J2030":
+            assert "څانګه" in msg and "شمېره_ولوله" not in msg
+        else:
+            assert "بېل قسمونه" in msg and "نمرې: لړۍ" not in msg
+        lesson.write_text(case["repair"])
+        run("وګوره", lesson)
+print("Pashto and Roman commands, beginner messages and mixed-digit repairs passed")
