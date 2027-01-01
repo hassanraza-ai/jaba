@@ -11,8 +11,8 @@ This cycle consolidates the [v0.7–1.0 work](../to-1.0.md). Version numbers the
 | Module | Development checkpoint | Remaining acceptance |
 | --- | --- | --- |
 | [Q1 · Build identity](identity.md) | Offline identity developed | Verify actual selected packages |
-| [Q2 · Runtime safety and performance](runtime.md) | In progress | Independent review of shipped code |
-| [Q3 · Pashto authoring and diagnostics](authoring.md) | Planned | Real devices and consented observations pending |
+| [Q2 · Runtime safety and performance](runtime.md) | Allocation reduction tested locally | Independent review of shipped code |
+| [Q3 · Pashto authoring and diagnostics](authoring.md) | In progress | Real devices and consented observations pending |
 | [Q4 · Application maturity](applications.md) | Planned | Repeat on packaged builds |
 | [Q5 · One revision across platforms](verification.md) | Planned | Candidate selection and system-package comparison |
 | [Q6 · Release and recovery](decision.md) | Hold | Owner decisions, independent checks and explicit approval |

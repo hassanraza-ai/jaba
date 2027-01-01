@@ -6,7 +6,12 @@ use std::io::BufRead;
 use std::io::Read;
 const LIMIT: u64 = 16 * 1024 * 1024;
 pub(super) fn variant(tag: i64, field: Option<Data>) -> Data {
-    Data::Record(tag, field.into_iter().collect::<Vec<_>>().into())
+    // Option and result variants never need a growable intermediate buffer.
+    let fields: Rc<[Data]> = match field {
+        Some(item) => Rc::new([item]),
+        None => Rc::new([]),
+    };
+    Data::Record(tag, fields)
 }
 pub(super) fn outcome(value: Result<Data, String>) -> V {
     put(match value {
@@ -85,6 +90,18 @@ pub(super) fn jb_find(items: V, item: V) -> V {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn variant_owns_exactly_its_payload() {
+        let text: Rc<str> = "شمېره".into();
+        let v = variant(1, Some(Data::Text(Rc::clone(&text))));
+        assert_eq!(Rc::strong_count(&text), 2);
+        let Data::Record(1, fields) = v else { panic!() };
+        assert_eq!(&*fields, &[Data::Text("شمېره".into())]);
+        drop(fields);
+        assert_eq!(Rc::strong_count(&text), 1);
+        assert!(matches!(variant(1, None), Data::Record(1, xs) if xs.is_empty()));
+    }
+
     #[test]
     fn input_states() {
         assert_eq!(line(&b""[..]), Ok(variant(1, None)));
