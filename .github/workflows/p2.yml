@@ -1,0 +1,37 @@
+name: Native SDK inventory
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/p2.yml', 'tests/tool_inventory.py']
+permissions:
+  contents: read
+jobs:
+  inventory:
+    strategy:
+      fail-fast: false
+      matrix:
+        host: [windows-2025, macos-15-intel, macos-latest, ubuntu-24.04]
+    runs-on: ${{ matrix.host }}
+    timeout-minutes: 8
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Load MSVC and Windows SDK
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (!$vs) { throw "Missing Visual C++" }
+          $setup = Join-Path $vs 'Common7\Tools\VsDevCmd.bat'
+          cmd /c "`"$setup`" -no_logo -arch=x64 -host_arch=x64 && set" |
+            Where-Object { $_ -match '^(INCLUDE|LIB|LIBPATH|PATH|WindowsSdkDir|WindowsSDKVersion|VCToolsInstallDir)=' } |
+            Out-File -Encoding utf8 -Append $env:GITHUB_ENV
+      - name: Measure installed driver, SDK and linker inputs
+        shell: bash
+        run: |
+          if [[ "$RUNNER_OS" == Windows ]]; then py=python; else py=python3; fi
+          "$py" tests/tool_inventory.py

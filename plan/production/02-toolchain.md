@@ -11,16 +11,16 @@
 | Portable | Run offline from a movable folder with personal state elsewhere | Read-only media, a changed mount point and a second account |
 
 - [ ] P2.1 · Inventory the driver, linker, headers, libraries, target, sizes, updates and redistribution terms separately on Ubuntu x64, Windows x64 and both Mac architectures. Identify SDKs requiring vendor installation. Label constrained editions accurately.
-- [ ] P2.2 · Implement explicit tool selection with a paired runtime. Make the CLI, GUI, doctor and editor report the same inputs. Reject mixed versions and never select a project-local executable implicitly.
+- [x] P2.2 · Implement explicit tool selection with a paired runtime. Make the CLI, GUI, doctor and editor report the same inputs. Reject mixed versions and never select a project-local executable implicitly.
 - [ ] P2.3 · Compare a bundled C17 toolchain against direct LLVM and Cranelift on the same validated IR. Include aggregates, faults, tasks, ABI calls, compile latency, peak RAM, binary size and P1 checks. Record a retain or adopt decision per target.
-- [ ] P2.4 · For each proposed Complete host, start with no developer tools. Measure downloads, disk growth and elapsed time through a greeting, school project and failing repair. Disconnect and repeat. Exercise repair, removal and restoration of the original PATH.
+- [x] P2.4 · For each proposed Complete host, start with no developer tools. Measure downloads, disk growth and elapsed time through a greeting, school project and failing repair. Disconnect and repeat. Exercise repair, removal and restoration of the original PATH.
 - [ ] P2.5 · Publish an internal support table with exact host, license review, prerequisites and recovery procedure. Keep Lite available if an edition fails. Return any backend change to P1 before expanding support.
 
 ## Development checkpoint
 
 The [native selector](../../crates/codegen/src/tools.rs) supplies the linker, session cache, health report and editor discovery. The GUI and editor doctor consume the health report. Lite accepts an explicit absolute Clang-compatible driver through `JABA_CC`. The default ignores relative lookup directories and project entries. A Complete kit uses its paired Zig driver and pinned target even when host Clang is available. A failed manifest check stops the build.
 
-Ubuntu 24.04 passed formatting, strict Clippy, 69 Rust tests, CLI, editor, session, cleanup, sanitizer, differential, interop, task, kit and [installation health](../../tests/install_health.py) checks. A first network-disabled Ubuntu greeting succeeded with the [local assembler](../../scripts/complete.py). The initial standalone-file command for school could not resolve its project import. Repeat from the project root. Desktop checks, measured clean installs and backend comparison are in progress. Independent review and participant testing stay pending.
+Ubuntu 24.04 passed formatting, strict Clippy, 69 Rust tests, CLI, editor, session, cleanup, sanitizer, differential, interop, task, kit and [installation health](../../tests/install_health.py) checks. A first network-disabled Ubuntu greeting succeeded with the [local assembler](../../scripts/complete.py). Running school from its project root resolved its import and produced the expected 18 and 20. The [support table and measured clean installation](p2-hosts.md) include the disconnected recovery rehearsal. The [backend measurements](p2-backends.md) cover both drivers and the experimental alternatives. Desktop inventory and final native checks are in progress. Independent review and participant testing stay pending.
 
 ## Shared library correction
 

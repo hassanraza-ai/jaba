@@ -30,7 +30,7 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
-| [P2 self-contained builds](production/02-toolchain.md) · tool selection, installers, doctor, editors, evaluation, tests, CI and plan | Active | P2-solo · 2027-01-01 14:00 | Base ee7e32a. P1 maintainer checks passed on four hosts. | Ubuntu Lite checks and first offline greeting passed. Measure Complete and Portable, run desktop checks and compare backend coverage. |
+| [P2 self-contained builds](production/02-toolchain.md) · tool selection, installers, doctor, editors, evaluation, tests, CI and plan | Active | P2-solo · 2027-01-01 14:00 | Base ee7e32a. P1 maintainer checks passed on four hosts. | 1004769 passed the disconnected Ubuntu installation, repair, two mounts and ABI comparison. Finish native checks and verify SDK inventory on the desktop builders. |
 | [S1.0.3](quality/runtime.md) · independent ownership, worker and foreign review | Ready | Independent reviewer | [Beta 2 handoff](production/01-audit.md#handoff), [packaged baseline](reliability-review.md) and [bae6de2 compiler handoff](quality/optimization.md#independent-review-handoff) | Claim a separate review document and pin the source and package before starting. Leave human sign-off pending. |
 
 ## How to execute and record work
