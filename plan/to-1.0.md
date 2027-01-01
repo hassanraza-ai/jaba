@@ -25,7 +25,7 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
-| [Q2](quality/optimization.md) · native C lowering, crates/codegen, differential tests and benchmarks | Active | O2-native · 2027-01-01 02:10 | Base 3775fc0. No runtime, ownership checker, worker or FFI changes planned. | Profile and test scalar code generation. Independent reviewer can start at 3775fc0 and compare the new lowering before sign-off. |
+| [Q2](quality/optimization.md) · native C lowering, crates/codegen, differential tests and benchmarks | Active | O2-native · 2027-01-01 02:10 | Base 3775fc0. Compiler and differential tests integrated. Workspace, sanitizers, interop and schedules passed locally. | Measure paired requests, check native and cross-host results. See the [review handoff](quality/optimization.md#independent-review-handoff). |
 | [S1.0.3](quality/runtime.md) · independent ownership, worker and foreign review | Ready | Independent reviewer | [Packaged baseline](reliability-review.md) | Claim a separate review document and pin the revision before starting. Leave human sign-off pending. |
 
 ## How to execute and record work

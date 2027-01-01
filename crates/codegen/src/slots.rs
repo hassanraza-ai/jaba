@@ -1,6 +1,39 @@
-//! Elide a temporary retain only for an adjacent, single, read-only consumer.
+//! Specialize scalar storage and elide copies for adjacent read-only consumers.
 //! Never forward through a label, a mutable operation or a debugger probe.
 use super::*;
+
+/// Only these exact types can bypass retain and release. Every such slot
+/// starts empty and accepts only validated, non-owning values on live paths.
+pub(super) fn scalar_tag(ty: Ty) -> Option<u8> {
+    match ty {
+        INT => Some(1),
+        BOOL => Some(2),
+        CHAR => Some(3),
+        DECIMAL => Some(8),
+        _ => None,
+    }
+}
+
+/// Preserve checked arithmetic and its fault values. Keep decimal scaling
+/// and equality on other types on their original runtime paths.
+pub(super) fn scalar_op(x: &Op, types: &[Ty], r: &impl Fn(Id) -> String) -> Option<String> {
+    match *x {
+        Op::Read(src, _) => Some(r(src)),
+        Op::Unary("-", a) if types[a] == INT => Some(format!("calc('-',0,{}.n)", r(a))),
+        Op::Binary(op, a, b) if types[a] == INT && types[b] == INT => {
+            let (a, b) = (r(a), r(b));
+            match op {
+                "==" | "!=" => Some(format!("BOOL({a}.n{op}{b}.n)")),
+                "+" | "-" | "*" | "/" | "%" | "**" => {
+                    let op = if op == "**" { "^" } else { op };
+                    Some(format!("calc('{op}',{a}.n,{b}.n)"))
+                }
+                _ => None,
+            }
+        }
+        _ => None,
+    }
+}
 
 fn operands(op: &Op, mut visit: impl FnMut(Id)) {
     match op {
@@ -68,7 +101,18 @@ pub(super) fn forward(body: &Body, types: &[Ty]) -> HashMap<usize, (Id, Id)> {
                 | Op::Format(_)
                 | Op::Call(..)
                 | Op::Builtin(
-                    "len" | "index" | "field" | "tag" | "print" | "duplicate" | "sum" | "count",
+                    "len"
+                        | "index"
+                        | "field"
+                        | "tag"
+                        | "print"
+                        | "duplicate"
+                        | "sum"
+                        | "count"
+                        | "parse_int"
+                        | "lines"
+                        | "trim"
+                        | "split",
                     _
                 )
         ) {
@@ -85,6 +129,69 @@ pub(super) fn forward(body: &Body, types: &[Ty]) -> HashMap<usize, (Id, Id)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_plain_values_use_scalar_slots() {
+        assert_eq!(
+            [INT, BOOL, CHAR, DECIMAL].map(scalar_tag),
+            [Some(1), Some(2), Some(3), Some(8)]
+        );
+        for ty in [
+            TEXT,
+            INT.array(),
+            NOMINAL,
+            DICT,
+            TASK,
+            LOCK,
+            GUARD,
+            CHANNEL,
+            UNIT,
+            NUMBER,
+        ] {
+            assert_eq!(scalar_tag(ty), None);
+        }
+        let r = |i| format!("r[{i}]");
+        for op in ["+", "==", "**"] {
+            assert!(scalar_op(&Op::Binary(op, 0, 1), &[DECIMAL, DECIMAL], &r).is_none());
+        }
+    }
+
+    #[test]
+    fn scalar_frame_preserves_snapshots_and_debug_layout() {
+        // Snapshot is the one operation allowed to inspect a dropped value.
+        let program = Program {
+            entry: Some(0),
+            exports: vec![],
+            types: vec![INT, TEXT, INT, UNIT],
+            bodies: vec![Body {
+                regs: vec![0, 1, 2, 3],
+                locals: vec![(0, "n".into())],
+                statements: vec![(0, 0)],
+                code: vec![
+                    (0, Set(0, Op::Literal(Lit::Int(7)))),
+                    (0, Set(1, Op::Literal(Lit::Text("file".into())))),
+                    (0, Set(2, Op::Read(0, false))),
+                    (0, Drop(2)),
+                    (0, Set(3, Op::Builtin("snapshot", vec![1, 2]))),
+                    (0, Return(3)),
+                ],
+                ..Body::default()
+            }],
+        };
+        let files = &[(0, "test", "")];
+        let debug = translation_unit(&program, files, true).unwrap();
+        assert!(debug.contains("replace(&r[2],slot_copy(r[0]))"));
+        assert!(debug.contains("jb_debug(file0,1,r,vars+1,1,depth)"));
+        assert!(debug.contains("cleanup: for(size_t i=4;"));
+        let normal = translation_unit(&program, files, false).unwrap();
+        if std::env::var_os("JABA_NO_SLOT_OPT").is_none() {
+            assert!(normal.contains("r[3]=r[2];\nr[3]=ZERO;"));
+            assert!(normal.contains("jb_snapshot(r[0],r[3])"));
+            assert!(normal.contains("cleanup: for(size_t i=2;"));
+        } else {
+            assert!(normal.contains("replace(&r[2],slot_copy(r[0]))"));
+        }
+    }
 
     #[test]
     fn a_single_immediate_read_may_use_the_original_handle() {

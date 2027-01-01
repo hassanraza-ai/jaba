@@ -56,3 +56,14 @@ Pairs show median / p95. The first build and peak RSS are single observations. T
 The machine exposed five AMD EPYC 9V74 logical CPUs. The [development compiler](https://github.com/hassanraza-ai/jaba/commit/e54b62d7d4c0ea616dc9a8a379682b7fcdd2e8d7) and matching Linux runtime still use the 0.6.0 compatibility identifier. The raw data records version strings, flags, affinity and every timing sample.
 
 On this run the integer request took 263 µs in Jaba and 48 µs in C. Jaba took 477 µs for the school report, compared with 210 µs in Python and 47 µs in C. Parsing, temporary records and repeated native linking deserve separate profiling. The present evidence does not establish C-like speed. Keep checking error output, cancellation and ownership alongside future improvements.
+
+## Isolate a native compiler change
+
+Use two trusted Ubuntu compiler builds with byte-identical adjacent `libjaba_runtime.a` files. Install Valgrind and GNU time. Keep the machine otherwise idle. From a single checkout containing the same workload definitions for both builds, run
+
+```sh
+python3 benchmarks/native_profile.py /path/to/old/jaba /path/to/new/jaba --samples /tmp/profile.json
+python3 benchmarks/paired.py /path/to/old/jaba /path/to/new/jaba --rounds 300 --samples /tmp/paired.json
+```
+
+The [profiler](native_profile.py) captures C size on one untimed build per compiler, then times six fresh output builds apiece in alternating order. Each Callgrind process answers ten identical requests for one workload. Memcheck exercises all six together ten times. Both include process setup and shutdown and verify every result. Shared-host scheduling can affect instruction counts in worker code. Use the [paired runner](paired.py) for wall time per request, including pipe overhead. Repeat with new output paths and reverse argument order to check for bias. Keep build cost, response time, peak process memory and allocation counts separate. See the [native optimization record](../plan/quality/optimization.md).

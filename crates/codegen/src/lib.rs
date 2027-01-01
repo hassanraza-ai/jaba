@@ -226,11 +226,29 @@ fn translation_unit(
             .any(|(_, inst)| matches!(inst, Set(_, Op::Spawn(..))))
     });
     for (i, b) in pr.bodies.iter().enumerate() {
+        // A REPL snapshot may intentionally inspect a cleared slot.
+        let snapshot = b
+            .code
+            .iter()
+            .any(|(_, inst)| matches!(inst, Set(_, Op::Builtin("snapshot", _))));
         let parent = b
             .code
             .iter()
             .any(|(_, inst)| matches!(inst, Set(_, Op::Spawn(..))));
-        let slots: HashMap<_, _> = b.regs.iter().enumerate().map(|(i, &r)| (r, i)).collect();
+        let scalar = |id: Id| {
+            if optimize {
+                slots::scalar_tag(pr.types[id])
+            } else {
+                None
+            }
+        };
+        // Stable partition preserves reverse drop order among possible owners.
+        // Keep the debugger's original indices when optimization is disabled.
+        let (mut frame, scalars): (Vec<_>, Vec<_>) =
+            b.regs.iter().copied().partition(|&id| scalar(id).is_none());
+        let cleanup_len = frame.len();
+        frame.extend(scalars);
+        let slots: HashMap<_, _> = frame.into_iter().enumerate().map(|(i, r)| (r, i)).collect();
         let r = |id| format!("r[{}]", slots[&id]);
         let n = slots.len().max(1);
         // Keep aggregate argument storage on the heap even at -O0.
@@ -253,7 +271,14 @@ fn translation_unit(
         }
         let mut seen = std::collections::HashSet::new();
         for (idx, &a) in b.params.iter().enumerate() {
-            writeln!(s, "if(args[{idx}].tag>=0){}=slot_copy(args[{idx}]);", r(a)).unwrap()
+            let v = r(a);
+            if let Some(tag) = scalar(a) {
+                // The caller owns the arguments. Validate before copying, leaving
+                // omitted parameters zeroed until the default is evaluated.
+                writeln!(s,"if(args[{idx}].tag>=0){{if(args[{idx}].tag!={tag}){{out=FAIL(9);goto cleanup;}}{v}=args[{idx}];}}").unwrap()
+            } else {
+                writeln!(s, "if(args[{idx}].tag>=0){v}=slot_copy(args[{idx}]);").unwrap()
+            }
         }
         let mut points = b.statements.iter().peekable();
         if debug {
@@ -313,19 +338,38 @@ fn translation_unit(
                         _ => r(id),
                     };
                     let (l, c, file) = positions.get(p).copied().unwrap_or((1, 1, 0));
-                    format!(
-                        "replace(&{v},{}); if({v}.tag==6){{note_fault(file{file},{l},{c});out={v};goto cleanup;}}",
+                    let tag = scalar(*dst);
+                    let direct = tag.and_then(|_| slots::scalar_op(x, &pr.types, &operand));
+                    let value = direct.unwrap_or_else(|| {
                         op(
                             x,
                             &operand,
                             &mut s,
                             &literals,
                             pr.types[*dst],
-                            (files[file].1, l, c)
+                            (files[file].1, l, c),
                         )
-                    )
+                    });
+                    match (tag, x) {
+                        // Verification proves the literal type and same-type reads.
+                        (Some(_), Op::Read(..) | Op::Literal(_)) => format!("{v}={value};"),
+                        // A producer can fail. Release unexpected handles here
+                        // because the cleanup scan excludes scalar slots.
+                        (Some(tag), _) => format!(
+                            "{v}={value}; if({v}.tag!={tag}){{note_fault(file{file},{l},{c});out={v}.tag==6?{v}:FAIL(9);slot_drop({v});goto cleanup;}}"
+                        ),
+                        (None, _) => format!(
+                            "replace(&{v},{value}); if({v}.tag==6){{note_fault(file{file},{l},{c});out={v};goto cleanup;}}"
+                        ),
+                    }
                 }
                 Loan { .. } | Through(_) => continue,
+                Drop(a) if scalar(*a).is_some() => {
+                    if !snapshot {
+                        continue;
+                    }
+                    format!("{}=ZERO;", r(*a))
+                }
                 Drop(a) => format!("replace(&{},ZERO);", r(*a)),
                 Label(l) => {
                     seen.insert(*l);
@@ -344,7 +388,7 @@ fn translation_unit(
         }
         writeln!(
             s,
-            "cleanup: for(size_t i={n};i>0;i--)slot_drop(r[i-1]);free(r);{}--depth;return out;}}",
+            "cleanup: for(size_t i={cleanup_len};i>0;i--)slot_drop(r[i-1]);free(r);{}--depth;return out;}}",
             if parent { "jb_group_end(group);" } else { "" }
         )
         .unwrap()
