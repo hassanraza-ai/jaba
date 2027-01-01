@@ -2,6 +2,8 @@
 
 [Quality index](README.md) · [Reliability review](../reliability-review.md) · [Comparison procedure](../../benchmarks/README.md)
 
+[Native compiler optimization cycle](optimization.md) · In progress
+
 Preserve rejection of invalid moves, deterministic cleanup, overflow and bounds checks, cancellation, typed failures and foreign buffer ownership. The prior 256-pupil request measured 312.19 µs median for Jaba and 42.36 µs for C on one worker. Separate input, construction, reporting, runtime calls and process costs before drawing conclusions.
 
 - [x] Establish a repeatable same-host comparison with warmups, alternating order, at least 30 requests per case, median and p95. Require the exact result for every request. Record compiler and runtime digests. Include text, arithmetic, arrays, file parsing and tasks alongside school.
