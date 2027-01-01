@@ -266,6 +266,37 @@ Add ` --locked` at the end of a check or build to require an up-to-date lock. De
 
 Only the most recent successful result is retained in memory. The module cache reuses unchanged text and linked tokens. An edit invalidates whole-program type checking. Use separate processes for different projects. Restart after replacing tools, system headers, SDKs or linker inputs. This prototype assumes a stable host toolchain during a session. Ordinary one-shot builds remain the reference. Preserve any locally edited executable under another name before rebuilding.
 
+## First run after installing a development kit
+
+<p dir="rtl" lang="ps">نوی ټرمينل خلاص کړئ او د ژبې حالت وګورئ. د خپل پروګرام دپاره يو بېل فولډر جوړ کړئ.</p>
+
+These commands are being tested on main. If you downloaded the public beta, follow the [beta instructions](beta.md) instead. After installing a new development package, open a fresh terminal in a writable folder and try
+
+```sh
+jaba --version
+jaba halat --native
+jaba naway salam
+cd salam
+jaba wachalawa
+```
+
+Look for **سلام دنيا**. The compiler only needs its matching runtime and host build tools. No Python or editor plugin is needed for this exercise. `jaba حالت` checks the runtime and looks for Clang. Add `--native` to test the linker and SDK with a private greeting. It never runs the open project. A PATH warning means a bare command could select another compiler. Compare `jaba halat --show-paths` with the executable selected by your editor.
+
+### Connect an editor
+
+Run `jaba editor` to see which client commands are on PATH. A graphical app may be installed without a command. Preview the paths, connect and restart the editor. For example, with Neovim 0.11 or newer
+
+```sh
+jaba editor neovim
+jaba editor neovim --connect
+```
+
+Use `helix` or `vim` for their default profiles. Use `--disconnect` to remove an unchanged connection. Setup refuses to overwrite your files. Use your regular account. With the private VS Code or VSCodium extension, set the user-level `jaba.compilerPath` if more than one kit is installed. Open trusted projects only. A plain UTF-8 editor and `jaba wagora` are always an option.
+
+### Optional desktop manager
+
+From a trusted staged kit folder, run `python3 scripts/jaba_manager.py` with Python 3.11+ and Tk. Use `py -3` on Windows. Ubuntu users can install the optional `python3-tk` package. Try the build check or choose a new project folder. The top panel checks the kit that launched the window. The private store below selects copies for the manager's run command. No network or administrator privileges are needed.
+
 ## Verify a development kit
 
 Use a trusted checkout with a clean release build, a strict offline guide and Python 3.11 or newer. The kit ID contains the development milestone, source revision prefix, operating system and architecture. The compiler and language server still identify their compatibility version as 0.6.0. A kit ID does not announce a release.
@@ -296,7 +327,7 @@ The test runs a native greeting from both formats and purges the Debian package 
 
 Choose one format on a test machine with the same prerequisites. For the archive, unpack with `tar -xzf jaba-*.tar.gz` in an empty directory containing just the selected archive. For the Debian package, run `sudo apt install ./jaba-dev-kit_*.deb` from the verified output directory. Use only one development Debian package at a time. Revision hashes do not encode upgrade order.
 
-Set `KIT` to the absolute extracted directory or the installed `/opt/jaba-0.9.0-dev.<revision>-linux-x86_64` directory. In a new shell run `export PATH="$KIT/bin:$PATH"`, then `python3 "$KIT/scripts/editor_doctor.py" --native`. Copy projects to a writable folder before editing. Close the shell and remove only the extracted kit, or run `sudo apt purge jaba-dev-kit` for the Debian installation. Neither package replaces the published v0.6.0 archive.
+The development Debian package adds a command in `/usr/bin`. Verify it with `jaba halat --native`. The command belongs to one system package at a time. If apt proposes removing a kit you want to keep, cancel and use a portable copy. For the archive, use `./bin/jaba` in the extracted directory or put its `bin` directory on PATH in the current shell. Keep projects outside the kit. Remove only the extracted folder or uninstall the system package with `sudo apt purge jaba-dev-kit`.
 
 ### Windows and macOS development packages
 
@@ -308,10 +339,10 @@ python scripts/desktop_package.py dist/kit dist/desktop --sha256 DIGEST
 
 Use your Python 3 interpreter. Compare the file digest against the build record using Get-FileHash on Windows or shasum -a 256 on macOS. Use only your own trusted local builds. The packages are unsigned and these steps do not establish trust in downloads.
 
-- Windows x64. Extract the ZIP into an empty folder or run the per-user setup EXE, which places the kit in the chosen application's `kit` folder. Add the kit's `bin` directory to PATH for the current x64 developer prompt. To remove, close the prompt and use the installed uninstaller or delete only the extracted copy.
-- Intel or Apple Silicon macOS. Select the native package for this machine. Use Installer to install under `/opt/jaba-0.9.0-dev.<revision>-macos-<architecture>`. Administrator access is needed. Add that directory's `bin` subfolder to PATH in a temporary shell. Close that shell to stop using the kit. To uninstall, check the manifest, preserve any user files, remove only that kit directory as administrator and forget the matching receipt with `sudo pkgutil --forget io.github.hassanraza-ai.jaba.dev.<revision>`. The revision here is the first twelve characters of the source SHA. Forgetting a receipt alone does not remove files.
+- Windows x64. Choose current user or administrator setup. The installer registers its `kit\bin` directory. Open a new terminal and check `jaba halat --native`. If the SDK is missing, install Visual Studio C++ tools, Windows SDK and Clang, then try an x64 developer shell. For a portable ZIP use `.\bin\jaba.exe` from the extracted folder. Use the setup uninstaller or delete only your portable copy after saving personal work.
+- Intel or Apple Silicon macOS. Use Installer with administrator access to place the package under `/opt/jaba-0.9.0-dev.<revision>-macos-<architecture>`. Start a new login shell. To remove it, verify the installation inventory and receipt and save any personal files. The administrator should remove only this kit and its matching entry under `/etc/paths.d`, then forget the receipt with `sudo pkgutil --forget io.github.hassanraza-ai.jaba.dev.<revision>`. Use the first twelve characters of the source SHA. Forgetting a receipt alone leaves files installed.
 
-Keep personal projects outside the kit. Run the native doctor from the installed scripts directory before using the compiler. The disposable host checks cover a generated local installer, not a signed download or an upgrade.
+Keep personal projects outside the kit. These disposable installer checks cover local development builds. The public beta uses its original installation layout.
 
 ### Keep several development kits offline
 
@@ -320,6 +351,7 @@ Use Python 3.11+ from the checkout. Keep your existing compiler and personal pro
 ```text
 python3 scripts/kit_manager.py install FIRST_KIT --sha256 FIRST_MANIFEST_SHA
 python3 scripts/kit_manager.py current
+python3 scripts/kit_manager.py run -- --version
 python3 scripts/kit_manager.py update SECOND_KIT --sha256 SECOND_MANIFEST_SHA
 python3 scripts/kit_manager.py list
 python3 scripts/kit_manager.py rollback
@@ -328,6 +360,8 @@ python3 scripts/kit_manager.py uninstall SECOND_ID
 ```
 
 Run the absolute compiler path printed by `current`, or set that path in your editor. Selection does not rewrite PATH, editor settings or project files. The first install selects its kit. Later installs add a version without changing the selection. Update adds and selects the new kit. Rollback swaps the latest two selections. To uninstall the selected kit when others remain, select another first. The manager refuses to remove a kit containing extra files or changed contents.
+
+Use `--preview` before an install, repair, update, select, rollback or uninstall operation to see its target without changing your selection. For a missing file, use `python3 scripts/kit_manager.py --preview repair FIRST_KIT --sha256 FIRST_MANIFEST_SHA`. Check the missing items and repeat without `--preview` to restore them. Modified or additional files are preserved and cause the repair to stop.
 
 The manager verifies a private copy before replacing the selection file. After a failed update, check `current` and retry with the same trusted source and digest. A completed but unselected copy can be reused. A hard stop may leave temporary files. Check them before removing them manually. Do not edit the store while a command is running.
 

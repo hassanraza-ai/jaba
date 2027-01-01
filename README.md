@@ -115,6 +115,10 @@ The integer loop was close to C on this machine. The school report took about 5.
 
 </details>
 
+## Testing a development installer?
+
+Open a fresh terminal and try `jaba halat --native`. Then use `jaba editor` to find your editor. [Try a first project](docs/development.md#first-run-after-installing-a-development-kit) or [follow the installation work](plan/install/README.md). These commands are newer than the public beta.
+
 ## Install Jaba v0.6.0
 
 On **Ubuntu 24.04 x86-64**, install `clang-18` and `build-essential`. Download the [Linux archive](https://hassanraza-ai.github.io/jaba/downloads/jaba-0.6.0-linux-x86_64.tar.gz) and its [SHA-256 file](https://hassanraza-ai.github.io/jaba/downloads/jaba-0.6.0-linux-x86_64.tar.gz.sha256) into the same directory. In that directory, run
