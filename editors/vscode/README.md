@@ -4,6 +4,12 @@ Install the Jaba development compiler on your PATH and check `jaba --version` in
 
 The extension starts `jaba khidmatgar` over standard I/O for diagnostics, definitions, completion and formatting. The command palette offers **Jaba** actions for checking, running and debugging a file, running or testing a project and opening a terminal session. File commands save the active document first. Project commands use the saved files in the open folder. Running, testing or debugging executes local code.
 
+## Find the compiler after installation
+
+The private 0.6.4 adapter uses an explicit absolute `jaba.compilerPath` from machine settings first. An invalid explicit choice stops discovery. Without a selection it tries absolute entries in the editor's PATH. If a desktop launch omitted the terminal PATH, it also checks the Ubuntu system command, registered kit layouts under `/opt` on macOS and the standard Windows Program Files and per-user Programs folders. A nonstandard Windows setup location needs PATH or an explicit selection.
+
+If more than one fallback kit matches, choose the intended release in user settings and run **Jaba: Restart language server**. Use **Jaba: Show compiler and project** to confirm the selection. A local inventory identifies a layout. Install only a kit you trust. The OS build tools still need to be available when you build from the editor.
+
 ## Build locally
 
 Use Node.js 22 or newer, npm and the VS Code extension packaging tool. In this directory run `npm ci --ignore-scripts`, then `npx --yes @vscode/vsce@3.6.2 package --allow-missing-repository --skip-license`. Install the resulting file with **Extensions → Install from VSIX**. The installed extension needs neither npm nor a hosted service. Jaba itself runs without this extension.
@@ -35,7 +41,7 @@ Omit projectRoot for a standalone file. Set breakpoints on executable statements
 
 ## Private development package
 
-The 0.6.3 VSIX declares VS Code ^1.90.0. Use a matching development compiler from the same Git revision, with the runtime for your operating system. Both the new compiler and the released compiler can report 0.6.0. The version string alone cannot identify the development features. Restricted or virtual workspaces do not activate the extension. Installation from a file needs no marketplace account.
+The 0.6.4 VSIX declares VS Code ^1.90.0. Use a matching development compiler from the same Git revision, with the runtime for your operating system. Both the new compiler and the released compiler can report 0.6.0. The version string alone cannot identify the development features. Restricted or virtual workspaces do not activate the extension. Installation from a file needs no marketplace account.
 
 On Ubuntu 24.04 with Python 3.11+, run these commands from the repository root after checking out the intended revision.
 

@@ -85,7 +85,7 @@ async function start() {
   lastError = "";
   if (!binary) {
     lastError =
-      "Compiler missing. Set jaba.compilerPath and restart the server.";
+      "Choose a trusted Jaba installation. Set jaba.compilerPath in user settings and restart the server.";
     return win.showWarningMessage(lastError);
   }
   client = new LanguageClient(
