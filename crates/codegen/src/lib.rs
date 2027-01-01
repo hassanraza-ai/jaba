@@ -395,7 +395,13 @@ fn translation_unit(
     }
     Ok(s)
 }
-fn digest(p: &Path) -> io::Result<String> {
+/// Report precisely the same driver and runtime chosen by native builds.
+pub fn native_inputs() -> (&'static str, io::Result<PathBuf>) {
+    (link::CC, link::archive())
+}
+
+/// SHA-256 of a local build component, used to check the kit inventory.
+pub fn digest(p: &Path) -> io::Result<String> {
     use std::io::Read;
     let mut file = fs::File::open(p)?;
     let mut sha = Sha256::new();

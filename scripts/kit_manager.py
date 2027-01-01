@@ -36,7 +36,7 @@ def read_state(path):
     if data["schema"] != 1 or not isinstance(data["kits"], dict):
         raise ValueError("Unsupported installation record")
     for name, digest in data["kits"].items():
-        if not re.fullmatch(r"0\.9\.0-dev\.[a-f0-9]{12}-" + re.escape(kit.HOST), name):
+        if name != f"{kit.BETA}-{kit.HOST}" and not re.fullmatch(r"0\.9\.0-dev\.[a-f0-9]{12}-" + re.escape(kit.HOST), name):
             raise ValueError("Invalid kit ID")
         if not re.fullmatch("[0-9a-f]{64}", digest):
             raise ValueError("Invalid manifest digest")

@@ -64,6 +64,7 @@ def test(work):
     info = kit.verify(source, expected)
     print("Kit", info["id"], expected, "editor", info["editor_assets"], flush=True)
     run(sys.executable, "tests/kit.py", source)
+    run(sys.executable, "tests/install_health.py", source)
     package(source, expected, out)
     name = "jaba-" + info["id"]
     for line in (out / "SHA256SUMS").read_text().splitlines():

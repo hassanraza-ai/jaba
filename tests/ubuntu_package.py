@@ -102,4 +102,5 @@ if __name__ == "__main__":
             run(sys.executable, "scripts/notices.py", work / "notices")
             kit.stage(source, build, work / "notices", revision)
             run(sys.executable, "tests/kit.py", source)
+            run(sys.executable, "tests/install_health.py", source)
         test(source, work)

@@ -33,4 +33,4 @@ Deliver I1–5 first. Parallel work can use the contracts below. Check each modu
 ## Progress
 
 - **In progress** · I1, I2, I3 and I11. At 3463c85 the Linux archive ran by absolute path on Ubuntu 24.04, but no bare `jaba` was discoverable. The Debian installer wrote only to `/opt` and its test inserted the kit into PATH. Reproduce using a private dpkg root with a standard command directory.
-- I4–10 start from the existing D9 and E1–5 evidence. Carry forward tested features. Each new checkbox describes an additional installation guarantee.
+- I4 (private selection) and I5 (discovery) are **in progress**. I6–10 start from the existing D9 and E1–5 evidence. Carry forward tested features. Each new checkbox describes an additional installation guarantee.

@@ -76,6 +76,21 @@ def test(work):
     assert not json.loads(manage(store, "list"))["kits"]
     assert config.read_bytes() == b"settings"
     assert kit.verify(a, sha1) and kit.verify(b, sha2)
+    beta = work / "beta"
+    fixture(beta, "4")
+    metadata = beta / kit.MANIFEST
+    data = json.loads(metadata.read_text())
+    label = kit.kit_id(kit.BETA, data["revision"], kit.HOST)
+    data.update(compiler=kit.BETA, server=kit.BETA, id=label)
+    metadata.write_text(json.dumps(data))
+    cli = manage(store, "install", source=beta, digest=kit.digest(metadata))
+    assert manage(store, "current") == cli
+    assert manage(store, "update", source=b, digest=sha2) == second
+    assert manage(store, "rollback") == cli
+    malformed = json.loads(state.read_bytes())
+    malformed["kits"][label + "/.."] = sha1
+    state.write_text(json.dumps(malformed))
+    fails(store, "current")
     print("Interrupted update, selection, rollback, config and removal checks passed")
 
 
