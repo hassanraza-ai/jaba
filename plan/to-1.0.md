@@ -25,7 +25,7 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
-| [Q5](quality/verification.md) · scripts/quality_evidence.py, tests/quality_evidence.py and development matrix | Active | jaba-quality · 2027-01-01 01:15 | Base c4d6631. Shop and CLI checks passed locally. | Use the integrated shop revision for all workflow results. No distribution. |
+| [Q6](quality/decision.md) · plan/quality evidence review, including Q5 workflow results | Active | jaba-quality · 2027-01-01 01:15 | Base da1f3c1. Verified local da1f3c1 kit and collector. Workflow checks running. | Record the integrated test evidence, remaining limits and decision. Hold distribution. |
 | [S1.0.3](quality/runtime.md) · independent ownership, worker and foreign review | Ready | Independent reviewer | [Packaged baseline](reliability-review.md) | Claim a separate review document and pin the revision before starting. Leave human sign-off pending. |
 
 ## How to execute and record work

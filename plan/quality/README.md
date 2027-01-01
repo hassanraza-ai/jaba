@@ -14,7 +14,7 @@ This cycle consolidates the [v0.7–1.0 work](../to-1.0.md). Version numbers the
 | [Q2 · Runtime safety and performance](runtime.md) | Allocation reduction tested locally | Independent review of shipped code |
 | [Q3 · Pashto authoring and diagnostics](authoring.md) | CLI and LSP passed | Real devices and consented observations pending |
 | [Q4 · Application maturity](applications.md) | Shop passed in both modes | Repeat on packaged builds |
-| [Q5 · One revision across platforms](verification.md) | In progress | Candidate selection and system-package comparison |
+| [Q5 · One revision across platforms](verification.md) | Collector tested, integrated checks running | Candidate selection and system-package comparison |
 | [Q6 · Release and recovery](decision.md) | Hold | Owner decisions, independent checks and explicit approval |
 
 Run Q1 first. Q2, Q3 and Q4 can proceed in separate scopes. Use Q5 to review one integrated development revision. Reassess Q6 after every material fix. At a freeze, accept only fixes with a regression case, record the new SHA and repeat relevant checks. Rerun the entire declared matrix before recommending that exact build.
