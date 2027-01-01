@@ -107,7 +107,15 @@ The [inventory helper](../../tests/tool_inventory.py) records selected file leng
 
 | Builder and target | Driver and SDK | Linker | Header and library inputs |
 | --- | --- | --- | --- |
-| Ubuntu 24.04, `x86_64-pc-linux-gnu` | Clang 18.1.3, 140,592. libc6-dev 2.39-0ubuntu8.14 | ld 2.42, 1,359,128 | stdio.h 34,649. libc.so 283 |
+| [Ubuntu 24.04](https://github.com/hassanraza-ai/jaba/actions/runs/53145134139/job/164571521766), `x86_64-pc-linux-gnu` | Clang 18.1.3, 140,592. libc6-dev 2.39-0ubuntu8.12 on CI and 2.39-0ubuntu8.14 locally | ld 2.42, 1,359,128 | stdio.h 34,649. libc.so 283 |
 | [Windows Server 2025](https://github.com/hassanraza-ai/jaba/actions/runs/53145134139/job/164571521740), `x86_64-pc-windows-msvc` | Clang 20.1.8, 101,879,296. SDK 10.0.26100.0 | MSVC 14.52.37025 link.exe 3,592,544 | stdio.h 81,489. ucrt.lib 285,588. msvcrt.lib 8,163,522 |
+| [Intel macOS 15.8.3](https://github.com/hassanraza-ai/jaba/actions/runs/53145134139/job/164571521754), `x86_64-apple-darwin24.6.0` | Apple Clang 17.0.0, 118,864. SDK 15.5 | ld 4,344,144 | stdio.h 3,069. libSystem.tbd 327,843 |
+| [Apple Silicon macOS 26.7.3](https://github.com/hassanraza-ai/jaba/actions/runs/53145134139/job/164571521476), `arm64-apple-darwin25.6.0` | Apple Clang 21.0.0, 118,640. SDK 26.5 | ld 4,953,232 | stdio.h 3,069. libSystem.tbd 334,178 |
+
+On macOS the measured driver can be a system dispatch executable. The separate SDK stub supplies library declarations. Both depend on the active developer directory. The measurements cover only the selected files.
 
 The original Windows measurement resolved Git Bash's unrelated `link.exe`. The corrected helper uses the selected MSVC x64 tools directory. The change affects the inventory only. [Windows package checks](https://github.com/hassanraza-ai/jaba/actions/runs/53143929101/job/164567709080), [desktop conformance](https://github.com/hassanraza-ai/jaba/actions/runs/53143929123) and [offline recovery](https://github.com/hassanraza-ai/jaba/actions/runs/53143929117) passed at 3f80d58.
+
+The corrected compiler at 1004769 passed [desktop conformance on Windows x64 and Intel Mac](https://github.com/hassanraza-ai/jaba/actions/runs/53144576548) and [Ubuntu preview conformance](https://github.com/hassanraza-ai/jaba/actions/runs/53144576521). The Apple Silicon inventory measured SDK inputs on macOS 26. The separate [Intel Mac](https://github.com/hassanraza-ai/jaba/actions/runs/53143929101/job/164567710204) and [Apple Silicon](https://github.com/hassanraza-ai/jaba/actions/runs/53143929101/job/164567708802) macOS 15 package jobs passed at 3f80d58 with Apple Clang 17 and SDK 15.5. The Apple Silicon runner initially lacked Tk. Its existing fallback provisioned Tk for the GUI checks. The native health, editor, GUI and register rollback checks then passed. Only Ubuntu x86-64 was exercised without developer tools.
+
+All four hosted checks at the corrected compiler revision passed, including [browser sandbox](https://github.com/hassanraza-ai/jaba/actions/runs/53144576478) and [compiler evaluation](https://github.com/hassanraza-ai/jaba/actions/runs/53144576648). The Linux kit changes do not update any public download. Repeat the relevant platform checks on the actual release candidate at [P11](11-candidate.md).

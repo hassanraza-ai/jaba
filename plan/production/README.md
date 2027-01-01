@@ -2,14 +2,14 @@
 
 [Design](../../PLAN.md) · [Coordination board](../to-1.0.md) · [Beta 2](../public-beta.md#second-public-beta) · [Existing 1.0 criteria](../v1.0.md)
 
-**Current work · P2.** The [maintainer audit](p1-results.md) covers the published beta 2 baseline and a project fixture fix. Independent review remains open on the board. Participant testing stays pending. The proposed versions below are planning targets. They do not change the stable download, promise a date or authorize a release.
+**P2 development checkpoint.** [Complete and Portable](p2-hosts.md) passed on Ubuntu 24.04 x86-64. Windows and both Mac architectures retain Lite with vendor tools. The [maintainer audit](p1-results.md) covers the published beta 2 baseline and a project fixture fix. Independent review remains open on the board. Participant testing stays pending. The proposed versions below are planning targets. They do not change the stable download, promise a date or authorize a release.
 
 ## Delivery sequence
 
 | Module | Proposed milestone | Inputs | State | Demonstration needed to advance |
 | --- | --- | --- | --- | --- |
 | [P1 · Compiler safety and correctness](01-audit.md) | v0.13 | Beta 2 | In progress | Four published kits passed the maintainer checks. Independent review is open |
-| [P2 · Self-contained toolchain](02-toolchain.md) | v0.13 | P1 baseline | In progress | Compile a fresh project without manually installing a C compiler on each advertised Complete host |
+| [P2 · Self-contained toolchain](02-toolchain.md) | v0.13 | P1 baseline | Developed internally | Ubuntu Complete and Portable passed. Review redistribution before publication |
 | [P3 · Performance and memory](03-performance.md) | v0.14 | P1, P2 | Planned | Publish paired costs with identical answers and preserved checks |
 | [P4 · Standard library](04-library.md) | v0.14 | P1, P3 measurements | Planned | Verify the public contract of each supported operation |
 | [P5 · Browser compatibility](05-browser.md) | v0.16 | P1, P4 | Planned | Compare programs across hosts and explain unavailable capabilities in the editor |
