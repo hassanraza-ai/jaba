@@ -2,6 +2,8 @@
 
 [Public beta v0.12.0-beta.2](plan/public-beta.md) is available for testing. v0.6.0 remains the stable download. The 1.0 release decision stays open.
 
+[**Production roadmap · P1–P12**](plan/production/README.md) · [Current compiler audit](plan/production/01-audit.md)
+
 [**Installation and editor setup · I1–I11**](plan/install/README.md)
 
 [**Quality, maturity and production readiness**](plan/quality/README.md)

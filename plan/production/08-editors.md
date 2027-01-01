@@ -1,0 +1,11 @@
+# P8 · Editor and debugger experience
+
+[Roadmap](README.md) · [Editor plan](../editor-experience.md) · [Client matrix](../install/06-clients.md)
+
+**Planned for v0.16.** Use P2 tool discovery, P5 input behavior and P7 workspaces. Keep terminal workflows independent of plugins.
+
+- [ ] Publish a tested version and capability matrix for VS Code, VSCodium, Neovim, Vim, Helix, Emacs, Sublime Text, Zed and JetBrains products. Distinguish syntax, external tools, LSP, debugging and full project support.
+- [ ] Verify one compiler path and matching diagnostics from a fresh terminal, desktop launch and restricted workspace. Rehearse missing, incompatible and conflicting installations. Preserve user configuration through setup, update, disconnect and removal.
+- [ ] Exercise explicit Roman conversion, Pashto completion, mixed-direction selections, Unicode positions, formatting, rename, navigation, typo repair and undo. Compare the edited bytes with CLI output. Never run project code on file open.
+- [ ] Test breakpoints in imported modules, stepping, frames, values, errors, cancel, restart and process cleanup. Verify offline package installation and removal without requiring development tools.
+- [ ] Keep publisher enrollment, rights and marketplace approval separate per client. Record actual keyboard and screen-reader evidence separately. The [participant study](../editor-study.md) remains pending by owner direction.

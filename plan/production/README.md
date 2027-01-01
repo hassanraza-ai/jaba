@@ -1,0 +1,34 @@
+# Jaba production roadmap · P1–P12
+
+[Design](../../PLAN.md) · [Coordination board](../to-1.0.md) · [Beta 2](../public-beta.md#second-public-beta) · [Existing 1.0 criteria](../v1.0.md)
+
+**Current work · P1.** The owner requested this roadmap and the start of P1. One maintainer is active. A future reviewer can take the independent review on the board. Participant testing stays pending. The proposed versions below are planning targets. They do not change the stable download, promise a date or authorize a release.
+
+## Delivery sequence
+
+| Module | Proposed milestone | Inputs | State | Demonstration needed to advance |
+| --- | --- | --- | --- | --- |
+| [P1 · Compiler safety and correctness](01-audit.md) | v0.13 | Beta 2 | In progress | Reproduce source and shipped behavior, investigate findings and obtain independent review |
+| [P2 · Self-contained toolchain](02-toolchain.md) | v0.13 | P1 baseline | Planned | Compile a fresh project without manually installing a C compiler on each advertised Complete host |
+| [P3 · Performance and memory](03-performance.md) | v0.14 | P1, P2 | Planned | Publish paired costs with identical answers and preserved checks |
+| [P4 · Standard library](04-library.md) | v0.14 | P1, P3 measurements | Planned | Verify the public contract of each supported operation |
+| [P5 · Browser compatibility](05-browser.md) | v0.16 | P1, P4 | Planned | Compare programs across hosts and explain unavailable capabilities in the editor |
+| [P6 · Real applications](06-applications.md) | v0.15 | P1, P2, P4 | Planned | Install, use, upgrade and recover six maintained examples |
+| [P7 · Package ecosystem](07-packages.md) | v0.15 | P2, P4, P6 fixtures | Planned | Resolve, lock and reproduce a dependency graph offline |
+| [P8 · Editor support](08-editors.md) | v0.16 | P2, P5, P7 | Planned | One compiler and matching diagnostics across supported editors |
+| [P9 · Trusted updates](09-updates.md) | v0.16 | P2, P7 | Planned | Verify a signed update, reject invalid inputs and recover offline |
+| [P10 · Language contract](10-compatibility.md) | v1.0-rc.1 | P1–P9 evidence | Planned | Trace normative rules to executable tests and explain every change to old code |
+| [P11 · Candidate rehearsal](11-candidate.md) | v1.0-rc.1 | P10 | Planned | Review the exact proposed bytes on clean machines and exercise rollback |
+| [P12 · Stable release](12-release.md) | v1.0 | P11, owner decision | On hold | Authorize a named revision, publish and verify recovery |
+
+P numbers identify scope. Follow the input column for order. Collect application fixtures and compatibility cases as soon as a change needs them. P2 can later use a frozen P1 baseline while a separate reviewer examines it. A later backend or runtime change reopens the affected P1 cases.
+
+## How to use these modules
+
+1. Take a [board claim](../../AGENTS.md) before implementation. Pin source, package and affected interfaces. Keep experiments outside the published release.
+2. Use one small passing example, a rejected or failed operation, and a recovery case for every new behavior. Preserve Pakistani Pashto and Roman entry, useful errors, keyboard operation, offline use and an editor-independent CLI.
+3. Record the exact command, OS, CPU, tool versions, compiler and runtime identities, input seed, observed result and exclusions. Separate source, installed package and live service evidence. Attach reproducible failures with no private data.
+4. Mark an individual check after its stated evidence exists. Keep the parent open while any required item is missing. Record who can resolve an external dependency and how to resume. Repeat affected tests after a fix.
+5. Stop promotion on a wrong result, unexpected acceptance, crash, memory safety failure, loss of user work, broken rollback or unverified artifact. Preserve the last working version. A successful automated run cannot supply independent human review or participant evidence.
+
+[Installation](../install/README.md), [quality](../quality/README.md) and [release criteria](../v1.0.md) remain the detailed records for prior work. This roadmap carries their unresolved items forward. Original Jaba work uses [Apache-2.0](../../LICENSING.md). Redistribution of toolchains, registries, signing identities, marketplaces and future publication need their own decisions.

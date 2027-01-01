@@ -1,0 +1,24 @@
+# P1 · Compiler safety and correctness
+
+[Roadmap](README.md) · [Review boundaries](../reliability-review.md) · [Optimization handoff](../quality/optimization.md#independent-review-handoff) · [S1.0.3](../v1.0.md)
+
+**In progress.** Establish the first baseline on the published Ubuntu x86-64 beta 2 archive. Keep a separate record for any rebuilt compiler. The maintainer runs tests, traces behavior and prepares fixes. A future independent reviewer must assess the paths and dispositions separately.
+
+## Evidence required
+
+- [x] P1.1 · Pin the release tag, artifact hash, manifest, compiler and runtime. Verify the extracted files and native probe before execution.
+- [ ] P1.2 · Reproduce the beta project compatibility error. Restore valid project fixtures, prove an unsupported version still fails and test a normal development compiler as a control.
+- [ ] P1.3 · Compare debug and release output, diagnostics, fault locations and termination on the packaged compiler. Exercise optimized and baseline cleanup, partial construction, default arguments, aliased reads, invalid moves and slot reuse.
+- [ ] P1.4 · Replay acknowledged worker schedules, channel closure, cancellation, timeouts, lock release and early returns. Bound every run and check worker-owned argument cleanup.
+- [ ] P1.5 · Check C, Rust and Python providers, invalid outputs and release paths. Record which memory tools instrument generated code, runtime and adapters.
+- [ ] P1.6 · Keep a regression for each finding and a repeatable package replay with an explicit summary. Compare available source, browser and other host evidence without extrapolating Linux memory results.
+- [ ] P1.7 · Repeat the affected cases on each release host, including real Windows and Mac kits. Document limits, sanitizer gaps and any unresolved defects. Recheck the final candidate at P11.
+- [ ] P1.8 · A separate reviewer claims S1.0.3, traces ownership, worker and foreign boundaries and records their own conclusions for the pinned artifact. Resolve blocking findings and obtain independent retest. Leave this open until that review exists.
+
+## First observations
+
+The beta 2 tag points to `210029e3da1d9adea93f1e02e375c856d1be454a`. Verified the [archive digest](../../scripts/beta-downloads.json), extracted kit inventory and `halat --native --json` on Ubuntu 24.04 x86-64 with Clang 18.1.3. Compiler and server reported 0.12.0-beta.2. The first schedule, task, channel and lock runs failed with J6005 before compilation. The common project fixture copied the distribution label into the project minimum compiler field. Preserve the original release and correct the test harness.
+
+## Handoff
+
+Use a separate checkout and a separate findings document. Start at the [optimization delta](../quality/optimization.md#independent-review-handoff) and compare bae6de2 through the tag, then compare the proposed release. For each boundary record the source locations, ownership before and after the operation, cleanup on every exit, the actual matched package case, residual uncertainty and disposition. A new defect needs a minimal test, scoped fix and separate verification. The owner has deferred participant testing. No additional agent is running.
