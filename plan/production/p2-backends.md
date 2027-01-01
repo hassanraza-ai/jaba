@@ -40,3 +40,18 @@ python3 -B evaluation/backends/p2.py "$lite" "$complete"
 ```
 
 The measurements used an AMD EPYC 9V74 container on a shared host. A warm-up precedes three measured runs per case. Wall time is the median. Peak RSS is the largest GNU time maximum across the measured invocations. It excludes the sum of concurrent memory use. The prototype paths measure object creation only. Production rows measure linked artifacts, excluding validation runs of the generated programs. Filesystem caches, the Zig cache and parallel test load can change timings. No speed claim or extrapolation to another CPU follows. Reconsider a new backend after it passes the rejected cases, P1 and equivalent SDK, debugging and packaging checks on each proposed host.
+
+## P1 checks on the corrected driver
+
+The [Complete inventory](p2-hosts.md#ubuntu-rehearsal-at-1004769) passed these Ubuntu 24.04 x86-64 checks with Clang 18.1.3 for external C callers, Rust 1.88, Valgrind 3.22.0 and Python 3.12.3. Each application was compiled by the new kit. This is maintainer evidence.
+
+| Area | Result |
+| --- | --- |
+| Projects and ownership | Minimum-version acceptance, J6005 rejection and recovery. Eight ownership rejections. 100 native programs in each build mode and 110 Valgrind checks. |
+| Correctness | Seed 80402 passed 240 checked arithmetic pairs, nine faults and six baseline versus optimized comparisons per mode. All 16 portable cleanup checks passed. |
+| Shared libraries | C and Rust in both directions in both build modes. Ten foreign memory checks, including eight malformed provider results. Python worker errors, exact values and 200 import rounds. |
+| Workers | Seed 80703 passed 12 acknowledged schedules and 65 results repeated 16 times per mode. Task snapshots, early join, fault, timeout and cancellation passed. Four task and ten lock diagnostics, lock stress, 18 channel results repeated three times per mode, UDP cancellation and port reuse passed. |
+
+On Lite the compiler passed formatting and strict Clippy. All 69 workspace tests passed. The default and release modes passed the 16 live-count checks, eight sanitizer pairs, partial initialization, cancellation and C adapter, injected wrong-tag release and seed 80402 comparisons. The Complete kit pins its driver, so the wrapper-based instrumentation applies to Lite only. These checks neither replace independent review nor authorize broader platform claims.
+
+[Hosted compiler evaluations](https://github.com/hassanraza-ai/jaba/actions/runs/53144576648) also passed the original experiment at 1004769. The paired Complete measurements above were run separately.

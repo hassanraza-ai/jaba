@@ -100,3 +100,14 @@ The builder rejected a wrong wheel before creating the destination. Download plu
 | Removal | Shell PATH restored. Offline manager rejected a wrong repair digest, restored a missing file from the verified source and removed its installation. The source remained intact |
 
 The extracted Complete folder used 397,502,702 apparent bytes and the first user's home grew to 46,916,232 bytes. On the builder's filesystem Complete occupied 444,235,776 allocated bytes versus 87,179,264 for Lite. Allocation depends on block size. The editor doctor reported the same driver as the CLI despite an invalid host override. No physical USB or classroom acceptance is claimed.
+
+## Lite input measurements
+
+The [inventory helper](../../tests/tool_inventory.py) records selected file lengths, in bytes, on prepared developer hosts. These are examples of inputs and exclude the rest of the SDK. For example, the small Linux `libc.so` input is a linker script. Driver sizes alone cannot estimate install sizes.
+
+| Builder and target | Driver and SDK | Linker | Header and library inputs |
+| --- | --- | --- | --- |
+| Ubuntu 24.04, `x86_64-pc-linux-gnu` | Clang 18.1.3, 140,592. libc6-dev 2.39-0ubuntu8.14 | ld 2.42, 1,359,128 | stdio.h 34,649. libc.so 283 |
+| [Windows Server 2025](https://github.com/hassanraza-ai/jaba/actions/runs/53145134139/job/164571521740), `x86_64-pc-windows-msvc` | Clang 20.1.8, 101,879,296. SDK 10.0.26100.0 | MSVC 14.52.37025 link.exe 3,592,544 | stdio.h 81,489. ucrt.lib 285,588. msvcrt.lib 8,163,522 |
+
+The original Windows measurement resolved Git Bash's unrelated `link.exe`. The corrected helper uses the selected MSVC x64 tools directory. The change affects the inventory only. [Windows package checks](https://github.com/hassanraza-ai/jaba/actions/runs/53143929101/job/164567709080), [desktop conformance](https://github.com/hassanraza-ai/jaba/actions/runs/53143929123) and [offline recovery](https://github.com/hassanraza-ai/jaba/actions/runs/53143929117) passed at 3f80d58.
