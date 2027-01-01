@@ -1,6 +1,9 @@
 """Stage the hosted guide. Preserve existing downloads when deploying to gh-pages."""
 
 import argparse
+import hashlib
+import json
+import re
 from pathlib import Path
 from shutil import copyfile
 
@@ -14,6 +17,8 @@ pages.mkdir(exist_ok=True, parents=True)
 archive = "jaba-0.6.0-linux-x86_64.tar.gz"
 repo = "https://github.com/hassanraza-ai/jaba"
 links = {
+    "beta": [(f"{repo}/releases/tag/v0.12.0-beta.1", "Get beta packages"),
+             ("playground/course/", "Open the workbook")],
     "index": [("playground/#salam", "Write your first program →"),
               ("playground/#score", "Try the score puzzle")],
     "learn": [("playground/#score", "Run the score example →"),
@@ -55,14 +60,21 @@ assert (pages / "index.html").is_file()
 if not args.guide_only:
     practice = pages / "playground"
     practice.mkdir(exist_ok=True)
-    for asset in (
-        "index.html",
-        "style.css",
-        "worker.js",
-        "bundle.js",
-        "jaba.wasm",
-        "examples.json",
-        "words.txt",
-        "notices.txt",
-    ):
-        copyfile(Path("dist/playground") / asset, practice / asset)
+    # Stage only the offline worker’s explicit asset list. Include nested
+    # workbook ZIPs, the library catalog and the worker that verifies them.
+    source = Path("dist/playground")
+    worker = source / "sw.js"
+    header = worker.read_text(encoding="utf-8").splitlines()[0]
+    hashes = json.loads(header.split(", files = ", 1)[1].removesuffix(";"))
+    required = {"jaba.wasm", "bundle.js", "index.html", "notices.txt", "catalog.html",
+                "catalog.json", "course/index.html", "course/course.css"}
+    if not required.issubset(hashes) or not any(n.endswith(".zip") for n in hashes):
+        raise ValueError("Missing practice or workbook files")
+    for asset, digest in hashes.items():
+        if not re.fullmatch(r"(course/)?[A-Za-z0-9_-]+[.][A-Za-z0-9]+", asset):
+            raise ValueError(f"Unexpected practice file {asset}")
+        if hashlib.sha256((source / asset).read_bytes()).hexdigest() != digest:
+            raise ValueError(f"Rebuild the practice asset {asset}")
+        (practice / asset).parent.mkdir(exist_ok=True)
+        copyfile(source / asset, practice / asset)
+    copyfile(worker, practice / "sw.js")

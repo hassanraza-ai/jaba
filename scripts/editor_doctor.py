@@ -47,7 +47,7 @@ def inspect(folder, compiler, native=False):
                 info["error"] = "Unexpected compiler version."
                 return info
             info["version"] = v.strip()
-            if info["version"] != "Jaba 0.6.0":
+            if info["version"] not in ("Jaba 0.6.0", "Jaba 0.12.0-beta.1"):
                 info["error"] = "د کمپایلر دا نسخه نه چلېږي. Expected Jaba 0.6.0 compatibility."
                 return info
             data = b""

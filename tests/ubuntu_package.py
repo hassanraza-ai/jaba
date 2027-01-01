@@ -61,18 +61,24 @@ def test(source, work):
     (db / "info").mkdir()
     for listing in Path("/var/lib/dpkg/info").glob("*.list"):
         shutil.copyfile(listing, db / "info" / listing.name)
-    if b"Package: jaba-dev-kit\n" in (db / "status").read_bytes():
-        raise RuntimeError("Use a clean host without jaba-dev-kit")
+    package_name = "jaba-beta-kit" if info["compiler"] == kit.BETA else "jaba-dev-kit"
+    if f"Package: {package_name}\n".encode() in (db / "status").read_bytes():
+        raise RuntimeError(f"Use a clean host without {package_name}")
     dpkg = ["dpkg", f"--root={root}", "--force-not-root", "--no-triggers"]
     run(*dpkg, "--install", deb)
     installed = root / "opt" / name
     with tempfile.TemporaryDirectory(dir=work) as home:
         exercise(installed, Path(home), expected)
     first_session(installed, "deb")
-    run(*dpkg, "--purge", "jaba-dev-kit")
+    run(*dpkg, "--purge", package_name)
     assert not installed.exists()
     assert (source / kit.MANIFEST).is_file()
     print("Verified archive and isolated dpkg install, native greeting and removal", info["id"])
+
+    # Export the very same installers only after install, use and removal passed.
+    if "JABA_BETA_OUTPUT" in os.environ:
+        assert info["compiler"] == kit.BETA and info["revision"] == os.environ["GITHUB_SHA"]
+        shutil.copytree(out, Path(os.environ["JABA_BETA_OUTPUT"]))
 
 
 if __name__ == "__main__":

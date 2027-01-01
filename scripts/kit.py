@@ -16,6 +16,17 @@ import tempfile
 
 REPO = Path(__file__).resolve().parents[1]
 MANIFEST = "jaba-kit.json"
+BETA = "0.12.0-beta.1"
+
+
+def kit_id(compiler, revision, host):
+    if compiler == BETA:
+        return f"{BETA}-{host}"
+    if compiler == "0.6.0":
+        return f"0.9.0-dev.{revision[:12]}-{host}"
+    raise ValueError("Unsupported kit compiler")
+
+
 SYSTEM = {"linux": "linux", "darwin": "macos", "win32": "windows"}[sys.platform]
 ARCH = {"amd64": "x86_64", "arm64": "aarch64"}.get(platform.machine().lower(), platform.machine().lower())
 HOST = f"{SYSTEM}-{ARCH}"
@@ -55,8 +66,8 @@ def verify(root, expected=None):
     data = json.loads(raw.decode("utf-8"))
     rev = data["revision"]
     if (data["schema"] != 1 or data["host"] != HOST or not re.fullmatch("[a-f0-9]{40}", rev)
-            or data["id"] != f"0.9.0-dev.{rev[:12]}-{HOST}"
-            or data["compiler"] != "0.6.0" or data["server"] != data["compiler"]
+            or data["id"] != kit_id(data["compiler"], rev, HOST)
+            or data["server"] != data["compiler"]
             or data["protocol"] != "LSP"):
         raise ValueError("د بنډل نسخه يا نظام سم نه دے")
     records = inventory(root)
@@ -111,8 +122,17 @@ def stage(root, build, notices, revision):
                                           "--compiler", cli, "--native"], cwd=tmp, timeout=65)
         info = json.loads(result)
         editor = json.loads((REPO/"editors/vscode/package.json").read_text(encoding="utf-8"))
-        data = dict(schema=1, id=f"0.9.0-dev.{revision[:12]}-{HOST}", revision=revision, host=HOST,
-                    compiler=info["version"].split()[-1], server=info["server_version"],
+        compiler = info["version"].split()[-1]
+        if compiler == BETA:
+            for name in ("README.md", "day.txt", "expected.txt", "jaba.toml", "src/main.jaba"):
+                copy(REPO/"examples/shop"/name, "examples/shop/"+name)
+            copy(REPO/"BETA.md", "BETA.md")
+            copy(REPO/"crates/codegen/src/runtime.h", "include/runtime.h")
+            copy(REPO/"crates/codegen/src/abi.h", "include/abi.h")
+            for src in sorted((REPO/"examples").glob("*.jaba")):
+                copy(src, "examples/"+src.name)
+        data = dict(schema=1, id=kit_id(compiler, revision, HOST), revision=revision, host=HOST,
+                    compiler=compiler, server=info["server_version"],
                     protocol=info["protocol"], capabilities=info["capabilities"],
                     editor_assets=editor["version"], files=inventory(out))
         (out/MANIFEST).write_text(json.dumps(data, ensure_ascii=False, sort_keys=True, indent=2)+"\n",

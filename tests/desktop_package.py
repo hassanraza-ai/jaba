@@ -82,6 +82,11 @@ def test(work):
         assert not dest.exists()
     print("Verified desktop installation, native greeting and removal", info["id"])
 
+    # Export the very same installers only after install, use and removal passed.
+    if "JABA_BETA_OUTPUT" in os.environ:
+        assert info["compiler"] == kit.BETA and info["revision"] == os.environ["GITHUB_SHA"]
+        shutil.copytree(out, Path(os.environ["JABA_BETA_OUTPUT"]))
+
 
 if __name__ == "__main__":
     if os.environ.get("RUNNER_ENVIRONMENT") != "github-hosted" or os.environ.get("GITHUB_ACTIONS") != "true":

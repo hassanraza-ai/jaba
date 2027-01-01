@@ -11,7 +11,7 @@
 - **I'm choosing a language.** [See what you can build](status.md), how the compiler works and [how fast it is](performance.md).
 - **I'm setting up a computer.** [Install the public release](#install-jaba-v060) or [build a development checkout](development.md).
 
-The public download is **v0.6.0**. This guide also covers newer work on the development branch. [Compare the editions](status.md#which-jaba-am-i-using) before choosing an example.
+Try the [public beta for Ubuntu, Windows and macOS](beta.md) or stay with the **v0.6.0** Linux download below. This guide also covers newer work on the development branch. [Compare the editions](status.md#which-jaba-am-i-using) before choosing an example.
 
 ## Install Jaba v0.6.0
 

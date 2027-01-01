@@ -20,7 +20,9 @@ def package(root, expected, output):
     if output.exists() or output.is_symlink() or output.resolve().is_relative_to(root.resolve()):
         raise ValueError("Choose a new output directory outside the kit")
     name = "jaba-" + info["id"]
-    version = "0.9.0~dev." + info["revision"][:12]
+    beta = info["compiler"] == kit.BETA
+    package_name = "jaba-beta-kit" if beta else "jaba-dev-kit"
+    version = "0.12.0~beta.1" if beta else "0.9.0~dev." + info["revision"][:12]
     with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
         work = Path(tmp)
         results = work / "results"
@@ -34,7 +36,7 @@ def package(root, expected, output):
         control = package_root / "DEBIAN"
         control.mkdir(mode=0o755)
         (control / "control").write_text(
-            f"Package: jaba-dev-kit\nVersion: {version}\nArchitecture: amd64\n"
+            f"Package: {package_name}\nVersion: {version}\nArchitecture: amd64\n"
             "Maintainer: Jaba project <hassanraza-ai@users.noreply.github.com>\n"
             "Section: devel\nPriority: optional\n"
             "Depends: clang-18, build-essential, python3 (>= 3.11)\n"
@@ -42,7 +44,7 @@ def package(root, expected, output):
             encoding="ascii",
         )
         archive = results / (name + ".tar.gz")
-        deb = results / f"jaba-dev-kit_{version}_amd64.deb"
+        deb = results / (name + ".deb" if beta else f"jaba-dev-kit_{version}_amd64.deb")
         subprocess.run(["tar", "--sort=name", "--mtime=@0", "--owner=0", "--group=0",
                         "--numeric-owner", "-czf", archive, "-C", payload.parent, name], check=True)
         subprocess.run(["dpkg-deb", "--root-owner-group", "--build", package_root, deb],

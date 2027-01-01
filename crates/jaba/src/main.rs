@@ -1,3 +1,9 @@
+// A distribution label is separate from the project manifest compatibility version.
+#[cfg(feature = "public-beta")]
+const DISTRIBUTION: &str = "0.12.0-beta.1";
+#[cfg(not(feature = "public-beta"))]
+const DISTRIBUTION: &str = env!("CARGO_PKG_VERSION");
+
 mod migrate;
 mod repl;
 mod server;
@@ -103,7 +109,7 @@ fn cli() -> io::Result<i32> {
             return Ok(i32::from(!found));
         }
         "--version" => {
-            println!("Jaba {}", env!("CARGO_PKG_VERSION"));
+            println!("Jaba {DISTRIBUTION}");
             return Ok(0);
         }
         "جوړ" | "jor"

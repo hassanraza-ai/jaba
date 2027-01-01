@@ -540,7 +540,7 @@ pub fn run() -> io::Result<i32> {
                     .as_str()
                     .and_then(path)
                     .and_then(|p| p.canonicalize().ok());
-                json!({"capabilities":{"positionEncoding":encoding().name(),"textDocumentSync":if params["capabilities"]["textDocument"]["synchronization"].is_object(){2}else{1},"completionProvider":{"triggerCharacters":["."]},"referencesProvider":true,"hoverProvider":true,"inlayHintProvider":true,"renameProvider":true,"codeActionProvider":true,"documentRangeFormattingProvider":true,"documentSymbolProvider":true,"workspaceSymbolProvider":true,"signatureHelpProvider":{"triggerCharacters":["(",",","،"]},"semanticTokensProvider":{"legend":{"tokenTypes":["variable","function","type"],"tokenModifiers":[]},"full":true},"definitionProvider":true,"documentFormattingProvider":true},"serverInfo":{"name":"Jaba","version":env!("CARGO_PKG_VERSION")}})
+                json!({"capabilities":{"positionEncoding":encoding().name(),"textDocumentSync":if params["capabilities"]["textDocument"]["synchronization"].is_object(){2}else{1},"completionProvider":{"triggerCharacters":["."]},"referencesProvider":true,"hoverProvider":true,"inlayHintProvider":true,"renameProvider":true,"codeActionProvider":true,"documentRangeFormattingProvider":true,"documentSymbolProvider":true,"workspaceSymbolProvider":true,"signatureHelpProvider":{"triggerCharacters":["(",",","،"]},"semanticTokensProvider":{"legend":{"tokenTypes":["variable","function","type"],"tokenModifiers":[]},"full":true},"definitionProvider":true,"documentFormattingProvider":true},"serverInfo":{"name":"Jaba","version":crate::DISTRIBUTION}})
             }
             "exit" => return Ok(i32::from(!server.stopped)),
             "shutdown" => {

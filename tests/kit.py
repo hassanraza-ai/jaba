@@ -35,6 +35,12 @@ with tempfile.TemporaryDirectory(prefix="د ژبې بنډل ") as tmp:
     command = [sys.executable, verify, "verify", copy, "--sha256", digest]
     assert digest in execute(*command).stdout
     manifest = json.loads((copy / "jaba-kit.json").read_bytes())
+    version = "0.12.0-beta.1" if manifest["id"].startswith("0.12.0-beta.1-") else "0.6.0"
+    assert manifest["compiler"] == version
+    assert execute(copy / "bin" / binary, "--version").stdout.strip() == "Jaba " + version
+    if version == "0.12.0-beta.1":
+        assert (copy / "BETA.md").is_file()
+        assert (copy / "examples/shop/src/main.jaba").is_file()
     trusted = Path(__file__).resolve().parents[1] / "scripts/kit.py"
     identify = [sys.executable, trusted, "identity", copy, "--sha256", digest,
                 "--revision", manifest["revision"]]
@@ -42,7 +48,7 @@ with tempfile.TemporaryDirectory(prefix="د ژبې بنډل ") as tmp:
     runtime_key = "lib/jaba_runtime.lib" if windows else "lib/libjaba_runtime.a"
     assert str(home) not in identity_report and json.loads(identity_report) == {
         "schema": 1, "kit": manifest["id"], "revision": manifest["revision"],
-        "host": manifest["host"], "compiler": "0.6.0", "server": "0.6.0",
+        "host": manifest["host"], "compiler": version, "server": version,
         "manifest_sha256": digest, "compiler_sha256": manifest["files"]["bin/" + binary],
         "runtime_sha256": manifest["files"][runtime_key],
     }
@@ -54,7 +60,7 @@ with tempfile.TemporaryDirectory(prefix="د ژبې بنډل ") as tmp:
     selected = shutil.which(binary, path=clean["PATH"])
     assert selected and (copy / "bin" / binary).samefile(selected), (selected, copy)
     info = json.loads(execute(sys.executable, doctor, "--native", "--show-paths").stdout)
-    assert info["native_build"] and info["server_version"] == "0.6.0"
+    assert info["native_build"] and info["server_version"] == version
     assert info["protocol"] == "LSP" and Path(info["compiler"]).samefile(selected)
     runtime = Path(info["runtime"])
     assert runtime.parent.samefile(copy / "lib"), (runtime, copy)

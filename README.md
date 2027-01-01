@@ -4,6 +4,10 @@
 
 [**▶ Play with the code**](https://hassanraza-ai.github.io/jaba/playground/#score) · [First lesson](https://hassanraza-ai.github.io/jaba/) · [Type with a Latin keyboard](https://hassanraza-ai.github.io/jaba/input.html) · [Editor setup](editors/README.md) · [Download v0.6.0](#install-jaba-v060)
 
+**Try the new public beta** · [Get v0.12.0-beta.1](https://github.com/hassanraza-ai/jaba/releases/tag/v0.12.0-beta.1) · [Setup and rollback](BETA.md) · [Pashto workbook](https://hassanraza-ai.github.io/jaba/playground/course/) · [Browser library catalog](https://hassanraza-ai.github.io/jaba/playground/catalog.html)
+
+Test the class register and shop with the new Ubuntu, Windows or macOS kits. Keep your stable copy and use fictional data. The beta packages are unsigned and independent safety review is pending.
+
 ## Can Hassan pass with 16 marks? 🎒
 
 The pass mark is 18. Read the first two lines before you bet against him.
@@ -40,14 +44,14 @@ The function adds two bonus marks by default. `جمع` means “add”, `که` m
 | [Count the marks](https://hassanraza-ai.github.io/jaba/playground/#marks) | Three scores, two identical numbers. Can you predict all three lines of output? | Browser |
 | [Change a traffic light](https://hassanraza-ai.github.io/jaba/playground/#traffic) | Remove a case and see how the compiler catches it. | Browser |
 | [Call another language](examples/bridge) | Calculate the same classroom average with Jaba, C and Rust. | Native Linux |
-| [Run a class register](examples/roster) | Tell a zero apart from an absence, then undo a group of edits. | Native development build |
-| [Mind the shop](examples/shop) | Stock 12 pens, sell three, then try to sell ten. Does the stock count survive? | Native development build |
+| [Run a class register](examples/roster) | Tell a zero apart from an absence, then undo a group of edits. | Native beta or development build |
+| [Mind the shop](examples/shop) | Stock 12 pens, sell three, then try to sell ten. Does the stock count survive? | Native beta or development build |
 
 The [playground](https://hassanraza-ai.github.io/jaba/playground/) checks your code and runs it in a WebAssembly sandbox. You can step through a program and export a project ZIP. Switch to native Jaba for packages, concurrency, SQLite, network access, system APIs and foreign calls.
 
 ## How much of a language is Jaba?
 
-**Jaba is a working, statically typed, general-purpose compiled language.** We describe the development build as advanced beta in maturity. The [public release is v0.6.0](https://github.com/hassanraza-ai/jaba/releases/tag/v0.6.0). The newer work on `main` is still under review for production use.
+**Jaba is a working, statically typed, general-purpose compiled language.** We describe the development build as advanced beta in maturity. The [stable release is v0.6.0](https://github.com/hassanraza-ai/jaba/releases/tag/v0.6.0). The newer work on `main` is still under review for production use.
 
 Jaba has its own grammar, parser, type system and ownership checks. The Rust compiler checks a typed intermediate representation, generates C17 and invokes Clang to link the program with Jaba's runtime. You write Pashto all the way down to the last line of your program.
 

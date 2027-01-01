@@ -13,7 +13,7 @@ def receipt(info):
     return "io.github.hassanraza-ai.jaba.dev." + info["revision"][:12]
 
 
-def windows(root, work, out, name):
+def windows(root, work, out, name, version):
     with zipfile.ZipFile(out / f"{name}.zip", "x", zipfile.ZIP_DEFLATED) as archive:
         for item in sorted(root.rglob("*")):
             if item.is_file():
@@ -24,7 +24,7 @@ def windows(root, work, out, name):
     script.write_text(f"""[Setup]
 AppName=Jaba development kit
 AppId={name}
-AppVersion=0.9.0-dev
+AppVersion={version}
 DefaultDirName={{localappdata}}\\Programs\\{name}
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64
@@ -55,13 +55,14 @@ def package(source, expected, destination):
         shutil.copytree(source, root, symlinks=True)
         kit.verify(root, expected)
         if kit.SYSTEM == "windows":
-            windows(root, work, out, name)
+            windows(root, work, out, name, kit.BETA if info["compiler"] == kit.BETA else "0.9.0-dev")
         else:
             arch = "arm64" if kit.ARCH == "aarch64" else "x86_64"
             for binary in (kit.CLI, kit.RUNTIME):
                 subprocess.run(["lipo", root / binary, "-verify_arch", arch], check=True)
             subprocess.run(["pkgbuild", "--root", root, "--identifier", receipt(info),
-                            "--version", "0.9.0", "--install-location", "/opt/" + name,
+                            "--version", "0.12.0.1" if info["compiler"] == kit.BETA else "0.9.0",
+                            "--install-location", "/opt/" + name,
                             "--ownership", "recommended", out / f"{name}.pkg"], check=True)
         checks = "".join(f"{kit.digest(p)}  {p.name}\n" for p in sorted(out.iterdir()))
         (out / "SHA256SUMS").write_text(checks, encoding="ascii")

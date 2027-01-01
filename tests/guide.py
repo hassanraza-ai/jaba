@@ -40,7 +40,7 @@ for key, title in [("integer", "Integer loop"), ("text", "Unicode text"), ("arra
 
 pages = list(site.glob("*.html"))
 assert {p.stem for p in pages} == {"index", "input", "learn", "errors", "reference", "development",
-                                   "interop", "status", "performance"}
+                                   "interop", "status", "performance", "beta"}
 with tempfile.TemporaryDirectory() as tmp:
     src = Path(tmp) / "lesson.jaba"
     for page in pages:

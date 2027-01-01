@@ -30,7 +30,8 @@ Save this as `shop.jaba` and run `jaba wachalawa shop.jaba`. The development pro
 | Edition | Best for | Important limit |
 | --- | --- | --- |
 | Browser practice | Explore lessons, check code, step through it, use temporary files and export a ZIP | A WebAssembly worker interprets checked instructions. It cannot build a native binary, use a native library or connect to your database. |
-| Public v0.6.0 download | [Learn offline](index.md), build programs and try the examples bundled with the release | The archive targets Ubuntu 24.04 x86-64. Later features such as arrays of student records need a development build. |
+| [Public beta](beta.md) | Test the new collections, diagnostics, native optimizations and project examples | Unsigned prerelease. Use a separate directory and keep backups. |
+| Stable v0.6.0 download | [Learn offline](index.md), build programs and try the examples bundled with the release | The archive targets Ubuntu 24.04 x86-64. Later features such as arrays of student records need a development build. |
 | Development source on `main` | Try newer type rules, collections, tools and compiler improvements | Active development. Keep the Git revision with the compiler and its matching runtime. The version command can still say 0.6.0. |
 
 To move a practice project to your computer, choose **Native tools**, download the ZIP and extract it into a fresh directory. Review the files, enter `practice` and run `jaba wagora`. Run `jaba wachalawa < stdin.txt` to replay the input. If a new feature is missing, check the [build instructions](development.md) and the example's required revision.
@@ -91,4 +92,4 @@ The development build has **advanced beta** maturity. This is an engineering jud
 
 The compiler revision passed 200 native executions and 110 Valgrind checks on Linux. Five jobs covered Linux, Windows, Intel macOS, browser practice and an extracted Ubuntu development package. These checks validate specific cases on those hosts.
 
-Before a stable release, Jaba needs independent safety and package review, more real applications, tested upgrades and rollback, a compatibility policy, and decisions on licensing, signing and support. Feedback from Pakistani Pashto speakers and real-device accessibility checks are still pending. The current public version remains **v0.6.0**.
+Before a stable release, Jaba needs independent safety and package review, more real applications, tested upgrades and rollback, a compatibility policy, and decisions on licensing, signing and support. Feedback from Pakistani Pashto speakers and real-device accessibility checks are still pending. The [public beta](beta.md) is available separately from the stable **v0.6.0** download.

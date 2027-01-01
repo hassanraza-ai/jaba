@@ -6,3 +6,9 @@ The owner authorized public beta packages, the playground and a GitHub prereleas
 - [ ] Rebuild and test the full WebAssembly playground, catalog, offline files and workbook. Preserve the existing downloads.
 - [ ] Publish verified artifacts and checksums from the owner account. Verify the release, deployment and rollback paths.
 - [ ] Independent safety review and human acceptance remain open. Participant testing stays pending.
+
+## Candidate checks
+
+- The opt-in `jaba/public-beta` build reports 0.12.0-beta.1 in the CLI and language server. The project compatibility number stays 0.6.0. Package scripts verify the host, compiler, runtime, protocol and file digests. The Ubuntu beta uses a separate package name.
+- The initial local Ubuntu 24.04 kit passed binary, language server, compile/link, corruption rejection and notice checks for 173 indexed dependencies. The ten-page offline guide passed the Chromium checks.
+- Local WebAssembly passed 100 language cases, eight ownership rejection pairs, 240 arithmetic pairs and nine faults. Chromium passed 15 practice lessons, privacy, project ZIP, interrupted offline recovery and the 13-lesson workbook. The worker indexes 38 files including 26 ZIPs. These local checks precede the platform installer and publication checks.
