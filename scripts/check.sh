@@ -10,6 +10,7 @@ if [ -f /etc/os-release ] && ( . /etc/os-release; [ "$ID" = ubuntu ] && [ "$VERS
 fi
 cli="${CARGO_TARGET_DIR:-target}/release/jaba"
 python3 tests/cli.py "$cli"
+python3 tests/editor_setup.py "$cli"
 python3 tests/projects.py "$cli"
 python3 tests/templates.py "$cli"
 python3 tests/modules.py "$cli"

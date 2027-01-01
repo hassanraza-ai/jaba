@@ -9,3 +9,8 @@ Reuse scripts/editor_bundle.py, the tested private VSIX and existing adapters. K
 - [ ] Validate offline VS Code and VSCodium installation without npm on the learner machine. Include version checks, diagnostics, launch, project commands and removal. Verify contents against tracked sources and third-party notices.
 - [ ] Provide reversible Neovim, Vim, Helix, Emacs and Sublime setup. Ship a compatible Zed component when allowed. Keep JetBrains external tools available and validate native LSP support by product before promising a plugin.
 - [ ] Record separate publisher identity, license and approval for VS Marketplace, Open VSX and each client registry. Preserve a direct offline package option and document unsupported combinations.
+
+## In progress · private adapters
+
+- `scripts/editor_bundle.py` verified the 0.6.4 private VSIX and source bundle at daa31a5. The local inventory included 38 files and eight dependency notices. The private build has no marketplace approval.
+- [x] Real Linux Helix 25.07.1 and Neovim 0.11.5 loaded connections written by the development CLI. `sh tests/clients.sh` passed J1001 diagnostics, formatting, Unicode file editing, Neovim repair and removal. The Helix LSP worked. Additional highlighting, text object and indentation queries are unavailable.

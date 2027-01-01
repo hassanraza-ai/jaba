@@ -7,7 +7,7 @@ use std::{
     process::{Command, Stdio},
 };
 
-fn executable(path: &Path) -> bool {
+pub(super) fn executable(path: &Path) -> bool {
     let Ok(meta) = path.metadata() else {
         return false;
     };

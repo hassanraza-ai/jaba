@@ -4,7 +4,6 @@ import fcntl
 import os
 import pty
 import select
-import shutil
 import struct
 import subprocess
 import tempfile
@@ -14,9 +13,6 @@ from pathlib import Path
 
 with tempfile.TemporaryDirectory(prefix="ژبه ") as tmp:
     root = Path(tmp)
-    cfg = root / "helix"
-    cfg.mkdir()
-    shutil.copyfile("editors/helix/languages.toml", cfg / "languages.toml")
     source = root / "زده کړه.jaba"
     source.write_text('کور="حسن"\nوليکه(پور)\n')
     fixture = Path(__file__).with_name("editor-input.jaba").read_bytes()
@@ -32,6 +28,7 @@ with tempfile.TemporaryDirectory(prefix="ژبه ") as tmp:
         XDG_CACHE_HOME=tmp,
         HOME=tmp,
     )
+    subprocess.run(["jaba", "editor", "helix", "--connect"], env=env, check=True, timeout=10)
 
     def wait_for(test):
         deadline = time.monotonic() + 10

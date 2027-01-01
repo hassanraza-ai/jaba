@@ -4,6 +4,7 @@ const DISTRIBUTION: &str = "0.12.0-beta.1";
 #[cfg(not(feature = "public-beta"))]
 const DISTRIBUTION: &str = env!("CARGO_PKG_VERSION");
 
+mod editor;
 mod health;
 mod migrate;
 mod repl;
@@ -21,6 +22,7 @@ use std::{
 const HELP: &str = "Jaba · ژبه
 مرسته       jaba mrasta
 حالت        jaba halat [--native] [--json] [--show-paths]
+اېډيټر       jaba editor [--json | CLIENT [--connect | --disconnect]]
 نوی          jaba naway salam [--template minimal|library|test|school|service]
 وازمويه     jaba wazmoya [--locked] [--release] [--filter TEXT] [--repeat N] [--bench]
 سينګار_کړه  jaba singar_ka [--check] [file.jaba]
@@ -74,6 +76,7 @@ fn cli() -> io::Result<i32> {
             println!("{HELP}");
             return Ok(0);
         }
+        "اېډيټر" | "editor" => return editor::run(&args.collect::<Vec<_>>()),
         "حالت" | "halat" => return health::run(args),
         "نوی" | "naway" => {
             let name = args.next().ok_or_else(|| io::Error::other(HELP))?;

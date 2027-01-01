@@ -23,6 +23,21 @@ For a portable check, save the following two lines. J1001 should point at نام
 
 If completion is missing, confirm that the GUI inherits PATH, restart the client and check the file type. A compatible LSP client launches `jaba khidmatgar` over stdio. Use the nearest trusted jaba.toml directory as root. Rust compiler updates require restarting the server. For broken glyphs choose an Arabic-script font and inspect source in logical order before editing punctuation.
 
+## Connect from a development build
+
+The public beta predates these commands. In a new development kit, first check the installation and the list of clients with command-line launchers.
+
+```sh
+jaba halat --native
+jaba editor
+jaba editor neovim
+jaba editor neovim --connect
+```
+
+The third command previews the exact paths. Use `helix` or `vim` instead of `neovim` for their default profiles. Restart the editor and open a trusted project. To remove an unchanged adapter, use `jaba editor neovim --disconnect`. Never run editor setup with elevated privileges. The CLI works offline and checks PATH without launching any editor. A graphical installation may have no command-line launcher. Use `jaba اېډيټر --json` for a path-free report.
+
+If you already have a Helix languages file, a manually installed adapter or a custom profile, use the table above to merge the settings yourself. The CLI refuses to replace personal files. Disconnect before changing an adapter version. For VS Code and VSCodium, use a private VSIX with the setup walkthrough.
+
 ## Coverage
 
 [Sublime Text build 4215](https://github.com/hassanraza-ai/jaba/actions/runs/52902197712) passed syntax and live J1001 placement checks on Ubuntu with the LSP package. To verify the same position, use `نوم = "حسن"` on the first line and `x = ["👋"،نام]` on the second. The typo is `نام`. The emoji takes two UTF-16 units. The diagnostic should highlight the name immediately following the comma.
