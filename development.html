@@ -4,13 +4,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Build · Jaba</title>
 <link rel="stylesheet" href="guide.css">
-<header><a href="index.html" class="brand">ژبه &nbsp; Jaba</a><small>v0.6.0</small></header>
-<nav aria-label="Guide"><a href="index.html">Start</a><a href="input.html">Keyboard</a><a href="learn.html">Lessons</a><a href="reference.html">Reference</a><a href="interop.html">Interop</a><a href="errors.html">Errors</a><a href="development.html" aria-current="page">Build</a><a href="playground/">Practice · تمرين</a></nav>
+<header><a href="index.html" class="brand">ژبه &nbsp; Jaba</a><small><a href="status.html#which-jaba-am-i-using">v0.6.0 release · main preview</a></small></header>
+<nav aria-label="Guide"><a href="index.html">Start</a><a href="status.html">About Jaba</a><a href="input.html">Keyboard</a><a href="learn.html">Lessons</a><a href="reference.html">Reference</a><a href="interop.html">Interop</a><a href="errors.html">Errors</a><a href="development.html" aria-current="page">Build</a><a href="performance.html">Performance</a><a href="playground/">Practice · تمرين</a></nav>
 <label for="q">Search · لټون</label>
 <input id="q" type="search" placeholder="J1001, وليکه, walika">
 <ul id="results" aria-live="polite"></ul>
-<main><h1 id="build-and-test">Build and test</h1>
-<p>Use Ubuntu 24.04 x86-64, rustup, Clang 18, build-essential, Python 3 with venv, GNU time, Valgrind, OpenSSL and the fonts-dejavu-core and fonts-noto-core packages. Run the following from the repository root. The first commands download pinned dependencies.</p>
+<main data-guide="development"><h1 id="build-and-test">Build and test</h1>
+<p class="actions"><a href="https://github.com/hassanraza-ai/jaba">Browse the source</a><a href="https://github.com/hassanraza-ai/jaba/tree/v0.6.0">View the release tag</a></p>
+<p><strong>Choose a checkout first.</strong> Use the <code>v0.6.0</code> tag to match the public Linux archive. Use a separate checkout of <code>main</code> for development features such as arrays of named records. Run <code>git rev-parse HEAD</code> and keep the result with the compiler and its runtime. Both editions can report 0.6.0. <a href="status.html#which-jaba-am-i-using">Compare editions</a> or <a href="performance.html">read the latest measurements</a>.</p>
+<p>Use Ubuntu 24.04 x86-64, rustup, Clang 18, build-essential, libasan8, libubsan1, Python 3 with venv, GNU time, Valgrind, OpenSSL and the fonts-dejavu-core and fonts-noto-core packages. Run the following from the repository root. The first commands download pinned dependencies.</p>
 <pre><code class="language-sh">cargo fetch --locked
 python3 -m venv /tmp/jaba-docs
 . /tmp/jaba-docs/bin/activate
@@ -114,7 +116,7 @@ jaba sanaduna
 <p>To test a new case, create <code>tests/bonus.jaba</code> with an import and a call. Put the expected output in <code>tests/bonus.stdout</code>. An unexpected result, compile failure or runtime error fails the suite. The test command executes native code with your permissions. Only run projects you trust.</p>
 <h2 id="use-an-optional-language-server">Use an optional language server</h2>
 <p>Configure a compatible editor to start <code>jaba khidmatgar</code> or <code>jaba خدمتګار</code> over standard input and output. Associate it with UTF-8 files ending in <code>.jaba</code>. Choose the folder containing <code>jaba.toml</code> as the workspace root for project checking. The server reads the existing package lock without fetching dependencies.</p>
-<p>The server checks complete buffers on open and change, including unsaved edits. It reports compiler codes with UTF-16 positions, suggests Roman spellings and Pashto keywords, follows imported declarations and returns formatter edits. The client chooses when to apply edits. Local navigation uses declaration spellings and can choose the wrong declaration when multiple scopes reuse a name. A module outside the entry's import graph receives single-file checking.</p>
+<p>The development server accepts full or incremental updates, including unsaved edits. It negotiates UTF-8, UTF-16 or UTF-32 positions, defaulting to UTF-16. The tagged v0.6.0 compiler uses UTF-16 and full updates. It reports compiler codes, suggests Roman spellings and Pashto keywords, follows imported declarations and returns formatter edits. The client chooses when to apply edits. The development build uses compiler bindings for local navigation, including shadowing, and can preview checked renames. When a program does not type-check, navigation can fall back to declaration spellings. Review changes before applying them. A module outside the entry's import graph receives single-file checking.</p>
 <p>To compare a saved file against the terminal, use <code>jaba wagora file.jaba --diagnostics=machine</code>. For a project, omit the path. An editor line starts at zero. The terminal displays one-based lines and columns and includes the UTF-8 byte range. A character such as 👋 occupies two UTF-16 code units. Compare the highlighted text and diagnostic code.</p>
 <h2 id="debug-a-program-in-the-terminal">Debug a program in the terminal</h2>
 <p>Run <code>jaba palatana examples/score.jaba</code> or <code>jaba پلټنه examples/score.jaba</code>. Omit the path to debug the current project. The compiler checks the source, builds a temporary native executable and stops before the first statement. Try the following commands one at a time.</p>
@@ -183,6 +185,63 @@ jaba sanaduna
 <li><code>jaba badlawal --apply all</code> selects both rules.</li>
 </ul>
 <p>The tool checks the candidate entry and its imports in memory before writing. Keep changes under version control and rerun <code>jaba wazmoya</code> to check project-specific behavior.</p>
+<h3 id="trying-v07-development-code-with-a-v06-project">Trying v0.7 development code with a v0.6 project</h3>
+<p>The public compiler is still v0.6.0. The development CLI currently reports the same package version. Keep the build revision with each compiler and its matching static runtime. Put each pair in its own directory. Run the new CLI by its full path and rebuild executables from source.</p>
+<ol>
+<li>Keep a backup of the original project, manifest, lock, data and old toolchain. Create a working copy without generated executables. Work offline with the dependency cache populated.</li>
+<li>In the copy run <code>jaba wagora --locked --offline</code>, <code>jaba wazmoya --locked --offline</code> and <code>jaba wachalawa --locked --offline</code>. Compare output with your existing build using the same input. If a project has no lock, generate one in a copy with its original compiler using <code>jaba taza_ka --offline</code> first.</li>
+<li>Preview <code>jaba badlawal</code>. A project already pinned to 0.6.0 can have no compiler edit. A successful check does not require adopting the new syntax. Only use a selected migration rule on the working copy. Rerun the tests before keeping the changes.</li>
+<li>Keep old readers in mind. The v0.6 compiler cannot consume the new syntax. To return to it, reopen the backup with the original compiler and runtime. There is no automatic conversion from a typed collection or closure to v0.6 source.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Existing code</th>
+<th>Development option</th>
+<th>What to verify</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Parallel lists of names and marks</td>
+<td>A list of records with an attendance alternative</td>
+<td>A zero mark, absence and ungraded pupil produce different reports</td>
+</tr>
+<tr>
+<td>Flat array</td>
+<td>Nested rows, tuples and generic records</td>
+<td>Give an empty row a type. The limit is four array levels</td>
+</tr>
+<tr>
+<td>Dictionary from text to integer</td>
+<td>Typed dictionaries and sets</td>
+<td>Check the missing-key case and the documented iteration order</td>
+</tr>
+<tr>
+<td>Separate filtering functions</td>
+<td>A typed function or explicit closure</td>
+<td>A borrowed capture stays local. Copy or transfer a capture that must leave the function</td>
+</tr>
+<tr>
+<td>One arm per alternative</td>
+<td>Nested payloads and guards</td>
+<td>Add an unguarded fallback for every remaining combination</td>
+</tr>
+<tr>
+<td>Text length and selection</td>
+<td>Explicit UTF-8 byte and scalar operations</td>
+<td>Grapheme selection still keeps a letter and its combining marks together</td>
+</tr>
+</tbody>
+</table>
+<p>To try the school report, build from the repository root as above and run the following in the same shell. The example uses fictional records and only changes its in-memory copy.</p>
+<pre><code class="language-sh">cd examples/roster
+report=$(mktemp)
+jaba wachalawa &lt; commands.txt &gt; &quot;$report&quot;
+diff -u session.txt &quot;$report&quot;
+rm -- &quot;$report&quot;
+</code></pre>
+<p>For an offline compatibility check on Ubuntu 24.04 x86-64 with Python 3.12, put the original Linux archive in <code>dist</code>. From the repository root run <code>python3 tests/upgrade07.py target/release/jaba dist/jaba-0.6.0-linux-x86_64.tar.gz</code>. It checks the archived release digest, runs each standalone example under both optimization settings, compares outputs and exercises a locked school project in a temporary directory. This covers the packaged samples. Check your own dependencies and application data separately.</p>
 <h2 id="optional-editor-and-browser">Optional editor and browser</h2>
 <p>The VS Code extension starts <code>jaba khidmatgar</code> for completion, diagnostics, formatting and definitions. See <code>editors/vscode/README.md</code> for local packaging. The six command-palette actions launch the same tools used in the terminal.</p>
 <h3 id="practice-on-github-pages">Practice on GitHub Pages</h3>
@@ -205,7 +264,7 @@ scripts/playground.sh
 node tests/practice.mjs
 python3 -m http.server 8000 --bind 127.0.0.1 --directory dist/playground
 </code></pre>
-<p>Open the loopback address in the terminal. The local server serves static files only. To include the guide, build it with MkDocs, run <code>python3 scripts/pages.py</code> and serve <code>dist/pages</code> instead. The public deployment keeps verified release downloads alongside these files.</p>
+<p>Open the loopback address in the terminal. The local server serves static files only. To include the guide, build it with MkDocs, run <code>python3 scripts/pages.py</code> and serve <code>dist/pages</code> instead. For documentation changes alone, <code>python3 scripts/pages.py --guide-only</code> stages just the guide. Keep the existing <code>playground/</code> and <code>downloads/</code> directories when publishing it. The public deployment keeps verified release downloads alongside these files.</p>
 <h2 id="optional-library-lab">Optional library lab</h2>
 <p>Use a writable copy of <code>examples/lab</code>. These examples were tested on Linux x86-64 with CPython 3.12. From the repository root, run the following with the v0.6.0 compiler on PATH. Use the Ubuntu package <code>fonts-noto-core</code> for the report. Set <code>JABA_REPORT_FONT</code> to a Naskh font file to change the typeface.</p>
 <pre><code class="language-sh">python3 -m venv /tmp/jaba-providers
@@ -255,8 +314,120 @@ jaba jor kra --release
 <p>Use the separate <a href="reference.html#optional-windows-and-audio-devices">window example</a> to practice Latin-keyboard completion. The project source includes provider comparisons and license notes in <code>plan/extensions.md</code>.</p>
 <h2 id="other-desktop-source-builds">Other desktop source builds</h2>
 <p>The desktop matrix passed on Windows Server 2025 x64 and macOS 15 Intel. Install the pinned Rust toolchain and Python 3.10 or newer for the Python checks. On macOS use Apple Clang from the developer tools. On Windows use the Rust MSVC target and LLVM Clang in the x64 Visual Studio developer prompt with the Windows SDK loaded. Run <code>cargo build --workspace --release --locked</code>. Keep the static runtime next to the compiler. The Windows files are <code>jaba.exe</code> and <code>jaba_runtime.lib</code>. The macOS files are <code>jaba</code> and <code>libjaba_runtime.a</code>.</p>
-<p>Windows builds append <code>.exe</code> to executable paths that lack it. Shared library bundles use <code>jaba.dll</code> and its import library on Windows, <code>libjaba.dylib</code> on macOS and <code>libjaba.so</code> on Linux. Recompile a bundle on its target platform. The Linux archive and optional Linux GTK and SDL helpers have separate checks.</p></main>
-<footer>ژبه · <a href="https://github.com/hassanraza-ai/jaba">GitHub</a> &nbsp; / &nbsp; Ubuntu 24.04 x86-64</footer>
+<p>Windows builds append <code>.exe</code> to executable paths that lack it. Shared library bundles use <code>jaba.dll</code> and its import library on Windows, <code>libjaba.dylib</code> on macOS and <code>libjaba.so</code> on Linux. Recompile a bundle on its target platform. The Linux archive and optional Linux GTK and SDL helpers have separate checks.</p>
+<h2 id="inspect-slot-ownership-on-ubuntu">Inspect slot ownership on Ubuntu</h2>
+<p>Run <code>scripts/slots.sh</code> from the repository root with the native build prerequisites above. It builds a temporary matching compiler and runtime pair using the optional <code>slot-metrics</code> feature, restores the ordinary workspace build and compares a synthetic 256-pupil report and a bounds fault. Use <code>scripts/slots.sh --samples /tmp/school.json</code> to collect 30 timings per mode after three warmups. Choose a new output path.</p>
+<p>Set <code>JABA_NO_SLOT_OPT=1</code> when compiling for the original slot handling. The interactive debugger always uses it. Only the instrumented runtime reports counters when an executable runs with <code>JABA_SLOT_METRICS=1</code>. Its standard error summarizes the main thread's slot allocations, releases, copy and drop calls, explicit deep copies, peak simultaneously live slots and the highest reference count observed when storing shared data. These counts describe runtime slots. Operating system memory is measured separately using GNU time on the ordinary executable.</p>
+<h2 id="repeat-checks-and-builds-in-one-project">Repeat checks and builds in one project</h2>
+<p>From a project containing <code>jaba.toml</code>, run <code>jaba jor kra --session</code>. Enter one request per line. This experimental mode is available in development builds.</p>
+<table>
+<thead>
+<tr>
+<th>Request</th>
+<th>Operation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>وګوره</code> or <code>wagora</code></td>
+<td>Resolve, parse and check the project.</td>
+</tr>
+<tr>
+<td><code>جوړ کړه</code> or <code>jor kra</code></td>
+<td>Check and build the normal project executable.</td>
+</tr>
+<tr>
+<td><code>جوړ کړه --release</code> or <code>jor kra --release</code></td>
+<td>Build it with optimization.</td>
+</tr>
+<tr>
+<td><code>بس</code> or <code>bas</code></td>
+<td>End the session. EOF also exits.</td>
+</tr>
+</tbody>
+</table>
+<p>Add <code>--locked</code> at the end of a check or build to require an up-to-date lock. Dependencies are resolved offline. A request never runs the resulting program. Each check or build prints one line of JSON. <code>ok</code> reports success. Look for <code>diagnostics</code> or <code>error</code> on failure. <code>reuse_check</code> means an identical resolved program was previously checked. <code>reuse_build</code> is null for checks and true only for a verified executable reused from this session. Try the same build twice, edit a module, then build again.</p>
+<p>Only the most recent successful result is retained in memory. The module cache reuses unchanged text and linked tokens. An edit invalidates whole-program type checking. Use separate processes for different projects. Restart after replacing tools, system headers, SDKs or linker inputs. This prototype assumes a stable host toolchain during a session. Ordinary one-shot builds remain the reference. Preserve any locally edited executable under another name before rebuilding.</p>
+<h2 id="verify-a-development-kit">Verify a development kit</h2>
+<p>Use a trusted checkout with a clean release build, a strict offline guide and Python 3.11 or newer. The kit ID contains the development milestone, source revision prefix, operating system and architecture. The compiler and language server still identify their compatibility version as 0.6.0. A kit ID does not announce a release.</p>
+<pre><code class="language-sh">python3 scripts/notices.py dist/kit-notices
+python3 scripts/kit.py stage dist/kit --revision &quot;$(git rev-parse HEAD)&quot; --build target/release --notices dist/kit-notices
+python3 scripts/kit.py verify dist/kit
+python3 tests/kit.py dist/kit
+</code></pre>
+<p>Use a new destination for each stage. Keep the printed SHA-256 digest separately. Pass it to <code>verify</code> with <code>--sha256</code> to check the manifest against the original. The manifest covers the binaries, dictionary, editor data, standard library catalogue, guide, sample projects and notices. Checksums detect changed files. They do not authenticate an unknown distributor.</p>
+<p>Run <code>python3 scripts/editor_doctor.py --native</code> to check the compiler found on PATH. Use <code>--compiler</code> with a trusted absolute path to choose another installation. The default probe checks the version and editor protocol. The native probe also links a generated greeting in an empty temporary directory. Neither probe executes the project. The JSON hides local paths unless you add <code>--show-paths</code>.</p>
+<h3 id="ubuntu-development-packages">Ubuntu development packages</h3>
+<p>On a clean Ubuntu 24.04 x86-64 build host with GNU tar, dpkg, clang-18, build-essential and Python 3.11+, stage the kit above. Set <code>KIT_SHA</code> to the manifest digest printed during staging. Use a new output directory.</p>
+<pre><code class="language-sh">python3 scripts/ubuntu_package.py dist/kit dist/ubuntu --sha256 &quot;$KIT_SHA&quot;
+python3 tests/ubuntu_package.py dist/kit
+cd dist/ubuntu
+sha256sum --check SHA256SUMS
+</code></pre>
+<p>The test runs a native greeting from both formats and purges the Debian package in a disposable dpkg root. It uses the host dependency inventory and toolchain. It does not test dependency installation on a bare OS.</p>
+<p>Choose one format on a test machine with the same prerequisites. For the archive, unpack with <code>tar -xzf jaba-*.tar.gz</code> in an empty directory containing just the selected archive. For the Debian package, run <code>sudo apt install ./jaba-dev-kit_*.deb</code> from the verified output directory. Use only one development Debian package at a time. Revision hashes do not encode upgrade order.</p>
+<p>Set <code>KIT</code> to the absolute extracted directory or the installed <code>/opt/jaba-0.9.0-dev.&lt;revision&gt;-linux-x86_64</code> directory. In a new shell run <code>export PATH="$KIT/bin:$PATH"</code>, then <code>python3 "$KIT/scripts/editor_doctor.py" --native</code>. Copy projects to a writable folder before editing. Close the shell and remove only the extracted kit, or run <code>sudo apt purge jaba-dev-kit</code> for the Debian installation. Neither package replaces the published v0.6.0 archive.</p>
+<h3 id="windows-and-macos-development-packages">Windows and macOS development packages</h3>
+<p>Build each unsigned candidate on the intended host using the desktop source prerequisites above, Python 3.11+, a strict offline guide and a freshly staged kit. On Windows add Inno Setup 6 with ISCC on PATH. On macOS use the native developer tools with pkgbuild and lipo. From the checkout run the following with the original manifest digest in place of DIGEST.</p>
+<pre><code class="language-text">python scripts/desktop_package.py dist/kit dist/desktop --sha256 DIGEST
+</code></pre>
+<p>Use your Python 3 interpreter. Compare the file digest against the build record using Get-FileHash on Windows or shasum -a 256 on macOS. Use only your own trusted local builds. The packages are unsigned and these steps do not establish trust in downloads.</p>
+<ul>
+<li>Windows x64. Extract the ZIP into an empty folder or run the per-user setup EXE, which places the kit in the chosen application's <code>kit</code> folder. Add the kit's <code>bin</code> directory to PATH for the current x64 developer prompt. To remove, close the prompt and use the installed uninstaller or delete only the extracted copy.</li>
+<li>Intel or Apple Silicon macOS. Select the native package for this machine. Use Installer to install under <code>/opt/jaba-0.9.0-dev.&lt;revision&gt;-macos-&lt;architecture&gt;</code>. Administrator access is needed. Add that directory's <code>bin</code> subfolder to PATH in a temporary shell. Close that shell to stop using the kit. To uninstall, check the manifest, preserve any user files, remove only that kit directory as administrator and forget the matching receipt with <code>sudo pkgutil --forget io.github.hassanraza-ai.jaba.dev.&lt;revision&gt;</code>. The revision here is the first twelve characters of the source SHA. Forgetting a receipt alone does not remove files.</li>
+</ul>
+<p>Keep personal projects outside the kit. Run the native doctor from the installed scripts directory before using the compiler. The disposable host checks cover a generated local installer, not a signed download or an upgrade.</p>
+<h3 id="keep-several-development-kits-offline">Keep several development kits offline</h3>
+<p>Use Python 3.11+ from the checkout. Keep your existing compiler and personal projects outside the private store (default <code>~/.jaba-kits</code>). Use <code>--store PATH</code> before the command to choose another private local directory. Start with a staged or unpacked kit built for your host and a manifest digest from a trusted build record. Replace the uppercase placeholders below.</p>
+<pre><code class="language-text">python3 scripts/kit_manager.py install FIRST_KIT --sha256 FIRST_MANIFEST_SHA
+python3 scripts/kit_manager.py current
+python3 scripts/kit_manager.py update SECOND_KIT --sha256 SECOND_MANIFEST_SHA
+python3 scripts/kit_manager.py list
+python3 scripts/kit_manager.py rollback
+python3 scripts/kit_manager.py select FIRST_ID
+python3 scripts/kit_manager.py uninstall SECOND_ID
+</code></pre>
+<p>Run the absolute compiler path printed by <code>current</code>, or set that path in your editor. Selection does not rewrite PATH, editor settings or project files. The first install selects its kit. Later installs add a version without changing the selection. Update adds and selects the new kit. Rollback swaps the latest two selections. To uninstall the selected kit when others remain, select another first. The manager refuses to remove a kit containing extra files or changed contents.</p>
+<p>The manager verifies a private copy before replacing the selection file. After a failed update, check <code>current</code> and retry with the same trusted source and digest. A completed but unselected copy can be reused. A hard stop may leave temporary files. Check them before removing them manually. Do not edit the store while a command is running.</p>
+<p>For the original v0.6 archive, keep its runtime and executable together outside the store. Follow the v0.6 project-copy procedure above and switch back using the original absolute path. On Ubuntu 24.04, run <code>python3 tests/kit_manager.py dist/kit PATH_TO_ORIGINAL_ARCHIVE</code> for the offline rehearsal. The old archive has no development manifest and is never imported as a new kit.</p>
+<h3 id="start-a-project-from-a-development-template">Start a project from a development template</h3>
+<p>The development compiler embeds five offline starters. Run these commands from a writable folder.</p>
+<pre><code class="language-sh">jaba naway gradebook --template school
+cd gradebook
+jaba taza_ka --offline
+jaba wazmoya --offline --locked
+jaba wachalawa --offline --locked
+</code></pre>
+<p>The small school example imports a score helper and prints 18 and 20. See the separate roster example for attendance and reports. The default <code>minimal</code> starter prints a greeting. Choose <code>test</code> for a greeting with an expected-output fixture. For a local library, run <code>jaba naway numbers --template library</code> inside another project, then <code>jaba shamil_ka numbers --path numbers</code>. Import it with <code>راوړه numbers</code> and print <code>numbers.value()</code> to see 42.</p>
+<p>For a one-request loopback service, create a project with <code>--template service</code>. From its directory run <code>jaba wachalawa -- 127.0.0.1:8050</code>. Within ten seconds of startup request <code>http://127.0.0.1:8050/hello</code> from a second terminal. Expect the JSON array <code>[1]</code>. Use an unused local port.</p>
+<p>Both <code>نوی</code> and <code>naway</code> accept the same option. Use a new project name each time. The compiler refuses to overwrite an existing directory.</p>
+<h3 id="inspect-records-in-development-builds">Inspect records in development builds</h3>
+<p>In a single file, type a dot after a record value to request public fields. The server checks a temporary copy of a buffer up to 64 KiB. A partial name narrows the list. When a field is missing, J2024 suggests a matching public field only if the prefix is unique. Invalid surrounding code or unresolved imports can prevent these suggestions. The server does not run the program. Rename uses compiler-resolved sites and checks the edited copy before returning edits.</p>
+<p>In the debugger, use <code>p name</code> at a stop or open the editor's variables view. A preview shows up to eight elements per container, four levels below the root, 48 values and 512 Unicode scalars before terminal escaping. Record fields appear in storage order. Nested text is quoted and limited to 64 scalars. An ellipsis indicates omitted content. The normal program output is unchanged.</p>
+<h2 id="first-session-with-an-installed-development-kit">First session with an installed development kit</h2>
+<p>Try this offline in a new writable directory. Keep the kit intact. Follow the host prerequisites above and put its bin directory first on PATH. In VS Code or VSCodium set the user-level compiler path to that same executable.</p>
+<ol>
+<li>Run <code>jaba walika salam.jaba</code>. Type <code>walika</code>, press Tab and add <code>("سلام")</code>. On the next line enter <code>:save</code> and confirm with <code>yes</code>. Run <code>jaba wachalawa salam.jaba</code> and look for <code>سلام</code>.</li>
+<li>Replace the file with the two lines below and run <code>jaba wagora salam.jaba</code>. J1001 points to <code>نام</code>. Change it to <code>نوم</code>, check again, then run the file. Expect <code>مريم</code>.</li>
+</ol>
+<pre><code class="language-text">نوم = &quot;مريم&quot;
+وليکه(نام)
+</code></pre>
+<ol>
+<li>Copy the kit's <code>examples/handoff</code> directory to a writable folder named <code>زما ښوونځے</code>. Open the copy, then run the commands below there. Use only the fictional pupil in this example.</li>
+</ol>
+<pre><code class="language-sh">jaba taza_ka --offline
+jaba wazmoya --offline --locked
+jaba jor kra --offline --locked --release -o register
+jaba wachalawa --offline --locked
+jaba palatana --offline --locked
+</code></pre>
+<p>The program prints <code>مريم</code> and <code>18</code> on separate lines. At the debugger prompt enter <code>b راپور.jaba:8</code>, then <code>c</code>. Inspect the pupil with <code>p کس</code>. Check the name and the mark in the record. Enter <code>s</code> to step and <code>c</code> to finish. In an editor open the copied project and set the same breakpoint in the report module. Inspect Locals when stopped. Keep the original sample for comparison.</p>
+<h3 id="select-and-repeat-project-tests">Select and repeat project tests</h3>
+<p>From a project with a lock, run <code>jaba wazmoya --locked --offline --filter score --repeat 3 --bench --release</code>. The filter is a case-sensitive substring of the file path relative to <code>tests</code>, with forward slashes. Use a Pashto filename or quote paths with spaces. Without a filter all tests run in sorted order.</p>
+<p>Each selected source compiles once. Each repetition runs in a fresh process in the same project directory. Files written by a test can persist between runs. Expect between 1 and 100 runs per test, with at most 4096 runs in a command. A failing test stops its own repetitions and the runner moves to the next test. A mismatch or compilation diagnostic yields status 1. Bad arguments, no matches and setup errors yield status 2.</p>
+<p>The optional <code>--bench</code> reports elapsed nanoseconds for each successful process including startup, execution and output capture. Compilation is excluded. Compare identical inputs, host and build settings. Timings have no pass threshold.</p></main>
+<footer>ژبه · <a href="https://github.com/hassanraza-ai/jaba">GitHub</a> &nbsp; / &nbsp; <a href="status.html">About Jaba</a> &nbsp; / &nbsp; <a href="index.html#install-jaba-v060">Install v0.6.0</a></footer>
 <script src="index-data.js"></script>
 <script src="guide.js"></script>
 </html>

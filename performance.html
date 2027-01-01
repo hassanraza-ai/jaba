@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Performance · Jaba</title>
+<link rel="stylesheet" href="guide.css">
+<header><a href="index.html" class="brand">ژبه &nbsp; Jaba</a><small><a href="status.html#which-jaba-am-i-using">v0.6.0 release · main preview</a></small></header>
+<nav aria-label="Guide"><a href="index.html">Start</a><a href="status.html">About Jaba</a><a href="input.html">Keyboard</a><a href="learn.html">Lessons</a><a href="reference.html">Reference</a><a href="interop.html">Interop</a><a href="errors.html">Errors</a><a href="development.html">Build</a><a href="performance.html" aria-current="page">Performance</a><a href="playground/">Practice · تمرين</a></nav>
+<label for="q">Search · لټون</label>
+<input id="q" type="search" placeholder="J1001, وليکه, walika">
+<ul id="results" aria-live="polite"></ul>
+<main data-guide="performance"><h1 id="how-fast-is-jaba">څومره چټکه ده؟ · How fast is Jaba?</h1>
+<p class="actions"><a href="https://github.com/hassanraza-ai/jaba/blob/main/plan/quality/optimization.md">See all eight paired runs</a><a href="https://github.com/hassanraza-ai/jaba/blob/main/plan/quality/payload-host.json">View raw samples</a></p>
+<p>A loop can run quickly while a whole school report still takes time. The report has to open a file, read 256 pupils, build records, distinguish absences from missing marks and calculate the result. Choose the row closest to what your program does.</p>
+<p><a href="status.html#pick-a-project">What can I build?</a> · <a href="development.html">Build from source</a> · <a href="learn.html">Classroom lesson</a></p>
+<h2 id="five-languages-six-requests">Five languages, six requests</h2>
+<p>Each cell gives the <strong>median / 95th percentile</strong> in microseconds (µs). Lower is faster. The median describes a typical reply. The second number helps you see slower replies. A millisecond is 1,000 µs.</p>
+<table>
+<thead>
+<tr>
+<th>Request</th>
+<th style="text-align: right;">Jaba</th>
+<th style="text-align: right;">C</th>
+<th style="text-align: right;">Rust</th>
+<th style="text-align: right;">Go</th>
+<th style="text-align: right;">Python</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Integer loop</td>
+<td style="text-align: right;"><strong>63.53 / 96.67</strong></td>
+<td style="text-align: right;">66.86 / 81.29</td>
+<td style="text-align: right;">67.32 / 73.53</td>
+<td style="text-align: right;">69.04 / 74.26</td>
+<td style="text-align: right;">509.58 / 528.75</td>
+</tr>
+<tr>
+<td>Unicode text</td>
+<td style="text-align: right;"><strong>21.53 / 44.66</strong></td>
+<td style="text-align: right;">27.13 / 68.58</td>
+<td style="text-align: right;">35.59 / 57.28</td>
+<td style="text-align: right;">39.81 / 50.96</td>
+<td style="text-align: right;">48.49 / 61.06</td>
+</tr>
+<tr>
+<td>Array</td>
+<td style="text-align: right;"><strong>88.01 / 115.37</strong></td>
+<td style="text-align: right;">8.21 / 32.39</td>
+<td style="text-align: right;">32.44 / 40.20</td>
+<td style="text-align: right;">32.04 / 37.78</td>
+<td style="text-align: right;">113.19 / 129.33</td>
+</tr>
+<tr>
+<td>Parse file</td>
+<td style="text-align: right;"><strong>377.68 / 403.05</strong></td>
+<td style="text-align: right;">98.86 / 117.52</td>
+<td style="text-align: right;">43.74 / 53.06</td>
+<td style="text-align: right;">75.07 / 88.77</td>
+<td style="text-align: right;">172.76 / 187.36</td>
+</tr>
+<tr>
+<td>Four tasks</td>
+<td style="text-align: right;"><strong>501.79 / 527.74</strong></td>
+<td style="text-align: right;">156.73 / 170.99</td>
+<td style="text-align: right;">142.65 / 158.93</td>
+<td style="text-align: right;">89.87 / 113.75</td>
+<td style="text-align: right;">2062.55 / 2165.17</td>
+</tr>
+<tr>
+<td>School report</td>
+<td style="text-align: right;"><strong>320.32 / 370.67</strong></td>
+<td style="text-align: right;">57.21 / 68.35</td>
+<td style="text-align: right;">44.45 / 56.84</td>
+<td style="text-align: right;">56.98 / 75.77</td>
+<td style="text-align: right;">146.46 / 162.25</td>
+</tr>
+</tbody>
+</table>
+<p>On a narrow screen, scroll across the table to compare the other languages.</p>
+<p><strong>Read the first row twice.</strong> Jaba's median was slightly lower than C's, but C had the lower 95th percentile. For arrays the Jaba median was about 10.7 times C's. For the school report it was about 5.6 times C's. A single loop cannot predict performance across applications.</p>
+<h3 id="what-each-request-does">What each request does</h3>
+<ul>
+<li><strong>Integer loop</strong> runs 10,000 multiply, add and remainder updates. The runner checks the answer against a separate formula.</li>
+<li><strong>Unicode text</strong> counts Unicode scalar values in repeated text with Pashto, combining marks, emoji and several digit families. A visible character can span multiple scalars.</li>
+<li><strong>Array</strong> fills 1,024 elements, reverses them and computes a weighted sum.</li>
+<li><strong>Parse file</strong> reads and totals 2,048 integer scores from a text file.</li>
+<li><strong>Four tasks</strong> starts four independent calculations and waits for their sum. Scheduling differs by language.</li>
+<li><strong>School report</strong> must return <code>198 34 24 10234</code>. That is 198 graded pupils, 34 absent, 24 ungraded and 10,234 total marks.</li>
+</ul>
+<h2 id="where-the-numbers-came-from">Where the numbers came from</h2>
+<p>The extracted Ubuntu development package at revision <code>bae6de2f466f269c833ed7ed1cb1166db99a2857</code> ran on an Intel Xeon 6975P-C with four logical CPUs. This measures native development code. The public v0.6.0 download and the browser interpreter have different implementations or revisions.</p>
+<p>Each language served requests in a long-lived process. The runner used three warmups, checked every answer and collected 30 samples per case. Timings include pipe transfers, parsing and output. Building and starting the process were timed separately. Jaba used a release build and four workers. The harness kept inputs within the supported arithmetic range.</p>
+<h2 id="did-the-compiler-changes-help">Did the compiler changes help?</h2>
+<p>A separate experiment compared two Jaba compilers with the same runtime archive. The newer compiler skips unnecessary memory management for plain values. When copying a number it can reuse the verified type and load only the value. Overflow, bounds and cancellation checks still run.</p>
+<p>In four runs with CPU placement restricted, elapsed time at the median fell by <strong>51.6–61.0% for integer loops</strong>, <strong>30.7–49.9% for four tasks</strong>, <strong>11.9–15.8% for arrays</strong>, <strong>13.1–15.7% for file parsing</strong> and <strong>6.4–10.1% for the school report</strong>. Unicode text took <strong>0.7–6.7% longer</strong>. The directions describe changes from the old compiler, independently of the five-language comparison.</p>
+<p>One unrestricted run in reverse compiler order saw array and parsing medians rise by 75.1% and 61.0%. Those increases did not recur in the restricted runs. Their cause is unresolved. Peak memory varied in both directions. The two builds allocated equal total bytes in the mixed memory test. Repeat these checks on a quiet machine before making performance guarantees.</p>
+<h2 id="reproduce-the-table">Reproduce the table</h2>
+<p>From a checkout containing the measurement record, run this with Python 3.</p>
+<pre><code class="language-sh">python3 benchmarks/table.py plan/quality/payload-host.json
+</code></pre>
+<p>To collect a new sample, follow <code>benchmarks/README.md</code> in the repository. It lists the Ubuntu dependencies, compiler flags, inputs and timing procedure. Keep the output in a new file. The eight paired runs and memory profiles are linked from <code>plan/quality/optimization.md</code>. The next questions are how much time goes into indexing collections, building records and handling Unicode text.</p></main>
+<footer>ژبه · <a href="https://github.com/hassanraza-ai/jaba">GitHub</a> &nbsp; / &nbsp; <a href="status.html">About Jaba</a> &nbsp; / &nbsp; <a href="index.html#install-jaba-v060">Install v0.6.0</a></footer>
+<script src="index-data.js"></script>
+<script src="guide.js"></script>
+</html>

@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>About Jaba · Jaba</title>
+<link rel="stylesheet" href="guide.css">
+<header><a href="index.html" class="brand">ژبه &nbsp; Jaba</a><small><a href="status.html#which-jaba-am-i-using">v0.6.0 release · main preview</a></small></header>
+<nav aria-label="Guide"><a href="index.html">Start</a><a href="status.html" aria-current="page">About Jaba</a><a href="input.html">Keyboard</a><a href="learn.html">Lessons</a><a href="reference.html">Reference</a><a href="interop.html">Interop</a><a href="errors.html">Errors</a><a href="development.html">Build</a><a href="performance.html">Performance</a><a href="playground/">Practice · تمرين</a></nav>
+<label for="q">Search · لټون</label>
+<input id="q" type="search" placeholder="J1001, وليکه, walika">
+<ul id="results" aria-live="polite"></ul>
+<main data-guide="status"><h1 id="what-can-jaba-do">ژبه · What can Jaba do?</h1>
+<p class="actions"><a href="https://github.com/hassanraza-ai/jaba/tree/main/examples/shop">Explore the shop</a><a href="https://github.com/hassanraza-ai/jaba/tree/main/examples/roster">Open the register</a><a href="https://github.com/hassanraza-ai/jaba/blob/main/plan/quality/README.md">Review the roadmap</a></p>
+<p dir="rtl" lang="ps">په ژبه کښې په پښتو پروګرام ليکلے شئ. که پښتو کيبورډ نه لرئ، په انګرېزۍ تورو لفظ وليکئ او بيا د Tab تڼۍ کېکاږئ.</p>
+
+<p><strong>Jaba is a statically typed, general-purpose compiled language.</strong> You can write a program in Pakistani Pashto, catch errors before it runs and build a native executable. A friend on a compatible system can run the executable without the Jaba compiler.</p>
+<p><strong>Start here</strong> · <a href="index.html#write">Write one line</a> · <a href="input.html">Use a Latin keyboard</a> · <a href="reference.html">Explore the language</a> · <a href="performance.html">Compare performance</a></p>
+<h2 id="try-the-shopkeepers-puzzle">Try the shopkeeper's puzzle</h2>
+<p>You start with twelve pens and sell three. A customer asks for ten more. Should your shop accept the order?</p>
+<pre><code class="language-jaba">پاتې = ۱۲ منفي ۳
+که پاتې &lt; ۱۰ نو
+    وليکه(&quot;دومره مال نشته&quot;)
+ګنې
+    وليکه(&quot;سمه ده&quot;)
+</code></pre>
+<details>
+<summary>Check your answer</summary>
+<p>You have nine pens, so the program prints <code>دومره مال نشته</code> (“there isn't enough stock”). Change <code>۱۰</code> to <code>۹</code>. The customer can now buy every last pen.</p>
+</details>
+
+<p>Save this as <code>shop.jaba</code> and run <code>jaba wachalawa shop.jaba</code>. The development project in <code>examples/shop</code> handles a whole day of purchases and sales. It rejects a sale that would make stock negative.</p>
+<h2 id="which-jaba-am-i-using">Which Jaba am I using?</h2>
+<table>
+<thead>
+<tr>
+<th>Edition</th>
+<th>Best for</th>
+<th>Important limit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Browser practice</td>
+<td>Explore lessons, check code, step through it, use temporary files and export a ZIP</td>
+<td>A WebAssembly worker interprets checked instructions. It cannot build a native binary, use a native library or connect to your database.</td>
+</tr>
+<tr>
+<td>Public v0.6.0 download</td>
+<td><a href="index.html">Learn offline</a>, build programs and try the examples bundled with the release</td>
+<td>The archive targets Ubuntu 24.04 x86-64. Later features such as arrays of student records need a development build.</td>
+</tr>
+<tr>
+<td>Development source on <code>main</code></td>
+<td>Try newer type rules, collections, tools and compiler improvements</td>
+<td>Active development. Keep the Git revision with the compiler and its matching runtime. The version command can still say 0.6.0.</td>
+</tr>
+</tbody>
+</table>
+<p>To move a practice project to your computer, choose <strong>Native tools</strong>, download the ZIP and extract it into a fresh directory. Review the files, enter <code>practice</code> and run <code>jaba wagora</code>. Run <code>jaba wachalawa &lt; stdin.txt</code> to replay the input. If a new feature is missing, check the <a href="development.html">build instructions</a> and the example's required revision.</p>
+<h2 id="pick-a-project">Pick a project</h2>
+<table>
+<thead>
+<tr>
+<th>Project</th>
+<th>What to try</th>
+<th>Where to start</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Calculator or quiz</td>
+<td>Add a bonus, change a pass mark or compare decimal prices</td>
+<td><a href="learn.html">Lessons</a></td>
+</tr>
+<tr>
+<td>Command-line utility</td>
+<td>Read input, fix a typo and process a text file</td>
+<td><a href="errors.html">Handling errors</a> and <a href="reference.html#files-paths-and-processes">files</a></td>
+</tr>
+<tr>
+<td>Student register</td>
+<td>Keep absence, a zero mark and an ungraded pupil distinct</td>
+<td><code>examples/roster</code> on main</td>
+</tr>
+<tr>
+<td>Shop inventory</td>
+<td>Check the day's closing stock, including a rejected sale</td>
+<td><code>examples/shop</code> on main</td>
+</tr>
+<tr>
+<td>SQLite and HTTP</td>
+<td>Read classroom CSV, look up a mark and return JSON locally</td>
+<td><a href="reference.html#classroom-csv-to-http">Classroom service</a> on a native host</td>
+</tr>
+<tr>
+<td>Concurrent calculations</td>
+<td>Start tasks, pass results through channels and handle cancellation</td>
+<td><a href="reference.html#structured-tasks">Structured tasks</a> on a native host</td>
+</tr>
+<tr>
+<td>Existing C, Rust or Python code</td>
+<td>Start with the mean of three scores and check the supported types</td>
+<td><a href="interop.html">Interoperability</a> on a supported host</td>
+</tr>
+<tr>
+<td>Desktop graphics or audio</td>
+<td>Prototype a small window or test a device with optional libraries</td>
+<td><a href="reference.html#optional-windows-and-audio-devices">Host requirements</a></td>
+</tr>
+</tbody>
+</table>
+<p>A small HTTP example covers much less than a production web framework. Mobile distribution, kernels, drivers and critical enterprise deployments lack established support. Keep learning data fictional. Test backup and recovery before trusting any application with real records.</p>
+<h2 id="what-happens-when-i-press-build">What happens when I press Build?</h2>
+<ol>
+<li>The scanner and parser turn your words and indentation into a program structure. Pashto and symbolic operators follow the same <a href="reference.html#operators">precedence rules</a>.</li>
+<li>The compiler checks types, moves, borrows and result handling. It verifies which values are available on each path through the program. A mistake can point back to the <a href="errors.html">exact word to repair</a>.</li>
+<li>The Rust compiler front end produces checked instructions. The native backend generates C17, then Clang compiles and links the program with the Rust runtime.</li>
+<li>Generated code releases owned values when they leave use. Text and arrays can share immutable storage using reference counts. Mutating a shared array can require a copy. There is no tracing garbage collector.</li>
+</ol>
+<p>These mechanisms automate cleanup. They still depend on correct runtime code, worker shutdown and foreign memory handling. Independent review remains open.</p>
+<h2 id="four-design-goals">Four design goals</h2>
+<ul>
+<li><strong>Python's readability.</strong> Read the <a href="learn.html#make-a-decision">score lesson</a> aloud. The indentation follows the branches, and <code>جمع</code> performs addition. Beginner comprehension and recovery from mistakes still need participant testing.</li>
+<li><strong>Rust's memory safety.</strong> The compiler rejects conflicting borrows and use after a move. Review of the runtime and foreign interfaces remains necessary.</li>
+<li><strong>C's speed.</strong> Native compilation and checked arithmetic give promising loop results. <a href="performance.html">Measurements</a> show where larger programs still spend time.</li>
+<li><strong>Go's productivity.</strong> Use the CLI for creating, checking, building, formatting, testing and debugging projects. Editors are optional. Packaging and third-party libraries need more work.</li>
+</ul>
+<h2 id="maturity-by-area">Maturity by area</h2>
+<p>The development build has <strong>advanced beta</strong> maturity. This is an engineering judgment about the work at <code>bae6de2</code>. The estimates below are subjective. They cannot measure code coverage, predict safety or establish a release date. Read each alongside the evidence and the open question.</p>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th style="text-align: right;">Estimate</th>
+<th>Evidence and remaining work</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Syntax and grammar</td>
+<td style="text-align: right;">95%</td>
+<td>Pashto keywords, indentation and word operators work. Review terminology with speakers.</td>
+</tr>
+<tr>
+<td>Native compiler</td>
+<td style="text-align: right;">90%</td>
+<td>Native tests pass on Ubuntu, Windows x64 and Intel macOS. Distribution differs by platform.</td>
+</tr>
+<tr>
+<td>Type system</td>
+<td style="text-align: right;">85%</td>
+<td>Inference, generics, records, traits and exhaustive matching work within the <a href="reference.html#compiler-limits">documented limits</a>.</td>
+</tr>
+<tr>
+<td>Ownership and memory</td>
+<td style="text-align: right;">80%</td>
+<td>Static checks and automatic cleanup work. Independent review is pending.</td>
+</tr>
+<tr>
+<td>Diagnostics</td>
+<td style="text-align: right;">90%</td>
+<td>Codes, locations and Pashto repair suggestions are tested. Usability needs observation.</td>
+</tr>
+<tr>
+<td>Concurrency</td>
+<td style="text-align: right;">75%</td>
+<td>Native tasks, channels, locks and cancellation have automated tests. Broader workloads need evaluation.</td>
+</tr>
+<tr>
+<td>Standard library</td>
+<td style="text-align: right;">70%</td>
+<td>Text, files, formats, collections and local services work with platform restrictions.</td>
+</tr>
+<tr>
+<td>Package management</td>
+<td style="text-align: right;">65%</td>
+<td>Manifests, dependency locks and offline workflows work. Distribution needs wider use.</td>
+</tr>
+<tr>
+<td>Editor experience</td>
+<td style="text-align: right;">85%</td>
+<td>Roman input, optional language server, REPL and debugging are available. Device and accessibility review remains.</td>
+</tr>
+<tr>
+<td>Learning materials</td>
+<td style="text-align: right;">85%</td>
+<td>Searchable offline lessons and browser exercises exist. Participant testing is pending.</td>
+</tr>
+<tr>
+<td>Interoperability</td>
+<td style="text-align: right;">70%</td>
+<td>C, Rust and Python examples cover selected types and hosts.</td>
+</tr>
+<tr>
+<td>Optimization</td>
+<td style="text-align: right;">70%</td>
+<td>Arithmetic and task medians improved. Parsing, arrays and Unicode workloads need more profiling.</td>
+</tr>
+<tr>
+<td>Production readiness</td>
+<td style="text-align: right;">55%</td>
+<td>Automated checks pass. Recovery, support and independent review remain open.</td>
+</tr>
+<tr>
+<td>Third-party ecosystem</td>
+<td style="text-align: right;">10%</td>
+<td>Early examples exist. Independent package adoption is largely unproven.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-would-make-a-stable-release">What would make a stable release?</h2>
+<p>The compiler revision passed 200 native executions and 110 Valgrind checks on Linux. Five jobs covered Linux, Windows, Intel macOS, browser practice and an extracted Ubuntu development package. These checks validate specific cases on those hosts.</p>
+<p>Before a stable release, Jaba needs independent safety and package review, more real applications, tested upgrades and rollback, a compatibility policy, and decisions on licensing, signing and support. Feedback from Pakistani Pashto speakers and real-device accessibility checks are still pending. The current public version remains <strong>v0.6.0</strong>.</p></main>
+<footer>ژبه · <a href="https://github.com/hassanraza-ai/jaba">GitHub</a> &nbsp; / &nbsp; <a href="status.html">About Jaba</a> &nbsp; / &nbsp; <a href="index.html#install-jaba-v060">Install v0.6.0</a></footer>
+<script src="index-data.js"></script>
+<script src="guide.js"></script>
+</html>

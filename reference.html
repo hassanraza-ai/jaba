@@ -4,12 +4,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Reference · Jaba</title>
 <link rel="stylesheet" href="guide.css">
-<header><a href="index.html" class="brand">ژبه &nbsp; Jaba</a><small>v0.6.0</small></header>
-<nav aria-label="Guide"><a href="index.html">Start</a><a href="input.html">Keyboard</a><a href="learn.html">Lessons</a><a href="reference.html" aria-current="page">Reference</a><a href="interop.html">Interop</a><a href="errors.html">Errors</a><a href="development.html">Build</a><a href="playground/">Practice · تمرين</a></nav>
+<header><a href="index.html" class="brand">ژبه &nbsp; Jaba</a><small><a href="status.html#which-jaba-am-i-using">v0.6.0 release · main preview</a></small></header>
+<nav aria-label="Guide"><a href="index.html">Start</a><a href="status.html">About Jaba</a><a href="input.html">Keyboard</a><a href="learn.html">Lessons</a><a href="reference.html" aria-current="page">Reference</a><a href="interop.html">Interop</a><a href="errors.html">Errors</a><a href="development.html">Build</a><a href="performance.html">Performance</a><a href="playground/">Practice · تمرين</a></nav>
 <label for="q">Search · لټون</label>
 <input id="q" type="search" placeholder="J1001, وليکه, walika">
 <ul id="results" aria-live="polite"></ul>
-<main><h1 id="reference">د ژبې اصول · Reference</h1>
+<main data-guide="reference"><h1 id="reference">د ژبې اصول · Reference</h1>
+<p>Use this page to look up a rule. For a first program, try the <a href="learn.html#make-a-decision">classroom score</a>. Sections marked <strong>Development</strong> describe features on <code>main</code>. <a href="status.html#which-jaba-am-i-using">Check your edition</a> before using them. Host libraries and hardware can impose additional requirements.</p>
 <h2 id="files-and-names">Files and names</h2>
 <p>Use one UTF-8 <code>.jaba</code> file up to 4 MiB. Indent each block by four spaces. Inside brackets or parentheses you can continue on the next line. End statements with a newline. <code>#</code> starts a comment outside quotes. <code>##</code> above a declaration documents it. Accept LF or CRLF.</p>
 <p>Names use Unicode 16 identifier letters or underscore, with digits allowed after the start. Lookup uses NFC and distinguishes case. Latin and Pashto names both work. Invisible direction controls in code produce an error. Positions count from one in logical order.</p>
@@ -149,9 +150,110 @@
 <ul>
 <li><code>جوړ_کړه</code> (Jorka) declares a structure. Give each field a type. Fields default to private access. Prefix a field with <code>ښکاره</code> for direct reads. Construct with positional arguments followed by named arguments. Each field must be provided exactly once.</li>
 <li>A nested <code>کار_وکړه</code> declares a method. Its first parameter <code>خپل</code> (khpal) borrows the receiver. Call it with a dot and parentheses.</li>
-<li><code>انتخاب</code> (Intikhab) declares alternatives. An arm can carry multiple typed fields. A constructor consumes text and other owned data. Use <code>وګوره</code> (Wagora) to borrow and unpack exactly one alternative. Each case must occur once. An arm may return explicitly.</li>
-<li>Use an annotation when the compiler cannot yet identify the type of a receiver. The current implementation has space for 112 distinct named types per compilation. Arrays of structures are outside this step.</li>
+<li><code>انتخاب</code> (Intikhab) declares alternatives. An arm can carry multiple typed fields. A constructor consumes text and other owned data. Use <code>وګوره</code> (Wagora) to borrow and unpack exactly one alternative. Cover every case. In v0.6 write each case once. Development builds also support guards as shown below. An arm may return explicitly.</li>
+<li>Use an annotation when the compiler cannot yet identify the type of a receiver. The current implementation has space for 112 distinct named types per compilation. The released v0.6 compiler accepts scalar array elements.</li>
 </ul>
+<h2 id="development-preview-arrays-of-named-types">Development preview · Arrays of named types</h2>
+<p>A development build from main also accepts <code>لړۍ[زده_کوونکی]</code> for a class of students. Declare the student structure first. A list can contain different alternatives of one enum. Mixing two different record types gives J2003 even if their fields look alike.</p>
+<p>Use <code>د هر</code> to read the elements, <code>اوږدوالے</code> to get the length and <code>ورزيات_کړه</code> to append to a mutable list. Indexing starts at zero. An indexed student is borrowed. Use <code>نقل(کسان[0])</code> for an independent owner. Reverse is supported. To sort by marks, order the numeric keys and read the corresponding students by index.</p>
+<p>For a matrix, write <code>ټولګي: لړۍ[لړۍ[پوره شمېره]] = [[۱۲، ۱۸]، []]</code>. Read the second mark of the first row with <code>ټولګي[0][1]</code>. Rows can differ in length. To edit a row separately, start with <code>بدلېدونکی قطار = نقل(ټولګي[0])</code>. The development compiler accepts up to four consecutive array levels.</p>
+<h2 id="development-preview-returning-several-values">Development preview · Returning several values</h2>
+<p>When a function returns a name and a mark together, write the types in the same order as the values. Use parentheses and either comma spelling.</p>
+<pre><code class="language-text">کار_وکړه راپور() -&gt; (ليک، پوره شمېره)
+    (&quot;حسن&quot;، ۱۸)
+
+جوړه = راپور()
+وليکه(جوړه[۰])
+(نوم، نمرې) = جوړه
+وليکه(نمرې)
+</code></pre>
+<p>This prints <code>حسن</code> and then <code>18</code>. The first line of output reads position zero. A position must be a literal so the compiler knows the member type. The next statement consumes the tuple and gives each value a new name. Use <code>(نوم، نمرې) = نقل(جوړه)</code> to keep the original. A nested pattern like <code>(نوم، (نمرې، حاضر))</code> works too.</p>
+<p>A tuple has two or more members. Their order and types matter. Parentheses around one expression still group it. Give an empty array member a type, for example <code>قطار: (ليک، لړۍ[پوره شمېره]) = ("حسن"، [])</code>. Each distinct tuple shape shares the compiler's 112-type limit with records, enums and outcomes.</p>
+<h2 id="development-preview-reusable-containers">Development preview · Reusable containers</h2>
+<p>Give a field a type parameter when several structures would otherwise differ only in what they hold. Here <code>T</code> stands for the type of one item.</p>
+<pre><code class="language-text">جوړ_کړه ټولګے[T]
+    ښکاره کسان: لړۍ[T]
+
+نومونه = ټولګے[ليک]([&quot;حسن&quot;، &quot;مريم&quot;])
+نمرې = ټولګے[پوره شمېره]([۱۸، ۲۰])
+وليکه(نومونه.کسان[۰])
+وليکه(مجموعه(نمرې.کسان))
+</code></pre>
+<p>The program prints <code>حسن</code> and <code>38</code>. If the declaration leaves the type open, write the type arguments at construction. For example, <code>ټولګے[ليک]([])</code> is a class ready to hold names. You can pass one to a standalone function with a parameter such as <code>ډله: ټولګے[T]</code> and a matching <code>[T]</code> after the function name. A class of marks cannot be passed where a class of names is required.</p>
+<p>Multiple parameters and trait bounds follow the generic function rules. Each concrete record type uses one layout slot. Up to 32 record applications may be active while resolving a type. Put operations in standalone functions for now. Generic enums and methods inside generic records are unsupported.</p>
+<h2 id="development-preview-keys-and-unique-values">Development preview · Keys and unique values</h2>
+<p>In a project, import the dictionary and set modules. A dictionary lets you find a pupil by number. A set lets you list each name once.</p>
+<pre><code class="language-text">راوړه قاموس
+راوړه ټولګه
+
+تش_لست: قاموس[پوره شمېره، ليک] = قاموس.نوے()
+کسان = قاموس.وساته(تش_لست، ۲، &quot;حسن&quot;)
+وګوره قاموس.راواخله(کسان، ۲)
+    شته(نوم)
+        وليکه(نوم)
+    نشته
+        وليکه(&quot;دا نمبر نشته&quot;)
+
+نومونه: ټولګه[ليک] = ټولګه.نوے()
+لومړے = ټولګه.ورزيات_کړه(نومونه، &quot;حسن&quot;)
+دويم = ټولګه.ورزيات_کړه(لومړے، &quot;حسن&quot;)
+وليکه(اوږدوالے(ټولګه.ارزښتونه(دويم)))
+</code></pre>
+<p>This prints <code>حسن</code> and <code>1</code>. In the terminal catalog, <code>K</code> means the key type, <code>V</code> the stored value type and <code>T</code> the set item type. Choose an integer, decimal, character, Boolean or text for a key or set item. The stored value may also be a record or a list. A bare <code>قاموس</code> still maps text to integers.</p>
+<ul>
+<li><code>وساته</code> replaces an existing entry. <code>راواخله</code> returns an option, so a stored zero stays distinct from a missing mark.</li>
+<li>For a set, test membership with <code>شته</code> and combine sets with <code>ګډ</code>, <code>شريک</code> or <code>فرق</code>. These operations still accept integer arrays.</li>
+<li>Both modules use <code>لرې_کړه</code> to remove an entry. Updates return a new collection and keep the original intact.</li>
+<li>Use <code>د هر</code> on <code>قاموس.کيلۍ(کسان)</code> or <code>ټولګه.ارزښتونه(دويم)</code> to read a sorted snapshot. Text uses exact UTF-8 order. Numeric values use numeric order.</li>
+</ul>
+<h2 id="development-preview-passing-a-function">Development preview · Passing a function</h2>
+<p>A filter can receive the rule for accepting a mark. Enter <code>kar</code> with explicit Roman conversion for <code>کار</code>. In a type, this word describes the rule's inputs and result. Here it takes one integer and returns a Boolean.</p>
+<pre><code class="language-text">کار_وکړه لوړې(نمرې: پوره شمېره) -&gt; هو_نه
+    نمرې &gt;= ۸۰
+
+کار_وکړه وازمويه(شرط: کار(پوره شمېره) -&gt; هو_نه، نمرې: پوره شمېره) -&gt; هو_نه
+    شرط(نمرې)
+
+قاعده = لوړې
+وليکه(وازمويه(قاعده، ۸۰))
+وليکه(قاعده(۷۹))
+</code></pre>
+<p>This prints <code>سم</code> and then <code>ناسم</code>. Writing <code>لوړې</code> selects the function. Writing <code>لوړې(۸۰)</code> runs it. You can reuse a function value, return it from a function or pass it to a library operation such as <code>لړۍ.چاڼ</code> in a project importing <code>لړۍ</code>.</p>
+<p>Calls through a value take all the arguments in order and borrow them. Assignment transfers the value. Write <code>بله = نقل(قاعده)</code> to keep both names. Use a direct call to select named arguments, omit default arguments or transfer ownership to a parameter.</p>
+<h3 id="keep-a-value-for-the-next-call">Keep a value for the next call</h3>
+<p>To make a filter with a configurable threshold, give the threshold to a two-argument function once. The result is a closure, a function that remembers the supplied value.</p>
+<pre><code class="language-text">کار_وکړه حد_پوره_دے(حد: پوره شمېره، نمرې: پوره شمېره) -&gt; هو_نه
+    نمرې &gt;= حد
+
+حد = ۹۰
+شرط = کار(حد_پوره_دے، قرض(حد))
+وليکه(شرط(۸۹))
+وليکه(شرط(۹۰))
+</code></pre>
+<p>The output is <code>ناسم</code> followed by <code>سم</code>. The closure remembers the first argument. Each call supplies the second. Capture more leading arguments by adding a capture for each one.</p>
+<table>
+<thead>
+<tr>
+<th>Capture</th>
+<th>When to use it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>قرض(حد)</code></td>
+<td>Call locally or pass directly to a synchronous library algorithm. Keep the original unchanged until the last call.</td>
+</tr>
+<tr>
+<td><code>نقل(حد)</code></td>
+<td>Store a copy so later changes to the original have no effect. You can return this closure.</td>
+</tr>
+<tr>
+<td><code>انتقال(نوم)</code></td>
+<td>Give the closure ownership of a text value that you no longer need. You can return this closure too.</td>
+</tr>
+</tbody>
+</table>
+<p>Use a fresh immutable name for a borrowing closure. If you want a filter that another Jaba function can store or use later, capture with <code>نقل</code> or <code>انتقال</code>. The current form uses a named function as its body.</p>
 <h2 id="outcomes-and-input-in-v02">Outcomes and input in v0.2</h2>
 <p>Use <code>نتيجه[T، E]</code> for successful data or an error. <code>نتيجه[T]</code> defaults to text errors. Use <code>امکان[T]</code> for values that may be missing. Supply the complete type on a declaration or return signature when constructing a failure or absence. For example, <code>x: امکان[ليک] = نشته</code>. Handle it in the same scope or pass it on.</p>
 <table>
@@ -266,7 +368,7 @@
 <p>A reference stays local. The compiler checks each path to the last use, including loop back-edges. End a reader's use before editing the value. Use a copy to keep a snapshot across edits.</p>
 <h2 id="traits-and-generic-functions-in-v02">Traits and generic functions in v0.2</h2>
 <p>Use <code>خاصيت</code> to declare a set of method signatures. Each one needs a first parameter <code>خپل</code>, types for additional parameters and an explicit return type. Use <code>-&gt; تش</code> for a method with no result. Implement each signature once inside <code>عملي_کړه Trait د Type</code>. Keep the parameter names, ownership and types identical. The receiver is a shared borrow. Only locally declared structures and enumerations can implement traits.</p>
-<p>Use <code>کار_وکړه f[T: Trait, U](x: T, y: U)</code> to require a trait on T and leave U unconstrained. Supply concrete types in brackets at every call. See the <a href="learn.html">student and teacher example</a>. The compiler checks the body for each requested combination of types. Unused generic bodies are parsed but may still have type errors. Calls use static dispatch. This version supports up to 256 distinct function specializations and 112 named or outcome types in a compilation.</p>
+<p>Use <code>کار_وکړه f[T: Trait, U](x: T, y: U)</code> to require a trait on T and leave U unconstrained. Supply concrete types in brackets at every call in released versions. See the <a href="learn.html">student and teacher example</a>. The compiler checks the body for each requested combination of types. Unused generic bodies are parsed but may still have type errors. Calls use static dispatch. This version supports up to 256 distinct function specializations and 112 named or outcome types in a compilation.</p>
 <h2 id="collections-and-text-in-v04">Collections and text in v0.4</h2>
 <table>
 <thead>
@@ -399,6 +501,10 @@
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>فايل</td>
+<td>Development builds add <code>بدل_کړه(path, text)</code> · badal_ka. In a trusted directory, stage up to 16 MiB of UTF-8 beside the destination, sync it, then replace the directory entry. Returns a checked byte count. Refuses an existing symbolic link, directory or read-only file. A write failure before replacement preserves the previous file.</td>
+</tr>
 <tr>
 <td>فايل</td>
 <td><code>ولوله</code> reads UTF-8. <code>وليکه</code> replaces file content and <code>ورزيات_کړه</code> appends. Both return the byte count. Each transfer is limited to 16 MiB. <code>اندازه</code> reports bytes.</td>
@@ -576,8 +682,114 @@
 <li><code>غږ.واوروه(samples,rate)</code> (<code>waorawa</code>) plays 1 through 1,000,000 signed 16-bit mono samples and returns the sample count. The sample rate ranges from 8000 through 192000 Hz.</li>
 <li><code>غږ.ثبت_کړه(count,rate)</code> (<code>sabt_ka</code>) starts recording from the default microphone immediately when called. Obtain consent before recording. It returns at most 60 seconds or 1,000,000 samples, whichever is smaller. An unavailable device returns an error. For silent tests set <code>SDL_AUDIODRIVER=dummy</code>.</li>
 </ul>
-<p>Run <code>scripts/devices.sh</code> on Linux with Xvfb, xauth, x11-utils and libxtst6 to repeat both builds using a private display and simulated audio.</p></main>
-<footer>ژبه · <a href="https://github.com/hassanraza-ai/jaba">GitHub</a> &nbsp; / &nbsp; Ubuntu 24.04 x86-64</footer>
+<p>Run <code>scripts/devices.sh</code> on Linux with Xvfb, xauth, x11-utils and libxtst6 to repeat both builds using a private display and simulated audio.</p>
+<h2 id="development-build-guarded-alternatives">Development build · guarded alternatives</h2>
+<p>A zero mark counts as a grade. Absence and a missing entry need separate messages. Try changing the first value to <code>شته(حالت.غيرحاضر)</code> or <code>نشته</code>.</p>
+<pre><code class="language-text">انتخاب حالت
+    حاضر(پوره شمېره)
+    غيرحاضر
+
+حال: امکان[حالت] = شته(حالت.حاضر(۰))
+وګوره حال
+    شته(حاضر(نمرې)) که نمرې == ۰ نو
+        وليکه(&quot;صفر&quot;)
+    شته(حاضر(نمرې))
+        وليکه(نمرې)
+    شته(حالت.غيرحاضر)
+        وليکه(&quot;غيرحاضر&quot;)
+    نشته
+        وليکه(&quot;نشته&quot;)
+</code></pre>
+<p>The first matching arm wins. A false condition continues to the next arm. Keep the second arm for every other mark. Inside parentheses a single name binds a value, so qualify a nested case without fields or write <code>غيرحاضر()</code>. For an option holding a pair, use <code>شته((نوم، نمرې))</code>. The guard and body can read both names. Use <code>نقل(نوم)</code> to keep a copy after the arm ends.</p>
+<h2 id="development-build-expected-types">Development build · expected types</h2>
+<p>When a declaration gives the full type, omit repeated brackets on a direct call. Both lines below the declarations describe a class of names. The first starts empty and the second gets a copy.</p>
+<pre><code class="language-text">جوړ_کړه ټولګے[T]
+    ښکاره کسان: لړۍ[T]
+
+کار_وکړه جوړول[T](کسان: لړۍ[T]) -&gt; ټولګے[T]
+    ټولګے(نقل(کسان))
+
+خالي: ټولګے[ليک] = جوړول([])
+بل: ټولګے[ليک] = ټولګے(نقل(خالي.کسان))
+وليکه(اوږدوالے(بل.کسان))
+</code></pre>
+<p>This prints zero. If you omit the annotation, use <code>خالي = جوړول[ليک]([])</code>. With multiple type parameters, the declared output must determine every one. This also works on a direct call returned from a function with a declared result. Use explicit brackets for calls nested in other expressions. A method parameter can supply the shape of a literal containing empty lists or <code>نشته</code>, including inside <code>نقل</code> or <code>انتقال</code>.</p>
+<h2 id="development-build-three-ways-to-measure-text">Development build · three ways to measure text</h2>
+<p>For <code>s = "بِ"</code>, the letter and its mark take four UTF-8 bytes, two Unicode scalar values and one grapheme cluster. Choose the unit that matches the task. Import <code>UTF8</code> and <code>ليک</code> with <code>راوړه</code> in a project.</p>
+<table>
+<thead>
+<tr>
+<th>Unit</th>
+<th>Count</th>
+<th>Select from a to b</th>
+<th>When to use it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UTF-8 bytes</td>
+<td><code>UTF8.اوږدوالے(s)</code></td>
+<td><code>UTF8.برخه_واخله(s، a، b)</code></td>
+<td>Byte positions in a file</td>
+</tr>
+<tr>
+<td>Unicode scalar values</td>
+<td><code>UTF8.حرفونه(s)</code></td>
+<td><code>ليک.د_حرفونو_برخه(s، a، b)</code></td>
+<td>Inspecting individual marks</td>
+</tr>
+<tr>
+<td>Grapheme clusters</td>
+<td><code>اوږدوالے(s)</code></td>
+<td><code>ليک.برخه_واخله(s، a، b)</code></td>
+<td>Selecting whole letters with their marks</td>
+</tr>
+</tbody>
+</table>
+<p>Start at zero and leave out position b. Each selection returns <code>نتيجه[ليک]</code>. A negative, reversed or out-of-bounds range gives <code>غلطي</code>. A byte range must also begin and end on complete scalar boundaries. An empty range at the end succeeds. Text keeps its original sequence of code points until you explicitly normalize it with <code>ليک.يو_شان</code>.</p>
+<h3 id="save-a-complete-file-on-a-native-host">Save a complete file on a native host</h3>
+<p>Use this operation for an application-owned file. It creates a new file with temporary-file permissions and replaces the path. Other hard links still name the previous file. It does not preserve ownership, extended attributes or ACLs. Coordinate writers separately. Ordinary failures clean up the staged file. A killed process may leave a temporary file and a power failure may lose an unsynced directory change. Browser practice has no filesystem access.</p>
+<pre><code class="language-text">راوړه فايل
+
+وګوره فايل.بدل_کړه(&quot;marks.txt&quot;، &quot;۸0&quot;)
+    کامياب(شمېرې)
+        وليکه(شمېرې)
+    غلطي(وجه)
+        وليکه(وجه)
+</code></pre>
+<p>Run in a new writable project with the development compiler. The example writes a two-digit score and prints 3 because the first digit occupies two UTF-8 bytes.</p>
+<h3 id="read-large-utf-8-files-in-bounded-pieces">Read large UTF-8 files in bounded pieces</h3>
+<p>For a stable regular file on a native host, call <code>فايل.برخه_واخله(path, byte_offset, byte_limit)</code> · barkha_wakhla. The checked result contains text. Start at zero. Choose a limit of 4 to 1,048,576 bytes. At the end of each call, advance by <code>UTF8.اوږدوالے(piece)</code>. Empty text marks EOF. An offset inside a character, invalid text, a truncated final character or an offset beyond EOF returns an error.</p>
+<p>For example, the first four-byte request on <code>1۲🙂۳</code> returns <code>1۲</code>. Resume at byte 3 to get the emoji. The next offset is 7. Each call reopens the file. Changes between calls can invalidate offsets. A complete Unicode scalar can still be part of a larger grapheme or line. Preserve that context when splitting records. Browser practice has no access to host files.</p>
+<h3 id="calendar-days-and-report-names">Calendar days and report names</h3>
+<p>Run the <code>examples/calendar</code> project on a native host or in browser practice. All three operations work without a wall clock or host files.</p>
+<table>
+<thead>
+<tr>
+<th>Operation and Roman input</th>
+<th>Contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>وخت.ورزيات_کړه(day, n)</code> · warzyaat_ka</td>
+<td>Add signed Gregorian calendar days to YYYY-MM-DD. A checked result returns Pashto digits. Years 0001 through 9999 are valid. A leap day must exist. Each of the three components must use a single family of ASCII, Arabic-Indic or Pashto digits. The offset counts whole days independent of local clock changes.</td>
+</tr>
+<tr>
+<td><code>ليک.شمېرې(label)</code> · shmere</td>
+<td>Return display text with Arabic-Indic and Pashto digits mapped to ASCII. Preserve punctuation, combining marks and other characters. Pass the result to <code>ليک.پښتو_شمېرې</code> for a uniform Pashto label. Keep the original for strict validation.</td>
+</tr>
+<tr>
+<td><code>لار.ورزيات_کړه(base, name)</code> · warzyaat_ka</td>
+<td>Append one component to a trusted directory. A checked error rejects empty names, either directory separator, colons, control characters, a final space or a final dot (including . and ..). Other host rules such as reserved device names still apply. The operation only builds text and cannot check symlinks or enforce a filesystem boundary.</td>
+</tr>
+</tbody>
+</table>
+<p>For file replacement, cancellation observed after syncing the staged file and before renaming discards the staged data. Cancellation can race with publication. Reopen the destination when the outcome is uncertain. A bounded read checks cancellation at the call boundary. A blocked operating system call can delay either check.</p>
+<h3 id="select-a-local-json-route">Select a local JSON route</h3>
+<p>Use <code>HTTP.پتې(address, paths, responses, ms)</code> (pate) on a native host. See <code>examples/roster/storage/src/routes.jaba</code> in the development sources. Supply 1 to 32 distinct paths with an equal number of JSON response texts and a 1 to 60,000 ms timeout. The combined JSON limit is 16 MiB. A route starts with a slash, uses at most 8,192 bytes and omits spaces, line breaks, query and fragment. Match the literal request path before the first question mark. A path such as <code>/report</code> matches <code>/report?class=1</code>.</p>
+<p>One call handles one request on a loopback socket. Use only synthetic data. Select an exact GET route, return 404 for an unknown path, 405 for a bodyless POST or 413 for a declared request body. An invalid table or bind failure produces a checked error. A peer ending an incomplete request can receive 400 if still reading. Disconnects can prevent any response. The listener closes on return. Inside a scheduled task, the accept wait yields to siblings and checks for cancellation. The existing single-route <code>HTTP.خدمت</code> uses the same implementation. Browser practice has no host socket capability.</p></main>
+<footer>ژبه · <a href="https://github.com/hassanraza-ai/jaba">GitHub</a> &nbsp; / &nbsp; <a href="status.html">About Jaba</a> &nbsp; / &nbsp; <a href="index.html#install-jaba-v060">Install v0.6.0</a></footer>
 <script src="index-data.js"></script>
 <script src="guide.js"></script>
 </html>

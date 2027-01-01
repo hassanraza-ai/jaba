@@ -4,12 +4,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lessons · Jaba</title>
 <link rel="stylesheet" href="guide.css">
-<header><a href="index.html" class="brand">ژبه &nbsp; Jaba</a><small>v0.6.0</small></header>
-<nav aria-label="Guide"><a href="index.html">Start</a><a href="input.html">Keyboard</a><a href="learn.html" aria-current="page">Lessons</a><a href="reference.html">Reference</a><a href="interop.html">Interop</a><a href="errors.html">Errors</a><a href="development.html">Build</a><a href="playground/">Practice · تمرين</a></nav>
+<header><a href="index.html" class="brand">ژبه &nbsp; Jaba</a><small><a href="status.html#which-jaba-am-i-using">v0.6.0 release · main preview</a></small></header>
+<nav aria-label="Guide"><a href="index.html">Start</a><a href="status.html">About Jaba</a><a href="input.html">Keyboard</a><a href="learn.html" aria-current="page">Lessons</a><a href="reference.html">Reference</a><a href="interop.html">Interop</a><a href="errors.html">Errors</a><a href="development.html">Build</a><a href="performance.html">Performance</a><a href="playground/">Practice · تمرين</a></nav>
 <label for="q">Search · لټون</label>
 <input id="q" type="search" placeholder="J1001, وليکه, walika">
 <ul id="results" aria-live="polite"></ul>
-<main><h1 id="a-classroom-score">زده کړه · A classroom score</h1>
+<main data-guide="learn"><h1 id="a-classroom-score">زده کړه · A classroom score</h1>
+<p class="actions"><a href="playground/#score">Run the score example →</a><a href="playground/#marks">Explore a list</a></p>
 <p dir="rtl" lang="ps">د حسن نمرې شپاړس دي. دوه نمرې ورسره جمع کوو. که نمرې اتلس يا زياتې شي، نوم او نمرې به ښکاره شي.</p>
 
 <h2 id="give-a-value-a-name">Give a value a name</h2>
@@ -19,7 +20,7 @@ score = ۱۶
 </code></pre>
 <p>Read the first line as “store Hassan under the name نوم”. The braces look up each name. Expect <code>حسن — 16</code>. Try <code>16</code> or <code>١٦</code> for the same result. Keep one digit family per number.</p>
 <h2 id="make-a-decision">Make a decision</h2>
-<p>Save this as <code>score.jaba</code> and run <code>jaba wachalawa score.jaba</code>.</p>
+<p><strong>Can Hassan pass with 16 marks?</strong> The pass mark is 18. Look at the default value of <code>اضافه</code> before you decide. Save this as <code>score.jaba</code> and run <code>jaba wachalawa score.jaba</code>.</p>
 <pre><code class="language-jaba">## Add a bonus to a score.
 کار_وکړه حساب(نمرې، اضافه = 2)
     نمرې جمع اضافه
@@ -32,6 +33,12 @@ score = ۱۶
     وليکه(&quot;بیا کوشش وکړه&quot;)
 </code></pre>
 <p>The function <code>حساب</code> adds a bonus of two when the caller omits the second value. The last expression gives its result. The condition includes 18, so this prints <code>حسن — 18</code>. Replace <code>۱۶</code> with <code>۱۵</code> to get <code>بیا کوشش وکړه</code>. Each branch begins four spaces deeper than its header. Align <code>ګنې</code> with <code>که</code>.</p>
+<details>
+<summary>Bonus round · Can you make the result 20 in two ways?</summary>
+<p>Keep the default bonus and call <code>حساب(۱۸)</code>. Or keep Hassan's original mark and call <code>حساب(۱۶، ۴)</code>. The explicit second argument replaces the default.</p>
+</details>
+
+<p>Ready for a different puzzle? <a href="status.html#try-the-shopkeepers-puzzle">Decide whether a shop has enough pens</a>.</p>
 <h2 id="work-with-a-list">Work with a list</h2>
 <pre><code class="language-jaba">نمرې = [12، 15، 12]
 وليکه(اوږدوالے(نمرې))
@@ -224,7 +231,7 @@ second = first
 ټول 56
 13.5
 </code></pre></main>
-<footer>ژبه · <a href="https://github.com/hassanraza-ai/jaba">GitHub</a> &nbsp; / &nbsp; Ubuntu 24.04 x86-64</footer>
+<footer>ژبه · <a href="https://github.com/hassanraza-ai/jaba">GitHub</a> &nbsp; / &nbsp; <a href="status.html">About Jaba</a> &nbsp; / &nbsp; <a href="index.html#install-jaba-v060">Install v0.6.0</a></footer>
 <script src="index-data.js"></script>
 <script src="guide.js"></script>
 </html>
