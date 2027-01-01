@@ -38,6 +38,7 @@ with tempfile.TemporaryDirectory(prefix="د ژبې بنډل ") as tmp:
     version = manifest["compiler"]
     assert version in ("0.6.0", "0.12.0-beta.1", "0.12.0-beta.2")
     assert execute(copy / "bin" / binary, "--version").stdout.strip() == "Jaba " + version
+    execute(sys.executable, Path(__file__).with_name("catalog_cases.py").resolve(), copy / "bin" / binary)
     if version != "0.6.0":
         assert manifest["id"] == version + "-" + manifest["host"]
         assert (copy / "BETA.md").is_file()

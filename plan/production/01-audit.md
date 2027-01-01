@@ -7,7 +7,7 @@
 ## Evidence required
 
 - [x] P1.1 · Pin the release tag, artifact hash, manifest, compiler and runtime. Verify the extracted files and native probe before execution.
-- [ ] P1.2 · Reproduce the beta project compatibility error. Restore valid project fixtures, prove an unsupported version still fails and test a normal development compiler as a control.
+- [x] P1.2 · Reproduce the beta project compatibility error. Restore valid project fixtures, prove an unsupported version still fails and test a normal development compiler as a control.
 - [ ] P1.3 · Compare debug and release output, diagnostics, fault locations and termination on the packaged compiler. Exercise optimized and baseline cleanup, partial construction, default arguments, aliased reads, invalid moves and slot reuse.
 - [ ] P1.4 · Replay acknowledged worker schedules, channel closure, cancellation, timeouts, lock release and early returns. Bound every run and check worker-owned argument cleanup.
 - [ ] P1.5 · Check C, Rust and Python providers, invalid outputs and release paths. Record which memory tools instrument generated code, runtime and adapters.
@@ -17,7 +17,7 @@
 
 ## First observations
 
-The beta 2 tag points to `210029e3da1d9adea93f1e02e375c856d1be454a`. Verified the [archive digest](../../scripts/beta-downloads.json), extracted kit inventory and `halat --native --json` on Ubuntu 24.04 x86-64 with Clang 18.1.3. Compiler and server reported 0.12.0-beta.2. The first schedule, task, channel and lock runs failed with J6005 before compilation. The common project fixture copied the distribution label into the project minimum compiler field. Preserve the original release and correct the test harness.
+The beta 2 tag points to `210029e3da1d9adea93f1e02e375c856d1be454a`. Verified the [archive digest](../../scripts/beta-downloads.json), extracted kit inventory and `halat --native --json` on Ubuntu 24.04 x86-64 with Clang 18.1.3. Compiler and server reported 0.12.0-beta.2. The first schedule, task, channel and lock runs failed with J6005 before compilation. The common project fixture copied the distribution label into the project minimum compiler field. The [fixture](../../tests/catalog_cases.py) now specifies the supported 0.6.0 minimum. A regression checks acceptance, J6005 rejection of 99.0.0 and recovery in the same project. It passed on the published beta and a fresh offline 0.6.0 development build. The four suites and the [kit test](../../tests/kit.py) passed on the Linux beta. Compiler version checks and release files are unchanged.
 
 ## Handoff
 

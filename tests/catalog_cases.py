@@ -12,10 +12,12 @@ class Cases:
     def __init__(self, modules):
         self.folder = tempfile.TemporaryDirectory()
         self.root = Path(self.folder.name)
-        (self.root / "jaba.toml").write_text(f'''[package]
+        # This is the minimum project format supported by these fixtures.
+        # A distribution label from --version can include a beta suffix.
+        (self.root / "jaba.toml").write_text('''[package]
 name = "demo"
 version = "0.1.0"
-compiler = "{sp.check_output([cli, "--version"], text=True).split()[-1]}"
+compiler = "0.6.0"
 entry = "src/main.jaba"
 ''')
         self.entry = self.root / "src/main.jaba"
@@ -53,3 +55,22 @@ entry = "src/main.jaba"
 
     def close(self):
         self.folder.cleanup()
+
+
+if __name__ == "__main__":
+    # Exercise the same project generator against development and packaged CLIs.
+    case = Cases("")
+    try:
+        case.entry.write_text('وليکه("سلام")\n', encoding="utf-8")
+        manifest = case.root / "jaba.toml"
+        original = manifest.read_text()
+        case.run(cli, "wagora", "--offline")
+        manifest.write_text(original.replace('compiler = "0.6.0"', 'compiler = "99.0.0"'))
+        result = sp.run([cli, "wagora", "--offline"], cwd=case.root, capture_output=True,
+                        text=True, encoding="utf-8", timeout=10)
+        assert result.returncode == 2 and "J6005" in result.stderr, result
+        manifest.write_text(original)
+        case.run(cli, "wagora", "--offline")
+        print("Catalog project accepted, incompatible minimum rejected, project recovered")
+    finally:
+        case.close()
