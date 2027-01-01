@@ -78,7 +78,22 @@ def package(source, expected, destination):
                 directory.chmod(0o755)
             (system / "opt").chmod(0o755)
             entry.chmod(0o644)
-            subprocess.run(["pkgbuild", "--root", system, "--identifier", receipt(info),
+            hooks = work / "hooks"
+            hooks.mkdir()
+            guard = hooks / "preinstall"
+            # Fail before Installer touches a pre-existing kit or PATH file.
+            guard.write_text(f"""#!/bin/sh
+set -eu
+[ "$3" = / ] || exit 1
+for item in /opt/{name} /private/etc/paths.d/{name}; do
+    if [ -e "$item" ] || [ -L "$item" ]; then
+        echo "Jaba destination already in use. Verify and remove the old installation first." >&2
+        exit 1
+    fi
+done
+""", encoding="ascii")
+            guard.chmod(0o755)
+            subprocess.run(["pkgbuild", "--root", system, "--scripts", hooks, "--identifier", receipt(info),
                             "--version", "0.12.0.1" if info["compiler"] == kit.BETA else "0.9.0",
                             "--install-location", "/",
                             "--ownership", "recommended", out / f"{name}.pkg"], check=True)

@@ -27,3 +27,5 @@ Follow editors/README.md and the E1 protocol. Use jaba khidmatgar over stdio. Ma
 - Ubuntu passed a simulated menu entry with a non-running command, PATH isolation and path redaction. Formatting, strict Clippy, 69 workspace tests and the Tk session passed locally. Native runners now include the editor setup fixture.
 
 - [x] [Desktop checks at f1941b9](https://github.com/hassanraza-ai/jaba/actions/runs/53106443131) passed the same isolated editor presence, repeat setup, personal edits, collision and removal fixture on Windows x64, Apple Silicon and Intel Mac hosts. The menu entries are fixtures. The real Linux editor tests are listed in [I6](06-clients.md).
+
+- [x] Ubuntu tested explicit absolute launcher inspection with no execution or path disclosure, rejected relative and missing launchers, and checked five reversible client profiles. See [profile and font guidance](../../editors/README.md#installed-editor-profiles). Physical font and keyboard accessibility remain open.

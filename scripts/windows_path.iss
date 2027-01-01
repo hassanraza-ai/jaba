@@ -83,3 +83,17 @@ procedure CurUninstallStepChanged(Step: TUninstallStep);
 begin
   if Step = usUninstall then SetPath(False);
 end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  Destination: String;
+begin
+  Result := '';
+  Destination := ExpandConstant('{app}');
+  if (Pos(';', Destination) > 0) or (Pos('%', Destination) > 0) then
+    Result := 'Choose an installation path without percent signs or semicolons.'
+  else if DirExists(Destination + '\kit') and
+    (not FileExists(Destination + '\unins000.exe') or
+     not FileExists(Destination + '\kit\jaba-kit.json')) then
+    Result := 'An unrelated directory occupies this location. Choose a new folder.';
+end;

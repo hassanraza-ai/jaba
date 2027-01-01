@@ -6,9 +6,9 @@ Start from scripts/kit.py. Keep the immutable bin, lib, share/jaba, guide, notic
 
 ## Acceptance
 
-- [ ] Define discovery for system, private and portable scopes. Prefer an explicit trusted user selection, then the invoking installation. Report shadowed or incompatible tools with their versions. Never follow executable hints from the project.
+- [x] Define discovery for system, private and portable scopes. Prefer an explicit trusted user selection, then the invoking installation. Report shadowed or incompatible tools with their versions. Never follow executable hints from the project.
 - [x] Verify system entry points resolve to the expected kit from an unrelated folder, paths with spaces and Pashto letters, and a shell without developer setup. Exercise native compilation, LSP and removal.
-- [ ] Specify machine-readable health output, compatibility policy and scope ownership. Cover stale links, collisions and missing or mismatched runtime without modifying unrelated installations.
+- [x] Specify machine-readable health output, compatibility policy and scope ownership. Cover stale links, collisions and missing or mismatched runtime without modifying unrelated installations.
 
 ## I1.1 · Discovery contract in development
 
@@ -21,3 +21,7 @@ Start from scripts/kit.py. Keep the immutable bin, lib, share/jaba, guide, notic
 ### Scope and compatibility
 
 Use the native package manager or the original installer for the system entry. A private installation is selected only for `kit_manager.py run`. A portable installation is selected by invoking its own executable. A user-level editor override takes precedence in that editor. The [adapter policy](../../editors/vscode/README.md#find-the-compiler-after-installation) stops on ambiguous fallback. Diagnose a mismatch with `jaba halat --show-paths`. Check the other installation explicitly before changing anything. Never run an unknown PATH candidate to determine its version. The compiler and static runtime travel together. Replacing only one is a repair failure, even if both report the same version.
+
+### Second pass
+
+- [x] Ubuntu tests now inspect stale and duplicate PATH entries, a shadowing compiler, version metadata, unprintable version text and explicit path disclosure. The additive schema 1 `candidates` array reports current, stale, other-kit and unknown. A version from another manifest is an untrusted declaration. Unknown executables are never invoked. Only the explicitly invoked compiler's own paired runtime is used. The private manager checks the chosen digest before dispatch.

@@ -26,6 +26,67 @@ fn find(dirs: &[PathBuf], name: &str) -> Option<PathBuf> {
     dirs.iter().map(|d| d.join(&file)).find(|p| executable(p))
 }
 
+// A PATH entry is not trusted. Read only bounded, regular kit metadata.
+// Never execute a second compiler to learn its version.
+fn candidate_version(exe: &Path) -> Option<String> {
+    let bin = exe.parent()?;
+    if !bin.ends_with("bin") {
+        return None;
+    }
+    let file = bin.parent()?.join("jaba-kit.json");
+    let meta = file.symlink_metadata().ok()?;
+    if !meta.is_file() || meta.len() > 2 * 1024 * 1024 {
+        return None;
+    }
+    let data: Value = serde_json::from_slice(&fs::read(file).ok()?).ok()?;
+    let version = data["compiler"].as_str()?;
+    (!version.is_empty()
+        && version.len() <= 64
+        && version
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b".-+".contains(&b)))
+    .then(|| version.to_owned())
+}
+
+fn candidates(dirs: &[PathBuf], exe: &Path, paths: bool) -> Vec<Value> {
+    let mut seen = std::collections::HashSet::new();
+    let mut list = Vec::new();
+    for dir in dirs {
+        let file = dir.join(format!("jaba{}", env::consts::EXE_SUFFIX));
+        let stale = file.is_symlink() && !file.exists();
+        if !stale && !executable(&file) {
+            continue;
+        }
+        let path = file.canonicalize().unwrap_or(file);
+        if !seen.insert(path.clone()) {
+            continue;
+        }
+        let current = path == exe;
+        let version = if current {
+            Some(DISTRIBUTION.to_string())
+        } else if stale {
+            None
+        } else {
+            candidate_version(&path)
+        };
+        let status = if stale {
+            "stale"
+        } else if current {
+            "current"
+        } else if version.is_some() {
+            "other-kit"
+        } else {
+            "unknown"
+        };
+        let mut item = json!({"status":status, "declared_version":version});
+        if paths {
+            item["path"] = json!(path);
+        }
+        list.push(item);
+    }
+    list
+}
+
 fn verify(exe: &Path, archive: &Path) -> io::Result<Option<String>> {
     let bin = exe.parent().ok_or_else(|| io::Error::other("bin"))?;
     let Some(root) = bin.parent().filter(|_| bin.ends_with("bin")) else {
@@ -83,11 +144,11 @@ fn probe(exe: &Path, dirs: &[PathBuf]) -> io::Result<bool> {
 
 fn repair() -> &'static str {
     if cfg!(windows) {
-        "Install Clang, Visual Studio C++ tools and Windows SDK. Open an x64 developer shell."
+        "د C++ وسيلې نصب کړه. In Visual Studio Installer select Desktop development with C++, MSVC x64, Windows SDK and Clang. Open an x64 developer shell."
     } else if cfg!(target_os = "macos") {
-        "Install Xcode Command Line Tools with xcode-select --install."
+        "د Xcode وسيلې نصب کړه. Install Command Line Tools with xcode-select --install."
     } else {
-        "Ubuntu 24.04: sudo apt install clang-18 build-essential"
+        "د جوړولو وسيلې نصب کړه. Ubuntu 24.04: sudo apt install clang-18 build-essential"
     }
 }
 
@@ -123,10 +184,10 @@ pub fn run(args: impl Iterator<Item = String>) -> io::Result<i32> {
     let mut issues = Vec::new();
     if runtime.is_none() {
         issues
-            .push("کتابتون نشته. Restore the matching runtime in the kit's lib folder.".to_owned());
+            .push("کتابتون نشته. اصلي بنډل بيا نصب کړه. Restore the matching runtime in the kit's lib folder.".to_owned());
     } else if inventory.is_err() {
         issues.push(
-            "بنډل سم نه دے. Restore the original compiler and runtime from the same kit."
+            "بنډل سم نه دے. اصلي بنډل بيا نصب کړه. Restore the original compiler and runtime from the same kit."
                 .to_owned(),
         );
     }
@@ -138,14 +199,15 @@ pub fn run(args: impl Iterator<Item = String>) -> io::Result<i32> {
         linked = Some(ok);
         if !ok {
             issues.push(format!(
-                "پروګرام جوړ نه شو. Check the temporary folder and linker. {}",
+                "پروګرام جوړ نه شو. لنډمهاله فولډر او لينکر وګوره. Check the temporary folder and linker. {}",
                 repair()
             ));
         }
     }
     let revision = inventory.ok().flatten().flatten();
+    let alternatives = candidates(&dirs, &exe, paths);
     let mut report = json!({"schema":1,"compiler":DISTRIBUTION,"revision":revision,"path":on_path,
-        "runtime":runtime.is_some(),"driver":driver,"driver_found":cc.is_some(),"native_build":linked,
+        "candidates":alternatives, "runtime":runtime.is_some(),"driver":driver,"driver_found":cc.is_some(),"native_build":linked,
         "ok":issues.is_empty(),"issues":issues});
     if paths {
         report["paths"] = json!({"compiler":exe,"selected":selected,"runtime":runtime,"driver":cc});
@@ -156,6 +218,16 @@ pub fn run(args: impl Iterator<Item = String>) -> io::Result<i32> {
         println!("ژبه · Jaba {DISTRIBUTION} · PATH {on_path}");
         if let Some(rev) = revision {
             println!("Kit {}", &rev[..12]);
+        }
+        for item in alternatives.iter().filter(|v| v["status"] != "current") {
+            println!(
+                "PATH · {} · {}",
+                item["status"].as_str().unwrap_or_default(),
+                item["declared_version"].as_str().unwrap_or("unknown")
+            );
+            if let Some(path) = item["path"].as_str() {
+                println!("  {path:?}");
+            }
         }
         if on_path != "current" {
             println!(

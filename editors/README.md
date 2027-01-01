@@ -57,3 +57,11 @@ From the repository root run `python3 scripts/editor_doctor.py examples/school/s
 ## JetBrains compatibility decision
 
 Use the external-tool recipes above as the common baseline. For future native integration, target the vendor LSP module on IntelliJ IDEA distributions that include it, unified PyCharm from 2025.1, and commercial IDEs such as WebStorm, CLion and RustRover. Android Studio and open-source IntelliJ builds require a different adapter or the terminal. The vendor documents these boundaries in [Supported IDEs](https://plugins.jetbrains.com/docs/intellij/language-server-protocol.html) and [IntelliJ licensing changes](https://plugins.jetbrains.com/docs/intellij/api-notable-list-2025.html). No JetBrains plugin is distributed with this preview.
+
+### Installed editor profiles
+
+Preview with `jaba editor CLIENT`, connect with `jaba editor CLIENT --connect` and remove unchanged files with `jaba editor CLIENT --disconnect`. Do not run these commands from an administrator shell. For a custom installation, `jaba editor --inspect CLIENT ABSOLUTE_PATH` checks an explicit executable without launching it, storing it or printing its path. It cannot infer a version or protocol from a file name.
+
+- For `emacs`, the command installs a mode under the default .emacs.d/jaba folder. In Emacs 29 or newer use **M-x load-file** on the displayed jaba-mode.el, open your file and choose **M-x eglot** in a trusted project. A custom init file stays untouched.
+- For `sublime`, restart Sublime Text after the syntax is installed. For diagnostics install the separate LSP package and review the provided LSP.sublime-settings.example before adding its Jaba client to your own settings. Disconnect removes the syntax and example only.
+- If you see boxes instead of `ژبه`, choose a font with Pashto letter coverage such as Noto Naskh Arabic and enable a fallback font in your editor. For misplaced cursor positions check bidirectional rendering and UTF-16 position support. A syntax-only client has no completion or debugger. If the editor and terminal disagree, compare the editor's user-level compiler selection to `jaba halat --show-paths`. Never run an unknown binary from a project to identify its version.

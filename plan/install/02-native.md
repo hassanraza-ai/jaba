@@ -20,3 +20,5 @@ Run `jaba حالت` or `jaba halat` to check files and see OS-specific guidance.
 - [x] [Host matrix on 0f4e0ac](https://github.com/hassanraza-ai/jaba/actions/runs/53088217781) ran the native health fixture during Windows and both macOS builds. Private compilation and changed-runtime rejection passed on all three prepared runners.
 
 - [x] Missing linker on f1941b9. In a read-only offline Ubuntu 24.04 container, UID 1001 ran `jaba حالت --json --native` with a temporary Clang 18 wrapper passing `-fuse-ld=/no/such/linker`. The process exited 1 with `driver_found=true`, `native_build=false`, a Pashto failure and the Ubuntu repair command. Removing the wrapper and rerunning the same check returned 0 with a successful build. Windows and Mac missing-SDK tests remain open.
+
+- [x] Ubuntu 24.04 regression with Clang 18. `tests/install_health.py` disables standard includes and selects a nonexistent linker in separate temporary compiler invocations, then restores normal operation and links after each failure. These are controlled SDK failures on a prepared machine. Host installers and cold dependency downloads need separate evidence.

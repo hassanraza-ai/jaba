@@ -7,7 +7,8 @@ use std::{
     path::{Path, PathBuf},
 };
 
-const USAGE: &str = "jaba editor [--json | CLIENT [--connect | --disconnect]]";
+const USAGE: &str =
+    "jaba editor [--json | --inspect CLIENT ABSOLUTE_PATH | CLIENT [--connect | --disconnect]]";
 const CLIENTS: &[(&str, &str, &str)] = &[
     (
         "vscode",
@@ -145,7 +146,25 @@ fn desktop_entry(client: &str) -> bool {
 }
 
 fn config(client: &str) -> io::Result<PathBuf> {
-    let dir = if cfg!(windows) {
+    let dir = if client == "emacs" {
+        let base = if cfg!(windows) {
+            absolute("APPDATA")
+        } else {
+            absolute("HOME")
+        };
+        base.map(|p| p.join(".emacs.d/jaba"))
+    } else if client == "sublime" {
+        let base = if cfg!(windows) {
+            absolute("APPDATA").map(|p| p.join("Sublime Text"))
+        } else if cfg!(target_os = "macos") {
+            absolute("HOME").map(|p| p.join("Library/Application Support/Sublime Text"))
+        } else {
+            absolute("XDG_CONFIG_HOME")
+                .or_else(|| absolute("HOME").map(|p| p.join(".config")))
+                .map(|p| p.join("sublime-text"))
+        };
+        base.map(|p| p.join("Packages/Jaba"))
+    } else if cfg!(windows) {
         match client {
             "neovim" => absolute("LOCALAPPDATA").map(|p| p.join("nvim")),
             "helix" => absolute("APPDATA").map(|p| p.join("helix")),
@@ -164,6 +183,20 @@ fn config(client: &str) -> io::Result<PathBuf> {
 type File = (&'static str, &'static str);
 fn files(client: &str) -> &'static [File] {
     match client {
+        "emacs" => &[(
+            "jaba-mode.el",
+            include_str!("../../../editors/emacs/jaba-mode.el"),
+        )],
+        "sublime" => &[
+            (
+                "Jaba.sublime-syntax",
+                include_str!("../../../editors/sublime/Jaba.sublime-syntax"),
+            ),
+            (
+                "LSP.sublime-settings.example",
+                include_str!("../../../editors/sublime/LSP.sublime-settings"),
+            ),
+        ],
         "neovim" => &[(
             "plugin/jaba.lua",
             include_str!("../../../editors/neovim/jaba.lua"),
@@ -221,6 +254,16 @@ fn apply(client: &str, mode: &str) -> io::Result<()> {
         ));
     }
     let root = config(client)?;
+    if mode != "preview" && mode != "--disconnect" {
+        if client == "emacs" {
+            println!("M-x load-file → jaba-mode.el · M-x eglot");
+        }
+        if client == "sublime" {
+            println!(
+                "Syntax only. Review LSP.sublime-settings.example for language-server support."
+            );
+        }
+    }
     let receipt = root.join(".jaba-editor-v1");
     for (name, _) in entries {
         let path = root.join(name);
@@ -317,6 +360,22 @@ pub fn run(args: &[String]) -> io::Result<i32> {
             if !args.is_empty() {
                 println!("{}", json!({"schema":1,"editors":list}));
             }
+        }
+        [flag, client, path] if flag == "--inspect" => {
+            let (_, _, help) = CLIENTS
+                .iter()
+                .find(|c| c.0 == client)
+                .ok_or_else(|| io::Error::other(USAGE))?;
+            let path = Path::new(path);
+            if !path.is_absolute() || !crate::health::executable(path) {
+                return Err(io::Error::other(
+                    "Choose an existing absolute editor executable.",
+                ));
+            }
+            println!(
+                "{}",
+                json!({"schema":1,"id":client,"executable":true,"help":help,"connect":!files(client).is_empty()})
+            );
         }
         [client] if CLIENTS.iter().any(|c| c.0 == client) => {
             if files(client).is_empty() {

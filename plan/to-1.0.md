@@ -28,7 +28,7 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
-| [I1–I11 remaining engineering](install/README.md) · installation CLI, editor profiles, manager, desktop, packaging, validation and plan/install | Active | I-kit2 · 2027-01-01 08:35 | Base cda790d. Seven first-pass workflows. | Finish host and profile safety, registration and offline validation. Independent compiler review remains separate. |
+| [I1–I11 remaining engineering](install/README.md) · installation CLI, editor profiles, manager, desktop, packaging, validation and plan/install | Active | I-kit2 · 2027-01-01 08:35 | Base cda790d. Seven first-pass workflows. | Local Rust and five profile tests passed. Check platform CI, then continue desktop actions, manager and distribution validation. Independent compiler review remains separate. |
 | [S1.0.3](quality/runtime.md) · independent ownership, worker and foreign review | Ready | Independent reviewer | [Packaged baseline](reliability-review.md) and [bae6de2 compiler handoff](quality/optimization.md#independent-review-handoff) | Claim a separate review document and pin the source and package before starting. Leave human sign-off pending. |
 
 ## How to execute and record work

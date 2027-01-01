@@ -48,7 +48,12 @@ with tempfile.TemporaryDirectory(prefix="Jaba اېډيټر ") as tmp:
     client = next(c for c in json.loads(report)["editors"] if c["id"] == "vscode")
     assert client["desktop_entry"] and not client["on_path"] and not client["connect"]
     assert str(work) not in report and not (work / "UNEXPECTED").exists()
-    for client in ["neovim", "helix", "vim"]:
+    inspected=run("--inspect", "neovim", editor)
+    assert json.loads(inspected)["executable"] and str(work) not in inspected
+    run("--inspect", "neovim", "tools/nvim", fail=True)
+    run("--inspect", "neovim", work / "missing", fail=True)
+    assert not (work / "UNEXPECTED").exists()
+    for client in ["neovim", "helix", "vim", "emacs", "sublime"]:
         preview = run(client)
         paths = [Path(line) for line in preview.splitlines()[:-1]]
         assert paths and all(p.is_relative_to(work) and not p.exists() for p in paths)

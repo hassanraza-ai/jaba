@@ -20,3 +20,7 @@ Retain separate portable formats. A standard install exposes jaba without asking
 - [x] [Hosted registration checks at c8bed8b](https://github.com/hassanraza-ai/jaba/actions/runs/53087948705) passed Intel and Apple Silicon zsh login-shell discovery and Windows x64 per-user PATH registration and restoration. The tests created a project, checked and ran it, then removed the installation. The Windows build tools were preloaded for this first run. [Later system checks](11-acceptance.md#system-installation-checks) cover the administrator installation, sanitized Windows process and real Ubuntu apt transaction.
 
 - [x] [Integrated package matrix](11-acceptance.md#integrated-development-build-f1941b9) records tested installer and manifest hashes for each platform. macOS tests check a clean installation path, receipt lookup, login shell and scoped removal. Existing-tool coexistence and Windows interactive repair and cancellation need additional fixtures. Packaging a new build remains separate from distributing one.
+
+### Second pass in progress
+
+The new Windows preflight rejects invalid paths and unrelated kit folders before file installation. The Windows test adds missing-file repair, duplicate detection and an unrelated PATH change before uninstall. A macOS preinstall hook refuses to replace an existing registration or kit. The hosted fixture tries an occupied registration first. Each prepared installation times creation, explicit compilation, native output and execution. Record results from the hosted matrix before accepting these cases.

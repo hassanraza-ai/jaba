@@ -38,6 +38,15 @@ with tempfile.TemporaryDirectory(prefix="Jaba حالت ") as tmp:
     full = check("--native", "--show-paths")
     assert full["native_build"] and Path(full["paths"]["compiler"]).samefile(binary)
     assert set(home.iterdir()) == before
+    # Use Clang's own test override in this disposable process only.
+    # Exercise the real driver with SDK headers or the linker unavailable.
+    for disabled in ("+-nostdinc", "+-fuse-ld=missing-jaba-linker"):
+        failed = subprocess.run([binary, "halat", "--native", "--json"], cwd=home,
+                                env=dict(os.environ, PATH=path, CCC_OVERRIDE_OPTIONS=disabled),
+                                capture_output=True, timeout=60)
+        report = json.loads(failed.stdout)
+        assert failed.returncode == 1 and report["driver_found"] and report["native_build"] is False, failed
+        assert report["issues"] and check("--native")["native_build"]
     missing = check("--native", code=1, search=str(root / "bin"))
     assert not missing["driver_found"] and missing["native_build"] is None
     other = home / binary.name
@@ -45,6 +54,25 @@ with tempfile.TemporaryDirectory(prefix="Jaba حالت ") as tmp:
     other.chmod(0o755)
     assert check(search=str(home) + os.pathsep + path)["path"] == "different"
     assert check(search="." + os.pathsep + path)["path"] == "current"
+    alternate = home / "other/bin"
+    alternate.mkdir(parents=True)
+    shadow = alternate / binary.name
+    shadow.write_bytes(b"never run")
+    shadow.chmod(0o755)
+    metadata = alternate.parent / kit.MANIFEST
+    metadata.write_text(json.dumps({"compiler":"0.12.0-beta.1"}))
+    search = str(alternate) + os.pathsep + path
+    candidates = check(search=search)["candidates"]
+    assert candidates[0] == {"status":"other-kit", "declared_version":"0.12.0-beta.1"}
+    assert candidates[1]["status"] == "current"
+    assert "path" in check("--show-paths", search=search)["candidates"][0]
+    metadata.write_text(json.dumps({"compiler":"bogus\ntext"}))
+    assert check(search=search)["candidates"][0]["declared_version"] is None
+    if os.name != "nt":
+        shadow.unlink()
+        shadow.symlink_to(home / "removed")
+        stale = check(search=search)
+        assert stale["path"] == "current" and stale["candidates"][0]["status"] == "stale"
     runtime.rename(home / "original")
     assert not check("--native", code=1)["runtime"]
     runtime.write_bytes(b"unexpected runtime")
