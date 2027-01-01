@@ -30,7 +30,7 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
-| [P1 maintainer tests](production/01-audit.md) · tests, scripts, .github/workflows/p1.yml, plan/production and board | Active | P1-audit · 2027-01-01 13:30 | Base fdf9b13. Public beta 2 at 210029e, Ubuntu archive 3554dff1… | 0dc4114 fixed the fixture. Four concurrency suites, kit checks and 16 development cleanup cases passed. Finish archive replay and check portable cases on published desktop kits. Keep S1.0.3 separate. |
+| [P1 maintainer tests](production/01-audit.md) · tests, scripts, .github/workflows/p1.yml, plan/production and board | Active | P1-audit · 2027-01-01 13:30 | Base fdf9b13. Public beta 2 at 210029e, Ubuntu archive 3554dff1… | 0dc4114 fixed the fixture. Four concurrency suites, kit checks and 16 development cleanup cases passed. Replay all four pinned downloads and record separate host results and review limits. Keep S1.0.3 separate. |
 | [S1.0.3](quality/runtime.md) · independent ownership, worker and foreign review | Ready | Independent reviewer | [Packaged baseline](reliability-review.md) and [bae6de2 compiler handoff](quality/optimization.md#independent-review-handoff) | Claim a separate review document and pin the source and package before starting. Leave human sign-off pending. |
 
 ## How to execute and record work

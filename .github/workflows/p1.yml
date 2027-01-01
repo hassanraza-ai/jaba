@@ -1,0 +1,53 @@
+name: P1 desktop beta replay
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/p1.yml']
+permissions:
+  contents: read
+jobs:
+  replay:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - host: windows-2025
+            kit: windows-x86_64
+          - host: macos-15-intel
+            kit: macos-x86_64
+          - host: macos-15
+            kit: macos-aarch64
+    runs-on: ${{ matrix.host }}
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@83679a892e2d95755f2dac6acb0bfd1e9ac5d548
+        with:
+          python-version: '3.12'
+      - name: Load MSVC and Windows SDK
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (!$vs) { throw "Missing Visual C++" }
+          $setup = Join-Path $vs 'Common7\Tools\VsDevCmd.bat'
+          cmd /c "`"$setup`" -no_logo -arch=x64 -host_arch=x64 && set" |
+            Where-Object { $_ -match '^(INCLUDE|LIB|LIBPATH|PATH|WindowsSdkDir|WindowsSDKVersion|VCToolsInstallDir)=' } |
+            Out-File -Encoding utf8 -Append $env:GITHUB_ENV
+      - name: Check the published desktop download without installing it
+        shell: bash
+        run: |
+          clang --version
+          rustup toolchain install 1.88.0 --profile minimal
+          export RUSTUP_TOOLCHAIN=1.88.0
+          rustc --version
+          if [[ "$RUNNER_OS" == Windows ]]; then suffix=zip; else suffix=pkg; fi
+          file="jaba-0.12.0-beta.2-${{ matrix.kit }}.$suffix"
+          curl --fail --show-error --silent --location --retry 2 --max-time 120 \
+            "https://hassanraza-ai.github.io/jaba/downloads/v0.12.0-beta.2/$file" -o "$file"
+          python -B scripts/audit_beta.py "$file"

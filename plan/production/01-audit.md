@@ -26,3 +26,13 @@ Use a separate checkout and a separate findings document. Start at the [optimiza
 ## Cleanup checkpoint
 
 The [exit regression](../../tests/audit_cleanup.py) passed 16 executions on a rebuilt development compiler. Four programs exercise a borrowed argument shared by both split inputs, invalid numeric text, a fault during tuple construction and a parent fault after acknowledgment by a worker. Each runs in default and release modes with slot optimization enabled and disabled. The Ubuntu test intercepts the final main-thread live count on success and on failure, requires zero and uses Valgrind for the cancellation case. The portable assertions compare output, diagnostics and exit status on other hosts. Record results for extracted packages separately.
+
+## Package replay
+
+Use Python 3.12 on the target OS, Clang, Rust 1.88 and the native SDK. Ubuntu 24.04 also needs Valgrind, Clang 18, libasan8 and libubsan1. Download the matching [beta 2 archive](../public-beta.md#beta-2-checksums) and use a trusted checkout of this audit. Supply the portable ZIP on Windows or the matching PKG on macOS. The [runner](../../scripts/audit_beta.py) extracts a private copy, checks the package against the catalog, verifies the pinned manifest and source through the checkout's inventory tool, then probes native linking. It never installs a package or runs installer hooks.
+
+```sh
+python3 -B scripts/audit_beta.py jaba-0.12.0-beta.2-linux-x86_64.tar.gz
+```
+
+[Desktop replay](../../.github/workflows/p1.yml) checks the downloaded Windows x64, Intel Mac and Apple Silicon Mac kits. It runs the catalog regression, portable cleanup assertions, desktop interoperability and worker cases, differential comparisons and native examples. The Ubuntu run additionally observes main-thread live values and covers the Linux-specific memory tools and worker stress cases. A queued run is pending until the relevant job finishes.
