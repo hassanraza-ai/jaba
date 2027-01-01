@@ -28,6 +28,7 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
+| P1–P12 roadmap and P1 maintainer tests · PLAN.md, plan/production, tests, audit fixtures and board | Active | P1-audit · 2027-01-01 13:30 | Base fdf9b13. Public beta 2 at 210029e, Ubuntu archive 3554dff1… | Publish modules and run the packaged safety suite. Leave independent S1.0.3 findings to the separate reviewer below. |
 | [S1.0.3](quality/runtime.md) · independent ownership, worker and foreign review | Ready | Independent reviewer | [Packaged baseline](reliability-review.md) and [bae6de2 compiler handoff](quality/optimization.md#independent-review-handoff) | Claim a separate review document and pin the source and package before starting. Leave human sign-off pending. |
 
 ## How to execute and record work
