@@ -1,6 +1,6 @@
 # Jaba 1.0 candidate decision
 
-[Public beta v0.12.0-beta.1](public-beta.md) is available for testing. v0.6.0 remains the stable download. The 1.0 release decision stays open.
+[Public beta v0.12.0-beta.2](public-beta.md) is available for testing. v0.6.0 remains the stable download. The 1.0 release decision stays open.
 
 **Hold stable 1.0 publication.** The repository is ready for a development review. No public 1.0 build, release tag, marketplace listing or deployment has been approved. [v0.6.0](v0.6.md) remains the published baseline. Both the development compiler and the older archive can print 0.6.0. Use the source revision, target, manifest and runtime digest to identify a build.
 
@@ -16,10 +16,10 @@ The [clean installer run](https://github.com/hassanraza-ai/jaba/commit/21299761b
 | Native runtime | Automated checks passed | [Packaged review](reliability-review.md) lists the tested release-mode paths and exclusions. Independent memory, scheduling and foreign boundary review remains required. |
 | Installations and guides | Passed on designated clean hosts | [Host evidence](v1.0.md) records each package format and source separately. Ubuntu x86-64, Windows x64 and macOS on Intel and Apple Silicon passed their installed checks. Other combinations remain experimental. |
 | Browser | Automated checks passed | [Practice](v0.11.md) has 15 original lessons, a separate 13-lesson Pashto workbook and the S7 data round trip. Of 173 catalog operations, 105 run directly, nine use virtual behavior and 59 require native tools. The optional [remote service](native-sessions.md) is deferred. |
-| Editors and devices | Partial | [Private VSIX 0.6.3](v0.9.md) passed offline VS Code and VSCodium workflows. D9.6 needs rights and licensing decisions. [GTK and SDL](v0.10.md) checks used virtual equipment. Separate source kits for the editor, ledger and dataframes passed independent installation. B10.5 physical checks and real input devices remain open. |
+| Editors and devices | Partial | [Private VSIX 0.6.3](v0.9.md) passed offline VS Code and VSCodium workflows. D9.6 has [licensed local packages](install/06-clients.md) and needs registry review. [GTK and SDL](v0.10.md) checks used virtual equipment. Separate source kits for the editor, ledger and dataframes passed independent installation. B10.5 physical checks and real input devices remain open. |
 | Build and recovery | Three runner builds agree, local build differs | [Rehearsal](candidate.md) uses the unsigned 1bb25f6 Ubuntu development kit. Recovery was local. [Three path comparisons](v1.0.md#why-the-build-root-matters) show that checkout and registry paths affect the binaries. The archived site and public downloads remain unchanged. Independent operator verification and an approved signing identity are outstanding. |
 | Human acceptance | Pending by owner direction | [Study](editor-study.md) is on hold. No recruitment. Require consent and real observations before accepting Pashto wording, keyboard comfort, screen reader behavior, greeting and typo-repair targets. |
-| Rights and support | Prepared for owner review | [Inventory and decision list](owner-review.md) includes licensing, contributions, maintainers, security intake, channel rights, third-party notices and provider permissions. No support window, public channel or license has been selected. |
+| Rights and support | Prepared for owner review | [Inventory and decision list](owner-review.md) includes licensing, contributions, maintainers, security intake, channel rights, third-party notices and provider permissions. The owner approved Apache-2.0 for original Jaba work and distribution of beta 2 on GitHub and Pages. Support windows, stable distribution and additional registries remain open. |
 
 ## Failures and open risks
 

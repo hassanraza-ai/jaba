@@ -16,10 +16,10 @@
 
 ## Dependency and notice inventory
 
-Check the inputs reviewed at 0157b29 with the [inventory script](../scripts/owner-inventory.py) introduced at 8ac9e4b. From a Git checkout with Python 3.11+ run the following offline.
+For [beta 2](public-beta.md#second-public-beta), run the [inventory script](../scripts/owner-inventory.py) offline from a Git checkout with Python 3.11+. Compared with 0157b29, the input list gained [two direct Python pins](../scripts/signed-requirements.txt) for optional local update verification. The VS Code package version and the two first-party npm license fields changed. No external npm dependency or Cargo lock changed. These pins do not establish a production trust root.
 
 ```sh
-python3 scripts/owner-inventory.py --expect 05c6701cef432cce69eae45d1d3237767bc83505db684459cdeacd44d6326990
+python3 scripts/owner-inventory.py --expect d5f23ea98e3bdaf88ae8f696e0be2a3850c535d8b1b0b9ada11e61df705417f0
 python3 scripts/owner-inventory.py --json
 ```
 

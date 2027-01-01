@@ -34,3 +34,7 @@ The new Windows preflight rejects invalid paths and unrelated kit folders before
 - [x] [Both Mac architectures](https://github.com/hassanraza-ai/jaba/actions/runs/53108890546) preserved the existing test registration and rejected installation into that conflict. After the fixture cleared its own entry, the new package installed, registered a login shell, produced a greeting and was removed by the receipt procedure. Verify the exact paths and save personal files before following [the removal steps](../../docs/development.md#windows-and-macos-development-packages).
 
 - [x] [Windows x64 wizard check at 2033bf0](https://github.com/hassanraza-ai/jaba/actions/runs/53110756386/job/164463923985) canceled the real setup wizard on a disposable runner and verified its cancellation code, absent installation directory and unchanged PATH. Both installation scopes then passed build, GUI, registry, repair and removal checks. User-specific repair and a subsequent PATH edit were tested in the current-user scope. The machine-scope run used a clean registry-derived environment.
+
+### Beta 2 channel review
+
+- [x] Regenerated private apt, WinGet and Homebrew definitions against [the six published files](https://hassanraza-ai.github.io/jaba/downloads/v0.12.0-beta.2/SHA256SUMS) and the 210029e3da1d Mac receipt suffix. Checked the Debian version, apt index, installer URL and digest, architecture hashes and mismatched input rejection. These drafts do not publish a package feed or register a publisher.

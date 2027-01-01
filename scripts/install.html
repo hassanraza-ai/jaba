@@ -26,13 +26,20 @@
 <p>Compare the full result with the SHA-256 under your file or the <a href="downloads/{{tag}}/SHA256SUMS" download>checksum list</a>. Replace FILE with your download path. A checksum detects a damaged file. It does not authenticate a publisher.</p>
 <ul><li>Windows PowerShell · <code>Get-FileHash -Algorithm SHA256 FILE</code></li><li>Ubuntu · <code>sha256sum FILE</code></li><li>macOS · <code>shasum -a 256 FILE</code></li></ul>
 <h2>Run your first program</h2>
-<p>Use the <a href="beta.html">beta setup instructions</a> to locate your kit. The published beta uses commands relative to that folder. Open a terminal there. On Windows use a developer shell and replace <code>./bin/jaba</code> with <code>.\bin\jaba.exe</code>.</p>
+<p>After setup, open a new terminal in a writable folder. On a Mac use a new login shell. For portable ZIP and tar.gz files use the <a href="beta.html">folder instructions</a>.</p>
+<pre><code>jaba --version
+jaba halat --native
+jaba naway salam
+cd salam
+jaba wachalawa</code></pre>
+<p lang="ps" dir="rtl">په نوي ټرمينل کښې دا کمانډونه وچلوئ. که هر څه سم وي، <strong>سلام دنيا</strong> به ووينئ.</p>
+<p>Look for <bdi>سلام دنيا</bdi>. For a second exercise, open the kit folder. In PowerShell replace <code>./bin/jaba</code> with <code>.\bin\jaba.exe</code>.</p>
 <pre><code>./bin/jaba --version
 ./bin/jaba wachalawa examples/score.jaba</code></pre>
 <p>Expect <bdi>حسن — 18</bdi>. Open <code>examples/score.jaba</code> in VS Code, Neovim or any UTF-8 editor. Try adding two more marks and run it again. No plugin is required. Check the <a href="input.html">Latin keyboard guide</a> or <a href="errors.html">repair a typo</a>. For offline lessons open <code>guide/index.html</code> inside your kit.</p>
 <p>For an editor with a language server client, select the absolute path to this kit’s Jaba executable and pass <code>khidmatgar</code> as its argument. Open only trusted projects.</p>
-<p>Missing compiler or runtime? Keep <code>bin</code> and <code>lib</code> together and check the required build tools above. Newer development setup commands and automatic registration are still being tested.</p>
-<p><a href="index.html#install-jaba-v060">Stable Linux v0.6.0</a> · <a href="beta.html#go-back-safely">Remove the beta</a> · <a href="https://github.com/hassanraza-ai/jaba/releases">All releases</a></p>
+<p>Missing compiler or runtime? Keep <code>bin</code> and <code>lib</code> together and check the required build tools above. Try <code>jaba حالت --native</code> to check the compiler and linker. Use <code>jaba editor</code> to find installed editors.</p>
+<p><a href="index.html#install-jaba-v060">Stable Linux v0.6.0</a> · <a href="beta.html#go-back-safely">Remove the beta</a> · <a href="https://github.com/hassanraza-ai/jaba/releases">All releases</a> · <a href="https://github.com/hassanraza-ai/jaba/releases/tag/v0.12.0-beta.1">Beta 1</a> · <a href="https://github.com/hassanraza-ai/jaba/blob/210029e3da1d9adea93f1e02e375c856d1be454a/LICENSE">Apache 2.0</a></p>
 <script>
 (() => {
   const picker = document.getElementById("platform");

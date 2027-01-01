@@ -16,10 +16,10 @@ These are proposed development milestones. The stable download remains v0.6.0. T
 | --- | --- | --- |
 | [v0.7](v0.7.md) | Developed on main | Use structured collections, functions and clearer errors to build the [register](school-application.md) |
 | [v0.8](v0.8.md) | Developed on main | Test ownership, concurrency and runtime boundaries and measure native costs |
-| [v0.9](v0.9.md) | D9.1–D9.5 and D9.7 developed, D9.6 license pending | Install, update, debug, test, package and roll back on declared platforms |
+| [v0.9](v0.9.md) | D9.1–D9.5 and D9.7 developed, D9.6 registry review pending | Install, update, debug, test, package and roll back on declared platforms |
 | [v0.10](v0.10.md) | B10.1–4 and B10.6–8 developed, B10.5 physical checks pending | Deliver tested libraries and optional packages used by complete applications |
 | [v0.11](v0.11.md) | Automated checks passed, real-device and human review pending | Take a learner from a blank browser file to a portable native project |
-| [v0.12.0-beta.1](public-beta.md) | [Public prerelease](https://github.com/hassanraza-ai/jaba/releases/tag/v0.12.0-beta.1) | Test the six native downloads and [playground](https://hassanraza-ai.github.io/jaba/playground/) before considering stable distribution |
+| [v0.12.0-beta.2](public-beta.md) | [Public prerelease](https://github.com/hassanraza-ai/jaba/releases/tag/v0.12.0-beta.2) | Six [native downloads](https://hassanraza-ai.github.io/jaba/install.html) and the [playground](https://hassanraza-ai.github.io/jaba/playground/) verified. Independent review still required for stable promotion |
 | [v1.0](v1.0.md) | [Candidate review ready](release-review.md). [Local and CI replays passed separately. Hosts differ](candidate.md#relocated-clean-runner). Publication on hold for independent review and owner decisions | Freeze documented behavior after compatibility, reliability and release review |
 
 ## Live claims and handoffs
@@ -28,7 +28,6 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
-| [Second public beta](public-beta.md#second-public-beta) · beta identifiers, packages, release and Pages | Active | B2-kit · 2027-01-01 10:20 | Base 22d3bf6. Preserve the stable and first beta downloads. | Owner approved Apache-2.0 only. Verify the four native hosts, package notices, workbook and Pages before publishing. Independent safety review remains separate. |
 | [S1.0.3](quality/runtime.md) · independent ownership, worker and foreign review | Ready | Independent reviewer | [Packaged baseline](reliability-review.md) and [bae6de2 compiler handoff](quality/optimization.md#independent-review-handoff) | Claim a separate review document and pin the source and package before starting. Leave human sign-off pending. |
 
 ## How to execute and record work

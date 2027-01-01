@@ -12,7 +12,7 @@ from playwright.sync_api import sync_playwright, expect
 root = Path("dist/pages").resolve()
 records = json.loads(Path("scripts/beta-downloads.json").read_text())
 assert len(records) == 6
-prefix = "downloads/v0.12.0-beta.1/"
+prefix = "downloads/v0.12.0-beta.2/"
 base = "https://preview.invalid/jaba/"
 if len(sys.argv) == 2:
     packages = Path(sys.argv[1])

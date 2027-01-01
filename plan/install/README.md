@@ -47,11 +47,11 @@ At 3463c85 the Ubuntu package put the kit in /opt without registering a command.
 | [I7](07-manager.md) | Standalone launches, installed GUI first projects, cancellation and private repair | Real keyboard, mixed text and screen-reader checks, signing |
 | [I8](08-desktop.md) | Opt-in viewer, trust prompts, Linux metadata, Windows registration and Mac alternate viewer | Real desktop upgrade, restricted accounts and default editor preservation |
 | [I9](09-offline.md) | Verified notices, two Ubuntu accounts, offline practice and per-process resource limits | Removable media, minimum hardware, direct file navigation and redistribution rights |
-| [I10](10-download.md) | Staged bilingual chooser verified against all six current beta downloads | Separate Pages approval, deployment and live verification |
+| [I10](10-download.md) | [Live bilingual chooser](https://hassanraza-ai.github.io/jaba/install.html) verified against all six beta 2 downloads | Recheck on each release |
 | [I11](11-acceptance.md) | Scripted prepared-host timings on four targets and two cold Ubuntu rehearsals | Independent replay of the exact release candidate and physical-device checks. Participant testing remains pending |
 
 ### Next checks
 
 1. Collect clean Windows and Mac dependency timings and physical desktop evidence with the [acceptance sequence](11-acceptance.md). Keep installation, downloads and learner time separate.
-2. Resolve redistribution and publisher decisions per component. Select a candidate, freeze the exact bytes and have a second reviewer independently repeat installation through recovery and removal.
+2. Jaba uses Apache-2.0. Resolve third-party redistribution and publisher decisions per channel. Select a candidate, freeze the exact bytes and have a second reviewer independently repeat installation through recovery and removal.
 3. Record a separate decision before any release, registry submission or Pages deployment. Preserve earlier downloads and guides.

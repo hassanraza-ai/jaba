@@ -4,9 +4,9 @@
 
 [**▶ Play with the code**](https://hassanraza-ai.github.io/jaba/playground/#score) · [First lesson](https://hassanraza-ai.github.io/jaba/) · [Type with a Latin keyboard](https://hassanraza-ai.github.io/jaba/input.html) · [Editor setup](editors/README.md) · [Download v0.6.0](#install-jaba-v060)
 
-**Try the new public beta** · [Get v0.12.0-beta.1](https://github.com/hassanraza-ai/jaba/releases/tag/v0.12.0-beta.1) · [Setup and rollback](BETA.md) · [Pashto workbook](https://hassanraza-ai.github.io/jaba/playground/course/) · [Browser library catalog](https://hassanraza-ai.github.io/jaba/playground/catalog.html)
+**[Install Jaba](https://hassanraza-ai.github.io/jaba/install.html)** · [Get v0.12.0-beta.2](https://github.com/hassanraza-ai/jaba/releases/tag/v0.12.0-beta.2) · [Setup and rollback](BETA.md) · [Pashto workbook](https://hassanraza-ai.github.io/jaba/playground/course/) · [Browser library catalog](https://hassanraza-ai.github.io/jaba/playground/catalog.html)
 
-Test the class register and shop with the new Ubuntu, Windows or macOS kits. Keep your stable copy and use fictional data. The beta packages are unsigned and independent safety review is pending.
+Beta 2 makes the first run simpler. Install a package for Ubuntu, Windows or macOS, open a new terminal and try [your first greeting](BETA.md#first-run). Keep your stable copy and use fictional data. The beta packages are unsigned and independent safety review is pending.
 
 ## Can Hassan pass with 16 marks? 🎒
 
@@ -115,11 +115,11 @@ The integer loop was close to C on this machine. The school report took about 5.
 
 </details>
 
-## Testing a development installer?
+## Installed beta 2?
 
 Give your new install a two-command checkup. Open a fresh terminal, run `jaba حالت --native` (or `jaba halat --native`), then try `jaba editor`. If the editor list is empty, you can still [make a project and run it](docs/development.md#first-run-after-installing-a-development-kit).
 
-Prefer a window? The [desktop manager](docs/development.md#optional-desktop-manager) previews your setup and lets you inspect a file before running it. These tools are in development. For a public download, [follow the beta instructions](BETA.md). See the [installation checklist](plan/install/README.md) for tested platforms and remaining work.
+Prefer a window? The [desktop manager](docs/development.md#optional-desktop-manager) previews your setup and lets you inspect a file before running it. The optional manager script needs Python with Tk. [Check the beta instructions](BETA.md) for portable archives and rollback. See the [installation checklist](plan/install/README.md) for tested platforms and remaining work.
 
 ## Install Jaba v0.6.0
 

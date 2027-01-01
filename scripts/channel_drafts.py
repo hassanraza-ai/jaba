@@ -8,9 +8,9 @@ import shutil
 import subprocess
 import tempfile
 
-VERSION = "0.12.0-beta.1"
+VERSION = "0.12.0-beta.2"
 BASE = f"https://hassanraza-ai.github.io/jaba/downloads/v{VERSION}/"
-RECEIPT = "io.github.hassanraza-ai.jaba.dev.e6659f60b4c1"
+RECEIPT = "io.github.hassanraza-ai.jaba.dev.210029e3da1d"
 CATALOG = Path(__file__).with_name("beta-downloads.json")
 
 
@@ -50,7 +50,7 @@ def stage(downloads, destination):
         winget.mkdir()
         exe = artifact("windows-x86_64-setup.exe")
         # JSON is a YAML 1.2 subset. Withhold the publisher/locale manifest
-        # until a license and registry identity have been approved.
+        # until the registry identity has been verified.
         common = dict(PackageIdentifier="HassanRazaAI.Jaba.Beta", PackageVersion=VERSION,
                       ManifestVersion="1.9.0")
         for kind, fields in [
@@ -87,7 +87,7 @@ def stage(downloads, destination):
 end
 ''')
         (folder / "REVIEW.txt").write_text(
-            "Private drafts only. No signed apt Release or WinGet publisher manifest.\n"
+            "Jaba project license is Apache-2.0. Private drafts only. No signed apt Release or WinGet publisher manifest.\n"
             "Check rights, registry names, signatures and native upgrades before publication.\n")
         folder.rename(destination)
 

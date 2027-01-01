@@ -18,11 +18,11 @@ with tempfile.TemporaryDirectory() as tmp:
     channels.stage(source, stage)
     index = (stage / "apt/Packages").read_bytes()
     assert index == gzip.decompress((stage / "apt/Packages.gz").read_bytes())
-    assert index.count(b"Package: jaba-beta-kit\n") == 1 and b"Version: 0.12.0~beta.1\n" in index
+    assert index.count(b"Package: jaba-beta-kit\n") == 1 and b"Version: 0.12.0~beta.2\n" in index
     manifest = json.loads(next((stage / "winget").glob("*.installer.yaml")).read_bytes())
     item, = manifest["Installers"]
     assert manifest["Scope"] == "user" and item["Architecture"] == "x64"
-    assert item["InstallerUrl"].startswith("https://hassanraza-ai.github.io/jaba/downloads/v0.12.0-beta.1/")
+    assert item["InstallerUrl"].startswith("https://hassanraza-ai.github.io/jaba/downloads/v0.12.0-beta.2/")
     assert records[item["InstallerUrl"].split("/")[-1]]["sha256"] == item["InstallerSha256"].lower()
     cask = stage / "homebrew/jaba-beta.rb"
     for arch in ("aarch64", "x86_64"):

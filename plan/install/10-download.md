@@ -21,3 +21,7 @@ Add a bilingual entry point to the guide. Keep script-free navigation and a visi
 The chooser is a guide. A visitor can switch from Intel to Apple Silicon or back to all platforms even when the browser guessed a different OS. It never infers CPU from browser identity or starts an installer. Automated checks cover correcting the selection, not running a wrong-CPU installer on a physical device.
 
 - [x] Updated the guide for the standalone manager, private profiles and local workbook. Ran a strict MkDocs build, verified ten offline pages with 241 references and 45 fragments, checked all 15 executable lessons and tested search, RTL text, copying, keyboard use and two view widths in Chromium. The staged download page passed the six-package comparison again. No public content changed. [Hosted offline documentation on 6503756](https://github.com/hassanraza-ai/jaba/actions/runs/53111022164) also passed.
+
+### Beta 2 on Pages
+
+- [x] The [live chooser](https://hassanraza-ai.github.io/jaba/install.html) now selects from six beta 2 files. Confirmed platform selection, narrow screens, no-script navigation, checksums and rollback links. See the [publication record](../public-beta.md#second-public-beta) for the deployment, earlier downloads and verification.

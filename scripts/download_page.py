@@ -3,12 +3,12 @@ import json
 from pathlib import Path
 import re
 
-TAG = "v0.12.0-beta.1"
+TAG = "v0.12.0-beta.2"
 FOLDER = f"downloads/{TAG}/"
 PACKAGES = {
     "windows": ("Windows x64", "Use Clang, Visual Studio C++ tools and the Windows SDK.",
-                [("Per-user setup", "windows-x86_64-setup.exe"), ("Portable ZIP", "windows-x86_64.zip")]),
-    "ubuntu": ("Ubuntu 24.04 x86-64", "Install clang-18 and build-essential first.",
+                [("Windows setup", "windows-x86_64-setup.exe"), ("Portable ZIP", "windows-x86_64.zip")]),
+    "ubuntu": ("Ubuntu 24.04 x86-64", "The .deb requests Clang 18 and build-essential via apt. Install both first for the archive.",
                [("Debian package", "linux-x86_64.deb"), ("Portable tar.gz", "linux-x86_64.tar.gz")]),
     "apple": ("Mac · Apple Silicon", "For M-series chips. Install Xcode Command Line Tools.",
               [("Apple Silicon installer", "macos-aarch64.pkg")]),

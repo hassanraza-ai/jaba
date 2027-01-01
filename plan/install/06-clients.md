@@ -26,16 +26,20 @@ Reuse scripts/editor_bundle.py, the tested private VSIX and existing adapters. K
 
 | Client or channel | Identity and current path | Decision needed |
 | --- | --- | --- |
-| VS Code Marketplace | Private `hassanraza-ai.jaba-pashto` 0.6.4 VSIX | Verify publisher access, choose license, review third-party notices and approve publication |
+| VS Code Marketplace | Private `hassanraza-ai.jaba-pashto` 0.6.4 VSIX | Verify publisher access, check Apache-2.0 metadata, review third-party notices and approve publication |
 | Open VSX and VSCodium | Same offline VSIX. No namespace verified | Verify namespace and registry terms independently |
 | Zed | Local development extension and host test, no registry submission | Review component rights, extension repository identity and host version |
 | Neovim, Vim, Helix, Emacs, Sublime | User-level source adapters. No package registry authentication used | Any future registry requires its own maintainer identity, license and approval |
 | IntelliJ IDEA and PyCharm | Manual [External Tools](../../editors/README.md) only | Check exact product, edition, LSP API and version before claiming plugin support |
 
-No release license was selected. The account used for GitHub commits gives no authority over these registries. Use local, trusted test artifacts only.
+The owner selected Apache-2.0 for original Jaba material in beta 2. The account used for GitHub commits gives no authority over these registries. Use local, trusted test artifacts only.
 
 - [x] Built the [offline Zed component](../../editors/README.md#private-offline-zed-component) with the locked wasm32-wasip2 target at 2033bf0. The local private manifest SHA-256 was `c8aece406b77145969d0e0842ac430646ea74554801878cd284d9774350829b0`. Verification passed and a substituted component failed. Of 90 dependency records, 11 supplied license identifiers without separate top-level notice files under the collected names. The bundle reports those missing texts explicitly. Obtain and review the required notices and project license before distributing anything publicly. The host fixture now loads the verified component and removes the disposable profile.
 
-- [x] Resolved the 11 missing texts from the [three locked upstream repositories](../../scripts/zed-notices/README.md). The rebuilt local inventory includes notice files for all 90 dependencies. All four distinct packaged files matched the upstream Git blob IDs. The new private manifest hash was `1b5f26cba571fe12604e6f18aba5194fba5bfadcab1eadbd68b30e1d8c398169` in the local test on 6503756 with this notice update. A new dependency revision without notices stops the build. This covers the locked dependency inventory only. Public distribution still requires Jaba's license and registry approval.
+- [x] Resolved the 11 missing texts from the [three locked upstream repositories](../../scripts/zed-notices/README.md). The rebuilt local inventory includes notice files for all 90 dependencies. All four distinct packaged files matched the upstream Git blob IDs. The new private manifest hash was `1b5f26cba571fe12604e6f18aba5194fba5bfadcab1eadbd68b30e1d8c398169` in the local test on 6503756 with this notice update. A new dependency revision without notices stops the build. This covers the locked dependency inventory only. Registry approval remains separate.
 
 - [x] On f8fb86c the [client job](https://github.com/hassanraza-ai/jaba/actions/runs/53111191800/job/164465302514) used the verified component offline. Zed 1.33.0 launched Jaba and received J1001 at the expected range. The [VS Code and VSCodium job](https://github.com/hassanraza-ai/jaba/actions/runs/53111191800/job/164465302345) also passed.
+
+### Beta 2 licensing
+
+- [x] Verified the root Apache 2.0 text inside the local VSIX and Zed packages from 210029e. The VSIX bundle retained eight upstream notices and the Zed inventory covered 90 dependencies. The [editor workflow](https://github.com/hassanraza-ai/jaba/actions/runs/53119486048) passed. Neither package was submitted to an editor marketplace.
