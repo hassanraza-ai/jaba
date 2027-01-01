@@ -74,13 +74,30 @@ def test(source, work):
     dpkg = ["dpkg", f"--root={root}", "--force-not-root", "--no-triggers"]
     run(*dpkg, "--install", deb)
     installed = root / "opt" / name
+    mime = root / "usr/share/mime/packages/io.github.hassanraza_ai.Jaba.xml"
+    assert mime.is_file()
+    if shutil.which("update-mime-database"):
+        env = dict(os.environ, XDG_DATA_HOME=str(work / "data"), HOME=str(work))
+        database = work / "data/mime"
+        (database / "packages").mkdir(parents=True)
+        shutil.copyfile(mime, database / "packages" / mime.name)
+        run("update-mime-database", database, env=env)
+        assert "text/x-jaba:*.jaba" in (database / "globs2").read_text()
+        assert "text/x-jaba text/plain" in (database / "subclasses").read_text()
+        if shutil.which("gio"):
+            source_file = work / "زما (1) ; تمرين.jaba"
+            source_file.write_text('وليکه("سلام")', encoding="utf-8")
+            result = run("gio", "info", "-a", "standard::content-type", source_file,
+                         env=env, stdout=subprocess.PIPE)
+            assert b"text/x-jaba" in result.stdout, result.stdout
+        print("Verified source MIME registration")
     with tempfile.TemporaryDirectory(dir=work) as home:
         command = root / "usr/bin/jaba"
         assert command.is_symlink() and command.samefile(installed / kit.CLI)
         exercise(installed, Path(home), expected, command.parent)
     first_session(installed, "deb")
     run(*dpkg, "--purge", package_name)
-    assert not installed.exists() and not os.path.lexists(command)
+    assert not installed.exists() and not os.path.lexists(command) and not mime.exists()
     assert (source / kit.MANIFEST).is_file()
     print("Verified archive and isolated dpkg install, native greeting and removal", info["id"])
 

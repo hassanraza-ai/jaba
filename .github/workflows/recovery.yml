@@ -2,7 +2,7 @@ name: Offline kit recovery
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/recovery.yml', 'scripts/kit_manager.py', 'tests/kit_manager.py', 'tests/portable_install.py', 'tests/upgrade07.py', 'scripts/kit.py']
+    paths: ['.github/workflows/recovery.yml', 'scripts/kit_manager.py', 'tests/kit_manager.py', 'tests/portable_install.py', 'scripts/jaba_manager.py', 'tests/manager_ui.py', 'tests/upgrade07.py', 'scripts/kit.py']
   workflow_dispatch:
 permissions:
   contents: read
@@ -27,7 +27,7 @@ jobs:
       - name: Prepare both toolchains
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang-18 build-essential python3-venv
+          sudo apt-get install -y clang-18 build-essential python3-venv python3-tk xvfb xauth
           rustup toolchain install 1.88.0 --profile minimal
           cargo fetch --locked
           python3 -m venv "$RUNNER_TEMP/guide"
@@ -40,3 +40,4 @@ jobs:
           python3 scripts/kit.py stage dist/kit --revision "$GITHUB_SHA" --build target/release --notices dist/kit-notices
           python3 tests/kit_manager.py dist/kit .legacy/downloads/jaba-0.6.0-linux-x86_64.tar.gz
           python3 tests/portable_install.py dist/kit
+          xvfb-run -a /usr/bin/python3 tests/manager_ui.py dist/kit

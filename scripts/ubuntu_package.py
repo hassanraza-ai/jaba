@@ -40,6 +40,26 @@ def package(root, expected, output):
         for folder in (command.parent, command.parent.parent):
             folder.chmod(0o755)
         command.symlink_to(Path("../../opt") / name / kit.CLI)
+        # shared-mime-info discovers these declarations via its normal
+        # dpkg trigger. No handler or executable action is registered.
+        mime = package_root / "usr/share/mime/packages/io.github.hassanraza_ai.Jaba.xml"
+        mime.parent.mkdir(parents=True)
+        for parent in mime.parents:
+            if parent == package_root:
+                break
+            parent.chmod(0o755)
+        mime.write_text("""<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="text/x-jaba">
+    <comment>Jaba source file</comment>
+    <comment xml:lang="ps">د ژبې فايل</comment>
+    <sub-class-of type="text/plain"/>
+    <generic-icon name="text-x-generic"/>
+    <glob pattern="*.jaba"/>
+  </mime-type>
+</mime-info>
+""", encoding="utf-8")
+        mime.chmod(0o644)
         other = "jaba-dev-kit" if beta else "jaba-beta-kit"
         control = package_root / "DEBIAN"
         control.mkdir(mode=0o755)
