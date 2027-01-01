@@ -41,6 +41,32 @@ def verify(folder, expected):
             or manifest["version"] != report["version"] or not report["dependencies"]
             or (folder / "jaba/extension.wasm").read_bytes()[:8] != b"\0asm\x0d\0\x01\0"):
         raise ValueError("Unexpected Zed component metadata or contents")
+    for name, dependency in report["dependencies"].items():
+        if not dependency["license"] or not dependency["texts"] or any(
+                path not in files or not path.startswith("notices/") for path in dependency["texts"]):
+            raise ValueError("Missing dependency terms for " + name)
+
+
+def repository_notices(upstream, stage):
+    # The locked crate archives omit these repository-level licenses.
+    commit = json.loads((upstream / ".cargo_vcs_info.json").read_bytes())["git"]["sha1"]
+    files = ["LICENSE-APACHE"]
+    if commit == "ceb4475d237b0296a3ddb946e0337fb658743ccc":
+        files.append("LICENSE-MIT-cargo-auditable")
+    elif commit in ("3b3e1ac6c309c807a956ffffb8276a621a0a50fa", "d8994a329a74f6eb96c080b42765e42af6ef5be6"):
+        files.extend(["LICENSE-MIT-bytecodealliance", "LICENSE-Apache-2.0_WITH_LLVM-exception"])
+    else:
+        raise ValueError("Review missing license text at upstream revision " + commit)
+    result = []
+    for name in files:
+        raw = Path(__file__).with_name("zed-notices").joinpath(name).read_bytes()
+        if name.endswith("LLVM-exception"):
+            raw += b"\n"  # restore the upstream trailing blank line
+        path = stage / "notices/upstream" / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(raw)
+        result.append(path.relative_to(stage).as_posix())
+    return result
 
 
 def build(destination):
@@ -75,6 +101,8 @@ def build(destination):
                     dest.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copyfile(path, dest)
                     texts.append(dest.relative_to(stage).as_posix())
+            if not texts:
+                texts = repository_notices(upstream, stage)
             dependencies[label] = dict(license=item["license"], texts=texts)
         record = dict(private=True, version=manifest["version"], revision=revision,
                       files=inventory(stage), dependencies=dependencies)
