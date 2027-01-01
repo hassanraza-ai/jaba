@@ -51,12 +51,30 @@ jobs:
           cargo fetch --locked
           cargo build --release --workspace --locked --offline
           cargo rustc --release -p jaba-runtime --locked --offline -- --print native-static-libs
+      - name: Install a pinned Python with Tk on the disposable Intel Mac
+        if: matrix.kit == 'macos-x86_64'
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          # Current Homebrew Tk and Python bottles omit Intel macOS. Avoid rebuilding both.
+          cd "$RUNNER_TEMP"
+          pkg=python-3.13.17-macos11.pkg
+          curl --fail --show-error --silent --location --retry 2 --max-time 90 \
+            "https://www.python.org/ftp/python/3.13.17/$pkg" -o "$pkg"
+          echo "3053592af66128269efab37fe7851a4894920b27c442aeec99ce4d34d17c07e3  $pkg" | shasum -a 256 --check
+          pkgutil --check-signature "$pkg" > python-signer.txt
+          grep -F 'Developer ID Installer: Python Software Foundation (BMM5U3QVKW)' python-signer.txt
+          sudo installer -pkg "$pkg" -target /
+          /Library/Frameworks/Python.framework/Versions/3.13/bin/python3.13 -c 'import tkinter'
       - name: Build offline guide and test native installers
         shell: bash
         run: |
           if [[ "$RUNNER_OS" == Windows ]]; then
             python -m venv .guide-env
             py=.guide-env/Scripts/python.exe
+          elif [[ "$RUNNER_ARCH" == X64 ]]; then
+            /Library/Frameworks/Python.framework/Versions/3.13/bin/python3.13 -m venv .guide-env
+            py=.guide-env/bin/python
           else
             if python3 -c 'import tkinter'; then
               python3 -m venv .guide-env

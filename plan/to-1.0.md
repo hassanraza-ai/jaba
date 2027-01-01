@@ -28,7 +28,7 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
-| [I1–I11 remaining engineering](install/README.md) · installation CLI, editor profiles, manager, desktop, packaging, validation and plan/install | Active | I-kit2 · 2027-01-01 09:00 | Base cda790d. Seven first-pass workflows. | 2033bf0 GUI checks and 6503756 guide in CI. All 90 Zed dependencies now have local notices. Verify packaged component and remaining hosts. Independent compiler review remains separate. |
+| [I1–I11 remaining engineering](install/README.md) · installation CLI, editor profiles, manager, desktop, packaging, validation and plan/install | Active | I-kit2 · 2027-01-01 09:35 | 2033bf0 installed GUI passed on Ubuntu, Windows and Apple Silicon. f8fb86c editor checks passed. | Intel Mac jobs delayed at the Tk setup steps. Homebrew lacks Intel bottles. Verify the pinned official Python package, finish I11 evidence and release this claim. |
 | [S1.0.3](quality/runtime.md) · independent ownership, worker and foreign review | Ready | Independent reviewer | [Packaged baseline](reliability-review.md) and [bae6de2 compiler handoff](quality/optimization.md#independent-review-handoff) | Claim a separate review document and pin the source and package before starting. Leave human sign-off pending. |
 
 ## How to execute and record work
