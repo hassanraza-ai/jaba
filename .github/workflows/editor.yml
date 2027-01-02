@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['scripts/zed_package.py', 'scripts/editor_bundle.py', 'tests/editor-input.jaba', 'editors/**', 'scripts/editor_assets.py', 'tests/emacs.el', 'tests/vim.vim', 'tests/zed.sh', 'crates/jaba/src/server.rs', 'crates/jaba/src/server/**', 'scripts/editor-lifecycle.sh', 'scripts/editor-offline.sh', 'scripts/editor_doctor.py', 'tests/editor_profile.py', 'tests/editor-contract.py', 'tests/editor-trust.js', 'tests/restricted.js', 'scripts/editor-restricted.sh', 'scripts/editor-test.sh', 'tests/editor.js', '.github/workflows/editor.yml']
+    paths: ['tests/editor-restart.js', 'tests/debug-adapter.js', 'tests/editor-stop.js', 'scripts/zed_package.py', 'scripts/editor_bundle.py', 'tests/editor-input.jaba', 'editors/**', 'scripts/editor_assets.py', 'tests/emacs.el', 'tests/vim.vim', 'tests/zed.sh', 'crates/jaba/src/server.rs', 'crates/jaba/src/server/**', 'scripts/editor-lifecycle.sh', 'scripts/editor-offline.sh', 'scripts/editor_doctor.py', 'tests/editor_profile.py', 'tests/editor-contract.py', 'tests/editor-trust.js', 'tests/restricted.js', 'scripts/editor-restricted.sh', 'scripts/editor-test.sh', 'tests/editor.js', '.github/workflows/editor.yml']
 permissions:
   contents: read
 jobs:
@@ -33,6 +33,13 @@ jobs:
           cd editors/vscode
           npm ci --ignore-scripts
           npx --yes @vscode/vsce@3.6.2 package -o ../../dist/jaba.vsix
+      - name: Exercise Jaba debugger lifetimes
+        run: |
+          cli="$PWD/target/debug/jaba"
+          node tests/debug-adapter.js "$cli"
+          node tests/debug-adapter.js "$cli" --project
+          node tests/editor-stop.js "$cli"
+          node tests/editor-restart.js "$cli"
       - name: Verify private editor bundle and reject a stale VSIX
         run: |
           python3 scripts/editor_bundle.py dist/jaba.vsix dist/editor-kit
@@ -73,6 +80,7 @@ jobs:
           node tests/editor-trust.js
           python3 tests/editor_profile.py
           cargo build -p jaba --locked
+          emacs --version | head -1
           vim --version | sed -n "1,2p"
           PATH="$PWD/target/debug:$PATH" timeout 30 vim -Nu NONE -n -es -S tests/vim.vim
           PATH="$PWD/target/debug:$PATH" timeout 45 emacs --batch -Q -l editors/emacs/jaba-mode.el -l tests/emacs.el

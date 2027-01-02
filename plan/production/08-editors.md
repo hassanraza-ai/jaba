@@ -9,3 +9,7 @@
 - [ ] Exercise explicit Roman conversion, Pashto completion, mixed-direction selections, Unicode positions, formatting, rename, navigation, typo repair and undo. Compare the edited bytes with CLI output. Never run project code on file open.
 - [ ] Test breakpoints in imported modules, stepping, frames, values, errors, cancel, restart and process cleanup. Verify offline package installation and removal without requiring development tools.
 - [ ] Keep publisher enrollment, rights and marketplace approval separate per client. Record actual keyboard and screen-reader evidence separately. The [participant study](../editor-study.md) remains pending by owner direction.
+
+## First checkpoint
+
+At 2aa77d0 the inline adapter rejected Restart. Private extension 0.6.5 adds restart and cancellation. The [lifetime fixture](../../tests/editor-restart.js), independent Stop, imported breakpoints and stepping passed locally with the P7 Ubuntu compiler. Setup, profile recovery, 144 LSP messages, 166 dictionary entries and 11 repair cases passed. Next verify the packaged extension in both hosts and record client-specific limits.

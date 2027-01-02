@@ -14,6 +14,12 @@ printf '{"jaba.compilerPath":"/missing/workspace-override"}' > "$work/lesson/.vs
 printf 'نوم="حسن"\nوليکه(نام)\n' > "$work/lesson/زده کړه.jaba"
 jaba wagora "$work/lesson/زده کړه.jaba" 2>"$work/diagnostic" && exit 1
 grep -q J1001 "$work/diagnostic"
+export JABA_TEST_CLI=$(realpath "$(command -v jaba)")
+export JABA_TEST_FORMAT="$work/formatted.jaba"
+cp "$work/lesson/زده کړه.jaba" "$JABA_TEST_FORMAT"
+"$JABA_TEST_CLI" singar_ka "$JABA_TEST_FORMAT"
+"$JABA_TEST_CLI" wagora "$work/lesson/زده کړه.jaba" --diagnostics=machine 2>"$work/machine" && exit 1
+export JABA_TEST_DIAGNOSTIC=$(cat "$work/machine")
 "${CODE_BIN:-code}" --disable-gpu --disable-updates --disable-telemetry --disable-extensions --disable-workspace-trust \
   --user-data-dir="$work/profile" --extensions-dir="$work/extensions" \
   --extensionDevelopmentPath="$work/pkg/extension" \

@@ -2,7 +2,7 @@
   "name": "jaba-pashto",
   "displayName": "Jaba · ژبه",
   "description": "Use the local Jaba toolchain for Pakistani Pashto programs.",
-  "version": "0.6.4",
+  "version": "0.6.5",
   "publisher": "hassanraza-ai",
   "private": true,
   "license": "Apache-2.0",

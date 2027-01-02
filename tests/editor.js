@@ -137,6 +137,12 @@ exports.run = async function () {
   }
   const [error] = vscode.languages.getDiagnostics(uri);
   assert.equal(error?.code, "J1001");
+  const cliError = JSON.parse(process.env.JABA_TEST_DIAGNOSTIC);
+  assert.equal(error.code, cliError.code);
+  const byteOffset = (position) =>
+    Buffer.byteLength(doc.getText().slice(0, doc.offsetAt(position)));
+  assert.equal(byteOffset(error.range.start), cliError.start);
+  assert.equal(byteOffset(error.range.end), cliError.end);
   const position = new vscode.Position(1, 6);
   const choices = await vscode.commands.executeCommand(
     "vscode.executeCompletionItemProvider",
@@ -162,6 +168,7 @@ exports.run = async function () {
       formatted.slice(doc.offsetAt(edit.range.end));
   }
   assert.equal(formatted, 'نوم = "حسن"\nوليکه(نام)\n');
+  assert.deepEqual(Buffer.from(formatted), fs.readFileSync(process.env.JABA_TEST_FORMAT));
   const commands = await vscode.commands.getCommands();
   for (const name of ["test", "run", "check", "project", "debug", "repl"])
     assert.ok(commands.includes("jaba." + name));
@@ -212,6 +219,7 @@ exports.run = async function () {
         }),
       ]);
       assert.equal(events.length, 1);
+      assert.equal(fs.realpathSync(event.execution.task.execution.process), process.env.JABA_TEST_CLI);
       return event.exitCode;
     } finally {
       clearTimeout(timer);
@@ -247,6 +255,30 @@ exports.run = async function () {
         s,
       ),
     );
+  // Exercise the real providers and undo stack on an unsaved document.
+  const fixes = await vscode.commands.executeCommand(
+    "vscode.executeCodeActionProvider", uri, error.range,
+  );
+  const fix = fixes.find((item) => item.edit);
+  assert.ok(fix && await vscode.workspace.applyEdit(fix.edit));
+  const repaired = original.replace("نام", "نوم");
+  assert.equal(doc.getText(), repaired);
+  const [definition] = await vscode.commands.executeCommand(
+    "vscode.executeDefinitionProvider", uri, position.translate(0, 1),
+  );
+  assert.equal((definition.uri || definition.targetUri).fsPath, uri.fsPath);
+  assert.equal((definition.range || definition.targetRange).start.line, 0);
+  const rename = await vscode.commands.executeCommand(
+    "vscode.executeDocumentRenameProvider", uri, position.translate(0, 1), "بل",
+  );
+  assert.ok(await vscode.workspace.applyEdit(rename));
+  assert.equal(doc.getText(), repaired.replaceAll("نوم", "بل"));
+  await vscode.commands.executeCommand("undo");
+  assert.equal(doc.getText(), repaired);
+  await vscode.commands.executeCommand("undo");
+  assert.equal(doc.getText(), original);
+  assert.equal(fs.readFileSync(uri.fsPath, "utf8"), original);
+  console.log("CLI byte parity, repair, definition, rename and undo passed");
   await keyboardTest(ed, replace);
   const mixed = fs.readFileSync(
     require("node:path").join(__dirname, "editor-input.jaba"),

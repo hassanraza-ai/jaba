@@ -33,6 +33,7 @@ class Adapter {
         reply({
           supportsConfigurationDoneRequest: true,
           supportsTerminateRequest: true,
+          supportsRestartRequest: true,
         });
         break;
       case "launch":
@@ -103,6 +104,14 @@ class Adapter {
         reply({ allThreadsContinued: true });
         this.resume(m.command);
         break;
+      case "restart":
+        if (!this.child || this.stopping)
+          return reply({}, false, "No active Jaba program.");
+        // Keep the trusted launch configuration and current breakpoints.
+        this.restarting = true;
+        this.stop();
+        reply();
+        break;
       case "disconnect":
       case "terminate":
         reply();
@@ -120,7 +129,7 @@ class Adapter {
     this.child.stdin.write(JSON.stringify({ command, breaks }) + "\n");
   }
   launch() {
-    if (this.child || !this.config) return;
+    if (this.child || !this.config || this.disposed) return;
     const a = this.config;
     this.cwd = a.projectRoot || path.dirname(a.program);
     const child = (this.child = spawn(
@@ -138,6 +147,7 @@ class Adapter {
     child.stdin.on("error", (e) => output("stderr", e.message + "\n"));
     child.stdout.setEncoding("utf8").on("data", (s) => output("stdout", s));
     readline.createInterface({ input: child.stderr }).on("line", (s) => {
+      if (this.stopping) return;
       if (s.startsWith("@jaba ")) {
         let msg;
         try {
@@ -163,19 +173,32 @@ class Adapter {
     child.on("close", (code) => {
       this.child = null;
       this.frames = [];
+      this.stopping = false;
+      if (this.restarting) {
+        this.restarting = false;
+        return this.launch();
+      }
       this.event("exited", { exitCode: code ?? 1 });
       this.event("terminated");
     });
   }
   dispose() {
-    const id = this.child?.pid;
-    if (!id) return;
+    this.disposed = true;
+    this.restarting = false;
+    this.stop();
+  }
+  stop() {
+    const child = this.child;
+    const id = child?.pid;
+    this.frames = [];
+    if (!id || this.stopping) return;
+    this.stopping = true;
     if (process.platform === "win32")
       spawn(
         path.join(process.env.SystemRoot, "System32", "taskkill.exe"),
         ["/PID", String(id), "/T", "/F"],
         { windowsHide: true },
-      ).on("error", () => this.child?.kill());
+      ).on("error", () => child.kill());
     else
       try {
         process.kill(-id, "SIGTERM");

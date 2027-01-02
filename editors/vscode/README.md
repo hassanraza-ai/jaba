@@ -6,7 +6,7 @@ The extension starts `jaba khidmatgar` over standard I/O for diagnostics, defini
 
 ## Find the compiler after installation
 
-The private 0.6.4 adapter uses an explicit absolute `jaba.compilerPath` from machine settings first. An invalid explicit choice stops discovery. Without a selection it tries absolute entries in the editor's PATH. If a desktop launch omitted the terminal PATH, it also checks the Ubuntu system command, registered kit layouts under `/opt` on macOS and the standard Windows Program Files and per-user Programs folders. A nonstandard Windows setup location needs PATH or an explicit selection.
+The private 0.6.5 adapter uses an explicit absolute `jaba.compilerPath` from machine settings first. An invalid explicit choice stops discovery. Without a selection it tries absolute entries in the editor's PATH. If a desktop launch omitted the terminal PATH, it also checks the Ubuntu system command, registered kit layouts under `/opt` on macOS and the standard Windows Program Files and per-user Programs folders. A nonstandard Windows setup location needs PATH or an explicit selection.
 
 If more than one fallback kit matches, choose the intended release in user settings and run **Jaba: Restart language server**. Use **Jaba: Show compiler and project** to confirm the selection. A local inventory identifies a layout. Install only a kit you trust. The OS build tools still need to be available when you build from the editor.
 
@@ -41,7 +41,7 @@ Omit projectRoot for a standalone file. Set breakpoints on executable statements
 
 ## Private development package
 
-The 0.6.4 VSIX declares VS Code ^1.90.0. Use a matching development compiler from the same Git revision, with the runtime for your operating system. Both the new compiler and the released compiler can report 0.6.0. The version string alone cannot identify the development features. Restricted or virtual workspaces do not activate the extension. Installation from a file needs no marketplace account.
+The 0.6.5 VSIX declares VS Code ^1.90.0. Use a matching development compiler from the same Git revision, with the runtime for your operating system. Both the new compiler and the released compiler can report 0.6.0. The version string alone cannot identify the development features. Restricted or virtual workspaces do not activate the extension. Installation from a file needs no marketplace account.
 
 On Ubuntu 24.04 with Python 3.11+, run these commands from the repository root after checking out the intended revision.
 
@@ -56,3 +56,7 @@ python3 scripts/editor_bundle.py dist/jaba.vsix dist/editor-kit
 Use the versioned VSIX inside the new directory. The full source revision is in `bundle.json`. The `editors` directory includes source adapters, setup instructions and removal steps. Some adapters require a separate build or their own dependencies. The `notices` directory supplies upstream license texts for the installed npm dependencies. Jaba’s own extension code uses Apache 2.0. This local package is unsigned and has not been submitted to a marketplace.
 
 To remove, uninstall **Jaba · ژبه** from Extensions, restart the host and remove only the compiler path setting you added. Restore a saved VSIX and the matching compiler to roll back. Keep your projects and personal settings. For [support](https://github.com/hassanraza-ai/jaba/issues), include the OS, host version, kit revision and a minimal fictional example. Remove personal paths and data from logs before sharing.
+
+### Restart a debug session
+
+In a trusted workspace, save your files and start the debugger. Use Restart to launch again with the same compiler, entry point, working directory and breakpoints. Jaba clears old locals and waits for the previous process to close before launching its replacement. Stop during a restart cancels the replacement. Save changes before restarting. A compiler error ends the session and appears in the Debug Console.
