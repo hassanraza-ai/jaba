@@ -69,6 +69,78 @@ For a GitHub package use `--github owner/repo --rev main` instead of a path. For
 
 J6025 means the lock is missing or stale. J6026 identifies a missing cached package. J6028 shows which two requirements conflict. J6029 means the cached source changed. Restore trusted copies of the dependencies before building again. Review lock changes before running third-party code.
 
+### Rehearse a private registry on main
+
+These commands need a development build from `main`, Python 3.11+ and a trusted directory. They are for testing Jaba libraries. They do not update the compiler. The beta 2 download predates this workflow.
+
+Start in the repository root, with the development `jaba` on PATH. Use the same shell throughout. This Ubuntu example works on a temporary copy and needs no network or access token.
+
+```sh
+work=$(mktemp -d)
+cp -R examples/package-client "$work/demo"
+export JABA_REGISTRY="$work/registry" JABA_CACHE="$work/cache"
+mkdir -m 700 "$JABA_REGISTRY"
+export JABA_OPERATOR=keeper
+cd "$work/demo/original"
+cat > jaba-package.toml <<'END'
+authors = ["Jaba contributors"]
+source = "examples/package-client"
+license = "Apache-2.0"
+targets = ["any"]
+END
+cp jaba-package.toml ../current/
+cp jaba-package.toml ../summary/
+jaba khpor_ka --dry-run
+jaba khpor_ka --private
+jaba zerma laton marks
+```
+
+Expect `jaba.toml` and `src/lib.jaba` in the preview. Review those files and the metadata before writing. The sidecar supplies index metadata only. Use the actual authors, a source location without credentials, the applicable SPDX license and tested targets for your own library. `any` means portable source. You can limit new selection to host identifiers such as `linux-x86_64`, `macos-aarch64`, `macos-x86_64` or `windows-x86_64`. The compiler requirement in `jaba.toml` is a minimum.
+
+Install a dependency for the report library, publish the report and run the reader. In an existing project without a dependency entry, use `jaba shamil_ka marks --version '^1'` to add one.
+
+```sh
+cd "$work/demo/summary"
+jaba taza_ka
+JABA_OPERATOR=reporter jaba khpor_ka --private
+cd ../client
+jaba taza_ka
+jaba wachalawa --locked --offline
+cp jaba.lock "$work/working.lock"
+cd ../current
+jaba khpor_ka --private
+cd ../client
+jaba taza_ka --dry-run
+```
+
+The reader prints `marks 1.0.0 — ټول 80`. The preview shows both versions, sources and digests. It may populate the cache. It leaves the manifest and lock untouched. Apply only after review, then test the new graph.
+
+```sh
+jaba taza_ka
+jaba wachalawa --locked --offline
+jaba zerma band_ka marks 1.1.0 "check report totals"
+jaba taza_ka --dry-run
+jaba zerma tarikh marks
+jaba zerma bya_ka marks 1.1.0 "verified totals"
+jaba zerma tarikh marks
+```
+
+Expect `marks 1.1.0 — ټول 80` after updating. While 1.1.0 is withdrawn the preview selects 1.0.0. Existing locks still work with intact cached sources. Notify consumers separately about unsafe versions. A withdrawal cannot recall copies.
+
+| Pashto | Roman | Result |
+| --- | --- | --- |
+| `زېرمه لټون` | `zerma laton [TEXT]` | Search names and print matching index records as JSON, one per line |
+| `زېرمه بند_کړه` | `zerma band_ka NAME VERSION REASON` | Exclude a version from new selection |
+| `زېرمه بيا_کړه` | `zerma bya_ka NAME VERSION REASON` | Verify the original archive and restore selection |
+| `زېرمه تاريخ` | `zerma tarikh NAME` | Read the ordered actions, operators, timestamps, reasons and digests |
+
+**Operator checklist**
+
+- Grant write access only to a trusted maintainer. `JABA_OPERATOR` is a disposable audit label. Anyone with write access can change it or rewrite the records. Use OS permissions and an independent backup. No public registration is open.
+- Back up the registry, manifest, lock and cache before updating. On J6023 check the path, metadata, owner, digest and writer status. Never edit a digest to force acceptance. On J6028 inspect constraints and search for withdrawn or incompatible releases. A failed refresh keeps the old lock. To undo this exercise's successful update, copy `"$work/working.lock"` back to `jaba.lock` and rerun with `--locked --offline`.
+- After a stopped writer, pause all writes, preserve a copy and compare the index, audit and archive to the backup. Remove the package's `.writing` directory only when the writer is gone. If the archive landed before the index, retry with identical files. For any mismatch, restore the verified directory or publish a fresh version. The index and audit share a 256 KiB limit. Stop and archive the mirror before reaching it.
+- Keep reasons and metadata free of secrets. Review identity, confusing names, ownership disputes, access and hosting before sharing any service. A local label and digest do not establish a publisher's identity.
+
 ## A terminal workflow without an editor plugin
 
 Try the following inside `examples/school` from the release archive or checkout.

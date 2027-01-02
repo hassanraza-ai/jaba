@@ -123,11 +123,7 @@ def install(data, cache, expected=None, identity=None):
         raise ValueError("SHA-256 سم نه دے")
     files = unpack(data)
     if identity:
-        manifest = tomllib.loads(files["jaba.toml"].decode())
-        package = manifest["package"]
-        if ((package["name"], package["version"]) != identity
-                or package["entry"] not in files):
-            raise ValueError("د بنډل نوم، نسخه يا فايل سم نه دے")
+        check_manifest(files, *identity)
     dest = Path(cache) / digest
     with tempfile.TemporaryDirectory(dir=cache) as tmp:
         root = Path(tmp) / "package"
@@ -152,11 +148,11 @@ def install(data, cache, expected=None, identity=None):
 
 def main(op, *args):
     if op=="index":
-        base,name=args
-        print(get(base,name,"index.json",limit=262144).decode())
+        print(json.dumps(candidates(*args)))
     elif op=="fetch":
-        base,name,version,digest,cache=args
-        install(get(base,name,version+".tar.gz"),cache,digest,(name,version))
+        fetch(*args)
+    elif op=="operator":
+        operator(*args)
     elif op=="github":
         repo,ref,cache=args
         mirror=os.environ.get("JABA_GITHUB_MIRROR")
@@ -171,17 +167,14 @@ def main(op, *args):
         print(rev,install(get(archive,*parts,"tar.gz",rev),cache))
     elif op=="publish":
         base,name,version,files=args
-        buffer=io.BytesIO()
-        with tarfile.open(fileobj=buffer,mode="w:gz") as archive:
-            for f in json.loads(files):
-                archive.add(f,arcname=f"{name}-{version}/{f}",recursive=False)
-        get(base,name,version+".tar.gz",limit=65536,upload=buffer.getvalue())
+        data = bundle(name, version, json.loads(files))
+        get(base,name,version+".tar.gz",limit=65536,upload=data)
         print(name,version)
     else:
         raise ValueError("ناسم کار")
 
 try:
-    main(*sys.argv[1:])
+    main(*json.load(sys.stdin))
 except Exception as exc:
-    print(str(exc),file=sys.stderr)
+    print("د بنډل کار بشپړ نه شو —", str(exc), file=sys.stderr)
     sys.exit(1)

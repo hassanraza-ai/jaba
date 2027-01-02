@@ -31,8 +31,10 @@ const HELP: &str = "Jaba · ژبه
 کتابتون     jaba kitabtoon [NAME]
 شامل_کړه    jaba shamil_ka NAME [--path DIR | --github OWNER/REPO] [--version REQ]
 لرې_کړه      jaba lare_ka NAME
-تازه_کړه    jaba taza_ka [--offline]
-خپور_کړه    jaba khpor_ka --dry-run
+تازه_کړه    jaba taza_ka [--offline] [--dry-run]
+خپور_کړه    jaba khpor_ka [--dry-run | --private | --publish]
+زېرمه       jaba zerma laton [TEXT] | tarikh NAME
+            jaba zerma band_ka / bya_ka NAME VERSION REASON
 بنډل        jaba wagora | jaba jor kra | jaba wachalawa
 وليکه       jaba walika salam.jaba
 وګوره       jaba wagora salam.jaba
@@ -88,7 +90,7 @@ fn cli() -> io::Result<i32> {
             return Ok(0);
         }
         "شامل_کړه" | "shamil_ka" | "لرې_کړه" | "lare_ka" | "تازه_کړه" | "taza_ka" | "خپور_کړه"
-        | "khpor_ka" => {
+        | "khpor_ka" | "زېرمه" | "zerma" => {
             jaba_project::package_command(&cmd, &args.collect::<Vec<_>>())?;
             return Ok(0);
         }

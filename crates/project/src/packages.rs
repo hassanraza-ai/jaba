@@ -3,7 +3,11 @@
 use super::*;
 use semver::VersionReq;
 use sha2::{Digest, Sha256};
-use std::{env, io::Write, process::Command};
+use std::{
+    env,
+    io::Write,
+    process::{Command, Stdio},
+};
 type Result<T> = io::Result<T>;
 type Candidate = (String, Option<String>, String, PathBuf);
 type Map<T> = BTreeMap<String, T>;
@@ -170,16 +174,33 @@ fn digest_ok(s: &str, len: usize) -> bool {
     s.len() == len && s.bytes().all(|c| c.is_ascii_hexdigit())
 }
 fn transport(args: &[&str]) -> Result<String> {
-    let result = Command::new(if cfg!(windows) { "python" } else { "python3" })
-        .args(["-I", "-c", include_str!("transport.py")])
-        .args(args)
-        .output()?;
+    // Pass the file list over stdin, including on systems with short command lines.
+    let payload = serde_json::to_vec(args).map_err(io::Error::other)?;
+    let mut child = Command::new(if cfg!(windows) { "python" } else { "python3" })
+        .args([
+            "-I",
+            "-X",
+            "utf8",
+            "-c",
+            concat!(
+                include_str!("registry.py"),
+                "\n",
+                include_str!("transport.py")
+            ),
+        ])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()?;
+    let sent = child.stdin.take().unwrap().write_all(&payload);
+    let result = child.wait_with_output()?;
     if !result.status.success() {
         return Err(issue(format!(
             "J6023 {}",
             String::from_utf8_lossy(&result.stderr).trim()
         )));
     }
+    sent?;
     Ok(String::from_utf8(result.stdout)
         .map_err(io::Error::other)?
         .trim()
@@ -194,6 +215,15 @@ fn atomic(path: &Path, src: &str) -> Result<()> {
     tmp.persist(path).map_err(|e| e.error)?;
     Ok(())
 }
+#[derive(Deserialize)]
+struct Release {
+    checksum: String,
+    compiler: Option<String>,
+}
+fn host_target() -> String {
+    format!("{}-{}", env::consts::OS, env::consts::ARCH)
+}
+
 struct Resolver<'a> {
     root: &'a Path,
     old: Lock,
@@ -285,11 +315,18 @@ impl Resolver<'_> {
             }
             Ok(vec![(source, Some(rev.into()), sum.into(), base.join(sum))])
         } else {
-            let index: Map<String> =
-                serde_json::from_str(&transport(&["index", &source, &r.name])?)
+            let target = host_target();
+            let index: Map<Release> =
+                serde_json::from_str(&transport(&["index", &source, &r.name, &target])?)
                     .map_err(io::Error::other)?;
             let mut versions = vec![];
-            for (v, sum) in index {
+            for (v, release) in index {
+                if let Some(min) = release.compiler {
+                    if version(&min)? > version(VERSION)? {
+                        continue;
+                    }
+                }
+                let sum = release.checksum;
                 let v = version(&v)?;
                 if req.matches(&v) && digest_ok(&sum, 64) {
                     versions.push((v, sum))
@@ -354,7 +391,23 @@ impl Resolver<'_> {
                 None
             };
             if let Some(v) = &published {
-                transport(&["fetch", &source, &r.name, v, &sum, text(&cache()?)?])?;
+                if self.old.packages.get(&r.name).is_some_and(|old| {
+                    old.source == source && old.version == *v && old.checksum != sum
+                }) {
+                    return Err(issue(format!(
+                        "J6023 د خپرې شوې نسخې فايل بدل شوے دے — {} {v}",
+                        r.name
+                    )));
+                }
+                transport(&[
+                    "fetch",
+                    &source,
+                    &r.name,
+                    v,
+                    &sum,
+                    text(&cache()?)?,
+                    &host_target(),
+                ])?;
             }
             let project = Project::open(&dir)?;
             if r.spec.path.is_none()
@@ -420,7 +473,7 @@ fn resolve(
     locked: bool,
     refresh: bool,
     offline: bool,
-) -> Result<(Packages, String)> {
+) -> Result<(Packages, Lock, Lock)> {
     let path = project.root.join("jaba.lock");
     let manifest = hash(src.as_bytes());
     let old = if path.try_exists()? {
@@ -476,10 +529,7 @@ fn resolve(
             remaining.remove(n);
         }
     }
-    Ok((
-        state.deps,
-        toml::to_string_pretty(&lock).map_err(io::Error::other)?,
-    ))
+    Ok((state.deps, resolver.old, lock))
 }
 impl Project {
     pub fn packages(&self, locked: bool) -> Result<Packages> {
@@ -492,8 +542,8 @@ impl Project {
     }
 }
 fn publish(project: &Project, args: &[String]) -> Result<()> {
-    if !args.is_empty() && args != ["--dry-run"] && args != ["--publish"] {
-        return Err(issue("jaba khpor_ka [--dry-run | --publish]"));
+    if !args.is_empty() && args != ["--dry-run"] && args != ["--publish"] && args != ["--private"] {
+        return Err(issue("jaba khpor_ka [--dry-run | --private | --publish]"));
     }
     let p = &project.manifest.package;
     if requests(project, std::slice::from_ref(&p.name))?
@@ -513,17 +563,79 @@ fn publish(project: &Project, args: &[String]) -> Result<()> {
     for path in &list {
         println!("{path}")
     }
-    if args == ["--publish"] {
+    if args == ["--publish"] || args == ["--private"] {
         let registry = env::var("JABA_REGISTRY").map_err(|_| issue("J6030 JABA_REGISTRY"))?;
         let manifest = serde_json::to_string(&list).map_err(io::Error::other)?;
-        println!(
-            "{}",
+        let result = if args == ["--private"] {
+            transport(&[
+                "operator", &registry, "publish", &p.name, &p.version, &manifest,
+            ])?
+        } else {
             transport(&["publish", &registry, &p.name, &p.version, &manifest])?
-        )
+        };
+        println!("{result}")
     }
     Ok(())
 }
+fn registry_command(args: &[String]) -> Result<()> {
+    let base = env::var("JABA_REGISTRY").map_err(|_| issue("J6023 JABA_REGISTRY وټاکه"))?;
+    let args: Vec<_> = args.iter().map(String::as_str).collect();
+    let result = match args.as_slice() {
+        ["laton" | "لټون", rest @ ..] if rest.len() <= 1 => {
+            transport(&["operator", &base, "search", rest.first().unwrap_or(&"")])?
+        }
+        ["tarikh" | "تاريخ", name] => {
+            validate_name(name)?;
+            transport(&["operator", &base, "audit", name])?
+        }
+        [
+            action @ ("band_ka" | "بند_کړه" | "bya_ka" | "بيا_کړه"),
+            name,
+            v,
+            reason,
+        ] => {
+            validate_name(name)?;
+            version(v)?;
+            let op = if matches!(*action, "band_ka" | "بند_کړه") {
+                "withdraw"
+            } else {
+                "restore"
+            };
+            transport(&["operator", &base, op, name, v, reason])?
+        }
+        _ => {
+            return Err(issue(
+                "J6030 jaba zerma laton [TEXT] | tarikh NAME | band_ka / bya_ka NAME VERSION REASON",
+            ));
+        }
+    };
+    if !result.is_empty() {
+        println!("{result}");
+    }
+    Ok(())
+}
+
+fn preview(old: &Lock, new: &Lock) {
+    println!("د بدلونونو کتنه — jaba.lock نه بدلېږي");
+    let describe = |pin: Option<&Pin>| match pin {
+        Some(p) => format!("{} [{} {}]", p.version, p.source, p.checksum),
+        None => "—".into(),
+    };
+    let names: std::collections::BTreeSet<_> =
+        old.packages.keys().chain(new.packages.keys()).collect();
+    for name in names {
+        let before = old.packages.get(name);
+        let after = new.packages.get(name);
+        if before != after {
+            println!("{name} {} -> {}", describe(before), describe(after));
+        }
+    }
+}
+
 pub fn package_command(cmd: &str, args: &[String]) -> Result<()> {
+    if matches!(cmd, "zerma" | "زېرمه") {
+        return registry_command(args);
+    }
     let mut project = Project::open(Path::new("."))?;
     if matches!(cmd, "خپور_کړه" | "khpor_ka") {
         return publish(&project, args);
@@ -537,8 +649,8 @@ pub fn package_command(cmd: &str, args: &[String]) -> Result<()> {
     };
     let offline = args.iter().any(|a| a == "--offline");
     if update {
-        if args.iter().any(|v| v != "--offline") {
-            return Err(usage());
+        if args.iter().any(|v| v != "--offline" && v != "--dry-run") {
+            return Err(issue("jaba taza_ka [--offline] [--dry-run]"));
         }
     } else {
         let mut args = args.iter().filter(|x| x.as_str() != "--offline");
@@ -579,8 +691,13 @@ pub fn package_command(cmd: &str, args: &[String]) -> Result<()> {
         src = doc.to_string();
         project.manifest = toml::from_str(&src).map_err(io::Error::other)?;
     }
-    let (_, resolved) = resolve(&project, &src, false, update && !offline, offline)?;
+    let (_, old, proposed) = resolve(&project, &src, false, update && !offline, offline)?;
     let lock = project.root.join("jaba.lock");
+    if update && args.iter().any(|v| v == "--dry-run") {
+        preview(&old, &proposed);
+        return Ok(());
+    }
+    let resolved = toml::to_string_pretty(&proposed).map_err(io::Error::other)?;
     if src != original {
         atomic(&path, &src)?
     }

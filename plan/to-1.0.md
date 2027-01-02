@@ -30,7 +30,7 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
-| [P7 package ecosystem](production/07-packages.md) · resolver, transport, CLI, private registry, guide and tests | Active | P7-solo · 2027-01-02 14:30 | Base c778334. 66 existing checks and 18 archive rejections passed. | Add private release metadata, operator commands, update preview and recovery checks. |
+| [P7 package ecosystem](production/07-packages.md) · resolver, transport, CLI, private registry, guide and tests | Active | P7-solo · 2027-01-02 14:30 | Base 1ed939b. Private registry and offline rehearsal passed on Ubuntu. | Record integration checks, source identities and limits. |
 | [S1.0.3](quality/runtime.md) · independent ownership, worker and foreign review | Ready | Independent reviewer | [Beta 2 handoff](production/01-audit.md#handoff), [packaged baseline](reliability-review.md) and [bae6de2 compiler handoff](quality/optimization.md#independent-review-handoff) | Claim a separate review document and pin the source and package before starting. Leave human sign-off pending. |
 
 ## How to execute and record work
