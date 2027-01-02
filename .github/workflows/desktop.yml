@@ -2,7 +2,7 @@ name: Desktop conformance
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/desktop.yml', 'crates/**', 'Cargo.*', 'examples/**', 'tests/desktop.py', 'tests/native.py', 'tests/lsp.py']
+    paths: ['scripts/library_cases.py', 'scripts/catalog_matrix.py', 'tests/library_contract.py', '.github/workflows/desktop.yml', 'crates/**', 'Cargo.*', 'examples/**', 'tests/desktop.py', 'tests/native.py', 'tests/lsp.py']
   workflow_dispatch:
 permissions:
   contents: read
@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        host: [macos-15-intel, windows-2025]
+        host: [macos-15-intel, macos-15, windows-2025]
     runs-on: ${{ matrix.host }}
     timeout-minutes: 40
     env:
@@ -45,6 +45,7 @@ jobs:
           result=0
           "$py" tests/lsp.py "$cli" || result=1
           "$py" tests/desktop.py "$cli" || result=1
+          "$py" tests/library_contract.py "$cli" || result=1
           exit "$result"
       - name: Execute every language fixture with both optimization settings
         if: success() || failure()

@@ -30,7 +30,7 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
-| [P4 library](production/04-library.md) · catalog, compiler, runtime, docs, browser, tests and CI | Active | P4-solo · 2027-01-02 05:10 | Base fe1274c after P3. | Check contracts and coverage, verify supported hosts and publish evidence. |
+| [P4 library](production/04-library.md) · catalog, compiler, runtime, docs, browser, tests and CI | Active | P4-solo · 2027-01-02 05:10 | Base fe1274c, input checkpoint 551278d. Ubuntu and Chromium passed the portable cases. | Verify desktop and browser jobs, exercise native services and finish the searchable catalog. |
 | [S1.0.3](quality/runtime.md) · independent ownership, worker and foreign review | Ready | Independent reviewer | [Beta 2 handoff](production/01-audit.md#handoff), [packaged baseline](reliability-review.md) and [bae6de2 compiler handoff](quality/optimization.md#independent-review-handoff) | Claim a separate review document and pin the source and package before starting. Leave human sign-off pending. |
 
 ## How to execute and record work

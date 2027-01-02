@@ -13,3 +13,7 @@
 ## Input and terminal checkpoint
 
 The current compiler declares 173 calls across 31 modules. The earlier 167-call snapshot predates six additions. Five modules lacked explicit Roman composer hints. The [editor test](../../crates/jaba/src/server/assistance.rs) now checks that completion lists include each module and member when its hint is typed. Closing the reader of `jaba kitabtoon` early reproduced a broken-pipe panic. The catalog writer now treats a closed pipe as a normal stop and propagates other errors. Strict Clippy, 72 Rust tests, the editor contract and 144 language-server exchanges passed. Inventory and cross-host execution follow.
+
+## Portable checkpoint
+
+[Portable examples](../../scripts/library_cases.py) exercise 105 shared operations and nine practice adaptations. [The native runner](../../tests/library_contract.py) passed 173 exact J2008 signature rejections and 233 output checks on Ubuntu. Chromium ran those same examples through the practice worker including the [marksheet](../../examples/marksheet/src/main.jaba) and [receipt](../../examples/receipt/src/main.jaba) lessons. Hosted desktop and browser checks are next. Native services need their own fixtures.

@@ -15,6 +15,42 @@ class Quiet(SimpleHTTPRequestHandler):
         pass
 
 
+def library(browser, origin):
+    import json
+    import sys
+
+    sys.path.insert(0, str(Path("scripts").resolve()))
+    from library_cases import portable
+
+    entries = json.loads(Path("dist/playground/catalog.json").read_text())["entries"]
+    page = browser.new_page()
+    page.goto(origin + "/catalog.html")
+    programs = list(portable(entries))
+    results = page.evaluate("""async programs => {
+      const module = await WebAssembly.compile(await (await fetch('jaba.wasm')).arrayBuffer());
+      const outputs = [];
+      for (const text of programs) {
+        const bytes = new TextEncoder().encode(JSON.stringify({
+          files: {'main.jaba':text}, mode:'run', stdin:'مريم\\n'
+        }));
+        const worker = new Worker('worker.js');
+        try {
+          outputs.push(await new Promise((resolve,reject) => {
+            const timer = setTimeout(() => reject(Error("worker timeout")), 15000);
+            worker.onmessage = e => {clearTimeout(timer); resolve(e.data)};
+            worker.onerror = e => {clearTimeout(timer); reject(Error(e.message))};
+            worker.postMessage({module, bytes});
+          }));
+        } finally { worker.terminate(); }
+      }
+      return outputs;
+    }""", [text for _, text, _ in programs])
+    for (name, _, expected), result in zip(programs, results, strict=True):
+        assert "error" not in result and result["output"] == "".join(v+"\n" for _, v in expected), (name, result)
+    print(browser.version, "library cases and both lessons passed in practice workers", flush=True)
+    page.close()
+
+
 def exercise(browser, origin, profile, options):
     context = browser.new_context(**options)
     page = context.new_page()
@@ -111,6 +147,7 @@ with (
     for engine in engines:
         exe = (os.getenv("CHROMIUM") or shutil.which("chromium")) if engine == "chromium" else None
         browser = getattr(pw, engine).launch(executable_path=exe, headless=True)
+        library(browser, origin)
         exercise(browser, origin, engine, {})
         device = {"chromium": "Pixel 5", "webkit": "iPhone 13"}.get(engine)
         if device:
