@@ -29,3 +29,7 @@ The [Ubuntu](https://github.com/hassanraza-ai/jaba/actions/runs/53246854179), [W
 The [generator](../../scripts/catalog_matrix.py) reads the compiler declarations and requires a purpose, input hints and fixtures for each operation. The [offline guide](../../docs/library.md) and practice catalog share the same entries. Search for `average`, `awsat` or `اوسط` and expand the result. [Compiler checks](../../tests/library_contract.py) compare each signature, while [practice checks](../../tests/practice_access.py) compare the JSON, HTML and input dictionary and exercise each native-only diagnostic.
 
 Locally Chromium passed search, both lessons and 59 J6502 diagnoses. Ubuntu passed 173 exact signature checks, 233 output checks and the native fixture checks in both modes. The [migration note](10-compatibility.md#p4-input-compatibility) and [limits](../../docs/library.md#where-the-library-stops) describe the changes. Final hosted checks follow.
+
+## Example verification checkpoint
+
+At 74a2da0 the generated catalog and offline guide passed [hosted documentation checks](https://github.com/hassanraza-ai/jaba/actions/runs/53266239555). A local omission check removed each operation and each fixture separately in memory. All 346 omissions failed generation or validation. New regression checks type-check all 59 native snippets without executing their side effects. [The rendered introduction](../../tests/guide.py) printed `50.0` and `لړۍ تشه ده` for the two class lists. Full host verification remains in progress.

@@ -50,6 +50,17 @@ pages = list(site.glob("*.html"))
 assert {p.stem for p in pages} == {"index", "input", "learn", "errors", "reference", "development",
                                    "interop", "status", "performance", "beta", "library"}
 with tempfile.TemporaryDirectory() as tmp:
+    # The catalog introduction uses an import, which requires a project.
+    project = Path(tmp) / "school"
+    (project / "src").mkdir(parents=True)
+    (project / "jaba.toml").write_bytes(Path("examples/marksheet/jaba.toml").read_bytes())
+    sample, = re.findall(r'<code class="language-text">(.*?)</code>', library, re.S)
+    for marks, want in [("[۰، ۷۰، ۸۰]", "50.0"), ("[]", "لړۍ تشه ده")]:
+        text = html.unescape(sample).replace("[۰، ۷۰، ۸۰]", marks)
+        (project / "src/main.jaba").write_text(text, encoding="utf-8")
+        out = sp.check_output([cli, "wachalawa"], cwd=project, text=True, timeout=20)
+        assert out == want + "\n", (marks, out)
+    print("Catalog walkthrough passed for a full and an empty class")
     src = Path(tmp) / "lesson.jaba"
     for page in pages:
         raw = page.read_text()
