@@ -958,5 +958,35 @@
     "خوندي_وليکه",
     "protected write",
     "خوندي_وليکه(g، 2)"
+  ],
+  [
+    "karkai",
+    "کړکۍ",
+    "window module",
+    "راوړه کړکۍ"
+  ],
+  [
+    "utf8",
+    "UTF8",
+    "UTF-8 module",
+    "راوړه UTF8"
+  ],
+  [
+    "qamoos",
+    "قاموس",
+    "dictionary module",
+    "راوړه قاموس"
+  ],
+  [
+    "tolga",
+    "ټولګه",
+    "set module",
+    "راوړه ټولګه"
+  ],
+  [
+    "kataar",
+    "کتار",
+    "queue module",
+    "راوړه کتار"
   ]
 ]

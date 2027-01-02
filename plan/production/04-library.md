@@ -9,3 +9,7 @@
 - [ ] For every supported operation check a success, boundary and rejected or failed case. Cover invalid text, empty collections, overflow, unavailable files, partial writes, timeouts and resource release where applicable.
 - [ ] Run portable examples on all claimed native targets and in the P5 browser matrix. Mark native-only operations and optional providers explicitly. A missing provider must leave the core usable.
 - [ ] Record compatibility changes in P10 with migration examples. Ship a searchable catalog, executable lessons and a list of gaps. Defer an incomplete operation with a clear diagnostic.
+
+## Input and terminal checkpoint
+
+The current compiler declares 173 calls across 31 modules. The earlier 167-call snapshot predates six additions. Five modules lacked explicit Roman composer hints. The [editor test](../../crates/jaba/src/server/assistance.rs) now checks that completion lists include each module and member when its hint is typed. Closing the reader of `jaba kitabtoon` early reproduced a broken-pipe panic. The catalog writer now treats a closed pipe as a normal stop and propagates other errors. Strict Clippy, 72 Rust tests, the editor contract and 144 language-server exchanges passed. Inventory and cross-host execution follow.

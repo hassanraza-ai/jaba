@@ -10,7 +10,7 @@ mod tooling;
 use jaba_source::{Error, err};
 use std::{
     env, fs,
-    io::{self, Read},
+    io::{self, Read, Write},
     path::PathBuf,
     process::ExitCode,
 };
@@ -101,10 +101,16 @@ fn cli() -> io::Result<i32> {
                 return Err(io::Error::other(HELP));
             }
             let mut found = false;
+            let mut out = io::stdout().lock();
             for e in jaba_catalog::ENTRIES {
                 let row = e.signature();
                 if row.to_lowercase().contains(&query) {
-                    println!("{row}");
+                    if let Err(e) = writeln!(out, "{row}") {
+                        if e.kind() == io::ErrorKind::BrokenPipe {
+                            return Ok(0);
+                        }
+                        return Err(e);
+                    }
                     found = true
                 }
             }

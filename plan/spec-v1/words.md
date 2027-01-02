@@ -167,3 +167,8 @@ Select a Roman hint explicitly. Source files contain the spelling in the second 
 | `khlas_ka` | `خلاص_کړه` |
 | `khundi_walola` | `خوندي_ولوله` |
 | `khundi_walika` | `خوندي_وليکه` |
+| `karkai` | `کړکۍ` |
+| `utf8` | `UTF8` |
+| `qamoos` | `قاموس` |
+| `tolga` | `ټولګه` |
+| `kataar` | `کتار` |

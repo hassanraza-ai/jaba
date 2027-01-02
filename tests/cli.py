@@ -185,3 +185,11 @@ with tempfile.TemporaryDirectory(prefix="زما د ژبې سبق ") as tmp:
         lesson.write_text(case["repair"])
         run("وګوره", lesson)
 print("Pashto and Roman commands, beginner messages and mixed-digit repairs passed")
+
+# A reader like head may close the catalog before the last row.
+if os.name == "posix":
+    reader, writer = os.pipe()
+    os.close(reader)
+    with os.fdopen(writer, "wb") as pipe:
+        result = sp.run([cli, "kitabtoon"], stdout=pipe, stderr=sp.PIPE, timeout=10)
+    assert result.returncode == 0 and not result.stderr, result

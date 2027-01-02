@@ -9,3 +9,7 @@
 - [ ] Replay old projects, locks, examples, lesson exports, saved data and editor fixtures from v0.6.0 and both betas. Preserve the original files. Compare pre- and post-migration behavior and verify reversal on copies.
 - [ ] Classify each difference as defect, intentional change with migration, experimental exclusion or platform limitation. Define deprecation notice, support window and exception process before promising them.
 - [ ] Freeze an indexed draft with executable examples and a change log. A changed rule reopens its cases, affected application tests and P1 review before candidate selection.
+
+## P4 input compatibility
+
+New composer hints are additive. Select `qamoos`, `tolga`, `kataar`, `karkai` or `utf8` to insert قاموس, ټولګه, کتار, کړکۍ or UTF8. For example, after selecting `rawra` and `qamoos`, the saved source is still `راوړه قاموس`. Existing source, including Latin identifiers, requires no edits. A closed output pipe now stops the catalog cleanly. Scripts can still use the exit status of a complete `jaba kitabtoon NAME` search to detect no matches.

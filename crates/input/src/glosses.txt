@@ -153,3 +153,8 @@ WebSocket WebSocket
 خلاص_کړه release lock
 خوندي_ولوله protected read
 خوندي_وليکه protected write
+کړکۍ window module
+UTF8 UTF-8 module
+قاموس dictionary module
+ټولګه set module
+کتار queue module

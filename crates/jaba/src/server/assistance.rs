@@ -926,3 +926,28 @@ pub(super) fn hints(src: &str, ts: &[Token], r: &Value) -> Value {
     }
     json!(result)
 }
+
+#[cfg(test)]
+mod catalog_tests {
+    use super::*;
+
+    #[test]
+    fn library_members_and_modules_are_reachable_in_completion_lists() {
+        for entry in jaba_catalog::ENTRIES {
+            let (module_hint, _) = jaba_input::vocabulary()
+                .find(|(_, word)| *word == entry.module)
+                .unwrap_or_else(|| panic!("Missing input for {}", entry.module));
+            for (prefix, expected) in [(module_hint, entry.module), (entry.roman, entry.name)] {
+                let reply = completions(prefix, &[], prefix.len(), prefix, true);
+                assert!(
+                    reply["items"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .any(|item| item["insertText"] == expected),
+                    "{prefix} must offer {expected}"
+                );
+            }
+        }
+    }
+}
