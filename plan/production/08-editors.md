@@ -13,3 +13,7 @@
 ## First checkpoint
 
 At 2aa77d0 the inline adapter rejected Restart. Private extension 0.6.5 adds restart and cancellation. The [lifetime fixture](../../tests/editor-restart.js), independent Stop, imported breakpoints and stepping passed locally with the P7 Ubuntu compiler. Setup, profile recovery, 144 LSP messages, 166 dictionary entries and 11 repair cases passed. Next verify the packaged extension in both hosts and record client-specific limits.
+
+## Locked project checkpoint
+
+The local VS Code host passed [CLI comparisons and edit recovery](../../tests/editor.js) with the private VSIX at 80afd5d. Neovim 0.11.5 and Helix 25.07.1 passed [live client tests](../../tests/clients.sh). The [language server suite](../../tests/lsp.py) now seeds the package client, disconnects the registry, checks a bad unsaved call and its repair, and verifies unchanged source and lock bytes. All 151 messages passed on Ubuntu. The [queued cancellation check](../../tests/editor-cancellation.py) also passed.

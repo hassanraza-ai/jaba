@@ -312,4 +312,40 @@ for encoding in ["utf-8","utf-32","utf-16"]:
             assert proc.wait(timeout=4)==0
         finally:
             if proc.poll() is None:proc.kill()
+# Open a real locked client with a disconnected mirror and an empty PATH.
+# Examining the workspace must not spawn a build, provider or downloader.
+with tempfile.TemporaryDirectory(prefix="Jaba offline ") as tmp:
+    root = Path(tmp).resolve()
+    demo = Path(__file__).resolve().parents[1] / "examples/package-client"
+    project = root / "client"
+    shutil.copytree(demo / "client", project)
+    registry = root / "registry"
+    cache = root / "cache"
+    env = dict(os.environ, JABA_REGISTRY=str(registry), JABA_CACHE=str(cache))
+    sp.run([sys.executable, demo / "mirror.py", registry], check=True, timeout=15)
+    sp.run([cli, "taza_ka"], cwd=project, check=True, env=env, timeout=30)
+    registry.rename(root / "disconnected")
+    src = project / "src/main.jaba"
+    saved = src.read_bytes()
+    lock = (project / "jaba.lock").read_bytes()
+    env["PATH"] = str(root / "empty")
+    with sp.Popen([cli, "khidmatgar"], cwd=project, env=env,
+                  stdin=sp.PIPE, stdout=sp.PIPE) as proc:
+        try:
+            send("initialize", {"rootUri":project.as_uri(), "capabilities":{}}, True)
+            send("initialized")
+            assert show(src.read_text(), src.as_uri()) == []
+            bad = 'راوړه summary\nوليکه(summary.report("سلام"))'
+            issue = show(bad, src.as_uri(), True)[0]
+            assert issue["code"] == "J2003", issue
+            assert show(src.read_text(), src.as_uri(), True) == []
+            send("shutdown", request=True)
+            send("exit")
+            assert proc.wait(timeout=5) == 0
+        finally:
+            if proc.poll() is None:
+                proc.kill()
+    assert src.read_bytes() == saved and (project / "jaba.lock").read_bytes() == lock
+    assert not registry.exists()
+print("Disconnected locked dependency analysis and unsaved repair passed")
 print(checks,"LSP requests and notifications passed")
