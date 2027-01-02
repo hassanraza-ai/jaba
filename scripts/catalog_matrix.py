@@ -11,10 +11,10 @@ from library_contracts import enrich
 SOURCE = Path("crates/catalog/src/lib.rs").read_text().split("\ncatalog! {", 1)[1].split("\n}", 1)[0]
 ENTRY = re.compile(r'(\w+) "([^"]+)" "([^"]+)" "([^"]+)" \[([^\]]*)\] (.+);')
 NATIVE = {
-    "انځور هندسه": "Native graphics engine and host fonts",
-    "غږ کړکۍ": "Native media or desktop device provider",
+    "انځور هندسه": "Host graphics and geometry backend",
+    "غږ کړکۍ": "Host audio or window backend",
     "ریکارډ": "Native process diagnostics",
-    "شبکه URL HTTP WebSocket": "Native networking library",
+    "شبکه URL HTTP WebSocket": "Host networking and URL backend",
     "ډېټابېس SQL": "Native SQLite database",
 }
 LIMITS = {
@@ -47,7 +47,7 @@ def catalog():
                             note=reason or virtual or "In-memory operation"))
     assert len({item["operation"] for item in entries}) == len(entries)
     enrich(entries)
-    return {"schema": 1, "milestone": "P4", "entries": entries}
+    return {"schema": 1, "milestone": "P5", "entries": entries}
 
 
 def dictionary(entries):
@@ -76,7 +76,9 @@ def markup(data, offline=False):
 <p>Boundary · <bdi dir="rtl">{e['boundary']}</bdi></p>
 <p>{e['effects']}</p>
 <p>{e['ownership']} {e['errors']}</p>
-<p><strong>Verified hosts</strong> {hosts}. {e['note']}</p>
+<p dir="rtl">{e['practicePs']}</p>
+<p>{e['note']}</p>
+<p><strong>Verified hosts</strong> {hosts}</p>
 <p><strong>Requires</strong> {e['dependencies']}</p>
 {source}
 </details></article>''')

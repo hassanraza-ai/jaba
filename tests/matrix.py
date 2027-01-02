@@ -76,6 +76,51 @@ def shared():
             "extra": extra()}
 
 
+def paired(cli, project, source):
+    """Compare real native executions with the same sources in a fresh VM."""
+    from differential import generate
+    import re
+
+    def rejected(text, code):
+        source.write_text(text, encoding="utf-8")
+        p = sp.run([cli, "wagora", "--diagnostics=machine"], cwd=project,
+                   capture_output=True, text=True, timeout=10)
+        assert p.returncode == 1, (text, p)
+        error = json.loads(p.stderr.splitlines()[0])
+        assert error["code"] == code, (text, error)
+        return dict(text=text, diagnostic=error)
+
+    def executed(text, code=None):
+        source.write_text(text, encoding="utf-8")
+        p = sp.run([cli, "wachalawa"], cwd=project, input="", capture_output=True,
+                   text=True, timeout=40)
+        assert p.returncode == (3 if code else 0), (text, p.stderr)
+        fault = None
+        if code:
+            m = re.search(r"main\.jaba:(\d+):(\d+) (J\d+)", p.stderr)
+            assert m and m[3] == code, (text, p.stderr)
+            fault = [int(m[1]), int(m[2]), code]
+        else:
+            assert not p.stderr, p.stderr
+        return dict(text=text, output=p.stdout, fault=fault)
+
+    for item in json.loads(Path("tests/ownership.json").read_text()):
+        yield rejected(item["invalid"], item["code"])
+        good = executed(item["valid"])
+        assert good["output"].rstrip("\n") == item["output"], item
+        yield good
+    for item in json.loads(Path("tests/diagnostics.json").read_text()):
+        yield rejected(item["source"], item["code"])
+        yield executed(item["repair"])
+    yield rejected('نوم = "👩🏽‍💻"\nوليکه("🌷 {نام}")', "J1001")
+    yield rejected('وليکه("📘")\nوليکه(۱۲3)', "J0006")
+    for text, expected, code in generate():
+        result = executed(text, code)
+        assert result["output"] == expected
+        yield result
+    yield executed('وليکه("📚")\nوليکه(اوږدوالے("👩🏽‍💻") / ۰)', "J5002")
+
+
 def main():
     cli = Path(sys.argv[1]).resolve()
     matrix = json.loads(Path("dist/playground/catalog.json").read_text())
@@ -86,6 +131,7 @@ def main():
         sp.run([cli, "naway", "parity"], cwd=root, check=True, stdout=sp.DEVNULL)
         project = root / "parity"
         source = project / "src/main.jaba"
+        result["paired"] = list(paired(cli, project, source))
         blank = root / "empty"
         blank.mkdir()
         for name, text in cases.items():

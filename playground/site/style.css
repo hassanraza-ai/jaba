@@ -751,3 +751,10 @@ html:lang(ps) :is(#dictionary p, #projectDialog p, #orderHelp, #projectMessage) 
   flex-wrap: wrap; overflow-wrap: anywhere; white-space: normal; border-bottom: 1px solid var(--line);
 }
 #options bdi { color: var(--muted); font-size: 14px; }
+
+#capabilities { margin-block: .75rem; color: #efeaff; overflow-wrap: anywhere; }
+#capabilities summary { cursor: pointer; color: #cdbfff; line-height: 2; }
+#capabilities div { padding-block: .5rem; border-top: 1px solid #615a78; }
+#capabilities button { color: #241843; background: #e4dbff; white-space: normal; height: auto; min-height: 44px; margin-inline-end: .7rem; }
+#capabilities a { color: #a3f4db; text-decoration: underline; unicode-bidi: isolate; }
+#capabilities p { line-height: 1.6; margin: .4rem 0; }

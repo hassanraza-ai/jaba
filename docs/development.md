@@ -196,6 +196,15 @@ The website uses the same scanner, module loader, type and ownership checks and 
 
 For native builds, packages, concurrency, network access, SQLite, system APIs and foreign calls use the installed compiler. J6502 identifies operations that require this switch. The **Native tools** dialog also links to GitHub Codespaces. Choose the main branch and an x86-64 host, then upload the ZIP yourself. The dev container installs the pinned Ubuntu compiler and Clang. GitHub sign-in is required and usage may cost money. Optional providers and physical devices depend on your environment.
 
+### Will this program run here?
+
+Choose **Check** and open **Library calls** in the output panel. Select a file and line to move the cursor there, or follow the Pashto call name to its [catalog entry](library.md). The list includes calls in branches you have not run. A successful check means that the program type-checks. It can still need a native service when it runs.
+
+- **Shared** operations use the same language rules and expected results within practice limits.
+- **Virtual** operations use this run’s data. Input comes from the Input tab. Command arguments are empty and the platform is `browser-wasm32`. List files with `"."`, write a flat data filename and download the result before editing or running again.
+- **Native** operations such as `وخت.اوس()` need installed Jaba. Practice reports `J6502` at execution. Use **Native tools** to export, inspect your project, then run `jaba wachalawa` inside the extracted project with the required provider. A native program may access files and services on your machine.
+- **Unavailable** facilities outside the catalog, including unsupported host operations, also stop with J6502. The worker has no access to the host filesystem, network, processes or credentials.
+
 ### Build the practice site
 
 From a current source checkout with Rust, Python 3, Node.js 22 and npm installed, run the following.

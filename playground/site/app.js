@@ -1,3 +1,4 @@
+import { capabilities } from "./capabilities.js";
 import "./offline.js";
 import "../icons.js";
 import { language, translate, exercise } from "../language.js";
@@ -19,6 +20,7 @@ let project, id,
   file,
   files,
   examples,
+  catalog,
   words,
   module,
   editor,
@@ -140,6 +142,7 @@ function clear() {
   step = 0;
   fault = null;
   output.textContent = "";
+  capabilities([], catalog, go);
   $("duration").textContent = "";
   $("variables").textContent = "";
   $("jump").hidden = true;
@@ -206,6 +209,7 @@ function choose(name, reset = false, row = null) {
   $("number").textContent =
     String(keys.indexOf(id) + 1).padStart(2, "0") + " / " + keys.length;
   changeFile(main);
+  if (reset) editor.focus();
   tab("outTab");
   if (!draft && id !== "blank") execute();
   else status(draft ? "Draft restored · press Run" : "Ready");
@@ -250,6 +254,7 @@ function finish(result, mode, start) {
     return;
   }
   const { error, paused } = result;
+  capabilities(result.calls, catalog, go);
   output.textContent = (result.output || "") + (error || "");
   $("generated").replaceChildren();
   for (const [name, text] of Object.entries(result.files || {})) {
@@ -584,15 +589,17 @@ async function init() {
   for (const b of document.querySelectorAll("main button,#zip"))
     b.disabled = true;
   try {
-    const [wasm, presets, dict] = await Promise.all([
+    const [wasm, presets, dict, inventory] = await Promise.all([
       load("jaba.wasm")
         .then((r) => r.arrayBuffer())
         .then((b) => WebAssembly.compile(b)),
       load("examples.json").then((r) => r.json()),
       load("words.txt").then((r) => r.text()),
+      load("catalog.json").then((r) => r.json()),
     ]);
     if (WebAssembly.Module.imports(wasm).length)
       throw Error("Unexpected imports");
+    catalog = inventory.entries;
     module = wasm;
     examples = presets;
     words = dict

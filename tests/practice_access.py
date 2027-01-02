@@ -69,6 +69,14 @@ def library(browser, origin):
         assert "error" not in result and result["output"] == "".join(v+"\n" for _, v in expected), (name, result)
     for (op, _), result in zip(probes, results[len(programs):], strict=True):
         assert "J6502" in result.get("error", ""), (op, result)
+    seen = set()
+    for result in results:
+        for call in result["calls"]:
+            entry = entries[call["id"]]
+            assert (call["module"], call["name"]) == (entry["module"], entry["name"]), call
+            assert call["line"] >= 1 and call["column"] >= 1 and call["path"] == "src/main.jaba"
+            seen.add(entry["operation"])
+    assert seen == {e["operation"] for e in entries}, {e["operation"] for e in entries} - seen
     print(browser.version, len(probes), "native-only diagnoses, library cases and both lessons passed in practice workers", flush=True)
     page.close()
 
@@ -152,6 +160,21 @@ def exercise(browser, origin, profile, options):
         page.wait_for_timeout(200)
         code.press("Enter")
         expect(code).to_have_text("وليکه")
+    page.once("dialog", lambda dialog: dialog.accept())
+    activate("#reset")
+    expect(code).to_have_text("")
+    expect(code).to_be_focused()
+    # Give mobile emulation a real key event before the IME text commit.
+    code.press("Home")
+    page.keyboard.insert_text("راوړه وخت\nوليکه(وخت.اوس())")
+    expect(code.locator(".cm-line")).to_have_count(2)
+    activate("#check")
+    expect(page.locator("#capabilities a")).to_have_attribute("href", "catalog.html#case-Now")
+    expect(page.locator("#capabilities")).to_contain_text("J6502")
+    activate("#capabilities button")
+    expect(code).to_be_focused()
+    activate("#run")
+    expect(page.locator("#output")).to_contain_text("J6502")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert not errors, errors
     print(profile, browser.version, "Pashto, Roman, token order, status and draft passed")

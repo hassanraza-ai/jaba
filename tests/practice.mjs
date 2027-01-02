@@ -137,3 +137,14 @@ for (const [src, output, code] of differential) {
   assert.equal(answer.output, output, src);
 }
 console.log("240 constant/runtime pairs and 9 faults passed in WebAssembly");
+
+// A host directory is outside the virtual file list. Preserve checked recovery.
+const listing = run(`راوړه فايل
+وګوره فايل.فهرست("outside")
+    کامياب(xs)
+        وليکه(اوږدوالے(xs))
+    غلطي(e)
+        وليکه(e)
+وليکه(۷)`);
+assert.equal(listing.error, undefined);
+assert.equal(listing.output, "د تمرين د فايلونو لپاره . وليکه\n7\n");

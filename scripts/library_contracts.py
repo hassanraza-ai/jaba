@@ -118,12 +118,29 @@ def enrich(entries):
         if mode == "native":
             first, edge, suite = host[op]
             targets = ["Ubuntu x86-64"]
-            e["note"] = "Use installed Jaba. Practice returns J6502."
+            e["note"] += ". Practice returns J6502 on execution. Export the ZIP and use installed Jaba."
+            e["practicePs"] = "دا کار په تمرين کښې نه چلېږي. پروژه ښکته کړه او په کمپيوټر يې وچلوه."
         else:
             ((first, _), (edge, _)), _ = portable[op]
             targets = ["Ubuntu x86-64", "Windows x64", "macOS Intel", "macOS Apple Silicon",
                        "Practice" if mode == "shared" else "Practice with adaptations"]
             suite = "scripts/library_cases.py"
+            if mode == "shared":
+                e["note"] = "Shared implementation or equivalent result. Run here or in installed Jaba."
+                e["practicePs"] = "دا کار دلته او په کمپيوټر دواړو کښې چلېږي."
+            else:
+                e["practicePs"] = "په تمرين کښې د دې کار طريقه بدله ده."
+                if op.startswith("File"):
+                    e["note"] = ("Practice uses a temporary file list. List '.' and write flat names only. "
+                                 "Download changes before running again. Native Jaba uses disk.")
+                elif op == "Prompt":
+                    e["note"] = "No interactive terminal. Fill Input before Run. Native Jaba reads a terminal line."
+                elif op == "Args":
+                    e["note"] = "No command line in practice. The list is empty. Run locally to supply arguments."
+                elif op == "Platform":
+                    e["note"] = "Practice reports browser-wasm32. Run locally to obtain the native target."
+                else:
+                    raise ValueError("Missing practice guidance for " + op)
         if not (ROOT / suite).is_file():
             raise ValueError(suite)
         errors = []

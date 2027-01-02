@@ -109,16 +109,27 @@ fn locals(body: &Body, slots: &Slots) -> Json {
             _ => value.render(),
         }
     }
-    Json::Array(body.locals.iter().filter_map(|(id, name)| {
-        let value = slots.get(id)?;
-        let text = if let Array(items) = value {
-            let preview = items.iter().take(10).map(brief).collect::<Vec<_>>().join(", ");
-            format!("[{preview}]")
-        } else {
-            brief(value)
-        };
-        Some(json!([name, text.chars().take(120).collect::<String>()]))
-    }).take(32).collect())
+    Json::Array(
+        body.locals
+            .iter()
+            .filter_map(|(id, name)| {
+                let value = slots.get(id)?;
+                let text = if let Array(items) = value {
+                    let preview = items
+                        .iter()
+                        .take(10)
+                        .map(brief)
+                        .collect::<Vec<_>>()
+                        .join(", ");
+                    format!("[{preview}]")
+                } else {
+                    brief(value)
+                };
+                Some(json!([name, text.chars().take(120).collect::<String>()]))
+            })
+            .take(32)
+            .collect(),
+    )
 }
 
 impl Machine<'_> {
@@ -159,7 +170,10 @@ impl Machine<'_> {
             {
                 let pos = body.statements[n].1;
                 let matches = self.breaks.as_ref().is_none_or(|points| {
-                    points.range(..=pos).next_back().is_some_and(|(_, end)| pos < *end)
+                    points
+                        .range(..=pos)
+                        .next_back()
+                        .is_some_and(|(_, end)| pos < *end)
                 });
                 if self.steps >= self.stop.unwrap_or_default() && matches {
                     self.pos = pos;
@@ -316,6 +330,7 @@ impl Machine<'_> {
                 (FileList, Text(p), _) if &**p == "." => ok(Array(Rc::new(
                     self.files.keys().map(|k| Text(k.as_str().into())).collect(),
                 ))),
+                (FileList, _, _) => error("د تمرين د فايلونو لپاره . وليکه"),
                 (FileRemove, Text(p), _) => {
                     if self.files.remove(&**p).is_some() {
                         ok(Bool(true))
@@ -420,6 +435,61 @@ impl Machine<'_> {
     }
 }
 
+// Resolve call sites from checked IR. Aliases and local modules can shadow
+// public spellings. Never infer a capability by scanning the source text.
+fn library_calls(pr: &Program, sources: &jaba_project::Sources) -> Vec<Json> {
+    let mut calls = BTreeMap::new();
+    for body in &pr.bodies {
+        let mut literals = HashMap::new();
+        for (pos, inst) in &body.code {
+            let ids = match inst {
+                Inst::Set(reg, Op::Literal(Lit::Int(value))) => {
+                    literals.insert(*reg, *value);
+                    continue;
+                }
+                Inst::Set(_, Op::Apply(_, ids, _)) => ids,
+                Inst::Set(_, Op::Builtin(group, ids))
+                    if matches!(
+                        *group,
+                        "systems"
+                            | "formats"
+                            | "binary"
+                            | "database"
+                            | "network"
+                            | "web"
+                            | "socket"
+                            | "quality"
+                            | "graphics"
+                            | "devices"
+                            | "sound"
+                            | "standard"
+                    ) =>
+                {
+                    ids
+                }
+                _ => continue,
+            };
+            let Some(&index) = ids.first().and_then(|id| literals.get(id)) else {
+                continue;
+            };
+            let Some(entry) = ENTRIES.get(index as usize) else {
+                continue;
+            };
+            let Some((base, path, src)) = sources.files.iter().rev().find(|(b, _, _)| b <= pos)
+            else {
+                continue;
+            };
+            let (line, column) = jaba_source::loc(src, pos - base);
+            calls.insert(
+                (*pos, index),
+                json!({"id":index,"module":entry.module,"name":entry.name,
+                "path":path,"line":line,"column":column}),
+            );
+        }
+    }
+    calls.into_values().collect()
+}
+
 fn evaluate(request: Json) -> Json {
     let mode = request["mode"].as_str().unwrap_or("run");
     let files = request["files"].as_object().unwrap();
@@ -477,8 +547,9 @@ fn evaluate(request: Json) -> Json {
     if mode == "diagnostics" {
         return json!({"diagnostics":[]});
     }
+    let calls = library_calls(&pr, &sources);
     if mode == "check" {
-        return json!({"output":"سم دے · Check passed"});
+        return json!({"output":"سم دے · Check passed","calls":calls});
     }
     let Some(entry) = pr.entry else {
         return json!({"error":"J2012 شروع يا يوه چلېدونکې کرښه وليکه"});
@@ -511,7 +582,7 @@ fn evaluate(request: Json) -> Json {
         frames: vec![],
         breaks,
     };
-    let mut result = json!({});
+    let mut result = json!({"calls":calls});
     if let Err(code) = vm.call(entry, vec![], 0) {
         let (base, path, src) = sources
             .files
@@ -521,11 +592,16 @@ fn evaluate(request: Json) -> Json {
             .unwrap();
         let (line, col) = jaba_source::loc(src, vm.pos - base);
         if code == 0 {
-            let stack = vm.frames.iter().filter_map(|(idx, pos, vars)| {
-                let (base, path, src) = sources.files.iter().rev().find(|(b, _, _)| b <= pos)?;
-                let (line, column) = jaba_source::loc(src, pos - base);
-                Some(json!({"path":path,"line":line,"column":column,"body":idx,"vars":vars}))
-            }).collect::<Vec<_>>();
+            let stack = vm
+                .frames
+                .iter()
+                .filter_map(|(idx, pos, vars)| {
+                    let (base, path, src) =
+                        sources.files.iter().rev().find(|(b, _, _)| b <= pos)?;
+                    let (line, column) = jaba_source::loc(src, pos - base);
+                    Some(json!({"path":path,"line":line,"column":column,"body":idx,"vars":vars}))
+                })
+                .collect::<Vec<_>>();
             result["paused"] = json!({"path":path,"line":line,"vars":vm.frames[0].2,
                                       "step":vm.steps,"stack":stack});
         } else {

@@ -12,7 +12,7 @@ from zipfile import ZipFile
 from playwright.sync_api import expect, sync_playwright
 
 assets = {"/", "/style.css", "/bundle.js", "/worker.js", "/words.txt",
-          "/jaba.wasm", "/examples.json", "/favicon.ico"}
+          "/catalog.json", "/jaba.wasm", "/examples.json", "/favicon.ico"}
 marker = secrets.token_hex(12)
 failures = []
 served = set()
