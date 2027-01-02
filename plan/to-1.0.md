@@ -30,7 +30,7 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
-| [P8 editors](production/08-editors.md) · editor clients, debugger, tests and guide | Active | P8-solo · 2027-01-02 15:30 | Base a12fceb. Both VSIX hosts, local guides and client tests passed. | Verify desktop regressions and close development evidence. |
+| [P8 editors](production/08-editors.md) · editor clients, debugger, tests, guide and project transport | Active | P8-solo · 2027-01-02 15:30 | Base 91b6586. Apple Silicon failed with Python 3.15 on locked client setup. | Repair reserved path validation and rerun desktop and package suites. |
 | [S1.0.3](quality/runtime.md) · independent ownership, worker and foreign review | Ready | Independent reviewer | [Beta 2 handoff](production/01-audit.md#handoff), [packaged baseline](reliability-review.md) and [bae6de2 compiler handoff](quality/optimization.md#independent-review-handoff) | Claim a separate review document and pin the source and package before starting. Leave human sign-off pending. |
 
 ## How to execute and record work
