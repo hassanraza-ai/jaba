@@ -2,7 +2,7 @@
 
 [Roadmap](README.md) · [Practice baseline](../v0.11.md) · [Editor evidence](../editor-experience.md)
 
-**Planned for v0.16.** Compare P1 and P4 behavior in a browser sandbox. Do not give lesson code direct access to host files, processes or credentials.
+**In progress for v0.16.** Compare P1 and P4 behavior in a browser sandbox. Do not give lesson code direct access to host files, processes or credentials.
 
 - [ ] Classify every operation as equivalent, browser adaptation, native only or unavailable. Display the reason, expected differences and next step at the call site and in the catalog.
 - [ ] Run the same accepted programs, invalid ownership pairs, integer faults and mixed-script diagnostics through the native compiler and WebAssembly. Compare stdout, errors and source ranges, including emoji. Document intentional differences.

@@ -12,7 +12,7 @@
 | [P2 · Self-contained toolchain](02-toolchain.md) | v0.13 | P1 baseline | Developed internally | Ubuntu Complete and Portable passed. Review redistribution before publication |
 | [P3 · Performance and memory](03-performance.md) | v0.14 | P1, P2 | Developed internally | [Paired results](p3-results.md) and [P1 retests](p3-method.md) recorded for both Ubuntu kits |
 | [P4 · Standard library](04-library.md) | v0.14 | P1, P3 measurements | Developed internally | [Catalog, example and provider evidence](p4-results.md) covers all 173 calls |
-| [P5 · Browser compatibility](05-browser.md) | v0.16 | P1, P4 | Planned | Compare programs across hosts and explain unavailable capabilities in the editor |
+| [P5 · Browser compatibility](05-browser.md) | v0.16 | P1, P4 | In progress | Compare programs across hosts and explain unavailable capabilities in the editor |
 | [P6 · Real applications](06-applications.md) | v0.15 | P1, P2, P4 | Planned | Install, use, upgrade and recover six maintained examples |
 | [P7 · Package ecosystem](07-packages.md) | v0.15 | P2, P4, P6 fixtures | Planned | Resolve, lock and reproduce a dependency graph offline |
 | [P8 · Editor support](08-editors.md) | v0.16 | P2, P5, P7 | Planned | One compiler and matching diagnostics across supported editors |
