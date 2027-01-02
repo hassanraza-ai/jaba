@@ -10,7 +10,7 @@
 | --- | --- | --- | --- | --- |
 | [P1 · Compiler safety and correctness](01-audit.md) | v0.13 | Beta 2 | In progress | Four published kits passed the maintainer checks. Independent review is open |
 | [P2 · Self-contained toolchain](02-toolchain.md) | v0.13 | P1 baseline | Developed internally | Ubuntu Complete and Portable passed. Review redistribution before publication |
-| [P3 · Performance and memory](03-performance.md) | v0.14 | P1, P2 | Planned | Publish paired costs with identical answers and preserved checks |
+| [P3 · Performance and memory](03-performance.md) | v0.14 | P1, P2 | In progress | Publish paired costs with identical answers and preserved checks |
 | [P4 · Standard library](04-library.md) | v0.14 | P1, P3 measurements | Planned | Verify the public contract of each supported operation |
 | [P5 · Browser compatibility](05-browser.md) | v0.16 | P1, P4 | Planned | Compare programs across hosts and explain unavailable capabilities in the editor |
 | [P6 · Real applications](06-applications.md) | v0.15 | P1, P2, P4 | Planned | Install, use, upgrade and recover six maintained examples |

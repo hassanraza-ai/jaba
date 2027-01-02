@@ -2,7 +2,7 @@
 
 [Roadmap](README.md) · [Earlier measurements](../quality/runtime.md) · [Benchmark protocol](../../benchmarks/README.md)
 
-**Planned for v0.14.** Start with the P1 compiler and each P2 configuration. Profile the workloads where users wait, including cold builds and recurring classroom requests.
+**In progress for v0.14.** Start with the P1 compiler and each P2 configuration. Profile the workloads where users wait, including cold builds and recurring classroom requests.
 
 - [ ] Freeze machine, CPU allocation, flags, tool versions, compiler and runtime hashes, worker count, input data and expected output. Separate process launch, compilation, linking and runtime.
 - [ ] Measure integer loops, Unicode text, arrays, parsing, four tasks and the school register. Add library and P6 application workloads as they become available. Record wall time, peak RSS, allocations or slot counts, binary size and throughput.
