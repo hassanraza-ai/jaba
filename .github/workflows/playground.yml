@@ -55,8 +55,14 @@ jobs:
         if: ${{ !cancelled() && steps.browser_env.outcome == 'success' }}
         run: |
           python3 tests/course_native.py target/release/jaba
+          result=0
           for engine in chromium firefox webkit; do
-            PRACTICE_ENGINE="$engine" "$RUNNER_TEMP/browser/bin/python" tests/course_browser.py "dist/$engine.zip"
-            python3 tests/course_native.py target/release/jaba "dist/$engine.zip"
-            python3 tests/practice_exports.py target/release/jaba "dist/$engine"
+            echo "Replaying $engine workbook and exports"
+            if ! PRACTICE_ENGINE="$engine" "$RUNNER_TEMP/browser/bin/python" tests/course_browser.py "dist/$engine.zip"; then
+              result=1
+              continue
+            fi
+            python3 tests/course_native.py target/release/jaba "dist/$engine.zip" || result=1
+            python3 tests/practice_exports.py target/release/jaba "dist/$engine" || result=1
           done
+          exit "$result"

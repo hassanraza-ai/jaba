@@ -74,10 +74,23 @@ with (
         page.click("#saveProject")
         expect(page.locator("#topic")).to_have_text(name)
 
-    def edit(content):
-        code.click()
+    def edit(filename, content):
+        # Firefox can commit only the deletion for an IME-style multiline
+        # insert. Use the editor's plain-text paste handler in every browser.
+        code.focus()
         code.press("Control+a")
-        page.keyboard.insert_text(content)
+        code.evaluate("""(element, text) => {
+            const data = new DataTransfer();
+            data.setData("text/plain", text);
+            const paste = new Event("paste", {bubbles: true, cancelable: true});
+            Object.defineProperty(paste, "clipboardData", {value: data});
+            element.dispatchEvent(paste);
+        }""", content)
+        # Verify the exact persisted file, including newlines, before running.
+        page.wait_for_function("""([file, text]) => {
+            const key = "jaba.project.v1." + location.hash.slice(1);
+            return JSON.parse(localStorage.getItem(key))?.files[file] === text;
+        }""", arg=[filename, content])
 
     def run(wanted):
         page.click("#run")
@@ -109,10 +122,10 @@ with (
                 continue
             page.click("#jump")
             expect(code).to_be_focused()
-            edit(lesson.source(True))
+            edit("main.jaba", lesson.source(True))
             run("80")
             page.locator("#tabs button", has_text="نمرې.txt").click()
-            edit("۰\n۸۰\n۲۰\n")
+            edit("نمرې.txt", "۰\n۸۰\n۲۰\n")
             page.locator("#tabs button", has_text="main.jaba").click()
             run("100")
             page.click("#native")
