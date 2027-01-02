@@ -2,7 +2,7 @@
 
 [Roadmap](README.md) · [Resolver and mirror](../packages.md) · [Distribution review](../owner-review.md)
 
-**Planned for v0.15.** Use P2 kit identities, P4 package contracts and P6 fixtures. Keep application libraries separate from P9 compiler updates.
+**In progress for v0.15.** Use P2 kit identities, P4 package contracts and existing projects. The owner deferred P6 to the community. Keep application libraries separate from P9 compiler updates.
 
 - [ ] Version metadata for compatibility, dependencies, source, authorship, license, artifact digest, supported targets and withdrawal. Define namespace ownership and dispute handling before public registration.
 - [ ] Exercise local paths and a private registry with compatible versions, conflicting requirements, cycles, unavailable releases and withdrawn packages. Deterministic inputs must produce a byte-identical lockfile.

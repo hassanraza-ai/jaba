@@ -2,7 +2,11 @@
 
 [Roadmap](README.md) · [Earlier applications](../quality/applications.md) · [School project](../school-application.md)
 
-**Planned for v0.15.** Build the application logic in Jaba using P1, P2 and P4. Reuse existing projects. Document external drivers and native bridges, and record the smallest language or library gap behind each workaround.
+- [x] **Deferred to the community for later** by the owner. P7 can proceed with existing application fixtures. The application work and its acceptance checks below remain future community work.
+
+## Community backlog
+
+Build the application logic in Jaba using P1, P2 and P4. Reuse existing projects. Document external drivers and native bridges, and record the smallest language or library gap behind each workaround.
 
 | Deliverable | First successful journey | Required recovery |
 | --- | --- | --- |
