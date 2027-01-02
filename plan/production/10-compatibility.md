@@ -13,3 +13,5 @@
 ## P4 input compatibility
 
 New composer hints are additive. Select `qamoos`, `tolga`, `kataar`, `karkai` or `utf8` to insert قاموس, ټولګه, کتار, کړکۍ or UTF8. For example, after selecting `rawra` and `qamoos`, the saved source is still `راوړه قاموس`. Existing source, including Latin identifiers, requires no edits. A closed output pipe now stops the catalog cleanly. Scripts can still use the exit status of a complete `jaba kitabtoon NAME` search to detect no matches.
+
+P4 corrected a false success in directory creation. The beta accepted `فايل.پوښۍ("")` as a no-op. The development runtime now returns `غلطي` with `«» — د پوښۍ نوم وليکه`. To refer to the current directory use `فايل.پوښۍ(".")`. To create a child, supply a name such as `فايل.پوښۍ("نمرې")`. Handle the checked result in both cases. The parameter and result types are unchanged. [Regression and recovery](../../tests/systems.py).

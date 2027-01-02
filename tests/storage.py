@@ -55,6 +55,7 @@ for flags in ([], ["--release"]):
     t.add('زېرمه.ولوله("ok.tar","پښتو.txt",3)', 99, "x[2]")
     t.add('زېرمه.ولوله("ok.tar","پښتو.txt",2)', "limit", "x[0]", '"limit"')
     t.add('زېرمه.فهرست("bad.tar",2)', "invalid", "x[0]", '"invalid"')
+    t.plain("اوږدوالے(SQL.نسخه()) > 0", "سم")
     create = "CREATE TABLE scores(name TEXT PRIMARY KEY,score INTEGER CHECK(score BETWEEN 0 AND 100)) STRICT"
     insert = "INSERT INTO scores VALUES(?,?)"
     t.add(f'SQL.بدلون("class.db",1,["{create}"])', "سم")

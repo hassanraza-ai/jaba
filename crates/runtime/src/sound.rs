@@ -57,22 +57,37 @@ pub(super) fn execute(op: Operation, args: &[Data]) -> Answer {
                 .collect::<Result<Vec<_>, _>>()?;
             Ok(Array(Rc::new(values)))
         }
-        (Device, []) => {
-            let mut devices = Vec::new();
-            if let Ok(entries) = std::fs::read_dir("/dev/snd") {
-                for item in entries.flatten() {
-                    let name = item.file_name().to_string_lossy().to_string();
-                    if name.starts_with("pcm") {
-                        devices.push(name)
-                    }
-                }
-            }
-            if devices.is_empty() {
-                return Err("د غږ وسيله نشته".into());
-            }
-            devices.sort();
-            Ok(list(devices.into_iter().map(string)))
-        }
+        (Device, []) => devices(std::path::Path::new("/dev/snd")),
         _ => Err(RANGE.into()),
     }
+}
+
+fn devices(directory: &std::path::Path) -> Answer {
+    let mut devices = Vec::new();
+    if let Ok(entries) = std::fs::read_dir(directory) {
+        for item in entries.flatten() {
+            let name = item.file_name().to_string_lossy().to_string();
+            if name.starts_with("pcm") {
+                devices.push(name)
+            }
+        }
+    }
+    if devices.is_empty() {
+        return Err("د غږ وسيله نشته".into());
+    }
+    devices.sort();
+    Ok(list(devices.into_iter().map(string)))
+}
+
+#[test]
+fn discovery_needs_no_audio_stream() {
+    let dir = tempfile::tempdir().unwrap();
+    assert_eq!(devices(dir.path()).unwrap_err(), "د غږ وسيله نشته");
+    for name in ["pcmC1D0p", "controlC0", "pcmC0D0c"] {
+        std::fs::write(dir.path().join(name), []).unwrap();
+    }
+    assert_eq!(
+        devices(dir.path()).unwrap(),
+        list(["pcmC0D0c", "pcmC1D0p"].map(string))
+    );
 }

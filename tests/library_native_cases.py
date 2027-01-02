@@ -1,0 +1,43 @@
+"""Check all host-only dispatch paths, including missing optional providers."""
+from pathlib import Path
+import sys
+from catalog_cases import Cases
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from catalog_matrix import catalog
+from library_native import native
+
+entries = {e["operation"]: e for e in catalog()["entries"] if e["capability"] == "native"}
+probes = native()
+assert entries.keys() == probes.keys()
+t = Cases(" ".join(sorted({e["module"] for e in entries.values()})))
+t.program.append("""کار_وکړه square(x: پوره شمېره) -> هو_نه
+    x * x >= 0""")
+for op, (_, args, suite) in probes.items():
+    row = entries[op]
+    assert Path(suite).is_file(), suite
+    call = f'{row["module"]}.{row["name"]}({args})'
+    if op == "Freeze":
+        t.plain(call, "9223372036854775807")
+    elif op in ("Restore", "Now", "Elapsed"):
+        t.plain(call + " >= 0", "سم")
+    elif op in ("Context", "SqlVersion"):
+        t.plain(f"اوږدوالے({call}) > 0", "سم")
+    elif "Maybe" in row["result"]:
+        from library_cases import render
+        t.program.append(render(row, args, "@"))
+        t.expected.append("!")
+    elif op == "Device":
+        t.add(call, "سم", "اوږدوالے(x) > 0", 'e == "د غږ وسيله نشته"')
+    elif op == "TempDir":
+        t.add(call, "سم", "اوږدوالے(x) > 0")
+    elif op == "Stderr":
+        t.add(call, "سم")
+    else:
+        t.add(call, "سم", "ناسم", "اوږدوالے(e) > 0")
+t.plain('1 + 1', "2")
+for flags in ([], ["--release"]):
+    t.build(*flags)
+    t.check(t.run("./app", stderr="\n", env={"JABA_FONTS": "/missing", "DISPLAY": "", "SDL_AUDIODRIVER": "missing"}))
+    print(len(probes), "native boundaries and recovery passed", flags)
+t.close()

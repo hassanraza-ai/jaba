@@ -5,9 +5,9 @@
 **In progress for v0.14.** Use P1 ownership and fault rules, P3 costs and application requirements. Support a library operation only where a working implementation and tests exist.
 
 - [ ] Generate an inventory of public names, both input forms, signatures, ownership, errors, side effects, host support, dependencies, status and example links. Compare it against compiler resolution, runtime dispatch, completion, browser catalog and docs. Fail on a missing supported row.
-- [ ] Prioritize Unicode text and Pashto digits, collections, decimal and date operations, files, JSON, CSV, SQLite, networking, tasks, cancellation and foreign data. Use a school report or shop receipt to show how operations compose.
+- [x] Prioritize Unicode text and Pashto digits, collections, decimal and date operations, files, JSON, CSV, SQLite, networking, tasks, cancellation and foreign data. Use a school report or shop receipt to show how operations compose.
 - [ ] For every supported operation check a success, boundary and rejected or failed case. Cover invalid text, empty collections, overflow, unavailable files, partial writes, timeouts and resource release where applicable.
-- [ ] Run portable examples on all claimed native targets and in the P5 browser matrix. Mark native-only operations and optional providers explicitly. A missing provider must leave the core usable.
+- [x] Run portable examples on all claimed native targets and in the P5 browser matrix. Mark native-only operations and optional providers explicitly. A missing provider must leave the core usable.
 - [ ] Record compatibility changes in P10 with migration examples. Ship a searchable catalog, executable lessons and a list of gaps. Defer an incomplete operation with a clear diagnostic.
 
 ## Input and terminal checkpoint
@@ -17,3 +17,9 @@ The current compiler declares 173 calls across 31 modules. The earlier 167-call 
 ## Portable checkpoint
 
 [Portable examples](../../scripts/library_cases.py) exercise 105 shared operations and nine practice adaptations. [The native runner](../../tests/library_contract.py) passed 173 exact J2008 signature rejections and 233 output checks on Ubuntu. Chromium ran those same examples through the practice worker including the [marksheet](../../examples/marksheet/src/main.jaba) and [receipt](../../examples/receipt/src/main.jaba) lessons. Hosted desktop and browser checks are next. Native services need their own fixtures.
+
+## Native and browser checkpoint
+
+The [Ubuntu](https://github.com/hassanraza-ai/jaba/actions/runs/53246854179), [Windows x64, Intel and Apple Silicon Mac](https://github.com/hassanraza-ai/jaba/actions/runs/53246854343) and [Chromium, Firefox and WebKit](https://github.com/hassanraza-ai/jaba/actions/runs/53246854273) runs passed at 51baf12. These are automated host checks. The browser workers ran the same two lessons and operation cases as the native compilers.
+
+[Native boundary probes](../../tests/library_native_cases.py) exposed a false success when creating an empty directory name. The fix returns a checked Pashto error. The [migration example](10-compatibility.md#p4-input-compatibility) covers the current directory. Both build modes passed the 59 host-only probes locally after correction. Strict Clippy and 73 Rust tests passed, including interrupted replacement, concurrent creation and [audio discovery without physical hardware](../../crates/runtime/src/sound.rs). Missing device and font fixtures leave core computations available.

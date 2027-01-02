@@ -183,6 +183,8 @@ fn files(op: Operation, p: &Path, tail: &[Data]) -> io::Result<Data> {
                 }
             }
         }
+        // create_dir_all treats the empty path as a successful no-op.
+        (Directory, []) if p.as_os_str().is_empty() => Err(io::Error::other("د پوښۍ نوم وليکه")),
         (Directory, []) => fs::create_dir_all(p).map(|_| Bool(true)),
         (FileRemove, []) => fs::remove_file(p).map(|_| Bool(true)),
         (PathRoot, []) => {
