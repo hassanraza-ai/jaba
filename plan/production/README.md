@@ -2,7 +2,9 @@
 
 [Design](../../PLAN.md) · [Coordination board](../to-1.0.md) · [Beta 2](../public-beta.md#second-public-beta) · [Existing 1.0 criteria](../v1.0.md)
 
-**P5 development checkpoint.** [Browser and native compatibility](p5-results.md) passed across three engines with 45 exercise exports replayed natively and verified offline rollback. The [standard library matrix](p4-results.md) covers 173 calls, including 114 that run in practice and 59 that require installed Jaba. The [two lessons](../../docs/library.md#try-two-projects) run on all four native targets and three browser engines. [Array append measurements](03-performance.md) show lower array latency with a small Complete memory cost. [Complete and Portable](p2-hosts.md) passed on Ubuntu 24.04 x86-64. Windows and both Mac architectures retain Lite with vendor tools. The [maintainer audit](p1-results.md) covers the published beta 2 baseline and a project fixture fix. Independent review remains open on the board. Participant testing stays pending. The proposed versions below are planning targets. They do not change the stable download, promise a date or authorize a release.
+**P7 development checkpoint.** [Private packages](p7-results.md) passed the Ubuntu source and Lite rehearsals. Six clients produced identical locks and two programs rebuilt with sockets blocked. P6 applications are deferred to the community. Public registration is closed.
+
+[Browser and native compatibility](p5-results.md) passed across three engines with 45 exercise exports replayed natively and verified offline rollback. The [standard library matrix](p4-results.md) covers 173 calls, including 114 that run in practice and 59 that require installed Jaba. The [two lessons](../../docs/library.md#try-two-projects) run on all four native targets and three browser engines. [Array append measurements](03-performance.md) show lower array latency with a small Complete memory cost. [Complete and Portable](p2-hosts.md) passed on Ubuntu 24.04 x86-64. Windows and both Mac architectures retain Lite with vendor tools. The [maintainer audit](p1-results.md) covers the published beta 2 baseline and a project fixture fix. Independent review remains open on the board. Participant testing stays pending. The proposed versions below are planning targets. They do not change the stable download, promise a date or authorize a release.
 
 ## Delivery sequence
 
@@ -14,7 +16,7 @@
 | [P4 · Standard library](04-library.md) | v0.14 | P1, P3 measurements | Developed internally | [Catalog, example and provider evidence](p4-results.md) covers all 173 calls |
 | [P5 · Browser compatibility](05-browser.md) | v0.16 | P1, P4 | Developed internally | [15 exercises, 13 workbook lessons and recovery](p5-results.md) passed. Live deployment needs separate authorization |
 | [P6 · Real applications](06-applications.md) | v0.15 | P1, P2, P4 | ✓ Deferred to community | Six application journeys remain on the community backlog |
-| [P7 · Package ecosystem](07-packages.md) | v0.15 | P2, P4, existing fixtures | In progress | Resolve, lock and reproduce a dependency graph offline |
+| [P7 · Package ecosystem](07-packages.md) | v0.15 | P2, P4, existing fixtures | Developed internally | [Private lifecycle, offline builds and failed update recovery](p7-results.md) passed on Ubuntu |
 | [P8 · Editor support](08-editors.md) | v0.16 | P2, P5, P7 | Planned | One compiler and matching diagnostics across supported editors |
 | [P9 · Trusted updates](09-updates.md) | v0.16 | P2, P7 | Planned | Verify a signed update, reject invalid inputs and recover offline |
 | [P10 · Language contract](10-compatibility.md) | v1.0-rc.1 | P1–P9 evidence | Planned | Trace normative rules to executable tests and explain every change to old code |
