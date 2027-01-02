@@ -30,7 +30,7 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
-| [P8 editors](production/08-editors.md) · editor clients, debugger, tests and guide | Active | P8-solo · 2027-01-02 15:30 | Base 80afd5d. VS Code, Helix, Neovim and 151 LSP messages passed locally. | Review hosted checks and publish capability matrix. |
+| [P8 editors](production/08-editors.md) · editor clients, debugger, tests and guide | Active | P8-solo · 2027-01-02 15:30 | Base eee4c38. Both Linux profiles retained settings through upgrade and removal. | Review hosted checks and publish capability matrix. |
 | [S1.0.3](quality/runtime.md) · independent ownership, worker and foreign review | Ready | Independent reviewer | [Beta 2 handoff](production/01-audit.md#handoff), [packaged baseline](reliability-review.md) and [bae6de2 compiler handoff](quality/optimization.md#independent-review-handoff) | Claim a separate review document and pin the source and package before starting. Leave human sign-off pending. |
 
 ## How to execute and record work

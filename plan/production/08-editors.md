@@ -17,3 +17,7 @@ At 2aa77d0 the inline adapter rejected Restart. Private extension 0.6.5 adds res
 ## Locked project checkpoint
 
 The local VS Code host passed [CLI comparisons and edit recovery](../../tests/editor.js) with the private VSIX at 80afd5d. Neovim 0.11.5 and Helix 25.07.1 passed [live client tests](../../tests/clients.sh). The [language server suite](../../tests/lsp.py) now seeds the package client, disconnects the registry, checks a bad unsaved call and its repair, and verifies unchanged source and lock bytes. All 151 messages passed on Ubuntu. The [queued cancellation check](../../tests/editor-cancellation.py) also passed.
+
+## Profile checkpoint
+
+Both local Linux hosts installed 0.6.0, upgraded to 0.6.5, reinstalled it and removed it. [Settings comparisons](../../scripts/editor-lifecycle.sh) passed after each operation with npm, standalone Node, Rust and Cargo absent from PATH. The [Vim, Emacs and Zed run](https://github.com/hassanraza-ai/jaba/actions/runs/53306182502/job/165082843076) passed.
