@@ -82,3 +82,26 @@ taskset -c 0-3 python3 -B benchmarks/p3.py \
 Use a fresh output path. The runner checks the expected two optimized sites in the captured C. It times two campaigns in opposite kit order, with each pair alternating which side runs first. A build starts with empty output paths, ordinary warm filesystem and tool caches, and a new CLI process. The split C object and link steps use the same compiler-generated C for the matching edition pair. They are diagnostic probes. A normal release build invokes its driver in a single step. Zig may reuse an object from its own cache.
 
 The six [original cases](run.py) gain a library request converting 1,000 digits to Pashto and a separate [interactive register](../tests/slot_metrics.py) run covering edits, rollback and reporting. Check every response and the full transcript. Timings exclude profiling. Use two warmups and 30 measured pairs for each build phase, startup, register and per-case peak RSS. Use six warmups and 300 measured pairs per persistent request. RSS, Callgrind and Memcheck use ten repetitions of input zero from the request set or one complete interactive register session. The profile records a single diagnostic count per side and case. See the [P3 plan](../plan/production/03-performance.md) for results and limits.
+
+### Check slot counts and render the tables
+
+Use a separate copy of the release archive with counters enabled. Restore the normal build before running timing tests. The counting link uses Clang and the same archive on both generated programs. This isolates the compiler's choice of operation. Neither timed kit uses counters.
+
+```sh
+cargo build --release --locked --offline --workspace --features jaba-runtime/slot-metrics
+cp "${CARGO_TARGET_DIR:-target}/release/libjaba_runtime.a" dist/p3/metrics.a
+cargo build --release --locked --offline --workspace
+taskset -c 0-3 python3 -B benchmarks/p3_slots.py dist/p3/metrics.a \
+  --lite dist/p2/candidate-lite dist/p3/after-lite \
+  --complete dist/p2/candidate dist/p3/after \
+  --output dist/p3/measurements/slots.json
+for probe in replay affinity residency; do
+  taskset -c 0-3 python3 -B "benchmarks/p3_${probe}.py" \
+    --lite dist/p2/candidate-lite dist/p3/after-lite \
+    --complete dist/p2/candidate dist/p3/after \
+    --samples dist/p3/measurements
+done
+python3 -B benchmarks/p3_report.py dist/p3/measurements
+```
+
+To read the recorded data without building anything, run `python3 -B benchmarks/p3_report.py plan/production/p3`. It validates matching input and C hashes, machine identity, sample counts, kit stability and Memcheck summaries before printing each comparison.
