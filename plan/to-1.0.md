@@ -6,7 +6,7 @@ A Pakistani Pashto speaker should be able to learn, write, debug, package and ma
 
 [Quality, maturity and production readiness](quality/README.md) records the [eleven-job development rehearsal](quality/verification.md) on da1f3c1. [Stable 1.0 remains on hold](quality/decision.md).
 
-[Production roadmap P1–P12](production/README.md) starts with the [P1 compiler audit](production/01-audit.md). The [maintainer replay](production/p1-results.md) passed on the four published beta 2 kits. S1.0.3 remains open for a future independent reviewer. [P2 development](production/02-toolchain.md) passed the internal Ubuntu Complete and Portable checks and retained Lite on all four targets. [Measurements and recovery](production/p2-hosts.md) cover the exact scope and outstanding redistribution review. [P3](production/03-performance.md) retained checked append at e93cf11 after [paired Ubuntu measurements](production/p3-results.md) and [P1 retests](production/p3-method.md).
+[Production roadmap P1–P12](production/README.md) starts with the [P1 compiler audit](production/01-audit.md). The [maintainer replay](production/p1-results.md) passed on the four published beta 2 kits. S1.0.3 remains open for a future independent reviewer. [P2 development](production/02-toolchain.md) passed the internal Ubuntu Complete and Portable checks and retained Lite on all four targets. [Measurements and recovery](production/p2-hosts.md) cover the exact scope and outstanding redistribution review. [P3](production/03-performance.md) retained checked append at e93cf11 after [paired Ubuntu measurements](production/p3-results.md) and [P1 retests](production/p3-method.md). [P4](production/04-library.md) verified [173 library operations](production/p4-results.md), including 114 available in practice and 59 native-only calls. [P5](production/05-browser.md) remains planned.
 
 [Installation and editor setup](install/README.md) supplies the distribution baseline. The [first I1–I11 development pass](install/11-acceptance.md#integrated-development-build-f1941b9) passed seven hosted workflows at f1941b9. The [second pass](install/11-acceptance.md#second-pass-results) verified prepared installation and a GUI first project on Ubuntu, Windows and both Mac architectures. [Device checks, independent review and distribution decisions](install/11-acceptance.md#remaining-checks) remain open.
 
@@ -30,7 +30,6 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
-| [P4 library](production/04-library.md) · catalog, compiler, runtime, docs, browser, tests and CI | Active | P4-solo · 2027-01-02 08:15 | 74a2da0 passed guide CI. All 346 omission checks and new example tests passed locally. | Verify hosted checks, record provider limits and close P4. |
 | [S1.0.3](quality/runtime.md) · independent ownership, worker and foreign review | Ready | Independent reviewer | [Beta 2 handoff](production/01-audit.md#handoff), [packaged baseline](reliability-review.md) and [bae6de2 compiler handoff](quality/optimization.md#independent-review-handoff) | Claim a separate review document and pin the source and package before starting. Leave human sign-off pending. |
 
 ## How to execute and record work

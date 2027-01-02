@@ -1,5 +1,7 @@
 # Standard library inventory at e036103
 
+This historical snapshot predates six additions. For current coverage see the [P4 inventory and host matrix](production/p4-results.md) and [all 173 signatures](spec-v1/library.md).
+
 [Library plan](v0.10.md) · [Catalog source](https://github.com/hassanraza-ai/jaba/blob/e03610368be179976220338fe2e34a45412adad3/crates/catalog/src/lib.rs)
 
 The catalog declares 167 operations in 31 modules. 113 return checked outcomes. Run `jaba kitabtoon` for signatures and Roman spellings. This snapshot counts catalog entries only. Built-ins, foreign calls and platform availability have separate contracts.

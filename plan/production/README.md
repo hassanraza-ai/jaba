@@ -2,7 +2,7 @@
 
 [Design](../../PLAN.md) · [Coordination board](../to-1.0.md) · [Beta 2](../public-beta.md#second-public-beta) · [Existing 1.0 criteria](../v1.0.md)
 
-**P3 development checkpoint.** [Array append measurements](03-performance.md) show lower array latency with a small Complete memory cost. [Complete and Portable](p2-hosts.md) passed on Ubuntu 24.04 x86-64. Windows and both Mac architectures retain Lite with vendor tools. The [maintainer audit](p1-results.md) covers the published beta 2 baseline and a project fixture fix. Independent review remains open on the board. Participant testing stays pending. The proposed versions below are planning targets. They do not change the stable download, promise a date or authorize a release.
+**P4 development checkpoint.** The [standard library matrix](p4-results.md) covers 173 calls, including 114 that run in practice and 59 that require installed Jaba. The [two lessons](../../docs/library.md#try-two-projects) run on all four native targets and three browser engines. [Array append measurements](03-performance.md) show lower array latency with a small Complete memory cost. [Complete and Portable](p2-hosts.md) passed on Ubuntu 24.04 x86-64. Windows and both Mac architectures retain Lite with vendor tools. The [maintainer audit](p1-results.md) covers the published beta 2 baseline and a project fixture fix. Independent review remains open on the board. Participant testing stays pending. The proposed versions below are planning targets. They do not change the stable download, promise a date or authorize a release.
 
 ## Delivery sequence
 
@@ -11,7 +11,7 @@
 | [P1 · Compiler safety and correctness](01-audit.md) | v0.13 | Beta 2 | In progress | Four published kits passed the maintainer checks. Independent review is open |
 | [P2 · Self-contained toolchain](02-toolchain.md) | v0.13 | P1 baseline | Developed internally | Ubuntu Complete and Portable passed. Review redistribution before publication |
 | [P3 · Performance and memory](03-performance.md) | v0.14 | P1, P2 | Developed internally | [Paired results](p3-results.md) and [P1 retests](p3-method.md) recorded for both Ubuntu kits |
-| [P4 · Standard library](04-library.md) | v0.14 | P1, P3 measurements | In progress | Verify the public contract of each supported operation |
+| [P4 · Standard library](04-library.md) | v0.14 | P1, P3 measurements | Developed internally | [Catalog, example and provider evidence](p4-results.md) covers all 173 calls |
 | [P5 · Browser compatibility](05-browser.md) | v0.16 | P1, P4 | Planned | Compare programs across hosts and explain unavailable capabilities in the editor |
 | [P6 · Real applications](06-applications.md) | v0.15 | P1, P2, P4 | Planned | Install, use, upgrade and recover six maintained examples |
 | [P7 · Package ecosystem](07-packages.md) | v0.15 | P2, P4, P6 fixtures | Planned | Resolve, lock and reproduce a dependency graph offline |

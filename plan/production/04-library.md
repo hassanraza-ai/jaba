@@ -1,22 +1,22 @@
 # P4 · Standard library maturity
 
-[Roadmap](README.md) · [Catalog inventory](../catalog-inventory.md) · [Library design](../stdlib.md)
+[Roadmap](README.md) · [Current inventory and evidence](p4-results.md) · [Historical snapshot](../catalog-inventory.md) · [Library design](../stdlib.md)
 
-**In progress for v0.14.** Use P1 ownership and fault rules, P3 costs and application requirements. Support a library operation only where a working implementation and tests exist.
+**Developed internally for v0.14.** The [results and reproduction steps](p4-results.md) cover the 173 importable operations, two runnable lessons and the provider limits. The compiler and runtime changes are on main. The published beta remains unchanged. P1 independent review and participant testing remain open.
 
 - [x] Generate an inventory of public names, both input forms, signatures, ownership, errors, side effects, host support, dependencies, status and example links. Compare it against compiler resolution, runtime dispatch, completion, browser catalog and docs. Fail on a missing supported row.
 - [x] Prioritize Unicode text and Pashto digits, collections, decimal and date operations, files, JSON, CSV, SQLite, networking, tasks, cancellation and foreign data. Use a school report or shop receipt to show how operations compose.
-- [ ] For every supported operation check a success, boundary and rejected or failed case. Cover invalid text, empty collections, overflow, unavailable files, partial writes, timeouts and resource release where applicable.
+- [x] For every supported operation check a success, boundary and rejected or failed case. Cover invalid text, empty collections, overflow, unavailable files, partial writes, timeouts and resource release where applicable.
 - [x] Run portable examples on all claimed native targets and in the P5 browser matrix. Mark native-only operations and optional providers explicitly. A missing provider must leave the core usable.
 - [x] Record compatibility changes in P10 with migration examples. Ship a searchable catalog, executable lessons and a list of gaps. Defer an incomplete operation with a clear diagnostic.
 
 ## Input and terminal checkpoint
 
-The current compiler declares 173 calls across 31 modules. The earlier 167-call snapshot predates six additions. Five modules lacked explicit Roman composer hints. The [editor test](../../crates/jaba/src/server/assistance.rs) now checks that completion lists include each module and member when its hint is typed. Closing the reader of `jaba kitabtoon` early reproduced a broken-pipe panic. The catalog writer now treats a closed pipe as a normal stop and propagates other errors. Strict Clippy, 72 Rust tests, the editor contract and 144 language-server exchanges passed. Inventory and cross-host execution follow.
+The current compiler declares 173 calls across 31 modules. The earlier 167-call snapshot predates six additions. Five modules lacked explicit Roman composer hints. The [editor test](../../crates/jaba/src/server/assistance.rs) now checks that completion lists include each module and member when its hint is typed. Closing the reader of `jaba kitabtoon` early reproduced a broken-pipe panic. The catalog writer now treats a closed pipe as a normal stop and propagates other errors. Strict Clippy, 72 Rust tests, the editor contract and 144 language-server exchanges passed.
 
 ## Portable checkpoint
 
-[Portable examples](../../scripts/library_cases.py) exercise 105 shared operations and nine practice adaptations. [The native runner](../../tests/library_contract.py) passed 173 exact J2008 signature rejections and 233 output checks on Ubuntu. Chromium ran those same examples through the practice worker including the [marksheet](../../examples/marksheet/src/main.jaba) and [receipt](../../examples/receipt/src/main.jaba) lessons. Hosted desktop and browser checks are next. Native services need their own fixtures.
+[Portable examples](../../scripts/library_cases.py) exercise 105 shared operations and nine practice adaptations. [The native runner](../../tests/library_contract.py) passed 173 exact J2008 signature rejections and 233 output checks on Ubuntu. Chromium ran those same examples through the practice worker including the [marksheet](../../examples/marksheet/src/main.jaba) and [receipt](../../examples/receipt/src/main.jaba) lessons.
 
 ## Native and browser checkpoint
 
@@ -28,8 +28,8 @@ The [Ubuntu](https://github.com/hassanraza-ai/jaba/actions/runs/53246854179), [W
 
 The [generator](../../scripts/catalog_matrix.py) reads the compiler declarations and requires a purpose, input hints and fixtures for each operation. The [offline guide](../../docs/library.md) and practice catalog share the same entries. Search for `average`, `awsat` or `اوسط` and expand the result. [Compiler checks](../../tests/library_contract.py) compare each signature, while [practice checks](../../tests/practice_access.py) compare the JSON, HTML and input dictionary and exercise each native-only diagnostic.
 
-Locally Chromium passed search, both lessons and 59 J6502 diagnoses. Ubuntu passed 173 exact signature checks, 233 output checks and the native fixture checks in both modes. The [migration note](10-compatibility.md#p4-input-compatibility) and [limits](../../docs/library.md#where-the-library-stops) describe the changes. Final hosted checks follow.
+Locally Chromium passed search, both lessons and 59 J6502 diagnoses. Ubuntu passed 173 exact signature checks, 233 output checks and the native fixture checks in both modes. The [migration note](10-compatibility.md#p4-input-compatibility) and [limits](../../docs/library.md#where-the-library-stops) describe the changes.
 
 ## Example verification checkpoint
 
-At 74a2da0 the generated catalog and offline guide passed [hosted documentation checks](https://github.com/hassanraza-ai/jaba/actions/runs/53266239555). A local omission check removed each operation and each fixture separately in memory. All 346 omissions failed generation or validation. New regression checks type-check all 59 native snippets without executing their side effects. [The rendered introduction](../../tests/guide.py) printed `50.0` and `لړۍ تشه ده` for the two class lists. Full host verification remains in progress.
+At 74a2da0 the generated catalog and offline guide passed [hosted documentation checks](https://github.com/hassanraza-ai/jaba/actions/runs/53266239555). A local omission check removed each operation and each fixture separately in memory. All 346 omissions failed generation or validation. New regression checks type-check all 59 native snippets without executing their side effects. [The rendered introduction](../../tests/guide.py) printed `50.0` and `لړۍ تشه ده` for the two class lists.
