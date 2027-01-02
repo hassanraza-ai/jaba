@@ -67,3 +67,18 @@ python3 benchmarks/paired.py /path/to/old/jaba /path/to/new/jaba --rounds 300 --
 ```
 
 The [profiler](native_profile.py) captures C size on one untimed build per compiler, then times six fresh output builds apiece in alternating order. Each Callgrind process answers ten identical requests for one workload. Memcheck exercises all six together ten times. Both include process setup and shutdown and verify every result. Shared-host scheduling can affect instruction counts in worker code. Use the [paired runner](paired.py) for wall time per request, including pipe overhead. Repeat with new output paths and reverse argument order to check for bias. Keep build cost, response time, peak process memory and allocation counts separate. See the [native optimization record](../plan/quality/optimization.md).
+
+## P3 paired measurements
+
+Run [p3.py](p3.py) on Ubuntu 24.04 x86-64 with four CPUs, Clang 18, Valgrind, GNU time, Rust, Python 3.12 and four **trusted internal kit directories**. Check the manifest digests against independent build records first. The runner checks file inventories and matches Lite and Complete binaries within each revision. The P2 kits are the baseline. For the candidate, keep the same non-compiler files and replace the compiler and runtime together from a locked workspace release build. Update their hashes, source revision and development kit ID in fresh manifests. Never edit an installed or published kit.
+
+```sh
+taskset -c 0-3 python3 -B benchmarks/p3.py \
+  --lite dist/p2/candidate-lite dist/p3/after-lite \
+  --complete dist/p2/candidate dist/p3/after \
+  --output dist/p3/measurements
+```
+
+Use a fresh output path. The runner checks the expected two optimized sites in the captured C. It times two campaigns in opposite kit order, with each pair alternating which side runs first. A build starts with empty output paths, ordinary warm filesystem and tool caches, and a new CLI process. The split C object and link steps use the same compiler-generated C for the matching edition pair. They are diagnostic probes. A normal release build invokes its driver in a single step. Zig may reuse an object from its own cache.
+
+The six [original cases](run.py) gain a library request converting 1,000 digits to Pashto and a separate [interactive register](../tests/slot_metrics.py) run covering edits, rollback and reporting. Check every response and the full transcript. Timings exclude profiling. Use two warmups and 30 measured pairs for each build phase, startup, register and per-case peak RSS. Use six warmups and 300 measured pairs per persistent request. RSS, Callgrind and Memcheck use ten repetitions of input zero from the request set or one complete interactive register session. The profile records a single diagnostic count per side and case. See the [P3 plan](../plan/production/03-performance.md) for results and limits.

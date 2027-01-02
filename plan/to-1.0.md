@@ -30,7 +30,7 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
-| [P3 performance](production/03-performance.md) · benchmarks, runtime, compiler, tests and plan | Active | P3-solo · 2027-01-02 04:05 | Base c8404d9 with P1 and P2 evidence. | Verify the Lite and Complete inputs, profile checked workloads, compare one change and retest safety. |
+| [P3 performance](production/03-performance.md) · benchmarks, runtime, compiler, tests and plan | Active | P3-solo · 2027-01-02 04:05 | Candidate e93cf11 passed 71 Rust tests, cleanup, forced append faults and both dry runs. | Finish P1 replay and two timed campaigns per kit. |
 | [S1.0.3](quality/runtime.md) · independent ownership, worker and foreign review | Ready | Independent reviewer | [Beta 2 handoff](production/01-audit.md#handoff), [packaged baseline](reliability-review.md) and [bae6de2 compiler handoff](quality/optimization.md#independent-review-handoff) | Claim a separate review document and pin the source and package before starting. Leave human sign-off pending. |
 
 ## How to execute and record work

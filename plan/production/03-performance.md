@@ -17,3 +17,7 @@ The [P2 Ubuntu inputs](p2-hosts.md#ubuntu-rehearsal-at-1004769) match the record
 The candidate changes only an append followed by an immediate move into the same root. The runtime checks and mutates before transferring ownership. Failure retains the original owner for cleanup. A marker, intervening operation, different destination, copy or debugger keeps the original path. Build with `JABA_NO_SLOT_OPT=1` to disable all slot specializations. Keep the compiler and runtime together since optimized code calls a new private entry point.
 
 Formatting, strict Clippy, 71 workspace tests and 20 cleanup comparisons passed. A 400-pair Lite pilot reduced the array median from 161 to 137 µs. Require two fresh comparisons per configuration and the P1 retests before acceptance.
+
+## Harness checkpoint
+
+The [paired runner](../../benchmarks/README.md#p3-paired-measurements) verified the two new sites at e93cf11, ran the eight workloads with both drivers and passed the candidate profiling dry run. The [forced append fault](../../tests/append_fault.py) compared four Linux Lite builds. Both lowerings reported J5007 at the same position and left zero main-thread slots. The full P1 replay and timed runs follow separately.
