@@ -2,7 +2,7 @@ name: Desktop conformance
 on:
   push:
     branches: [main]
-    paths: ['scripts/library_cases.py', 'scripts/catalog_matrix.py', 'tests/library_contract.py', '.github/workflows/desktop.yml', 'crates/**', 'Cargo.*', 'examples/**', 'tests/desktop.py', 'tests/native.py', 'tests/lsp.py']
+    paths: ['scripts/library_purpose.txt', 'scripts/library_contracts.py', 'scripts/library_native.py', 'scripts/library_cases.py', 'scripts/catalog_matrix.py', 'tests/library_contract.py', '.github/workflows/desktop.yml', 'crates/**', 'Cargo.*', 'examples/**', 'tests/desktop.py', 'tests/native.py', 'tests/lsp.py']
   workflow_dispatch:
 permissions:
   contents: read

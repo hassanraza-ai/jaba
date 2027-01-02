@@ -4,7 +4,7 @@ on:
   pull_request:
   push:
     branches: [main]
-    paths: ['docs/**', 'guide-theme/**', 'docs-requirements.txt', 'mkdocs.yml', 'scripts/guide.py', 'scripts/pages.py', 'scripts/install.html', 'scripts/download_page.py', 'scripts/beta-downloads.json', 'tests/download_page.py', 'tests/guide_browser.py', 'tests/first_session.py', '.github/workflows/guide.yml']
+    paths: ['scripts/library_purpose.txt', 'scripts/catalog_matrix.py', 'scripts/library_cases.py', 'crates/catalog/**', 'crates/input/src/words.txt', 'examples/marksheet/**', 'examples/receipt/**', 'scripts/catalog.html', 'scripts/library_contracts.py', 'scripts/library_native.py', 'docs/**', 'guide-theme/**', 'docs-requirements.txt', 'mkdocs.yml', 'scripts/guide.py', 'scripts/pages.py', 'scripts/install.html', 'scripts/download_page.py', 'scripts/beta-downloads.json', 'tests/download_page.py', 'tests/guide_browser.py', 'tests/first_session.py', '.github/workflows/guide.yml']
 permissions:
   contents: read
 jobs:

@@ -1,0 +1,173 @@
+AssertNum Check that two integers are equal
+AssertText Check that two strings are equal
+AssertRows Compare integer arrays including their order
+AssertError Check whether an error contains the expected text
+JsonGet Select a JSON value by pointer and return its JSON representation
+JsonText Read a string at a JSON pointer
+JsonInt Read an integer at a JSON pointer
+JsonPretty Format JSON with indentation
+JsonArray Combine JSON values into an array
+JsonStream Read a bounded sequence of JSON values
+CsvRead Read CSV rows as JSON arrays
+CsvObjects Use the header row as keys for JSON objects
+CsvWrite Write CSV from rows of JSON fields
+Hex Encode bytes as hexadecimal text
+Unhex Decode pairs of hexadecimal digits
+B64 Encode bytes as Base64 text
+Un64 Decode Base64 into bytes
+WriteInt Encode an integer with a chosen width and byte order
+ReadInt Read an integer at a byte offset with a chosen width and byte order
+Compress Compress bytes with gzip
+Decompress Expand gzip data with an output limit
+FileWrite Write UTF-8 text and return the byte count
+FileAppend Add UTF-8 text at the end of a file
+FileRead Read a file as UTF-8 text
+FileSize Get the file length in bytes
+FileList List directory entries
+FileRemove Remove a file
+PathJoin Combine two path components
+PathParts Split a path into its parent and file name
+PathNormal Simplify a path without opening it
+PathExt Get the extension without the dot
+PathChild Join a restricted child path to a base directory
+Platform Identify the execution platform
+Args Read command line arguments
+Prompt Ask for one line of input and handle end of input
+Setting Look up a TOML setting
+Flags Validate command line options against a list
+Help Build usage text for a command
+Bytes Encode text as UTF-8 bytes
+Decode Decode a complete UTF-8 byte sequence
+Valid Test whether bytes contain valid UTF-8
+Codepoints Count Unicode scalar values
+Slice Slice by grapheme clusters to keep combining marks together
+Starts Test for a prefix
+Ends Test for a suffix
+Normalize Convert Unicode text to NFC
+Compare Compare text in ordinal order
+Match Find a regular expression match and its capture groups
+LocalDigits Convert Latin digits to Pashto digits
+Isolate Wrap text for bidirectional display
+ParseDecimal Parse a decimal number using a single digit system
+BigAdd Add large integers given as text
+BigMultiply Multiply large integers given as text
+Absolute Get the absolute value of an integer with overflow checking
+Root Compute the square root
+Log Compute the natural logarithm
+Cos Find the cosine of an angle in radians
+Sin Find the sine of an angle in radians
+Pi Get the constant pi
+Mean Calculate the arithmetic average of a nonempty list
+Median Find the middle value or the average of the middle pair
+Quantile Find an interpolated percentile from 0 to 100
+Variance Calculate population variance
+Running Calculate cumulative sums with overflow checking
+Frequencies Count occurrences of each integer
+Shuffle Reorder a list using a seed
+Draw Draw a reproducible random integer below a positive bound
+Sample Sample elements using a seed and a count
+Date Validate a calendar date and display it with Pashto digits
+Zone Display Unix seconds in a named time zone
+Instant Parse an RFC 3339 timestamp into Unix seconds
+Duration Subtract the start from the end with overflow checking
+DecodeParts Decode UTF-8 split across two buffers
+Buffer Read a bounded range of bytes
+DictNew Create an empty dictionary with an explicit key and value type
+DictGet Look up a value by key
+DictPut Return a dictionary with a key added or updated
+DictRemove Return a dictionary without a key
+DictKeys List the keys of a dictionary
+SetNew Create an empty set with an explicit element type
+SetAdd Return a set including an element
+SetRemove Return a set excluding an element
+SetItems List the elements of a set
+Member Test whether a set contains an element
+Union Combine two sets
+Intersect Keep elements present in both sets
+Difference Keep elements only in the first set
+Enqueue Append to a queue with a capacity limit
+First Read the first item if present
+Last Read the last item if present
+Dequeue Return the remaining queue after removing the first item
+Pop Return the remaining stack after removing the last item
+Priority Return the queue after removing one maximum item
+ArraySlice Copy the range from the start index up to the exclusive end
+Reserve Request array capacity while preserving the contents
+Insert Insert an item at a checked index
+Remove Remove an item at a checked index
+BinarySearch Find an index in a sorted list
+Enumerate Pair each index with its value in a flat list
+Zip Interleave pairs up to the shorter length
+Flatten Concatenate two arrays
+Group Return value and count pairs for consecutive equal items
+Take Keep a prefix of the list
+Map Transform each item
+TakeMap Transform a prefix of the list
+Filter Keep items that pass a test
+Partition Place matching items first and keep the rest
+Fold Combine items into one value starting from an initial value
+SortBy Sort items using a comparison function
+ByteLength Count UTF-8 bytes
+ByteSlice Slice at UTF-8 byte boundaries
+ScalarSlice Slice by Unicode scalar values
+DateShift Add a signed number of days to a calendar date
+LatinDigits Convert Pashto and Arabic digits to Latin digits
+Bars Draw a bar chart of scores
+Lines Draw a line chart of scores
+Report Build a text report from names and scores
+ImageSize Read image dimensions
+Pixel Inspect a pixel at the given coordinates
+Crop Cut out a rectangular region
+Resize Scale an image to a new width and height
+Measure Measure a run of text with a font size and width
+Distance Calculate distance between points
+Intersection Find the overlap of two rectangles
+Silence Create silent audio samples
+WavWrite Save audio samples with their sample rate
+WavRead Read audio samples from a WAV file
+Mix Combine equal length audio clips
+Play Play a sample buffer
+RecordSound Record a bounded number of samples
+Form Collect a selection from a desktop form
+Events Collect window events with a time limit
+Device Discover available audio devices
+Property Run a seeded property test
+TempDir Create an isolated directory for a test
+EndTemp Release a test directory
+Freeze Set the test clock to a Unix timestamp
+Tick Advance the test clock
+Restore Return to the system clock
+Event Log a message subject to a severity threshold
+Context Add source context to a message
+Address Parse a socket address
+Resolve Look up socket addresses for a host and port
+Tcp Exchange text over TCP with a timeout and response limit
+Udp Exchange a UDP datagram with a timeout and response limit
+UrlJoin Resolve a relative URL against a base
+UrlAdd Add a query parameter to a URL
+UrlRead Look up a query parameter by name
+HttpGet Fetch an HTTP response with headers and limits
+HttpPost Submit text over HTTP with headers and limits
+Serve Serve a single route on a local HTTP listener
+Routes Serve a list of local HTTP routes and responses
+WsText Exchange a WebSocket text message
+WsBinary Exchange a binary WebSocket message
+TarList List archive entries with a count limit
+TarRead Read an archive member with a size limit
+SqlExec Execute a parameterized SQL statement
+SqlBatch Apply batches of SQL parameters in a transaction
+SqlQuery Read a limited number of SQL rows
+SqlVersion Get the SQLite engine version
+SqlMigrate Apply a versioned schema migration
+FileTemp Create a temporary file in a chosen directory
+FileWatch Wait for a file to change
+Directory Create a directory and its parents
+PathRoot Locate the project root
+Env Read an environment variable
+Process Run a command with arguments, input and a timeout
+Exit End the process with a status code
+Stderr Write a diagnostic line
+Elapsed Get monotonic microseconds since the first call
+Now Get Unix time in seconds
+FileReplace Replace a saved file using a staged write
+FileChunk Read part of a file from a byte offset

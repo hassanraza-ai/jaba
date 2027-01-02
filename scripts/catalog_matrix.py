@@ -3,6 +3,10 @@ import html
 import json
 from pathlib import Path
 import re
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from library_contracts import enrich
 
 SOURCE = Path("crates/catalog/src/lib.rs").read_text().split("\ncatalog! {", 1)[1].split("\n}", 1)[0]
 ENTRY = re.compile(r'(\w+) "([^"]+)" "([^"]+)" "([^"]+)" \[([^\]]*)\] (.+);')
@@ -42,30 +46,57 @@ def catalog():
                             capability="native" if reason else "virtual" if virtual else "shared",
                             note=reason or virtual or "In-memory operation"))
     assert len({item["operation"] for item in entries}) == len(entries)
-    return {"schema": 1, "milestone": "0.11-dev", "entries": entries}
+    enrich(entries)
+    return {"schema": 1, "milestone": "P4", "entries": entries}
+
+
+def dictionary(entries):
+    words = Path("crates/input/src/words.txt").read_text().splitlines()
+    words.extend(e["roman"] + " " + e["name"] for e in entries)
+    return "\n".join(dict.fromkeys(words)) + "\n"
+
+
+def markup(data, offline=False):
+    labels = {"shared": "Shared · دواړه", "native": "Native · کمپيوټر", "virtual": "Virtual · تمرين"}
+    rows = []
+    for item in data["entries"]:
+        e = {k: html.escape(v) for k, v in item.items() if isinstance(v, str)}
+        tag = e["operation"]
+        hosts = html.escape(", ".join(item["hosts"]))
+        source = (f'<small>Test source · {e["fixture"]}</small>' if offline else
+                  f'<a href="https://github.com/hassanraza-ai/jaba/blob/main/{e["fixture"]}">Test source ↗</a>')
+        rows.append(f'''<article id="op-{tag}" data-mode="{e['capability']}" data-status="{e['status']}">
+<div class="lib-head"><bdi dir="rtl">{e['module']}.{e['name']}</bdi>
+<span>{labels[e['capability']]} · {e['status']}</span></div>
+<code dir="ltr">{e['romanCall']}</code>
+<p><bdi dir="rtl">{e['signature']}</bdi></p>
+<p>{e['purpose']}</p>
+<details id="case-{tag}"><summary>Examples and contract · بېلګې</summary>
+<div class="lib-example"><bdi dir="rtl">{e['example']}</bdi></div>
+<p>Boundary · <bdi dir="rtl">{e['boundary']}</bdi></p>
+<p>{e['effects']}</p>
+<p>{e['ownership']} {e['errors']}</p>
+<p><strong>Verified hosts</strong> {hosts}. {e['note']}</p>
+<p><strong>Requires</strong> {e['dependencies']}</p>
+{source}
+</details></article>''')
+    template = Path("scripts/catalog.html").read_text(encoding="utf-8")
+    return template.replace("<!-- operations -->", "\n".join(rows))
 
 
 if __name__ == "__main__":
     data = catalog()
     dest = Path("dist/playground")
+    dest.mkdir(parents=True, exist_ok=True)
     (dest / "catalog.json").write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
-    parts = ['''<!doctype html><html lang="ps" dir="rtl"><meta charset="utf-8">
+    (dest / "words.txt").write_text(dictionary(data["entries"]))
+    (dest / "catalog.html").write_text('''<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>کتابتون · Jaba</title>
-<style>
-body{font:1.08rem/1.8 system-ui,sans-serif;margin:auto;padding:1rem;max-width:68rem;color:#163442}
-table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #cfdee1;padding:.55rem;text-align:start}
-th{background:#e9f4f2}td:last-child{font-size:.9rem}div{overflow:auto}a{color:#005e64}
-</style><a href="./">تمرين ته واپس</a><h1>کتابتون</h1>
-<p dir="ltr" lang="en">0.11-dev · Search with Ctrl+F or ⌘F by Pashto spelling or Roman input.
-Shared calls run in both engines. Virtual calls use temporary browser data.
-Native calls require the installed toolchain. <a href="catalog.json">JSON</a></p>
-<div><table><thead><tr><th>کار</th><th>رومن</th><th>ځاے</th><th>تفصيل</th></tr></thead><tbody>''']
-    labels = {"shared": "دواړه", "native": "کمپيوټر", "virtual": "تمرين"}
-    for item in data["entries"]:
-        name = html.escape(item["module"] + "." + item["name"])
-        parts.append(f'<tr><td><bdi>{name}</bdi></td><td dir="ltr">{html.escape(item["roman"])}</td>'
-                     f'<td>{labels[item["capability"]]}</td>'
-                     f'<td lang="en" dir="ltr">{html.escape(item["note"])}</td></tr>')
-    parts.append("</tbody></table></div></html>")
-    (dest / "catalog.html").write_text("\n".join(parts))
+<style>body{font:1rem/1.6 system-ui,sans-serif;margin:auto;padding:1rem;max-width:65rem;color:#183742}
+a{color:#036861}header{display:flex;justify-content:space-between}</style>
+<header><a href="./">← Practice · تمرين</a><a href="catalog.json">JSON inventory</a></header>
+<main><h1>Library · کتابتون</h1>
+<p>Start a project with <bdi>راوړه ليک</bdi> and try <bdi>وليکه(ليک.پښتو_شمېرې("42"))</bdi>.
+Select each Roman hint explicitly. The compiler reads the saved Pashto spelling.</p>'''
+        + markup(data) + "</main></html>\n")

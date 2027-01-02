@@ -33,6 +33,17 @@ with sync_playwright() as pw:
             page.goto(root + path.name)
             expect(page.locator("nav [aria-current]")).to_have_count(1)
             assert page.evaluate("document.documentElement.scrollWidth") <= width, path
+        page.goto(root + "library.html")
+        page.fill("#library-query", "SQLite")
+        expect(page.locator("#op-SqlVersion")).to_be_visible()
+        page.fill("#library-query", "average")
+        expect(page.locator("#op-Mean")).to_be_visible()
+        page.fill("#library-query", "awSat")
+        expect(page.locator("#op-Mean")).to_be_visible()
+        page.fill("#library-query", "no-such-library-name")
+        expect(page.locator("#library-count")).to_contain_text("No matches")
+        page.goto(root + "library.html#case-Mean")
+        expect(page.locator("#case-Mean")).to_have_attribute("open", "")
         page.goto(root + "performance.html")
         first = page.locator("tbody tr").first
         expect(first.locator("td").nth(1)).to_have_text("63.53 / 96.67")

@@ -17,6 +17,14 @@ expected = {"status": ["دومره مال نشته"], "index": ["سلام دني
             "learn": ["حسن — 16", "حسن — 18", "3\n2\n39", "35", "حسن\nحسن", "ودرېږه\nپام کوه\nځه", "7\nحسن — 18\nغيرحاضر", "0", "37.5\n0.3\n5.36\n2.34\n-2", "حسن\nعمر\nعمر\nحسن","سلام حسن\nسلام عمر","12\n15\n12\n15\nسلام عمر"]}
 count = 0
 check_guide(site)
+sys.path.insert(0, str(Path("scripts").resolve()))
+from catalog_matrix import catalog, markup
+from library_cases import lessons
+
+library = (site / "library.html").read_text()
+assert markup(catalog(), offline=True) in library, "Guide catalog drift"
+for _, source, _ in lessons():
+    assert html.escape(source) in library
 # The published walkthrough, the exercise and the native example should agree.
 readme = Path("README.md").read_text()
 score = Path("examples/score.jaba").read_text().split("\n", 1)[1]
@@ -40,7 +48,7 @@ for key, title in [("integer", "Integer loop"), ("text", "Unicode text"), ("arra
 
 pages = list(site.glob("*.html"))
 assert {p.stem for p in pages} == {"index", "input", "learn", "errors", "reference", "development",
-                                   "interop", "status", "performance", "beta"}
+                                   "interop", "status", "performance", "beta", "library"}
 with tempfile.TemporaryDirectory() as tmp:
     src = Path(tmp) / "lesson.jaba"
     for page in pages:

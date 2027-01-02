@@ -21,11 +21,31 @@ def library(browser, origin):
 
     sys.path.insert(0, str(Path("scripts").resolve()))
     from library_cases import portable
+    from library_native import unsupported
+    from catalog_matrix import catalog, dictionary, markup
 
-    entries = json.loads(Path("dist/playground/catalog.json").read_text())["entries"]
+    site = Path("dist/playground")
+    data = json.loads((site / "catalog.json").read_text())
+    assert data == catalog()
+    entries = data["entries"]
+    assert (site / "words.txt").read_text() == dictionary(entries)
+    assert markup(data) in (site / "catalog.html").read_text()
     page = browser.new_page()
     page.goto(origin + "/catalog.html")
+    expect(page.locator("#library article")).to_have_count(len(entries))
+    page.fill("#library-query", "average")
+    expect(page.locator("#op-Mean")).to_be_visible()
+    page.fill("#library-query", "awSat")
+    expect(page.locator("#op-Mean")).to_be_visible()
+    page.fill("#library-query", "اوسط")
+    expect(page.locator("#op-Mean")).to_be_visible()
+    page.fill("#library-query", "")
+    page.select_option("#library-mode", "native")
+    expect(page.locator("#library article:visible")).to_have_count(sum(e["capability"] == "native" for e in entries))
+    page.select_option("#library-mode", "shared")
+    expect(page.locator("#op-Device")).to_be_hidden()
     programs = list(portable(entries))
+    probes = list(unsupported(entries))
     results = page.evaluate("""async programs => {
       const module = await WebAssembly.compile(await (await fetch('jaba.wasm')).arrayBuffer());
       const outputs = [];
@@ -44,10 +64,12 @@ def library(browser, origin):
         } finally { worker.terminate(); }
       }
       return outputs;
-    }""", [text for _, text, _ in programs])
-    for (name, _, expected), result in zip(programs, results, strict=True):
+    }""", [text for _, text, _ in programs] + [text for _, text in probes])
+    for (name, _, expected), result in zip(programs, results[:len(programs)], strict=True):
         assert "error" not in result and result["output"] == "".join(v+"\n" for _, v in expected), (name, result)
-    print(browser.version, "library cases and both lessons passed in practice workers", flush=True)
+    for (op, _), result in zip(probes, results[len(programs):], strict=True):
+        assert "J6502" in result.get("error", ""), (op, result)
+    print(browser.version, len(probes), "native-only diagnoses, library cases and both lessons passed in practice workers", flush=True)
     page.close()
 
 

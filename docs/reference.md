@@ -255,6 +255,8 @@ Text order compares the original UTF-8 spelling. Operations preserve distinct Pa
 
 ## Standard modules
 
+[Search library calls and examples](library.md) by Pashto name, Roman hint or dependency.
+
 From a project, write `راوړه وخت` and call `وخت.اوس()`. A project file with the same module name takes precedence over the standard module. Use `jaba کتابتون` or `jaba kitabtoon` to list signatures offline. A search such as `jaba kitabtoon awsat` finds the Pashto name and the required arguments. See `examples/stats` for selective imports, aliases and failure handling.
 
 | Module | Examples and rules |

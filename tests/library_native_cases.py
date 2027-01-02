@@ -8,6 +8,14 @@ from catalog_matrix import catalog
 from library_native import native
 
 entries = {e["operation"]: e for e in catalog()["entries"] if e["capability"] == "native"}
+# Some integration tests build a project instead of embedding the Jaba call.
+projects = {
+    "Bars": "examples/chart/src/main.jaba",
+    "Form": "examples/window/src/main.jaba",
+    "Serve": "examples/classroom/src/main.jaba",
+    "Routes": "examples/roster/storage/src/routes.jaba",
+    **dict.fromkeys(("Play", "RecordSound", "Events"), "tests/device/src/main.jaba"),
+}
 probes = native()
 assert entries.keys() == probes.keys()
 t = Cases(" ".join(sorted({e["module"] for e in entries.values()})))
@@ -16,7 +24,10 @@ t.program.append("""کار_وکړه square(x: پوره شمېره) -> هو_نه
 for op, (_, args, suite) in probes.items():
     row = entries[op]
     assert Path(suite).is_file(), suite
-    call = f'{row["module"]}.{row["name"]}({args})'
+    fixture = Path(projects.get(op, suite))
+    name = f'{row["module"]}.{row["name"]}'
+    assert name + "(" in fixture.read_text(encoding="utf-8"), (op, fixture)
+    call = f"{name}({args})"
     if op == "Freeze":
         t.plain(call, "9223372036854775807")
     elif op in ("Restore", "Now", "Elapsed"):

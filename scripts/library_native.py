@@ -86,3 +86,20 @@ def native():
             raise ValueError(op)
         examples[op] = (normal, edge, suite)
     return examples
+
+
+def unsupported(entries):
+    """Each native call must reach the unavailable-operation diagnostic in practice."""
+    from library_cases import render
+
+    probes = native()
+    for item in entries:
+        if item["capability"] != "native":
+            continue
+        op = item["operation"]
+        args = probes[op][1]
+        text = f'راوړه {item["module"]}\n'
+        if op == "Property":
+            text += "کار_وکړه square(x: پوره شمېره) -> هو_نه\n    x >= 0\n"
+        show = "اوږدوالے(@)" if item["result"] in ("Checked(&Ints)", "Checked(&Texts)") else "@"
+        yield op, text + render(item, args, show) + "\n"

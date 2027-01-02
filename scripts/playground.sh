@@ -6,7 +6,6 @@ export RUSTFLAGS="-C link-arg=--max-memory=67108864 -C link-arg=-zstack-size=419
 cargo build --manifest-path playground/engine/Cargo.toml --target wasm32-unknown-unknown --locked --offline --release
 mkdir -p dist/playground
 python3 scripts/catalog_matrix.py
-cp crates/input/src/words.txt dist/playground/
 playground/node_modules/.bin/esbuild playground/site/app.js --bundle --minify --outfile=dist/playground/bundle.js
 cp playground/site/index.html playground/site/style.css playground/site/worker.js dist/playground/
 cp "$CARGO_TARGET_DIR/wasm32-unknown-unknown/release/jaba_playground.wasm" dist/playground/jaba.wasm

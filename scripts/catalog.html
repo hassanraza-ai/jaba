@@ -1,0 +1,67 @@
+<section id="library" lang="en" dir="ltr" aria-label="Library operations">
+<style>
+#library{font:1rem/1.6 system-ui,sans-serif;color:#183742;background:#fff;border-radius:.8rem;padding:.6rem;overflow-wrap:anywhere}
+#library .lib-tools{display:flex;align-items:end;flex-wrap:wrap;gap:.7rem;background:#edf6f4;border-radius:.7rem;padding:1rem}
+#library label{display:block;flex:1 1 13rem;font-weight:600;color:#153f43;margin:0}
+#library :is(input,select){box-sizing:border-box;width:100%;font:inherit;border:1px solid #628685;border-radius:.4rem;background:#fff;color:#153f43;min-height:46px;padding:.4rem .65rem;margin:.35rem 0 0}
+#library .lib-count{font-variant-numeric:tabular-nums;margin:1rem 0;color:#215350}
+#library article{border-top:1px solid #cadbd8;padding:1rem .4rem}
+#library .lib-head{display:flex;flex-wrap:wrap;gap:.25rem 1.2rem;align-items:center;justify-content:space-between}
+#library .lib-head bdi{font-size:1.3rem;font-weight:650}
+#library .lib-head span{color:#3a575e;font-size:.94rem}
+#library p{margin:.35rem 0;color:#26434d}
+#library code{color:#005650;background:#e8f6f2;font-size:.98rem;padding:.1rem .35rem;border-radius:.2rem}
+#library summary,#library a{color:#006158;cursor:pointer}
+#library summary{padding:.65rem 0}
+#library .lib-example{background:#f3f6f9;border-inline-start:3px solid #007367;padding:.7rem}
+#library [hidden]{display:none}
+#library :focus-visible{outline:3px solid #976000;outline-offset:3px}
+</style>
+<p>Shared operations run in both engines. Virtual operations use temporary data in practice.
+Native calls require an installed toolchain. Expand a row to see its inputs and effects.
+Examples are call fragments. Some need the setup in the named test.</p>
+<div class="lib-tools">
+<label>Search · لټون<input type="search" dir="auto" id="library-query" placeholder="اوسط, awsat, SQL, SQLite…"></label>
+<label>Availability<select id="library-mode">
+<option value="">All operations</option><option value="shared">Shared</option>
+<option value="virtual">Virtual</option><option value="native">Native only</option>
+<option value="optional provider">Optional providers</option></select></label>
+</div>
+<p class="lib-count" role="status" id="library-count"></p>
+<!-- operations -->
+<script>
+(() => {
+  const root = document.getElementById("library");
+  const query = root.querySelector("input");
+  const mode = root.querySelector("select");
+  const rows = [...root.querySelectorAll("article")].map(row =>
+    [row, row.textContent.toLowerCase().normalize("NFC")]);
+  function filter() {
+    const terms = query.value.trim().toLowerCase().normalize("NFC").split(/\s+/);
+    let count = 0;
+    for (const [row, text] of rows) {
+      row.hidden = !(terms.every(term => text.includes(term)) &&
+        (!mode.value || [row.dataset.mode, row.dataset.status].includes(mode.value)));
+      if (!row.hidden) ++count;
+    }
+    root.querySelector("[role=status]").textContent = count
+      ? count + " of " + rows.length + " operations"
+      : "No matches. Try a shorter name or select all operations.";
+  }
+  function reveal() {
+    const target = document.getElementById(location.hash.slice(1));
+    if (target && root.contains(target) && target.matches("details")) {
+      query.value = mode.value = "";
+      filter();
+      target.open = true;
+      target.closest("article").scrollIntoView();
+    }
+  }
+  query.addEventListener("input", filter);
+  mode.addEventListener("change", filter);
+  window.addEventListener("hashchange", reveal);
+  filter();
+  reveal();
+})();
+</script>
+</section>

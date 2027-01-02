@@ -22,7 +22,7 @@ def run(cli, entries):
         source = project / "src/main.jaba"
         for item, sig in zip(entries, rows, strict=True):
             name = item["module"] + "." + item["name"]
-            assert sig.startswith(name + "(") and sig.endswith("  " + item["roman"]), sig
+            assert sig == item["signature"] + "  " + item["roman"], sig
             source.write_text(f'راوړه {item["module"]}\nوليکه({name}(1,2,3,4,5))\n', encoding="utf-8")
             p = sp.run([cli, "wagora", "--diagnostics=machine"], cwd=project, timeout=15,
                        capture_output=True, encoding="utf-8")
