@@ -30,7 +30,7 @@ Check [the coordination rules](../AGENTS.md) before editing. Use one row per ind
 
 | Item and scope | State | Session and next check-in (UTC) | Last evidence | Next action |
 | --- | --- | --- | --- | --- |
-| [P5 browser compatibility](production/05-browser.md) · practice, parity tests, offline staging, guide and CI | Active | P5-solo · 2027-01-02 09:10 | On b2b7786, 173 locations and 62 paired cases passed locally | Verify offline rollback and export replay across engines. |
+| [P5 browser compatibility](production/05-browser.md) · practice, parity tests, offline staging, guide and CI | Active | P5-solo · 2027-01-02 09:10 | 981b0f0 parity plus staged rollback, storage denial, exercise and workbook replay passed locally. | Verify the hosted engine matrix, record limits and close P5. |
 | [S1.0.3](quality/runtime.md) · independent ownership, worker and foreign review | Ready | Independent reviewer | [Beta 2 handoff](production/01-audit.md#handoff), [packaged baseline](reliability-review.md) and [bae6de2 compiler handoff](quality/optimization.md#independent-review-handoff) | Claim a separate review document and pin the source and package before starting. Leave human sign-off pending. |
 
 ## How to execute and record work

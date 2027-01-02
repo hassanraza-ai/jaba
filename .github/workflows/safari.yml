@@ -19,7 +19,9 @@ jobs:
           rustup target add wasm32-unknown-unknown
           cargo fetch --locked --manifest-path playground/engine/Cargo.toml
           npm ci --prefix playground --ignore-scripts
-          scripts/playground.sh
+          python3 -m venv "$RUNNER_TEMP/guide"
+          "$RUNNER_TEMP/guide/bin/pip" install -r docs-requirements.txt
+          PATH="$RUNNER_TEMP/guide/bin:$PATH" scripts/playground.sh
           node tests/wasm-memory.mjs
       - name: Exercise the system browser on this disposable macOS runner
         run: |

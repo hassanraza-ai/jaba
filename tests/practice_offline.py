@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import shutil
 import sys
+import subprocess as sp
 from tempfile import TemporaryDirectory
 import threading
 from functools import partial
@@ -13,7 +14,7 @@ from zipfile import ZipFile
 from playwright.sync_api import expect, sync_playwright
 
 sys.path.insert(0, "scripts")
-from practice_offline import generate
+from practice_offline import generate, verify
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -26,11 +27,26 @@ class Handler(SimpleHTTPRequestHandler):
 
 
 with TemporaryDirectory() as root, sync_playwright() as pw:
-    site = Path(root) / "practice"
-    shutil.copytree("dist/playground", site)
+    # Exercise the staged Pages bytes. A failed stage must leave them intact.
+    dist = Path(root) / "dist"
+    source_site = dist / "playground"
+    shutil.copytree("dist/playground", source_site)
+    shutil.copytree(source_site / "guide", dist / "site")
+    stage = [sys.executable, str(Path("scripts/pages.py").resolve())]
+    sp.run(stage, cwd=root, check=True)
+    site = dist / "pages/playground"
+    assert verify(site) == verify(source_site)
+    for name in ("guide/library.html", "catalog.json", "worker.js", "jaba.wasm", "sw.js"):
+        f = source_site / name
+        original = f.read_bytes()
+        f.write_bytes(b"incomplete")
+        bad = sp.run(stage, cwd=root, capture_output=True, text=True)
+        assert bad.returncode and "Mixed practice build" in bad.stderr, name
+        assert (site / name).read_bytes() == original
+        f.write_bytes(original)
     server = ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=root))
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    origin = f"http://127.0.0.1:{server.server_port}/practice/"
+    origin = f"http://127.0.0.1:{server.server_port}/dist/pages/playground/"
     browser = pw.chromium.launch(
         executable_path=os.getenv("CHROMIUM") or shutil.which("chromium"), headless=True
     )
@@ -84,6 +100,16 @@ with TemporaryDirectory() as root, sync_playwright() as pw:
     context.set_offline(True)
     page.reload()
     check()
+    # Actually change and persist a project while the server is unreachable.
+    code.focus()
+    code.press("Control+a")
+    source = 'وليکه("سلام ۷") # offline'
+    page.keyboard.insert_text(source)
+    expect(page.locator("#saved")).to_have_text("Saved locally")
+    page.reload()
+    check()
+    page.goto(origin + "guide/library.html#case-Mean")
+    expect(page.locator("#case-Mean")).to_have_attribute("open", "")
     page.goto(origin + "course/#salam")
     expect(page.locator("article")).to_have_count(13)
     page.goto(key)
@@ -111,6 +137,8 @@ with TemporaryDirectory() as root, sync_playwright() as pw:
     context.set_offline(False)
     # Change the revision again so browser update backoff cannot mask recovery.
     index.write_text(index.read_text().replace("Updated practice", "Recovered practice"))
+    guide = site / "guide/index.html"
+    guide.write_text(guide.read_text() + "<p id='updated'>New guide</p>")
     final = generate(site)
     peer = context.new_page()
     peer.goto(origin)
@@ -133,6 +161,34 @@ with TemporaryDirectory() as root, sync_playwright() as pw:
     page.click("#offline")
     status("ready")
     expect(state).to_contain_text(final[:12])
+    expect(page.locator("#rollbackCache")).to_be_visible()
+    assert any(k.endswith(old) for k in page.evaluate("caches.keys()"))
+    page.click("#rollbackCache")
+    expect(page.locator("html")).to_have_attribute("data-practice", old, timeout=20000)
+    check()
+    page.goto(origin + "guide/index.html")
+    expect(page.locator("#updated")).to_have_count(0)
+    page.goto(key)
+    check()
+    page.click("#offline")
+    status("ready")
+    page.click("#rollbackCache")
+    expect(page.locator("html")).to_have_attribute("data-practice", final, timeout=20000)
+    check()
+    page.goto(origin + "guide/index.html")
+    expect(page.locator("#updated")).to_have_text("New guide")
+    page.goto(key)
+    check()
+    # Refuse a partial prior set, even when a user explicitly asks to restore it.
+    page.evaluate("""async old => {
+      const name = (await caches.keys()).find(k => k.endsWith(old));
+      await (await caches.open(name)).delete("worker.js");
+    }""", old)
+    page.click("#offline")
+    status("ready")
+    page.click("#rollbackCache")
+    status("failed")
+    assert copy() == final
     with page.expect_download() as backup:
         page.click("#backupCache")
     with ZipFile(backup.value.path()) as archive:
@@ -144,7 +200,7 @@ with TemporaryDirectory() as root, sync_playwright() as pw:
     page.reload()
     check()
     assert not errors, errors
-    print(browser.version, "offline workbook, interrupted update, old UI, busy tab, recovery, ZIP and clear passed")
+    print(browser.version, "offline workbook, interrupted update, old UI, busy tab, recovery, verified rollback, ZIP and clear passed")
     browser.close()
     server.shutdown()
     server.server_close()

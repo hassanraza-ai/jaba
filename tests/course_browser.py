@@ -14,6 +14,7 @@ from playwright.sync_api import expect, sync_playwright
 root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root / "course"))
 from lessons import lessons
+from practice_exports import EXERCISES
 
 site = root / "dist/playground"
 target = Path(sys.argv[1])
@@ -31,9 +32,9 @@ with (
     sync_playwright() as pw,
 ):
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    browser = pw.chromium.launch(
-        executable_path=os.getenv("CHROMIUM") or shutil.which("chromium"), headless=True
-    )
+    engine = os.getenv("PRACTICE_ENGINE", "chromium")
+    exe = (os.getenv("CHROMIUM") or shutil.which("chromium")) if engine == "chromium" else None
+    browser = getattr(pw, engine).launch(executable_path=exe, headless=True)
     errors = []
     context = browser.new_context()
     book = context.new_page()
@@ -47,7 +48,21 @@ with (
     for width in (320, 400, 768, 1280):
         book.set_viewport_size({"width": width, "height": 820})
         assert book.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
-    page.goto(origin + "#blank")
+    exports = target.with_suffix("")
+    exports.mkdir(exist_ok=True)
+    page.goto(origin + "#score")
+    for index, (key, expected) in enumerate(EXERCISES.items()):
+        page.set_viewport_size({"width": 390 if index % 2 else 1280, "height": 840})
+        if index:
+            page.select_option("#lesson", key)
+        expect(page.locator("#output")).to_have_text(expected, timeout=20000)
+        page.click("#native")
+        with page.expect_download() as archive:
+            page.click("#zip")
+        archive.value.save_as(exports / (key + ".zip"))
+        page.keyboard.press("Escape")
+    page.set_viewport_size({"width": 1280, "height": 840})
+    page.select_option("#lesson", "blank")
     code = page.locator("#code .cm-content")
     output = page.locator("#output")
 
@@ -83,9 +98,12 @@ with (
             file = event.value
             assert file.suggested_filename == f"{lesson.key}-{kind}.zip"
             assert file.path().read_bytes() == (site / "course" / file.suggested_filename).read_bytes()
-            if lesson.host != "browser":
-                continue
             load(file.path(), lesson.title + " " + kind)
+            if lesson.host != "browser":
+                # HTTP takes an address argument. In practice Args is empty.
+                run("J6502" if lesson.host == "sqlite" else "پته وليکه")
+                expect(page.locator("#capabilities")).to_contain_text("J6502")
+                continue
             run(lesson.output if index else lesson.observed)
             if lesson.key != "register" or index:
                 continue
@@ -112,6 +130,6 @@ with (
             run("100")
         print(lesson.key, lesson.host, "passed", flush=True)
     assert not errors, errors
-    print("Chromium", browser.version, "workbook downloads, examples and S7 passed")
+    print(engine, browser.version, "15 exports, workbook downloads, examples and S7 passed")
     browser.close()
     server.shutdown()

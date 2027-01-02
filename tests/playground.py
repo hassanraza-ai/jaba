@@ -52,22 +52,8 @@ with (
     page.click("#language")
     expect(page.locator("#goal")).to_contain_text("Hassan")
     expect(page.locator("html")).to_have_attribute("lang", "en")
-    for name, value in [
-        ("salam", "سلام دنيا"),
-        ("marks", "3\n2\n39"),
-        ("loops", "35"),
-        ("decimals", "37.5\n0.3\n5.36\n2.34\n-2"),
-        ("event", "7\nحسن — 18\nغيرحاضر"),
-        ("traits", "سلام حسن\nسلام عمر"),
-        ("loans", "حسن\nعمر\nعمر\nحسن"),
-        ("collections", "12\n15\n12\n15\nسلام عمر"),
-        ("traffic", "ودرېږه\nپام کوه\nځه"),
-        ("register", "حسن — 1"),
-        ("report", "حسن 12\nعمر 15\nټول 27\n13.5"),
-        ("stats", "اوسط ۱۳.۰\n۲۰۲۴-۰۲-۲۹"),
-        ("school", "18\n20"),
-        ("read", "ليک — حسن"),
-    ]:
+    from practice_exports import EXERCISES
+    for name, value in EXERCISES.items():
         page.select_option("#lesson", name)
         expect(output).to_have_text(value)
     page.click("#inTab")
@@ -270,6 +256,12 @@ with (
 
     bundle = target.with_suffix(".zip")
     original = page.evaluate("JSON.stringify(localStorage)")
+    original_code = code.inner_text()
+    for payload, message in [(b"\xff", "UTF-8"), (b"x" * 65536, "would exceed")]:
+        page.set_input_files("#upload", {"name": "extra.txt", "mimeType": "text/plain", "buffer": payload})
+        expect(page.locator("#toast")).to_contain_text(message)
+        assert code.inner_text() == original_code
+        assert page.evaluate("JSON.stringify(localStorage)") == original
     page.click("#projects")
     page.set_input_files("#bundle", bundle)
     expect(page.locator("#preview")).to_contain_text("حساب.jaba")
@@ -277,6 +269,13 @@ with (
     assert page.evaluate("JSON.stringify(localStorage)") == original
     with zipfile.ZipFile(bundle) as archive:
         valid = [(name, archive.read(name)) for name in archive.namelist()]
+    for damaged in (bundle.read_bytes()[:-1], b"not a ZIP", b"x" * 196609):
+        page.set_input_files("#bundle", {"name": "bad.zip", "mimeType": "application/zip", "buffer": damaged})
+        expect(page.locator("#projectMessage")).to_contain_text("Cannot import")
+        expect(page.locator("#saveProject")).to_be_disabled()
+        assert code.inner_text() == original_code
+        assert page.evaluate("JSON.stringify(localStorage)") == original
+        page.click("#cancelImport")
     for bad in [[("practice/src/../outside.jaba", b"x")],
                 [("practice/src/Main.jaba", b"x")],
                 [("practice/big.txt", b"x" * 65537)],

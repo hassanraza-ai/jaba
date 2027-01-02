@@ -1,6 +1,7 @@
 // Offline use is opt-in. The only persisted content here is the static bundle.
 // Project storage, including other tabs' recovered copies, is independent.
 const $ = id => document.getElementById(id);
+$("revision").textContent = document.documentElement.dataset.practice.slice(0, 12);
 const scope = new URL("./", location.href).href;
 const prefix = "jaba-practice:" + scope + ":";
 const labels = {
@@ -64,15 +65,20 @@ async function inspect(reg) {
   if (reg?.waiting) return report("pending", await send(reg.waiting, "version"));
   if (!reg?.active) return report("empty");
   await settled(reg.active, ["activated"]);
-  const revision = await send(reg.active, "version");
+  const info = await send(reg.active, "inspect");
+  if (info === "failed") return report("error");
+  const revision = info.version || info; // Pre-P5 workers reply with a version string.
+  $("rollbackCache").hidden = !info.previous;
+  if (info.valid === false) return report("failed");
   report(revision === document.documentElement.dataset.practice ? "ready" : "old", revision);
 }
 async function action(kind) {
-  const controls = [$("updateCache"), $("clearCache"), $("applyCache")];
+  const controls = [$("rollbackCache"), $("updateCache"), $("clearCache"), $("applyCache")];
   controls.forEach(b => b.disabled = true);
-  if (!("serviceWorker" in navigator) || !window.caches) return report("unavailable");
+  $("rollbackCache").hidden = true;
   report("staging");
   try {
+    if (!("serviceWorker" in navigator) || !window.caches) return report("unavailable");
     let reg = await registration();
     if (kind === "clear") {
       if (reg?.installing) await settled(reg.installing, ["installed", "activating", "activated"]);
@@ -83,6 +89,19 @@ async function action(kind) {
     if (kind === "update") {
       if (reg) await reg.update();
       else reg = await navigator.serviceWorker.register("sw.js", { scope, updateViaCache: "none" });
+    }
+    if (kind === "rollback" && reg?.active) {
+      if (["Unsaved", "Saving…"].includes($("saved").dataset.original)) return report("save");
+      const result = await send(reg.active, "rollback");
+      if (result === "busy") {
+        report("busy");
+        $("applyCache").hidden = true;
+        $("rollbackCache").hidden = false;
+        return;
+      }
+      if (!/^[a-f0-9]{64}$/.test(result)) return report("failed");
+      location.reload();
+      return;
     }
     if (kind === "apply" && reg?.waiting) {
       if (["Unsaved", "Saving…"].includes($("saved").dataset.original)) return report("save");
@@ -104,6 +123,7 @@ $("offline").onclick = () => {
   action("inspect");
 };
 $("updateCache").onclick = () => action("update");
+$("rollbackCache").onclick = () => action("rollback");
 $("clearCache").onclick = () => action("clear");
 $("applyCache").onclick = () => action("apply");
 $("backupCache").onclick = () => $("zip").click();

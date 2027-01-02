@@ -41,6 +41,7 @@ const phrases = {
   "Cannot import this ZIP. Use an unmodified playground export.": "دا ZIP نه خلاصېږي. د تمرين اصل ZIP وکاروه.",
   "Enter a project name up to 80 characters.": "د پروژې نوم تر ۸۰ تورو پورې وليکه.",
   "Could not save. Check size and browser storage.": "خوندي نه شو. د فايل اندازه او د براؤزر ځاے وګوره.",
+  "The project would exceed 64 KiB. No files changed.":"پروژه د ۶۴ کيلوبايټه نه غټېږي. فايلونه بدل نه شول.",
   "Storage unavailable. Download your work instead.": "دلته ځاے نشته. خپل کار ښکته کړه.",
   "Project unavailable.": "پروژه نه خلاصيږي.",
   "Changed in another tab. Editing here will create a recovered copy.": "په بل ټېب کښې بدل شو. دلته بدلون بل نقل جوړوي.",
@@ -49,9 +50,9 @@ const phrases = {
 };
 const labels = {
   "#suggestTitle":"وړانديزونه", "#offline":"افلاين", "#offlineTitle":"د انټرنېټ نه بغېر تمرين",
-  "#offlineHelp":"تمرين، سبقونه او کتابتون دلته وساته. پاکول يوازې دا افلاين نقل لرې کوي. د پروژې ZIP جلا وساته. براؤزر فايلونه لرې کولے شي.",
+  "#offlineHelp":"تمرين، لارښود، سبقونه او کتابتون دلته وساته. پاکول يوازې دا افلاين نقل لرې کوي. د پروژې ZIP جلا وساته. براؤزر فايلونه لرې کولے شي.",
   "#backupCache":"د پروژې ZIP ښکته کړه", "#updateCache":"نقل وساته يا تازه کړه",
-  "#applyCache":"نوے نقل وکاروه او بيا خلاص کړه", "#clearCache":"افلاين نقل پاک کړه",
+  "#rollbackCache":"مخکښې نقل وکاروه", "#applyCache":"نوے نقل وکاروه او بيا خلاص کړه", "#clearCache":"افلاين نقل پاک کړه",
   ".crumb":"تمرين", "#guide":"لارښود", "#native":"په کمپيوټر",
   "#format":"ترتيب", "#check":"وګوره", "#step":"ګام", "#run":"وچلوه", "#stop":"ودرېږه",
   "#remove":"فايل لرې کړه", "#words":"رومن پښتو", "#complete":"وړانديزونه",

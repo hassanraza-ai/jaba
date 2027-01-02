@@ -3,13 +3,13 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['scripts/library_purpose.txt', 'scripts/catalog.html', 'scripts/library_contracts.py', 'scripts/library_native.py', 'scripts/library_cases.py', 'tests/editor-input.jaba', 'crates/**', 'examples/**', 'playground/**', 'scripts/playground.sh', 'tests/playground.py', 'tests/practice_access.py', 'tests/practice_offline.py', 'scripts/practice_offline.py', 'tests/native_privacy.py', 'tests/course_browser.py', 'course/**', 'scripts/course.py', 'tests/native.py', 'tests/practice.mjs', 'tests/wasm-run.mjs', 'tests/matrix.*', 'tests/containers.py', 'tests/standard.py', 'scripts/catalog_matrix.py', '.github/workflows/playground.yml']
+    paths: ['tests/practice_exports.py', 'tests/course_native.py', 'docs/**', 'guide-theme/**', 'mkdocs.yml', 'docs-requirements.txt', 'scripts/guide.py', 'scripts/pages.py', 'tests/ownership.json', 'tests/diagnostics.json', 'tests/differential.py', 'scripts/library_purpose.txt', 'scripts/catalog.html', 'scripts/library_contracts.py', 'scripts/library_native.py', 'scripts/library_cases.py', 'tests/editor-input.jaba', 'crates/**', 'examples/**', 'playground/**', 'scripts/playground.sh', 'tests/playground.py', 'tests/practice_access.py', 'tests/practice_offline.py', 'scripts/practice_offline.py', 'tests/native_privacy.py', 'tests/course_browser.py', 'course/**', 'scripts/course.py', 'tests/native.py', 'tests/practice.mjs', 'tests/wasm-run.mjs', 'tests/matrix.*', 'tests/containers.py', 'tests/standard.py', 'scripts/catalog_matrix.py', '.github/workflows/playground.yml']
 permissions:
   contents: read
 jobs:
   browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -21,7 +21,9 @@ jobs:
           rustup target add wasm32-unknown-unknown
           cargo fetch --locked --manifest-path playground/engine/Cargo.toml
           npm ci --prefix playground --ignore-scripts
-          scripts/playground.sh
+          python3 -m venv "$RUNNER_TEMP/guide"
+          "$RUNNER_TEMP/guide/bin/pip" install -r docs-requirements.txt
+          PATH="$RUNNER_TEMP/guide/bin:$PATH" scripts/playground.sh
           node tests/practice.mjs
           cargo build --workspace --release --locked
       - name: Compare catalog calls and diagnostic spans
@@ -49,6 +51,12 @@ jobs:
         run: |
           "$RUNNER_TEMP/browser/bin/python" -m playwright install --with-deps firefox webkit
           PRACTICE_ENGINES=chromium,firefox,webkit "$RUNNER_TEMP/browser/bin/python" tests/practice_access.py
-      - name: Rehearse workbook downloads and S7
+      - name: Exercise all lessons and replay browser exports in native Jaba
         if: ${{ !cancelled() && steps.browser_env.outcome == 'success' }}
-        run: '"$RUNNER_TEMP/browser/bin/python" tests/course_browser.py dist/s7.zip'
+        run: |
+          python3 tests/course_native.py target/release/jaba
+          for engine in chromium firefox webkit; do
+            PRACTICE_ENGINE="$engine" "$RUNNER_TEMP/browser/bin/python" tests/course_browser.py "dist/$engine.zip"
+            python3 tests/course_native.py target/release/jaba "dist/$engine.zip"
+            python3 tests/practice_exports.py target/release/jaba "dist/$engine"
+          done

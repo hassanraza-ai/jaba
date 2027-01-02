@@ -205,6 +205,14 @@ Choose **Check** and open **Library calls** in the output panel. Select a file a
 - **Native** operations such as `وخت.اوس()` need installed Jaba. Practice reports `J6502` at execution. Use **Native tools** to export, inspect your project, then run `jaba wachalawa` inside the extracted project with the required provider. A native program may access files and services on your machine.
 - **Unavailable** facilities outside the catalog, including unsupported host operations, also stop with J6502. The worker has no access to the host filesystem, network, processes or credentials.
 
+### Keep a copy for offline work
+
+On HTTPS or localhost open **Offline** and choose **Save or update offline copy**. The short ID in the footer identifies the practice build. Wait until it matches the ready copy in the dialog. The offline **Guide** link stays inside this practice version. The workbook, catalog, editor, execution worker and runtime travel with it.
+
+Export your project ZIP before switching versions. Close other practice tabs, then apply the update. Practice verifies the files before activation. If an update is interrupted, the current version stays available. After two complete P5 installs, **Switch to previous copy** verifies that copy again before loading it. Switch again to return. A pre-P5 cache has no rollback record. The browser can evict cached files, so keep a separate backup. **Clear offline copy** removes the cached versions. It leaves project drafts alone.
+
+If browser storage is blocked, the editor can still run programs in memory. Download your ZIP before you leave. Imported ZIPs must pass path, file count, size, encoding and integrity checks. Review the preview before saving a separate project. Canceling or failing the import leaves the original project in place.
+
 ### Build the practice site
 
 From a current source checkout with Rust, Python 3, Node.js 22 and npm installed, run the following.
@@ -213,12 +221,15 @@ From a current source checkout with Rust, Python 3, Node.js 22 and npm installed
 rustup target add wasm32-unknown-unknown
 cargo fetch --manifest-path playground/engine/Cargo.toml --locked
 npm ci --prefix playground --ignore-scripts
+python3 -m venv .venv
+. .venv/bin/activate
+python3 -m pip install -r docs-requirements.txt
 scripts/playground.sh
 node tests/practice.mjs
 python3 -m http.server 8000 --bind 127.0.0.1 --directory dist/playground
 ```
 
-Open the loopback address in the terminal. The local server serves static files only. To include the guide, build it with MkDocs, run `python3 scripts/pages.py` and serve `dist/pages` instead. For documentation changes alone, `python3 scripts/pages.py --guide-only` stages just the guide. Keep the existing `playground/` and `downloads/` directories when publishing it. The public deployment keeps verified release downloads alongside these files.
+Open the loopback address in the terminal. The local server serves static files only. Practice includes the guide in its offline bundle. To stage the whole site, run `mkdocs build --strict`, then `python3 scripts/pages.py` and serve `dist/pages` instead. For documentation changes alone, `python3 scripts/pages.py --guide-only` stages just the guide. Keep the existing `playground/` and `downloads/` directories when publishing it. The public deployment keeps verified release downloads alongside these files.
 
 ## Optional library lab
 

@@ -417,6 +417,7 @@ $("upload").onchange = async (e) => {
   const f = e.target.files[0];
   e.target.value = "";
   if (!f) return;
+  const destination = files;
   if (f.size > 65536) return show("Choose a file under 64 KiB.");
   let text;
   try {
@@ -426,15 +427,20 @@ $("upload").onchange = async (e) => {
   } catch {
     return show("Use UTF-8 text.");
   }
-  if (
-    f.name.endsWith(".jaba") &&
-    confirm("Use this file as main.jaba? Cancel adds it as a module.")
-  ) {
+  // A user may have changed lessons while the browser was reading the file.
+  if (files !== destination) return;
+  const replacing = f.name.endsWith(".jaba") &&
+    confirm("Use this file as main.jaba? Cancel adds it as a module.");
+  const name = replacing ? main : f.name.normalize();
+  const total = Object.entries(files).reduce((size, [key, src]) =>
+    size + (replacing && key === main ? 0 : enc.encode(src).length), enc.encode(text).length);
+  if (total > 65536) return show("The project would exceed 64 KiB. No files changed.");
+  if (replacing) {
     if (files[main] && !confirm("Replace main.jaba in this lesson?")) return;
     changeFile(main);
     editor.replace(text);
   } else {
-    const msg = add(f.name.normalize(), text);
+    const msg = add(name, text);
     if (msg) show(msg);
   }
 };

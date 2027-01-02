@@ -81,6 +81,49 @@ def library(browser, origin):
     page.close()
 
 
+def denied_storage(browser, origin):
+    """Deny persistent storage, then prove work can still be run and exported."""
+    from zipfile import ZipFile
+
+    page = browser.new_page(viewport={"width": 360, "height": 780})
+    errors = []
+    page.on("pageerror", lambda err: errors.append(str(err)))
+    page.add_init_script("""for (const key of ["localStorage", "caches"])
+      Object.defineProperty(window, key, {configurable:true, get() {
+        throw new DOMException("Denied", "SecurityError");
+      }});""")
+    page.goto(origin + "/#blank")
+    expect(page.locator("#lesson")).to_be_enabled(timeout=20000)
+    page.click("#language")
+    code = page.locator("#code .cm-content")
+    source = 'وليکه("📚 ۱۲")'
+    code.focus()
+    page.keyboard.insert_text(source)
+    expect(page.locator("#saved")).to_have_text("Unsaved")
+    page.click("#projects")
+    expect(page.locator("#projectMessage")).to_contain_text("Storage unavailable")
+    page.fill("#projectName", "no storage")
+    page.click("#saveProject")
+    expect(page.locator("#projectMessage")).to_contain_text("Could not save")
+    page.keyboard.press("Escape")
+    page.click("#offline")
+    expect(page.locator("#offlineState")).to_have_attribute("data-state", "error")
+    with page.expect_download() as exported:
+        page.click("#backupCache")
+    with ZipFile(exported.value.path()) as z:
+        assert z.read("practice/src/main.jaba") == source.encode()
+    page.keyboard.press("Escape")
+    for _ in range(3):
+        page.click("#run")
+        expect(page.locator("#output")).to_have_text("📚 ۱۲")
+        page.click("#clear")
+        expect(page.locator("#output")).to_have_text("")
+    expect(code).to_have_text(source)
+    assert not errors, errors
+    print(browser.version, "denied storage, export and repeat runs passed", flush=True)
+    page.close()
+
+
 def exercise(browser, origin, profile, options):
     context = browser.new_context(**options)
     page = context.new_page()
@@ -193,6 +236,7 @@ with (
         exe = (os.getenv("CHROMIUM") or shutil.which("chromium")) if engine == "chromium" else None
         browser = getattr(pw, engine).launch(executable_path=exe, headless=True)
         library(browser, origin)
+        denied_storage(browser, origin)
         exercise(browser, origin, engine, {})
         device = {"chromium": "Pixel 5", "webkit": "iPhone 13"}.get(engine)
         if device:

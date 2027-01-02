@@ -175,7 +175,7 @@
         </aside>
       </div>
       <footer>
-        <span>Jaba 0.12.0-beta.2 · WebAssembly</span
+        <span>Jaba P5 · <span id="revision"></span></span
         ><button id="offline">Offline</button
         ><button id="order">Token order</button
         ><button id="debug">Debug · Terminal</button
@@ -196,11 +196,13 @@
     <dialog id="offlineDialog" aria-labelledby="offlineTitle">
       <form method="dialog"><button aria-label="Close">×</button></form>
       <h2 id="offlineTitle">Offline practice</h2>
-      <p id="offlineHelp" dir="auto">Save practice, the workbook and the catalog on this device. Clear removes only this offline copy. Keep a ZIP backup of your current project. Browser storage can be evicted.</p>
+      <p id="offlineHelp" dir="auto">Save practice, the guide, the workbook and the catalog on this device. Clear removes only this offline copy. Keep a ZIP backup of your current project. Browser storage can be evicted.</p>
+      <a href="guide/index.html" target="_blank" rel="noopener">Guide · لارښود</a>
       <p id="offlineState" dir="auto" role="status"></p>
       <button id="backupCache">Export current project ZIP</button>
       <button id="updateCache">Save or update offline copy</button>
       <button id="applyCache" hidden>Apply update and reload</button>
+      <button id="rollbackCache" hidden>Switch to previous copy</button>
       <button id="clearCache">Clear offline copy</button>
     </dialog>
     <dialog id="orderView" aria-labelledby="orderTitle">

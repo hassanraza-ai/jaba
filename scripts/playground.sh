@@ -33,4 +33,5 @@ Path('dist/playground/notices.txt').write_text('\n'.join(licenses))
 PY
 
 python3 scripts/course.py
+mkdocs build --strict -d dist/playground/guide
 python3 scripts/practice_offline.py

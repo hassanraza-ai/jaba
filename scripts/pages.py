@@ -2,7 +2,7 @@
 
 import argparse
 import hashlib
-import json
+from practice_offline import verify
 import re
 from pathlib import Path
 from shutil import copyfile
@@ -15,6 +15,20 @@ parser.add_argument("--guide-only", action="store_true",
 args = parser.parse_args()
 site = Path("dist/site")
 pages = Path("dist/pages")
+if not args.guide_only:
+    bundle_root = Path("dist/playground")
+    worker = bundle_root / "sw.js"
+    hashes = verify(bundle_root)
+    for page in site.iterdir():
+        if page.suffix in {".js", ".css", ".html"} and hashes.get("guide/" + page.name) != hashlib.sha256(page.read_bytes()).hexdigest():
+            raise ValueError(f"Guide differs from practice at {page.name}. Rebuild both.")
+    required = {"jaba.wasm", "bundle.js", "index.html", "notices.txt", "catalog.html",
+                "catalog.json", "course/index.html", "course/course.css"}
+    if not required.issubset(hashes) or not any(n.endswith(".zip") for n in hashes):
+        raise ValueError("Missing practice or workbook files")
+    if {n[6:] for n in hashes if n.startswith("guide/")} != {
+            p.name for p in site.iterdir() if p.suffix in {".js", ".css", ".html"}}:
+        raise ValueError("Guide file set differs from practice")
 pages.mkdir(exist_ok=True, parents=True)
 archive = "jaba-0.6.0-linux-x86_64.tar.gz"
 repo = "https://github.com/hassanraza-ai/jaba"
@@ -66,19 +80,11 @@ if not args.guide_only:
     practice.mkdir(exist_ok=True)
     # Stage only the offline worker’s explicit asset list. Include nested
     # workbook ZIPs, the library catalog and the worker that verifies them.
-    source = Path("dist/playground")
-    worker = source / "sw.js"
-    header = worker.read_text(encoding="utf-8").splitlines()[0]
-    hashes = json.loads(header.split(", files = ", 1)[1].removesuffix(";"))
-    required = {"jaba.wasm", "bundle.js", "index.html", "notices.txt", "catalog.html",
-                "catalog.json", "course/index.html", "course/course.css"}
-    if not required.issubset(hashes) or not any(n.endswith(".zip") for n in hashes):
-        raise ValueError("Missing practice or workbook files")
     for asset, digest in hashes.items():
-        if not re.fullmatch(r"(course/)?[A-Za-z0-9_-]+[.][A-Za-z0-9]+", asset):
+        if not re.fullmatch(r"((course|guide)/)?[A-Za-z0-9_-]+[.][A-Za-z0-9]+", asset):
             raise ValueError(f"Unexpected practice file {asset}")
-        if hashlib.sha256((source / asset).read_bytes()).hexdigest() != digest:
+        if hashlib.sha256((bundle_root / asset).read_bytes()).hexdigest() != digest:
             raise ValueError(f"Rebuild the practice asset {asset}")
         (practice / asset).parent.mkdir(exist_ok=True)
-        copyfile(source / asset, practice / asset)
+        copyfile(bundle_root / asset, practice / asset)
     copyfile(worker, practice / "sw.js")

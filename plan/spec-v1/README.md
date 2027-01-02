@@ -4,7 +4,7 @@
 
 This draft describes the development implementation at 9200aae. It does not announce a stable language version. The numbered rules below define this draft. The grammar groups them by syntax. The earlier [core plan](../spec.md) records design history, including limits since expanded.
 
-Each rule has a runnable program followed by its exact output, a deliberate rejection with the first diagnostic code, or linked integration tests. `example` names a source in [examples](../../examples/). Run on a trusted checkout from the root with Python 3.12, Ubuntu 24.04 and the [native test dependencies](../../scripts/check.sh).
+Each rule has a runnable program followed by its exact output, a deliberate rejection with the first diagnostic code, or linked integration tests. `example` names a source in [examples](../../examples/). Run on a trusted checkout from the root with Python 3.12, Ubuntu 24.04 an active environment with `docs-requirements.txt`, and the [native test dependencies](../../scripts/check.sh).
 
 ```sh
 cargo build --workspace --release --locked --offline
