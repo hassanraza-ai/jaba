@@ -385,6 +385,24 @@ jaba editor neovim --connect
 
 Use `helix`, `vim`, `emacs` or `sublime` for their default profiles. Use `--disconnect` to remove an unchanged connection. Setup refuses to overwrite your files. Use your regular account. With the private VS Code or VSCodium extension, set the user-level `jaba.compilerPath` if more than one kit is installed. Open trusted projects only. A plain UTF-8 editor and `jaba wagora` are always an option.
 
+### Check the terminal and editor agree
+
+These Linux checks cover development builds. For the full test record see `plan/production/p8-results.md` in the source tree. You can debug a trusted project from its folder with `jaba palatana` in any terminal.
+
+| Editor | What you can use |
+| --- | --- |
+| VS Code 1.102.3 and VSCodium 1.143.17232 | Private extension 0.6.5 with completion, fixes, rename, formatting, project tasks and graphical debugging |
+| Neovim 0.11.5 and Helix 25.07.1 | Language server diagnostics and formatting. Use the terminal for builds |
+| Vim 9.1 | Syntax, `:make` and quickfix |
+| Emacs 29.3 | Jaba mode and Eglot diagnostics |
+| Sublime Text 4215 and Zed 1.33.0 | File support and diagnostics through a separate LSP package or private Zed component. Sublime host evidence comes from an earlier build |
+| IntelliJ IDEA and PyCharm | Manual External Tools commands only. No IDE version verified |
+
+1. In a fresh terminal run `jaba halat --native`. In VS Code or VSCodium choose **Jaba: Show compiler and project**. Check the executable and project folder. If you have multiple kits, select the absolute executable path in your user settings and choose **Jaba: Restart language server**.
+2. In a trusted scratch file, type `walika`, invoke completion and accept `وليکه`. Undo once to restore the Roman word. Typing inside a string or comment keeps the text literal.
+3. For a saved project with dependencies, run `jaba wagora --locked --offline`. A missing cache entry needs a trusted copy of the dependency. Opening the project in an editor does not download it. Restricted workspaces allow ordinary text editing while the extension stays inactive.
+4. In private extension 0.6.5 save your changes before choosing **Restart** in a debug session. The new process uses the same project and breakpoints. Its local variables start fresh. **Stop** during restart cancels the pending launch.
+
 For a custom launcher, try `jaba editor --inspect neovim /absolute/path/to/nvim`. This checks that the path is executable without launching the editor. If Pashto appears as empty boxes, choose a font with Pashto coverage. For Emacs run **M-x load-file** on the installed jaba-mode.el and **M-x eglot** in a trusted project. For Sublime Text restart the editor to load the syntax. Its LSP example stays separate from your settings.
 
 Already have a Helix or Sublime profile? Close the editor and use the optional profile helper in the source or private adapter bundle. Run `python3 editors/profile_settings.py helix connect SETTINGS` with the absolute path to your existing languages.toml. Review the local diff, which may include private settings. Add `--apply` to back up the original file and apply the edit. Use `disconnect` in place of `connect` to preview restoration. For Sublime use `sublime` and LSP.sublime-settings in strict JSON. The helper leaves personal edits in place if settings changed after setup.

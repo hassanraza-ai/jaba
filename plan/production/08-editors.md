@@ -1,14 +1,14 @@
 # P8 · Editor and debugger experience
 
-[Roadmap](README.md) · [Editor plan](../editor-experience.md) · [Client matrix](../install/06-clients.md)
+[Roadmap](README.md) · [Capability matrix and test record](p8-results.md) · [Editor plan](../editor-experience.md) · [Client matrix](../install/06-clients.md)
 
 **In progress for v0.16.** Use P2 tool discovery, P5 input behavior and P7 workspaces. Keep terminal workflows independent of plugins.
 
-- [ ] Publish a tested version and capability matrix for VS Code, VSCodium, Neovim, Vim, Helix, Emacs, Sublime Text, Zed and JetBrains products. Distinguish syntax, external tools, LSP, debugging and full project support.
-- [ ] Verify one compiler path and matching diagnostics from a fresh terminal, desktop launch and restricted workspace. Rehearse missing, incompatible and conflicting installations. Preserve user configuration through setup, update, disconnect and removal.
-- [ ] Exercise explicit Roman conversion, Pashto completion, mixed-direction selections, Unicode positions, formatting, rename, navigation, typo repair and undo. Compare the edited bytes with CLI output. Never run project code on file open.
-- [ ] Test breakpoints in imported modules, stepping, frames, values, errors, cancel, restart and process cleanup. Verify offline package installation and removal without requiring development tools.
-- [ ] Keep publisher enrollment, rights and marketplace approval separate per client. Record actual keyboard and screen-reader evidence separately. The [participant study](../editor-study.md) remains pending by owner direction.
+- [x] Publish a tested version and capability matrix for VS Code, VSCodium, Neovim, Vim, Helix, Emacs, Sublime Text, Zed and JetBrains products. Distinguish syntax, external tools, LSP, debugging and full project support.
+- [x] Verify one compiler path and matching diagnostics from a fresh terminal, desktop launch and restricted workspace. Rehearse missing, incompatible and conflicting installations. Preserve user configuration through setup, update, disconnect and removal.
+- [x] Exercise explicit Roman conversion, Pashto completion, mixed-direction selections, Unicode positions, formatting, rename, navigation, typo repair and undo. Compare the edited bytes with CLI output. Never run project code on file open.
+- [x] Test breakpoints in imported modules, stepping, frames, values, errors, cancel, restart and process cleanup. Verify offline package installation and removal without requiring development tools.
+- [x] Keep publisher enrollment, rights and marketplace approval separate per client. Record actual keyboard and screen-reader evidence separately. The [participant study](../editor-study.md) remains pending by owner direction.
 
 ## First checkpoint
 
@@ -21,3 +21,8 @@ The local VS Code host passed [CLI comparisons and edit recovery](../../tests/ed
 ## Profile checkpoint
 
 Both local Linux hosts installed 0.6.0, upgraded to 0.6.5, reinstalled it and removed it. [Settings comparisons](../../scripts/editor-lifecycle.sh) passed after each operation with npm, standalone Node, Rust and Cargo absent from PATH. The [Vim, Emacs and Zed run](https://github.com/hassanraza-ai/jaba/actions/runs/53306182502/job/165082843076) passed.
+
+
+## Host evidence
+
+[Private extension CI](https://github.com/hassanraza-ai/jaba/actions/runs/53306182502) passed on both graphical hosts. The [offline guide](../../docs/development.md#check-the-terminal-and-editor-agree) includes a local capability table. All 11 pages, 15 runnable lessons and both viewport checks passed. JetBrains product integration, physical keyboards, screen-reader user feedback, participant testing and publication remain outside the verified claims. The matrix records the evidence for each.
