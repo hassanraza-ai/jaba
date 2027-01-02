@@ -148,3 +148,23 @@ const listing = run(`راوړه فايل
 وليکه(۷)`);
 assert.equal(listing.error, undefined);
 assert.equal(listing.output, "د تمرين د فايلونو لپاره . وليکه\n7\n");
+
+// Count UTF-8 bytes at the WebAssembly boundary as well as in the editor.
+const small = "وليکه(۱)";
+const dataFiles = n => Object.fromEntries(Array.from({ length: n }, (_, i) => [i + ".txt", ""]));
+const inputLimit = "ب".repeat(32768);
+const projectLimit = "a".repeat(65536 - Buffer.byteLength(small));
+assert.equal(run(small, dataFiles(31), inputLimit).output, "1\n");
+assert.equal(run(small, { "a.txt": projectLimit }).output, "1\n");
+for (const result of [
+  run(small, dataFiles(32)),
+  run(small, {}, inputLimit + "x"),
+  run(small, { "a.txt": projectLimit + "x" }),
+  run(small, { "a.txt": null }),
+  run(small, {}, 7),
+  run(small, {}, "", "format"),
+]) {
+  assert.match(result.error, /J6501/);
+}
+assert.equal(run(small).output, "1\n");
+console.log("Worker project, input, file-count boundaries and recovery passed");

@@ -25,3 +25,9 @@ Chromium 156 tested the [staged bundle](../../tests/practice_offline.py) with 52
 [Storage denial](../../tests/practice_access.py) left the project runnable and downloadable. [Import tests](../../tests/playground.py) cover invalid ZIPs, invalid text, aggregate size, preview cancellation and separate projects for stale edits. One-file imports now check the destination project and total byte size before changing any files.
 
 The [local workbook run](../../tests/course_browser.py) covered all 13 lessons. The [native workbook replay](../../tests/course_native.py) passed 26 starter and solution checks including SQLite and a loopback HTTP exchange. The edited register returned 100 on each side. All [15 browser exercise exports](../../tests/practice_exports.py) passed native replay. Hosted cross-engine confirmations follow.
+
+## Worker limits and cross-engine checkpoint
+
+At 32f4e27 [Safari](https://github.com/hassanraza-ai/jaba/actions/runs/53270016271), [Ubuntu](https://github.com/hassanraza-ai/jaba/actions/runs/53270016305) and [documentation](https://github.com/hassanraza-ai/jaba/actions/runs/53270016161) passed. The [browser matrix](https://github.com/hassanraza-ai/jaba/actions/runs/53270016193) passed storage denial, cache recovery, three engines and both touch profiles, and replayed 15 Chromium exports. Firefox reported J2012 after the driver tried to replace multiple lines in the register exercise. Keep the workbook gate open for a verified edit and rerun.
+
+A direct request with 33 files or 65,537 bytes of input ran despite the documented limits in the editor. The [engine](../../playground/engine/src/lib.rs) now checks those limits before parsing. [Regression cases](../../tests/practice.mjs) accept 32 files and 65,536 bytes, reject malformed or oversized requests with J6501, then run another program successfully. All 62 paired comparisons and 173 catalog spans passed locally after the fix.

@@ -492,12 +492,27 @@ fn library_calls(pr: &Program, sources: &jaba_project::Sources) -> Vec<Json> {
 
 fn evaluate(request: Json) -> Json {
     let mode = request["mode"].as_str().unwrap_or("run");
-    let files = request["files"].as_object().unwrap();
+    // Validate again at the engine boundary. Editor limits alone do not
+    // protect a worker receiving an older or malformed request.
+    let invalid = || json!({"error":"J6501 — د تمرين پروژه وګوره · Check the project."});
+    let Some(files) = request["files"].as_object() else {
+        return invalid();
+    };
+    let stdin = match request.get("stdin") {
+        None => "",
+        Some(Json::String(input)) => input.as_str(),
+        _ => return invalid(),
+    };
+    if files.len() > 32 || stdin.len() > MAX {
+        return json!({"error":"J6501 — 32 files · 64 KiB input"});
+    }
     let mut sources = jaba_project::Sources::default();
     let mut data = BTreeMap::new();
     let mut size = 0;
     for (name, v) in files {
-        let src = v.as_str().unwrap();
+        let Some(src) = v.as_str() else {
+            return invalid();
+        };
         size += src.len();
         if size > MAX {
             return json!({"error":"J6501 — 64 KiB"});
@@ -511,8 +526,12 @@ fn evaluate(request: Json) -> Json {
         }
     }
     if mode == "format" {
-        let name = request["file"].as_str().unwrap();
-        let src = files[name].as_str().unwrap();
+        let Some(name) = request["file"].as_str() else {
+            return invalid();
+        };
+        let Some(src) = files.get(name).and_then(Json::as_str) else {
+            return invalid();
+        };
         return match jaba_source::scan(src) {
             Ok((ts, _)) => match jaba_source::formatted(src, &ts) {
                 Ok(s) => json!({"formatted":s}),
@@ -575,7 +594,7 @@ fn evaluate(request: Json) -> Json {
         output: String::new(),
         available: 200_000,
         pos: 0,
-        stdin: request["stdin"].as_str().unwrap_or("").lines(),
+        stdin: stdin.lines(),
         files: data,
         stop: request["step"].as_u64().map(|v| v as usize),
         steps: 0,
