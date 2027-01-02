@@ -2,6 +2,28 @@
 //! Never forward through a label, a mutable operation or a debugger probe.
 use super::*;
 
+/// The append result must move straight back to its root. A loan marker,
+/// label, other use or copied result keeps the two-handle implementation.
+pub(super) fn append_move(b: &Body, pc: usize, types: &[Ty]) -> Option<(Id, Id)> {
+    let Set(tmp, Op::Builtin("append", args)) = &b.code[pc].1 else {
+        return None;
+    };
+    let &[root, item] = args.as_slice() else {
+        return None;
+    };
+    let (_, Set(dst, Op::Read(src, true))) = b.code.get(pc + 1)? else {
+        return None;
+    };
+    (*dst == root
+        && src == tmp
+        && root != *tmp
+        && item != root
+        && item != *tmp
+        && types[root] == types[*tmp]
+        && types[root] & ARRAY != Ty::EMPTY)
+        .then_some((root, item))
+}
+
 /// Only these exact types can bypass retain and release. Every such slot
 /// starts empty and accepts only validated, non-owning values on live paths.
 pub(super) fn scalar_tag(ty: Ty) -> Option<u8> {
@@ -132,6 +154,35 @@ pub(super) fn forward(body: &Body, types: &[Ty]) -> HashMap<usize, (Id, Id)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn append_requires_an_immediate_move_to_the_same_distinct_owner() {
+        let mut b = Body {
+            code: vec![
+                (0, Set(2, Op::Builtin("append", vec![0, 1]))),
+                (0, Set(0, Op::Read(2, true))),
+            ],
+            ..Body::default()
+        };
+        let types = [INT.array(), INT, INT.array(), INT.array()];
+        assert_eq!(append_move(&b, 0, &types), Some((0, 1)));
+        for next in [
+            Set(0, Op::Read(2, false)),
+            Set(3, Op::Read(2, true)),
+            Set(0, Op::Read(3, true)),
+            Through(0),
+            Label(1),
+            Drop(0),
+        ] {
+            b.code[1].1 = next;
+            assert_eq!(append_move(&b, 0, &types), None);
+        }
+        b.code[1].1 = Set(0, Op::Read(2, true));
+        for args in [vec![0, 0], vec![0, 2], vec![0], vec![3, 1]] {
+            b.code[0].1 = Set(2, Op::Builtin("append", args));
+            assert_eq!(append_move(&b, 0, &types), None);
+        }
+    }
 
     #[test]
     fn only_plain_values_use_scalar_slots() {

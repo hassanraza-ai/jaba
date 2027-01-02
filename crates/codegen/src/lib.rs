@@ -342,6 +342,14 @@ fn translation_unit(
                     let (l, c, file) = positions.get(p).copied().unwrap_or((1, 1, 0));
                     let tag = scalar(*dst);
                     let direct = tag.and_then(|_| slots::scalar_op(x, &pr.types, &operand));
+                    let direct = direct.or_else(|| {
+                        if optimize && let Some((root, item)) = slots::append_move(b, pc, &pr.types)
+                        {
+                            Some(format!("append_move(&{},{})", r(root), r(item)))
+                        } else {
+                            None
+                        }
+                    });
                     let value = direct.unwrap_or_else(|| {
                         op(
                             x,

@@ -16,6 +16,7 @@ extern V jb_devices(V,V,V,V,V);
 extern V jb_network(V,V,V,V,V),jb_web(V,V,V,V,V),jb_socket(V,V,V,V,V);
 extern V jb_binary(V,V,V,V,V),jb_database(V,V,V,V,V);
 extern V jb_order(V),jb_sorted(V),jb_reversed(V),jb_append(V,V),jb_maximum(V),jb_minimum(V);
+extern V jb_append_mut(V,V);
 extern V jb_trim(V),jb_split(V,V),jb_join(V,V),jb_replace_text(V,V,V),jb_parse_int(V);
 extern V jb_duplicate(V),jb_copy(V),jb_text(const unsigned char*,size_t),jb_list(const V*,size_t,int32_t);
 extern V jb_decimal(V),jb_integer(V,V),jb_round(V,V,V),jb_divide(V,V,V,V),jb_scaled(uint8_t,int64_t,int64_t);
@@ -67,6 +68,11 @@ static void show_trace(void){
     }
 }
 static V move_out(V *s){V v=*s; *s=ZERO; return v;}
+// Fallible mutation must finish before the original slot can move.
+static V append_move(V *root,V item){
+    V status=jb_append_mut(*root,item);
+    return status.tag==0 ? move_out(root) : status;
+}
 // Only heap handles require a new slot or a release. Guard by the live
 // tag even when a static register type is known (partial paths and faults).
 #ifdef JB_FAST_SLOTS

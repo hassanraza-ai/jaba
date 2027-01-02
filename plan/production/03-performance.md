@@ -9,3 +9,11 @@
 - [ ] Use warmups, alternating before/after runs and at least 30 measured samples per case. Repeat on a second run and report median, p95 and spread with raw samples. Compare equivalent optimized programs and disclose host differences.
 - [ ] Profile one bottleneck, isolate one change and compare to the pinned baseline. Reject a wrong answer, missing diagnostic, leak or lost cancellation even on a faster path. Investigate repeatable tail or memory regressions before retaining the change.
 - [ ] Retain only reproducible wins with a regression case and a rollback commit or switch. Publish a comparison table, limitations and the exact P1 retest results.
+
+## First checkpoint
+
+The [P2 Ubuntu inputs](p2-hosts.md#ubuntu-rehearsal-at-1004769) match the recorded manifests. Callgrind attributed 36.74% of the array run's instructions to a thread-local access routine. Inspection of the generated loop found an extra handle copied on every append and immediately moved back to the root. Two exploratory changes to parent lookup and heap initialization failed to improve the loop consistently and were discarded.
+
+The candidate changes only an append followed by an immediate move into the same root. The runtime checks and mutates before transferring ownership. Failure retains the original owner for cleanup. A marker, intervening operation, different destination, copy or debugger keeps the original path. Build with `JABA_NO_SLOT_OPT=1` to disable all slot specializations. Keep the compiler and runtime together since optimized code calls a new private entry point.
+
+Formatting, strict Clippy, 71 workspace tests and 20 cleanup comparisons passed. A 400-pair Lite pilot reduced the array median from 161 to 137 µs. Require two fresh comparisons per configuration and the P1 retests before acceptance.

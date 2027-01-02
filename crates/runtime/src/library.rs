@@ -21,6 +21,7 @@ export_values! {
     jb_maximum(v);
     jb_minimum(v);
     jb_append(v, w);
+    jb_append_mut(v, w);
     jb_replace_text(x, y, z);
     jb_trim(x);
     jb_split(x, y);
@@ -53,6 +54,16 @@ pub(super) fn jb_minimum(v: V) -> V {
     extreme(v, false)
 }
 pub(super) fn jb_append(v: V, w: V) -> V {
+    let status = jb_append_mut(v, w);
+    if status.tag == 0 { jb_copy(v) } else { status }
+}
+
+// Mutate the existing slot. Only the caller knows whether it still needs
+// a second handle to the result. Never consume the root on a fault.
+pub(super) fn jb_append_mut(v: V, w: V) -> V {
+    if v.tag != 5 {
+        return fault(9);
+    }
     let Some(elem) = read(w) else { return fault(9) };
     let status = HEAP.with_borrow_mut(|h| {
         let Some(Some(Data::Array(xs))) = h.values.get_mut(v.n as usize) else {
@@ -63,7 +74,7 @@ pub(super) fn jb_append(v: V, w: V) -> V {
         items.push(elem);
         Ok(())
     });
-    status.map_or_else(|e| e, |()| jb_copy(v))
+    status.map_or_else(|e| e, |()| EMPTY)
 }
 pub(super) fn jb_replace_text(x: V, y: V, z: V) -> V {
     let (Some(Data::Text(s)), Some(Data::Text(from)), Some(Data::Text(to))) =
@@ -172,6 +183,25 @@ pub(super) fn jb_order(v: V) -> V {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn append_mut_preserves_alias_and_root_on_failure() {
+        let root = put(Data::Array(Rc::new(vec![])));
+        let alias = jb_copy(root);
+        let item = put(Data::Text("حسن".into()));
+        let error = jb_append_mut(root, EMPTY);
+        assert_eq!((error.tag, error.n), (6, 9));
+        assert_eq!(read(root), read(alias));
+        assert_eq!(jb_append_mut(root, item).tag, 0);
+        jb_drop(item);
+        assert_eq!(read(alias), Some(Data::Array(Rc::new(vec![]))));
+        assert_eq!(
+            read(root),
+            Some(Data::Array(Rc::new(vec![Data::Text("حسن".into())])))
+        );
+        jb_drop(alias);
+        jb_drop(root);
+    }
+
     #[test]
     fn split_delimiters() {
         for (text, separator, expected) in [
