@@ -17,7 +17,7 @@
 | [P5 · Browser compatibility](05-browser.md) | v0.16 | P1, P4 | Developed internally | [15 exercises, 13 workbook lessons and recovery](p5-results.md) passed. Live deployment needs separate authorization |
 | [P6 · Real applications](06-applications.md) | v0.15 | P1, P2, P4 | ✓ Deferred to community | Six application journeys remain on the community backlog |
 | [P7 · Package ecosystem](07-packages.md) | v0.15 | P2, P4, existing fixtures | Developed internally | [Private lifecycle, offline builds and failed update recovery](p7-results.md) passed on Ubuntu |
-| [P8 · Editor support](08-editors.md) | v0.16 | P2, P5, P7 | Planned | One compiler and matching diagnostics across supported editors |
+| [P8 · Editor support](08-editors.md) | v0.16 | P2, P5, P7 | In progress | One compiler and matching diagnostics across supported editors |
 | [P9 · Trusted updates](09-updates.md) | v0.16 | P2, P7 | Planned | Verify a signed update, reject invalid inputs and recover offline |
 | [P10 · Language contract](10-compatibility.md) | v1.0-rc.1 | P1–P9 evidence | Planned | Trace normative rules to executable tests and explain every change to old code |
 | [P11 · Candidate rehearsal](11-candidate.md) | v1.0-rc.1 | P10 | Planned | Review the exact proposed bytes on clean machines and exercise rollback |

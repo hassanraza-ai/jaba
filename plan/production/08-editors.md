@@ -2,7 +2,7 @@
 
 [Roadmap](README.md) · [Editor plan](../editor-experience.md) · [Client matrix](../install/06-clients.md)
 
-**Planned for v0.16.** Use P2 tool discovery, P5 input behavior and P7 workspaces. Keep terminal workflows independent of plugins.
+**In progress for v0.16.** Use P2 tool discovery, P5 input behavior and P7 workspaces. Keep terminal workflows independent of plugins.
 
 - [ ] Publish a tested version and capability matrix for VS Code, VSCodium, Neovim, Vim, Helix, Emacs, Sublime Text, Zed and JetBrains products. Distinguish syntax, external tools, LSP, debugging and full project support.
 - [ ] Verify one compiler path and matching diagnostics from a fresh terminal, desktop launch and restricted workspace. Rehearse missing, incompatible and conflicting installations. Preserve user configuration through setup, update, disconnect and removal.
