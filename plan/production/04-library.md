@@ -2,7 +2,7 @@
 
 [Roadmap](README.md) · [Catalog inventory](../catalog-inventory.md) · [Library design](../stdlib.md)
 
-**Planned for v0.14.** Use P1 ownership and fault rules, P3 costs and application requirements. Support a library operation only where a working implementation and tests exist.
+**In progress for v0.14.** Use P1 ownership and fault rules, P3 costs and application requirements. Support a library operation only where a working implementation and tests exist.
 
 - [ ] Generate an inventory of public names, both input forms, signatures, ownership, errors, side effects, host support, dependencies, status and example links. Compare it against compiler resolution, runtime dispatch, completion, browser catalog and docs. Fail on a missing supported row.
 - [ ] Prioritize Unicode text and Pashto digits, collections, decimal and date operations, files, JSON, CSV, SQLite, networking, tasks, cancellation and foreign data. Use a school report or shop receipt to show how operations compose.
